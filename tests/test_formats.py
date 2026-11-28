@@ -676,6 +676,15 @@ class MissingSeamsTest(unittest.TestCase):
             "FAIL\texample.com/app/internal/store [build failed]\n")
         self.assertTrue(self.allowed(out, self.JOBS_TEST, self.JOBS))
 
+    def test_a_package_line_of_the_folder_is_no_error(self):
+        # gotestsum lists a package with no test files of the same folder.
+        out = ("∅  internal/store/queries\n"
+               "internal/store/jobs_test.go:60:22: assignment mismatch: 3 variables but "
+               "g.jobs.Operation returns 2 values\n")
+        self.assertTrue(self.allowed(out, ("internal/store/",), self.JOBS))
+        self.assertFalse(self.allowed("∅  internal/store/queries\n", ("internal/store/",),
+                                      self.JOBS))
+
     def test_a_go_call_with_too_few_arguments_to_a_seam_is_allowed(self):
         self.assertTrue(self.jobs_allowed("not enough arguments in call to j.Operation"))
         self.assertFalse(self.jobs_allowed("not enough arguments in call to j.Close"))

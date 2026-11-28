@@ -212,10 +212,14 @@ def only_missing_seams(output: str, files: list, seams: list) -> bool:
     seam_parts = [_parts(s) for s in seams]
     named = 0
     for i, line in enumerate(lines):
-        if not any(f in line for f in files) or NOT_AN_ERROR.search(line):
+        # A line names a file when a path of the files comes with a line number, as a
+        # compiler writes `file:10:5:` or `file(10,5):`. A test runner also lists the
+        # packages of a folder, such as `internal/store/queries` with no tests: that is
+        # no error.
+        file = next((f for f in files if re.search(re.escape(f) + r"\S*[:(]\d", line)), "")
+        if not file or NOT_AN_ERROR.search(line):
             continue
         named += 1
-        file = next((f for f in files if f in line), "")
         if line.lstrip().startswith("-->"):
             line = next((x for x in reversed(lines[:i]) if x.lstrip().startswith("error")), "")
         parts = _missing_name(line)
