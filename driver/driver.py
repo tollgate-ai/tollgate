@@ -39,7 +39,7 @@ from pathlib import Path
 import diagram
 from driver import advisor, history, roles, session, stop
 from driver.log import Log, read
-from gate import checks, prepare, state, tickets
+from gate import checks, junit, prepare, state, tickets
 from gate import gate as gatelib
 from gate import manifest as mf
 from gate import review as reviewlib
@@ -205,6 +205,21 @@ def draw_diagrams(copy: str) -> tuple:
 def item_of(test_id: str, items: dict | None = None) -> str | None:
     """The item a locked test covers: by the lock's map, or else by its name."""
     return (items or {}).get(test_id) or item_of_test(test_id)
+
+
+def locked_status(manifest: dict, tests: dict) -> dict:
+    """{locked test id: status} for each locked test that ran. A Go suite method that did
+    not build before the build is locked by its own name, as `<import path>::TestX`, and
+    runs as `<import path>::<parent>/TestX`, once for each parent that runs the suite
+    (junit.runs), as the gate reads it. It passes only when each of its runs passes."""
+    not_built = set(manifest.get("not_built", ()))
+    out = {}
+    for locked in manifest["tests"]:
+        ran = junit.runs(locked, tests) if locked in not_built else [locked]
+        got = [tests[t]["status"] for t in ran if t in tests]
+        if got:
+            out[locked] = next((s for s in got if s != "passed"), "passed")
+    return out
 
 
 def score(ticket, test_status: dict, reviewed: list, workdir: str,
@@ -586,8 +601,7 @@ class Driver:
         tier = self.gate.tier_of(facts)[0]
         lock = facts.lock or self.lock() or {"manifest": {"tests": []}}
         mapped = lock["manifest"].get("items", {})
-        locked = {t: r["status"] for t, r in results.tests.items()
-                  if t in lock["manifest"]["tests"]}
+        locked = locked_status(lock["manifest"], results.tests)
         failed_tests = sorted(t for t in lock["manifest"]["tests"] if locked.get(t) != "passed")
         key = [list(results.failed_checks()), failed_tests]
         fields = {"attempt": n, "commit": commit, "cost_usd": cost, "tier": tier,
