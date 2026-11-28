@@ -585,6 +585,84 @@ class MissingSeamsTest(unittest.TestCase):
         self.assertTrue(self.allowed(rust, ["tests/jobs.rs"], ["crate::ports::JobState::live"]))
         self.assertFalse(self.allowed(rust, ["tests/jobs.rs"], ["crate::ports::Job::live"]))
 
+    # A ticket that changes the signature of a seam: Operation and Notice exist and
+    # return more values after the build, and List is new.
+    JOBS = ("internal/store.Jobs.Operation", "internal/store.Jobs.Notice",
+            "internal/store.Jobs.List", "internal/store.RiverJobs")
+    JOBS_TEST = ("internal/store/jobs_test.go",)
+
+    def jobs_allowed(self, line):
+        return self.allowed(f"internal/store/jobs_test.go:12:9: {line}\n", self.JOBS_TEST,
+                            self.JOBS)
+
+    def test_a_go_assignment_mismatch_on_a_seam_is_allowed(self):
+        self.assertTrue(self.jobs_allowed(
+            "assignment mismatch: 3 variables but j.Notice returns 1 value"))
+        self.assertTrue(self.jobs_allowed(
+            "assignment mismatch: 3 variables but j.Operation returns 2 values"))
+        self.assertFalse(self.jobs_allowed(
+            "assignment mismatch: 2 variables but j.Close returns 1 value"))
+
+    def test_a_go_wrong_type_for_a_method_of_a_seam_is_allowed(self):
+        line = ("cannot use fakeJobs{} (value of type fakeJobs) as store.Jobs value in "
+                "argument to run: fakeJobs does not implement store.Jobs (wrong type for "
+                "method Notice)")
+        self.assertTrue(self.jobs_allowed(line))
+        self.assertFalse(self.jobs_allowed(line.replace("method Notice", "method Close")))
+        self.assertFalse(self.jobs_allowed(line.replace("store.Jobs (", "store.Queue (")))
+
+    def test_a_go_missing_method_of_a_seam_is_allowed(self):
+        line = ("cannot use fakeJobs{} (value of type fakeJobs) as store.Jobs value in "
+                "variable declaration: fakeJobs does not implement store.Jobs (missing "
+                "method List)")
+        self.assertTrue(self.jobs_allowed(line))
+        self.assertFalse(self.jobs_allowed(line.replace("method List", "method Close")))
+
+    def test_a_go_call_with_too_few_arguments_to_a_seam_is_allowed(self):
+        self.assertTrue(self.jobs_allowed("not enough arguments in call to j.Operation"))
+        self.assertFalse(self.jobs_allowed("not enough arguments in call to j.Close"))
+
+    def test_a_go_call_with_too_many_arguments_to_a_seam_is_allowed(self):
+        self.assertTrue(self.jobs_allowed("too many arguments in call to j.Notice"))
+        self.assertFalse(self.jobs_allowed("too many arguments in call to fmt.Println"))
+
+    def test_a_go_return_count_error_that_names_no_function_is_blocking(self):
+        self.assertFalse(self.jobs_allowed("too many return values"))
+        self.assertFalse(self.jobs_allowed("not enough return values"))
+
+    def test_a_typescript_property_missing_from_a_seam_type_is_allowed(self):
+        ts = ("src/jobs.test.ts(9,7): error TS2741: Property 'list' is missing in type "
+              "'{ notice: () => number; }' but required in type 'Jobs'.\n")
+        self.assertTrue(self.allowed(ts, ["src/jobs.test.ts"], ["src/store.Jobs.list"]))
+        self.assertFalse(self.allowed(ts, ["src/jobs.test.ts"], ["src/store.Jobs.notice"]))
+
+    def test_a_mypy_argument_count_error_on_a_seam_is_allowed(self):
+        files = ["tests/test_jobs.py"]
+        few = 'tests/test_jobs.py:7: error: Too few arguments for "notice" of "Jobs"  [call-arg]\n'
+        self.assertTrue(self.allowed(few, files, ["app.store.Jobs.notice"]))
+        self.assertFalse(self.allowed(few, files, ["app.store.Jobs.list"]))
+        many = 'tests/test_jobs.py:8: error: Too many arguments for "cause"  [call-arg]\n'
+        self.assertTrue(self.allowed(many, files, ["app.logging.cause"]))
+        self.assertFalse(self.allowed(many, files, ["app.logging.cut"]))
+        word = ('tests/test_jobs.py:9: error: Unexpected keyword argument "limit" for "cause"'
+                "  [call-arg]\n")
+        self.assertTrue(self.allowed(word, files, ["app.logging.cause"]))
+        missing = ('tests/test_jobs.py:10: error: Missing positional argument "limit" in call '
+                   'to "cause"  [call-arg]\n')
+        self.assertTrue(self.allowed(missing, files, ["app.logging.cause"]))
+        self.assertFalse(self.allowed(missing, files, ["app.logging.cut"]))
+
+    def test_a_rust_trait_item_of_a_seam_is_allowed(self):
+        files = ["tests/jobs.rs"]
+        missing = ("error[E0046]: not all trait items implemented, missing: `list`\n"
+                   " --> tests/jobs.rs:4:1\n")
+        self.assertTrue(self.allowed(missing, files, ["crate::store::Jobs::list"]))
+        self.assertFalse(self.allowed(missing, files, ["crate::store::Jobs::notice"]))
+        extra = ("error[E0407]: method `list` is not a member of trait `Jobs`\n"
+                 " --> tests/jobs.rs:6:5\n")
+        self.assertTrue(self.allowed(extra, files, ["crate::store::Jobs::list"]))
+        self.assertFalse(self.allowed(extra, files, ["crate::store::Queue::list"]))
+
     def test_a_compile_error_on_a_name_that_is_not_a_seam_is_blocking(self):
         self.assertFalse(self.allowed(
             "internal/logging/cause_test.go:12:9: undefined: logging.Caus\n"))
