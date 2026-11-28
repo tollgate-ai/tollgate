@@ -492,6 +492,53 @@ class GoNotBuiltTest(unittest.TestCase):
             self.repo.write("internal/logging/cut_test.go", old.replace("1", "2"))
             self.lock_with_start(mapped, at_start)
 
+    def test_new_tests_next_to_a_kept_test_in_one_file_lock_as_failing(self):
+        # One file holds the new tests and an old test that keeps behavior. The new tests
+        # stop the file from compiling: they count as failing, and the old test is taken
+        # from the run at the start.
+        old = "\nfunc TestACutIsShort(t *testing.T) {\n\tt.Log(1)\n}\n"
+        self.repo.write("internal/logging/cause_test.go",
+                        CAUSE_TEST.split("func TestC1")[0] + old)
+        self.start = self.repo.commit("an old test in the file")
+        mapped = [*self.MAP, {"item": "C3", "file": "internal/logging/cause_test.go",
+                              "name": "TestACutIsShort"}]
+        keep = f"{MODULE}logging::TestACutIsShort"
+        new = [f"{MODULE}logging::TestC1CauseKeepsAShortText",
+               f"{MODULE}logging::TestC2CauseNeverPanics"]
+        with self.assertRaises(mf.KeptNotRunError):
+            self.lock(cause=CAUSE_TEST + old, mapped=mapped)
+        manifest = self.lock_with_start(mapped, {keep: {"status": "passed", "file": ""}},
+                                        cause=CAUSE_TEST + old)
+        self.assertEqual(manifest["not_built"], new)
+        self.assertEqual(manifest["kept_at_start"], [keep])
+        self.assertEqual(manifest["items"][keep], "C3")
+        self.assertIn(keep, manifest["keeps_behavior"])
+        self.assertEqual(sorted(manifest["tests"]),
+                         sorted([*new, keep, f"{MODULE}components::TestACauseIsShort"]))
+
+    def test_a_changed_kept_test_next_to_new_tests_is_refused_as_changed(self):
+        old = "\nfunc TestACutIsShort(t *testing.T) {\n\tt.Log(1)\n}\n"
+        self.repo.write("internal/logging/cause_test.go",
+                        CAUSE_TEST.split("func TestC1")[0] + old)
+        self.start = self.repo.commit("an old test in the file")
+        mapped = [*self.MAP, {"item": "C3", "file": "internal/logging/cause_test.go",
+                              "name": "TestACutIsShort"}]
+        changed = CAUSE_TEST + old.replace("1", "2")
+        changed_error = "cause_test.go::TestACutIsShort was there at the start, and it changed"
+        with self.assertRaisesRegex(mf.FreezeError, changed_error):
+            self.lock(cause=changed, mapped=mapped)
+        with self.subTest("with the run at the start"), \
+                self.assertRaisesRegex(mf.FreezeError, changed_error):
+            self.lock_with_start(mapped, {f"{MODULE}logging::TestACutIsShort":
+                                          {"status": "passed", "file": ""}}, cause=changed)
+        with self.subTest("mapped to an item that does not keep behavior"), \
+                self.assertRaisesRegex(mf.FreezeError, "TestACutIsShort is mapped to C1, but "
+                                       "it did not run. It was there at the start, so it can "
+                                       "only be mapped to a `keeps behavior` item"):
+            self.lock(cause=CAUSE_TEST + old, mapped=[*self.MAP, {
+                "item": "C1", "file": "internal/logging/cause_test.go",
+                "name": "TestACutIsShort"}])
+
     def test_an_edited_go_test_that_was_there_at_the_start_is_refused(self):
         self.repo.write("internal/components/components_test.go", COMPONENTS_TEST.replace(
             "func TestACauseIsShort(t *testing.T) {}", "func TestACauseIsShort(t *testing.T) {\n"
@@ -527,10 +574,10 @@ class GoNotBuiltTest(unittest.TestCase):
         self.repo.write("web/new.test.js", "test('x', () => {})\n")
         mf.check_kept(str(self.repo.path), self.repo.commit("new"), start, ["web/new.test.js"], [])
 
-    def lock_with_start(self, mapped, at_start):
+    def lock_with_start(self, mapped, at_start, cause=CAUSE_TEST):
         import json
         self.repo.write(mf.ticket_path("T-1"), GO_TICKET)
-        self.repo.write("internal/logging/cause_test.go", CAUSE_TEST)
+        self.repo.write("internal/logging/cause_test.go", cause)
         self.repo.write(mf.map_path("T-1"), json.dumps(mapped))
         commit = self.repo.commit("test(T-1): the ticket and its locked tests")
         return freeze.record(str(self.repo.path), "T-1", commit, self.start, self.settings,
