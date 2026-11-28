@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.2](https://github.com/tollgate-ai/tollgate/compare/v0.16.1...v0.16.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **gate:** count a Go file as not built when only another check built its package ([#200](https://github.com/tollgate-ai/tollgate/issues/200)) ([e9efd5c](https://github.com/tollgate-ai/tollgate/commit/e9efd5c23e6ddd8c7051d8a2187ecb8e0dc64340))
+
 ## [0.16.1](https://github.com/tollgate-ai/tollgate/compare/v0.16.0...v0.16.1) (2026-11-28)
 
 
