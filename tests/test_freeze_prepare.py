@@ -539,6 +539,71 @@ class GoNotBuiltTest(unittest.TestCase):
                 "item": "C1", "file": "internal/logging/cause_test.go",
                 "name": "TestACutIsShort"}])
 
+    # An old test that calls Cut, a seam whose signature changes: it must adapt its call.
+    CUT_OLD = ("package logging_test\n\nimport (\n\t\"testing\"\n\n"
+               "\t\"example.com/app/internal/logging\"\n)\n\n"
+               "func TestACutIsShort(t *testing.T) {\n\tn := logging.Cut(\"a\")\n"
+               "\tif n != \"a\" {\n\t\tt.Fatal(n)\n\t}\n}\n")
+    CUT_NEW = CUT_OLD.replace("n := logging.Cut(\"a\")", "n, _ := logging.Cut(\"a\")")
+    CUT_OUTPUT = SEAM_OUTPUT.replace(
+        "DONE", "internal/logging/cut_test.go:10:10: assignment mismatch: 2 variables but "
+        "logging.Cut returns 1 value\nDONE")
+
+    def lock_adapted(self, adapts=True, mapped=True):
+        import json
+        self.repo.write("internal/logging/cut_test.go", self.CUT_OLD)
+        self.start = self.repo.commit("an old test that calls Cut")
+        header = ("seams: internal/logging.Cause, internal/logging.Cut\n"
+                  "tests: internal/logging/cause_test.go, internal/components/components_test.go, "
+                  "internal/logging/cut_test.go\n")
+        if adapts:
+            header += "adapts: internal/logging/cut_test.go::TestACutIsShort\n"
+        ticket = GO_TICKET.replace("seams: internal/logging.Cause\n", "").replace(
+            "tests: internal/logging/cause_test.go, internal/components/components_test.go\n",
+            header)
+        self.repo.write(mf.ticket_path("T-1"), ticket)
+        self.repo.write("internal/logging/cause_test.go", CAUSE_TEST)
+        self.repo.write("internal/logging/cut_test.go", self.CUT_NEW)
+        entry = {"item": "C3", "file": "internal/logging/cut_test.go", "name": "TestACutIsShort"}
+        self.repo.write(mf.map_path("T-1"), json.dumps([*self.MAP, *([entry] if mapped else [])]))
+        commit = self.repo.commit("test(T-1): the ticket and its locked tests")
+        return freeze.record(str(self.repo.path), "T-1", commit, self.start, self.settings,
+                             self.report(), 1, True, self.CUT_OUTPUT)["manifest"]
+
+    def test_an_adapted_test_may_change_and_is_locked(self):
+        manifest = self.lock_adapted()
+        cut = f"{MODULE}logging::TestACutIsShort"
+        self.assertEqual(manifest["adapted"], [cut])
+        self.assertIn(cut, manifest["not_built"])
+        # The gate requires each locked test to pass after the build, and the file is
+        # locked whole from now on.
+        self.assertIn(cut, manifest["tests"])
+        self.assertEqual(manifest["items"][cut], "C3")
+        self.assertNotIn(cut, manifest["keeps_behavior"])
+        self.assertIn("internal/logging/cut_test.go", manifest["files"])
+
+    def test_a_changed_test_not_under_adapts_is_refused(self):
+        with self.assertRaisesRegex(mf.FreezeError, "TestACutIsShort was there at the start, "
+                                    "and it changed. Leave existing tests as they are, or list "
+                                    "it under adapts: in the ticket if the signature change "
+                                    "needs it"):
+            self.lock_adapted(adapts=False)
+
+    def test_an_adapted_test_must_be_in_the_map(self):
+        with self.assertRaisesRegex(mf.FreezeError, "TestACutIsShort is under adapts:, so the "
+                                    "test map must map it to an item"):
+            self.lock_adapted(mapped=False)
+
+    def test_an_adapted_test_keeps_its_assertions_out_of_the_diff(self):
+        # The test review reads this diff: only the call changed.
+        self.repo.write("internal/logging/cut_test.go", self.CUT_OLD)
+        start = self.repo.commit("an old test that calls Cut")
+        diff = mf.adapted_diff(str(self.repo.path), start, "internal/logging/cut_test.go",
+                               "TestACutIsShort", self.CUT_NEW.encode())
+        self.assertIn('-\tn := logging.Cut("a")', diff)
+        self.assertIn('+\tn, _ := logging.Cut("a")', diff)
+        self.assertNotIn("+\tif n", diff)
+
     def test_an_edited_go_test_that_was_there_at_the_start_is_refused(self):
         self.repo.write("internal/components/components_test.go", COMPONENTS_TEST.replace(
             "func TestACauseIsShort(t *testing.T) {}", "func TestACauseIsShort(t *testing.T) {\n"

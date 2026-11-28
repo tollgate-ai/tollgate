@@ -248,6 +248,20 @@ class TicketsTest(unittest.TestCase):
         with self.assertRaisesRegex(tickets.TicketError, "needs a regression item"):
             tickets.parse(text)
 
+    def test_a_ticket_lists_the_tests_it_adapts(self):
+        text = TICKET.replace("tests: tests/test_t1.py",
+                              "tests: tests/test_t1.py\nadapts: tests/test_t1.py::test_old, "
+                              "tests/test_t1.py::test_other")
+        ticket = tickets.parse(text)
+        self.assertEqual(ticket.adapts, ["tests/test_t1.py::test_old", "tests/test_t1.py::test_other"])
+        self.assertTrue(ticket.adapted("tests/test_t1.py", "test_old"))
+        self.assertFalse(ticket.adapted("tests/test_t1.py", "test_new"))
+        self.assertEqual(tickets.parse(TICKET).adapts, [])
+        with self.assertRaisesRegex(tickets.TicketError, "must look like file::test"):
+            tickets.parse(text.replace("tests/test_t1.py::test_old", "test_old"))
+        with self.assertRaisesRegex(tickets.TicketError, "must be under tests too"):
+            tickets.parse(text.replace("tests/test_t1.py::test_old", "tests/other.py::test_old"))
+
     def test_a_performance_item_names_a_number(self):
         text = (TICKET.replace("C3, error] A delivery that fails 5 times is marked failed.",
                                "C3, performance] A delivery is sent within 2 seconds.\n"

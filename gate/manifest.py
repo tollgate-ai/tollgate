@@ -11,7 +11,9 @@ ticket's tests, but a test file none of whose tests maps to an item is refused.
 
 A test that was in a test file at the ticket's start stays as it was: the freeze
 refuses one whose source changed, or that is gone or renamed. New tests may go
-next to it. A mapped test that is not there at the start must carry its item
+next to it. A test that the ticket lists under `adapts:` may change, because a seam's
+signature changes: it counts as a new test of the ticket, and it is locked as changed
+(see adapted). A mapped test that is not there at the start must carry its item
 in its name, as a new test does. Only a new test maps by its name: one that was
 there at the start, such as an earlier ticket's test_c1_, counts only through
 the map.
@@ -132,7 +134,8 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
     whose package did not compile before the build, only because a new test calls a seam
     the builder adds. The id is `<import path>::<name>`, as the report names it after
     the build. The ticket's new tests of a file are those the map names for it and that
-    were not there at the start, and its new tests that carry an item in their name.
+    were not there at the start or are under adapts:, and its new tests that carry an
+    item in their name.
 
     A file counts only when all of these hold: the package of the file's folder failed
     to build, as a failed `<import path>::TestMain` in the report or a line `FAIL
@@ -169,7 +172,8 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
         named = sorted(n for n in now - before if ticket.item(item_of_test(n) or ""))
         # A suite method may be mapped as `Parent/TestX`: the file defines TestX.
         names = [n for n in dict.fromkeys([*(e["name"] for e in mapped if e["file"] == path),
-                                           *named]) if n.split("/")[-1] not in before]
+                                           *named])
+                 if n.split("/")[-1] not in before or ticket.adapted(path, n)]
         if not names or any(n.split("/")[-1] not in now for n in names):
             continue
         folder = str(PurePosixPath(path).parent) + "/"
@@ -181,11 +185,20 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
     return found
 
 
-def check_kept(repo, commit: str, start: str, paths: list, mapped: list) -> None:
+def changed_error(path: str, name: str) -> FreezeError:
+    """The refusal of a test that was there at the start and changed."""
+    return FreezeError(f"{path}::{name} was there at the start, and it changed. Leave "
+                       "existing tests as they are, or list it under adapts: in the ticket "
+                       "if the signature change needs it")
+
+
+def check_kept(repo, commit: str, start: str, paths: list, mapped: list,
+               adapts: list = ()) -> None:
     """Refuse a change to a test that was there at the start, and a mapped test that is
     neither there at the start nor named for its item. A file whose language has an entry
     in TEST_SOURCES is read test by test: new tests may go next to the old ones. A file
-    with no entry that was there at the start must stay as it was, whole."""
+    with no entry that was there at the start must stay as it was, whole. A test under
+    adapts, as `file::test`, may change, but not go."""
     before_all = {}
     for path in paths:
         old_bytes = show_bytes(repo, start, path)
@@ -203,9 +216,8 @@ def check_kept(repo, commit: str, start: str, paths: list, mapped: list) -> None
             if name not in now:
                 raise FreezeError(f"{path}::{name} was there at the start, and it was removed "
                                   "or renamed. Leave existing tests as they are")
-            if now[name] != source:
-                raise FreezeError(f"{path}::{name} was there at the start, and it changed. "
-                                  "Leave existing tests as they are")
+            if now[name] != source and f"{path}::{name}" not in adapts:
+                raise changed_error(path, name)
     for entry in mapped:
         if entry["file"].endswith(".py") and entry["name"] not in before_all.get(entry["file"], {}) \
                 and item_of_test(entry["name"]) != entry["item"]:
@@ -258,10 +270,51 @@ def only_added(before: bytes, now: bytes | None) -> bool:
                for op, *_ in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes())
 
 
-def unchanged_test(repo, start: str, commit: str, path: str, name: str) -> bool:
+def test_text(data: bytes | None, path: str, name: str) -> str | None:
+    """The text of the test `name` in a Python or Go file, as it is written, or None."""
+    if data is None:
+        return None
+    if path.endswith(".go"):
+        return go_test_sources(data).get(name)
+    try:
+        text = data.decode()
+        tree = ast.parse(text)
+    except (SyntaxError, UnicodeDecodeError, ValueError):
+        return None
+    lines = text.splitlines()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == name:
+            first = min([node.lineno, *(d.lineno for d in node.decorator_list)])
+            return "\n".join(lines[first - 1:node.end_lineno])
+    return None
+
+
+def without_tests(data: bytes, path: str, names: list) -> bytes:
+    """The file with the text of each named test taken out."""
+    text = data.decode(errors="replace")
+    for name in names:
+        found = test_text(data, path, name)
+        if found:
+            text = text.replace(found, "", 1)
+    return text.encode()
+
+
+def adapted_diff(repo, start: str, path: str, name: str, now: bytes | None) -> str:
+    """The unified diff of one test, from its text at the start to its text in now."""
+    import difflib
+    old = test_text(show_bytes(repo, start, path), path, name) or ""
+    new = test_text(now, path, name) or ""
+    return "\n".join(difflib.unified_diff(old.splitlines(), new.splitlines(),
+                                          f"a/{path}::{name}", f"b/{path}::{name}",
+                                          lineterm=""))
+
+
+def unchanged_test(repo, start: str, commit: str, path: str, name: str,
+                   adapts: list = ()) -> bool:
     """True when the test `name` of a file has the same source at the start and at the
     commit, and the rest of the file only gained lines: a helper, a fixture, or a TestMain
-    of the file can change what the test checks. For a file with no entry in TEST_SOURCES,
+    of the file can change what the test checks. The tests of the file under adapts are
+    left out of that, since they may change. For a file with no entry in TEST_SOURCES,
     the whole file must be the same."""
     before, now = show_bytes(repo, start, path), show_bytes(repo, commit, path)
     if before is None:
@@ -270,7 +323,10 @@ def unchanged_test(repo, start: str, commit: str, path: str, name: str) -> bool:
     if sources is None:
         return before == now
     old = sources(before).get(name)
-    return old is not None and old == sources(now).get(name) and only_added(before, now)
+    if old is None or old != sources(now).get(name) or now is None:
+        return False
+    names = [a.partition("::")[2] for a in adapts if a.partition("::")[0] == path]
+    return only_added(without_tests(before, path, names), without_tests(now, path, names))
 
 
 def is_mapped(test_id: str, entry: dict, defined: dict) -> bool:
@@ -282,21 +338,21 @@ def is_mapped(test_id: str, entry: dict, defined: dict) -> bool:
         name.split("/")[-1] == entry["name"] and entry["name"] in defined.get(entry["file"], ()))
 
 
-def check_old_not_run(repo, start: str, commit: str, entry: dict, item) -> None:
+def check_old_not_run(repo, start: str, commit: str, entry: dict, item,
+                      adapts: list = ()) -> None:
     """Refuse a mapped test that did not run, was there at the start, and either changed
     or is mapped to an item that does not keep behavior. A new test that calls a seam can
     stop such a test from building, so "it did not run" would hide the real cause. A suite
     method mapped as `Parent/TestX` is read by its own name, `TestX`."""
     path, name = entry["file"], entry["name"]
     own = name.split("/")[-1]
-    if own not in defined_tests(repo, start, path):
+    if own not in defined_tests(repo, start, path) or f"{path}::{name}" in adapts:
         return
     if own not in defined_tests(repo, commit, path):
         raise FreezeError(f"{path}::{name} was there at the start, and it was removed or "
                           "renamed. Leave existing tests as they are")
-    if not unchanged_test(repo, start, commit, path, own):
-        raise FreezeError(f"{path}::{name} was there at the start, and it changed. "
-                          "Leave existing tests as they are")
+    if not unchanged_test(repo, start, commit, path, own, adapts):
+        raise changed_error(path, name)
     if not item.keeps_behavior:
         raise FreezeError(f"{path}::{name} is mapped to {entry['item']}, but it did not run. "
                           "It was there at the start, so it can only be mapped to a "
@@ -320,8 +376,14 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
 
     A mapped test that did not run and was there at the start is refused when its source
     changed, or when its item does not keep behavior: an old test cannot count as failing
-    before the build."""
+    before the build. A test under adapts may change, and it counts as a new test: the
+    map must name it."""
     mapped = read_map(repo, commit, ticket.id)
+    for entry in ticket.adapts:
+        path, _, name = entry.partition("::")
+        if not any(e["file"] == path and e["name"] == name for e in mapped):
+            raise FreezeError(f"{entry} is under adapts:, so the test map must map it to "
+                              "an item")
     paths = test_files(ticket, mapped)
     defined = go_defined(repo, commit, paths)
     mine = {tid: r for tid, r in test_results.items() if junit.in_files(r, paths, defined)}
@@ -332,9 +394,10 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
         found = [t for t, r in mine.items() if is_mapped(t, entry, defined)
                  and junit.in_files(r, [entry["file"]], defined)]
         item = ticket.item(entry["item"])
+        adapted = ticket.adapted(entry["file"], entry["name"])
         if not found and start and item is not None:
-            check_old_not_run(repo, start, commit, entry, item)
-        if not found and item is not None and item.keeps_behavior and start:
+            check_old_not_run(repo, start, commit, entry, item, ticket.adapts)
+        if not found and item is not None and item.keeps_behavior and start and not adapted:
             if start_results is None:
                 raise KeptNotRunError(f"{entry['file']}::{entry['name']} is mapped to "
                                       f"{entry['item']}, but it did not run")
@@ -342,9 +405,8 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
             found = [t for t, r in start_results.items() if is_mapped(t, entry, then)
                      and junit.in_files(r, [entry["file"]], then)]
             if found and not unchanged_test(repo, start, commit, entry["file"],
-                                            entry["name"].split("/")[-1]):
-                raise FreezeError(f"{entry['file']}::{entry['name']} was there at the start, "
-                                  "and it changed. Leave existing tests as they are")
+                                            entry["name"].split("/")[-1], ticket.adapts):
+                raise changed_error(entry["file"], entry["name"])
             at_start.update({t: start_results[t] for t in found})
             if not found:
                 raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to "
@@ -358,7 +420,7 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
                               "which is not a checklist item")
         items.update(dict.fromkeys(found, entry["item"]))
     if start:
-        check_kept(repo, commit, start, paths, mapped)
+        check_kept(repo, commit, start, paths, mapped, ticket.adapts)
     # A test that was there at the start, such as an earlier ticket's test_c1_, maps
     # only through the map: only a new test maps by its name.
     old = {path: defined_tests(repo, start, path) for path in paths}
@@ -418,6 +480,10 @@ def build(repo, commit: str, ticket, test_results: dict, start: str | None = Non
     behavior and ran only there must have passed there; the manifest lists it under
     `kept_at_start` as well as under `tests` and `keeps_behavior`, so the gate requires
     it to pass after the build.
+
+    A test under the ticket's adapts: changed for a seam's new signature. It may pass or
+    fail before the build. The manifest lists it under `adapted` as well as under
+    `tests`, so the gate requires it to pass after the build.
     """
     mapped = read_map(repo, commit, ticket.id)
     paths = test_files(ticket, mapped)
@@ -434,13 +500,16 @@ def build(repo, commit: str, ticket, test_results: dict, start: str | None = Non
     test_results = {**test_results, **late}
     items = claim(repo, commit, ticket, test_results, start, start_results)
     at_start = sorted(t for t in items if t not in test_results)
+    adapted = adapted_ids(repo, commit, ticket, paths, test_results, items)
     tests, keeps = [], []
     for test_id, item_id in items.items():
         result = test_results.get(test_id) or start_results[test_id]
         item = ticket.item(item_id)
         if result.status == "skipped":
             raise FreezeError(f"{test_id} was skipped")
-        if item.keeps_behavior:
+        if test_id in adapted:
+            pass   # It may pass or fail before the build, and must pass after it.
+        elif item.keeps_behavior:
             if result.status != "passed":
                 raise FreezeError(f"{test_id} keeps behavior, so it must pass before the build")
             keeps.append(test_id)
@@ -462,7 +531,21 @@ def build(repo, commit: str, ticket, test_results: dict, start: str | None = Non
         built["not_built"] = sorted(t for t in late if t in items)
     if at_start:
         built["kept_at_start"] = at_start
+    if adapted:
+        built["adapted"] = adapted
     return built
+
+
+def adapted_ids(repo, commit: str, ticket, paths: list, test_results: dict,
+                items: dict) -> list:
+    """The ids of the claimed tests that the ticket lists under adapts."""
+    defined = go_defined(repo, commit, paths)
+    found = set()
+    for entry in ticket.adapts:
+        path, _, name = entry.partition("::")
+        found |= {t for t in items if t in test_results and t.split("::")[-1] == name
+                  and junit.in_files(test_results[t], [path], defined)}
+    return sorted(found)
 
 
 def after_setup(repo, lock: dict, ticket, test_results: dict) -> dict:

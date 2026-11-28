@@ -17,7 +17,7 @@
   {"id": "ticket", "name": "Ticket", "stereotype": "dataclass", "col": 1, "row": 1,
    "kind": "ai", "icon": "ticket",
    "fields": ["id: str", "plan: str", "seams: list", "tests: list", "items: list",
-              "sections: dict", "fixes: str", "not_covered: dict"],
+              "sections: dict", "fixes: str", "not_covered: dict", "adapts: list"],
    "methods": ["item(item_id) Item"]},
   {"id": "item", "name": "Item", "stereotype": "dataclass", "col": 2, "row": 1,
    "kind": "ai", "icon": "test",
