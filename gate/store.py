@@ -101,7 +101,7 @@ class Store:
             with tempfile.TemporaryDirectory() as d:
                 results = self._run_tests(d, commit, base, settings, ticket_file)
                 failed = any(not c.passed for c in results.checks)
-                output = "\n".join(c.output for c in results.checks)
+                output = "\n".join(c.text for c in results.checks)
                 try:
                     try:
                         lock = fz.record(d, ticket, commit, started, settings, results.tests,

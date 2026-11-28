@@ -419,12 +419,12 @@ class Driver:
                 # writer's to fix. Any other, such as a missing README, waits for the
                 # builder: the gate runs every check on each try.
                 failed = [c for c in (found.checks if found else []) if not c.passed
-                          and any(t in (c.output or "") for t in self.ticket.tests)]
+                          and any(t in c.text for t in self.ticket.tests)]
                 # A test that calls a seam the builder adds does not compile yet, so a
                 # vet, type, or lint check fails on it. That failure waits for the
                 # builder too, when it is only about seam names.
                 waiting = [c.name for c in failed if checks.only_missing_seams(
-                    c.output or "", self.ticket.tests, self.ticket.seams)]
+                    c.text, self.ticket.tests, self.ticket.seams)]
                 failed = [c for c in failed if c.name not in waiting]
                 if failed:
                     findings = [{"level": "blocking", "text": f"check {c.name} fails on the "
@@ -521,7 +521,7 @@ class Driver:
         if not failed:
             return []
         for c in failed:
-            named = {m.group(1) for m in FILE_LINE.finditer(c.output or "")}
+            named = {m.group(1) for m in FILE_LINE.finditer(c.text)}
             if not named or not named <= set(self.ticket.tests):
                 return []
         return [{"level": "blocking", "text": f"check {c.name} fails on a locked test:\n"

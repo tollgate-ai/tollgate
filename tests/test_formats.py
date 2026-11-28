@@ -456,6 +456,18 @@ class ChecksTest(unittest.TestCase):
         self.assertFalse(result.passed)
         self.assertIn("plain", result.output)
 
+    def test_a_long_output_keeps_its_first_lines_for_the_readers(self):
+        # A compile error in many packages scrolls past the tail that is shown, and the
+        # freeze must still see the error of the first package.
+        with tempfile.TemporaryDirectory() as d:
+            s = settings.parse('{"checks": {"writing": {"run": '
+                               '"echo a_test.go:1:1: undefined: x.Y; seq 100; exit 1"}}}')
+            result = checks.run(s, d).checks[0]
+        self.assertNotIn("a_test.go", result.output)
+        self.assertEqual(len(result.output.splitlines()), 40)
+        self.assertIn("a_test.go:1:1: undefined: x.Y", result.text)
+        self.assertTrue(checks.only_missing_seams(result.text, ["a_test.go"], ["x.Y"]))
+
     def test_project_commands_do_not_see_tollgates_import_path(self):
         import os
         os.environ["PYTHONPATH"] = "/tollgate/code"

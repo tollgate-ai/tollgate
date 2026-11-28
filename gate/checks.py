@@ -28,7 +28,14 @@ class CheckResult:
     name: str
     passed: bool
     timed_out: bool = False
-    output: str = ""
+    output: str = ""   # the last lines, to show
+    # All the check said. A reader that looks for a file or an error in the output reads
+    # this: a long run, such as a compile error in many packages, scrolls past the tail.
+    full: str = ""
+
+    @property
+    def text(self) -> str:
+        return self.full or self.output
 
 
 @dataclass
@@ -111,8 +118,8 @@ def run(settings: dict, workdir, only=None) -> Results:
                     text=True, check=False, timeout=minutes * 60,
                     env=project_env(check.get("env", ())),
                 )
-                result = CheckResult(name, proc.returncode == 0, False,
-                                     _tail(proc.stdout + proc.stderr))
+                said = proc.stdout + proc.stderr
+                result = CheckResult(name, proc.returncode == 0, False, _tail(said), said)
             except subprocess.TimeoutExpired:
                 result = CheckResult(name, False, True, f"ran longer than {minutes} minutes")
             except OSError as err:
