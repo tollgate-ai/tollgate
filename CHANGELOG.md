@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/tollgate-ai/tollgate/compare/v0.15.3...v0.16.0) (2026-11-28)
+
+
+### Features
+
+* **gate:** let a ticket list the tests it adapts to a new signature ([#196](https://github.com/tollgate-ai/tollgate/issues/196)) ([188ea2c](https://github.com/tollgate-ai/tollgate/commit/188ea2c472c8aa4003149eacfe4d7af9c513e60a))
+
 ## [0.15.3](https://github.com/tollgate-ai/tollgate/compare/v0.15.2...v0.15.3) (2026-11-28)
 
 
