@@ -91,6 +91,16 @@ class EditTest(Env):
         self.assertRefuses("locked by ticket T-1", "Edit",
                            {"file_path": str(self.copy / "tests/test_t1.py")})
 
+    def test_the_planner_may_amend_a_locked_ticket_but_not_a_locked_test(self):
+        # An amend changes a locked ticket in the task's copy; the store locks it again.
+        ticket = ".tollgate/tickets/T-1/ticket.md"
+        self.assertLets("Edit", {"file_path": str(self.copy / ticket), "old_string": "a",
+                                 "new_string": "b"}, role="planner")
+        self.assertRefuses("locked by ticket T-1", "Edit",
+                           {"file_path": str(self.copy / "tests/test_t1.py")}, role="planner")
+        self.assertRefuses("under .tollgate/", "Edit",
+                           {"file_path": str(self.copy / ticket)}, role="builder")
+
     def test_a_test_writer_may_not_edit_a_file_another_ticket_locked(self):
         other = state.path(str(self.project), "builders", "T-2")
         other.mkdir()
@@ -576,6 +586,11 @@ class PolicyTest(Env):
         deny = self.rules("test_writer")["permissions"]["deny"]
         self.assertNotIn(f"Edit(/{self.copy}/tests/test_t1.py)", deny)
         self.assertIn(f"Edit(/{self.copy}/.tollgate/**)", deny)
+
+    def test_the_planner_is_not_denied_a_locked_ticket(self):
+        deny = self.rules("planner")["permissions"]["deny"]
+        self.assertNotIn(f"Edit(/{self.copy}/.tollgate/tickets/T-1/ticket.md)", deny)
+        self.assertIn(f"Edit(/{self.copy}/tests/test_t1.py)", deny)
 
     def test_a_planner_may_write_tickets_but_not_settings(self):
         deny = self.rules("planner")["permissions"]["deny"]

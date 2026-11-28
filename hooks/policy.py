@@ -52,7 +52,7 @@ def _locked(project: str, role: str = "", copy: str = "") -> list:
     from hooks.guard import locked_files, writes_own_lock
     own = Path(os.path.realpath(copy)) if copy else None
     return sorted(p for p, t in locked_files(project).items()
-                  if not writes_own_lock(role, own, t))
+                  if not writes_own_lock(role, own, t, p))
 
 
 def settings_for(role: str, copy: str, project: str, sandbox: bool = True,
