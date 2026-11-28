@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/tollgate-ai/tollgate/compare/v0.17.0...v0.17.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **gate:** count a line as a seam error only when it names a file with a line ([6723497](https://github.com/tollgate-ai/tollgate/commit/6723497b31d06d86e7145d7b6cf0ef31d7144a1e))
+
 ## [0.17.0](https://github.com/tollgate-ai/tollgate/compare/v0.16.2...v0.17.0) (2026-11-28)
 
 
