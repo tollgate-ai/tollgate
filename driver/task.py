@@ -645,9 +645,12 @@ class Task:
         # its edits are already in the copy.
         from gate.gitio import fingerprint, show_bytes
         old = show_bytes(self.copy, lock["commit"], path).decode()
+        # The plan as the lock holds it too: an edit the planner made to the plan in the
+        # copy would change the inputs, so the step would not replay and would ask again.
+        plan = show_bytes(self.copy, lock["commit"], pl.plan_path(self.id)).decode()
         answer = self.role("builder", {
             "mode": "amend", "task_id": self.id, "ticket_id": tid, "ticket": old,
-            "plan": self.read_copy(pl.plan_path(self.id)), "change": wanted.get("change", ""),
+            "plan": plan, "change": wanted.get("change", ""),
             "reason": wanted.get("reason", "")})
         problems = self.check_plan(amend=tid)
         if self.read_copy(path) == old:

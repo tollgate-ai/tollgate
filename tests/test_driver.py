@@ -8,8 +8,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
-from driver.driver import Busy, TicketLock, score
+from driver.driver import Busy, TicketLock, locked_status, score
 from driver.log import Log, LogBusy, read
 from gate import tickets
 from tests.fakes import TICKET
@@ -120,6 +121,39 @@ class ScoreTest(unittest.TestCase):
             value, passed = score(self.ticket, tests, [claim], self.tmp.name)
             self.assertFalse(passed["C3"], json.dumps(claim))
             self.assertEqual(value, 67)
+
+
+class LockedStatusTest(unittest.TestCase):
+    # A Go suite method that did not build is locked by its own name and runs under
+    # each parent of the suite, as the gate reads it.
+    P = "example.com/app/internal/store"
+    MANIFEST: ClassVar[dict] = {"tests": [f"{P}::TestC1Saves", f"{P}::TestC2Loads", f"{P}::TestOld"],
+                "not_built": [f"{P}::TestC1Saves", f"{P}::TestC2Loads"]}
+
+    def status(self, **runs):
+        tests = {f"{self.P}::{k.replace('__', '/')}": {"status": v} for k, v in runs.items()}
+        return locked_status(self.MANIFEST, tests)
+
+    def test_a_suite_method_passes_when_each_parent_runs_it_and_passes(self):
+        got = self.status(TestFake__TestC1Saves="passed", TestPg__TestC1Saves="passed",
+                          TestFake__TestC2Loads="passed", TestOld="passed")
+        self.assertEqual(got, {f"{self.P}::TestC1Saves": "passed",
+                               f"{self.P}::TestC2Loads": "passed",
+                               f"{self.P}::TestOld": "passed"})
+
+    def test_a_suite_method_fails_when_one_parent_fails_it(self):
+        got = self.status(TestFake__TestC1Saves="passed", TestPg__TestC1Saves="failed")
+        self.assertEqual(got, {f"{self.P}::TestC1Saves": "failed"})
+
+    def test_a_test_that_did_not_run_has_no_status(self):
+        self.assertEqual(self.status(TestOld__TestC1Saves="passed"),
+                         {f"{self.P}::TestC1Saves": "passed"})
+        self.assertEqual(self.status(), {})
+
+    def test_a_locked_id_outside_not_built_is_read_as_it_is(self):
+        manifest = {"tests": [f"{self.P}::TestC1Saves"]}
+        tests = {f"{self.P}::TestPg/TestC1Saves": {"status": "passed"}}
+        self.assertEqual(locked_status(manifest, tests), {})
 
 
 

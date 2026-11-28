@@ -178,6 +178,11 @@ class TestMapTest(unittest.TestCase):
         with self.assertRaisesRegex(mf.FreezeError, "names no checklist item"):
             self.lock(None)
 
+    def test_a_test_mapped_to_two_items_is_refused_by_name(self):
+        # The manifest holds one item for each test: the second would hide the first.
+        with self.assertRaisesRegex(mf.FreezeError, "test_add is mapped to C2 and to C1"):
+            self.lock([self.ADD, dict(self.ADD, item="C1")])
+
     def test_a_mapped_test_must_exist(self):
         with self.assertRaisesRegex(mf.FreezeError, "test_multiply.*did not run"):
             self.lock([self.ADD, dict(self.ADD, name="test_multiply")])

@@ -418,6 +418,13 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
         if ticket.item(entry["item"]) is None:
             raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, "
                               "which is not a checklist item")
+        # The manifest maps each test to one item, so a second item would take the place
+        # of the first one, and the first would look as if it had no test.
+        twice = sorted(t for t in found if items.get(t, entry["item"]) != entry["item"])
+        if twice:
+            raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to "
+                              f"{items[twice[0]]} and to {entry['item']}. Map each test to "
+                              "one item: give the other item a test of its own")
         items.update(dict.fromkeys(found, entry["item"]))
     if start:
         check_kept(repo, commit, start, paths, mapped, ticket.adapts)

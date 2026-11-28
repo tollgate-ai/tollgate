@@ -153,6 +153,18 @@ class AmendTest(AmendCase):
         self.assertIn(AMENDED, copy.read_text())
         self.assertEqual(len(self.ticket_events("amend_applied")), 1)
 
+    def test_the_planner_gets_the_locked_plan_when_the_copy_has_its_edit(self):
+        # In session mode the planner's step replays with its edits in the copy: the
+        # inputs must be the same, or the step does not replay and asks again.
+        wanted = self.request()
+        plan = Path(self.task.copy, ".tollgate/plans/demo.md")
+        locked = plan.read_text()
+        plan.write_text(locked + "\nAn edit of the plan from the first pass.\n")
+        self.task.role = self.amend_role(
+            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED)))
+        self.task.amend_ticket("demo-1", wanted)
+        self.assertEqual(self.planner_inputs["plan"], locked)
+
     def test_an_amend_that_changes_another_ticket_is_refused_and_the_lock_stays(self):
         wanted = self.request()
         before = self.plan_record()

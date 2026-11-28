@@ -39,7 +39,7 @@ from pathlib import Path
 import diagram
 from driver import advisor, history, roles, session, stop
 from driver.log import Log, read
-from gate import checks, prepare, state, tickets
+from gate import checks, junit, prepare, state, tickets
 from gate import gate as gatelib
 from gate import manifest as mf
 from gate import review as reviewlib
@@ -205,6 +205,21 @@ def draw_diagrams(copy: str) -> tuple:
 def item_of(test_id: str, items: dict | None = None) -> str | None:
     """The item a locked test covers: by the lock's map, or else by its name."""
     return (items or {}).get(test_id) or item_of_test(test_id)
+
+
+def locked_status(manifest: dict, tests: dict) -> dict:
+    """{locked test id: status} for each locked test that ran. A Go suite method that did
+    not build before the build is locked by its own name, as `<import path>::TestX`, and
+    runs as `<import path>::<parent>/TestX`, once for each parent that runs the suite
+    (junit.runs), as the gate reads it. It passes only when each of its runs passes."""
+    not_built = set(manifest.get("not_built", ()))
+    out = {}
+    for locked in manifest["tests"]:
+        ran = junit.runs(locked, tests) if locked in not_built else [locked]
+        got = [tests[t]["status"] for t in ran if t in tests]
+        if got:
+            out[locked] = next((s for s in got if s != "passed"), "passed")
+    return out
 
 
 def score(ticket, test_status: dict, reviewed: list, workdir: str,
@@ -404,12 +419,12 @@ class Driver:
                 # writer's to fix. Any other, such as a missing README, waits for the
                 # builder: the gate runs every check on each try.
                 failed = [c for c in (found.checks if found else []) if not c.passed
-                          and any(t in (c.output or "") for t in self.ticket.tests)]
+                          and any(t in c.text for t in self.ticket.tests)]
                 # A test that calls a seam the builder adds does not compile yet, so a
                 # vet, type, or lint check fails on it. That failure waits for the
                 # builder too, when it is only about seam names.
                 waiting = [c.name for c in failed if checks.only_missing_seams(
-                    c.output or "", self.ticket.tests, self.ticket.seams)]
+                    c.text, self.ticket.tests, self.ticket.seams)]
                 failed = [c for c in failed if c.name not in waiting]
                 if failed:
                     findings = [{"level": "blocking", "text": f"check {c.name} fails on the "
@@ -506,7 +521,7 @@ class Driver:
         if not failed:
             return []
         for c in failed:
-            named = {m.group(1) for m in FILE_LINE.finditer(c.output or "")}
+            named = {m.group(1) for m in FILE_LINE.finditer(c.text)}
             if not named or not named <= set(self.ticket.tests):
                 return []
         return [{"level": "blocking", "text": f"check {c.name} fails on a locked test:\n"
@@ -586,8 +601,7 @@ class Driver:
         tier = self.gate.tier_of(facts)[0]
         lock = facts.lock or self.lock() or {"manifest": {"tests": []}}
         mapped = lock["manifest"].get("items", {})
-        locked = {t: r["status"] for t, r in results.tests.items()
-                  if t in lock["manifest"]["tests"]}
+        locked = locked_status(lock["manifest"], results.tests)
         failed_tests = sorted(t for t in lock["manifest"]["tests"] if locked.get(t) != "passed")
         key = [list(results.failed_checks()), failed_tests]
         fields = {"attempt": n, "commit": commit, "cost_usd": cost, "tier": tier,

@@ -45,11 +45,14 @@ def _edit(path: str) -> list:
     return [f"{tool}({path})" for tool in EDIT_TOOLS]
 
 
-def _locked(project: str) -> list:
+def _locked(project: str, role: str = "", copy: str = "") -> list:
+    """The locked files that the role may not edit in its copy (guard.writes_own_lock)."""
     if not project:
         return []
-    from hooks.guard import locked_files
-    return sorted(locked_files(project))
+    from hooks.guard import locked_files, writes_own_lock
+    own = Path(os.path.realpath(copy)) if copy else None
+    return sorted(p for p, t in locked_files(project).items()
+                  if not writes_own_lock(role, own, t))
 
 
 def settings_for(role: str, copy: str, project: str, sandbox: bool = True,
@@ -70,7 +73,7 @@ def settings_for(role: str, copy: str, project: str, sandbox: bool = True,
     deny += _edit(f"{here}/.tollgate/settings.json") + _edit(f"{here}/.tollgate/lenses/**")
     if role != "planner":
         deny += _edit(f"{here}/.tollgate/**")
-    for path in _locked(project):
+    for path in _locked(project, role, copy):
         deny += _edit(f"{here}/{path}")
     deny += [f"Bash({c}:*)" for c in BASH_DENY]
     if role in READ_ONLY:

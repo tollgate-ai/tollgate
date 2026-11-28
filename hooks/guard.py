@@ -128,9 +128,16 @@ def check_edit(path: str, cwd: str, role: str, copy: str, project: str) -> str:
             role in ("planner", "") and rel.startswith(allowed)):
         return f"{rel} is under .tollgate/; only the driver writes there"
     ticket = locked_files(project).get(rel)
-    if ticket:
+    if ticket and not writes_own_lock(role, own, ticket):
         return f"{rel} is locked by ticket {ticket}; no role may change it"
     return ""
+
+
+def writes_own_lock(role: str, copy: Path | None, ticket: str) -> bool:
+    """True for the test writer in the copy of the ticket that locked the file. The test
+    writer runs after the lock only for the one replacement lock, which exists to fix a
+    locked test; the store checks the new lock as it checked the first."""
+    return role == "test_writer" and copy is not None and copy.name == ticket
 
 
 def _places(project: str) -> list:
