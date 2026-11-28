@@ -376,12 +376,16 @@ class GoNotBuiltTest(unittest.TestCase):
         self.start = self.repo.commit("start")
         self.settings = st.load_from_ref(str(self.repo.path), "main")
 
-    def report(self, components="passed", logging="failed"):
-        """A gotestsum-shaped report: no file attribute, the import path as class name."""
+    def report(self, components="passed", logging="failed", other=""):
+        """A gotestsum-shaped report: no file attribute, the import path as class name.
+        other names a test of the logging package that passed in another run."""
         failure = "<failure message='Failed'><![CDATA[FAIL]]></failure>"
         main = "" if logging == "empty" else (
             f'    <testcase classname="{MODULE}logging" name="TestMain" time="0.000000">'
             f'{failure if logging == "failed" else ""}</testcase>')
+        if other:
+            main += (f'\n    <testcase classname="{MODULE}logging" name="{other}" '
+                     'time="0.000000"></testcase>')
         with tempfile.NamedTemporaryFile("w", suffix=".xml", delete=False) as f:
             f.write(f"""<?xml version="1.0" encoding="UTF-8"?>
 <testsuites tests="3" failures="1" errors="0" time="0.400000">
@@ -430,6 +434,18 @@ class GoNotBuiltTest(unittest.TestCase):
         with self.subTest("no build failed line"), \
                 self.assertRaisesRegex(mf.FreezeError, "did not run"):
             self.lock(logging="empty", output=SEAM_OUTPUT.replace(" [build failed]", ""))
+
+    def test_a_test_of_the_package_from_another_check_does_not_stop_the_file(self):
+        # A unit check leaves out the files of a build tag, so the package builds there,
+        # and its other tests pass. The file of the new tests still did not build.
+        self.repo.write("internal/logging/unit_test.go",
+                        "package logging\n\nfunc TestUnitCheck(t *testing.T) {}\n")
+        manifest = self.lock(other="TestUnitCheck")
+        self.assertEqual(manifest["not_built"], [f"{MODULE}logging::TestC1CauseKeepsAShortText",
+                                                 f"{MODULE}logging::TestC2CauseNeverPanics"])
+        with self.subTest("a test of the file ran"), \
+                self.assertRaisesRegex(mf.FreezeError, "TestC2CauseNeverPanics.*did not run"):
+            self.lock(other="TestC1CauseKeepsAShortText")
 
     def test_a_keeps_behavior_test_must_still_pass_before_the_build(self):
         with self.assertRaisesRegex(mf.FreezeError, "TestACauseIsShort keeps behavior"):

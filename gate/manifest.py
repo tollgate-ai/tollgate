@@ -140,7 +140,9 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
     A file counts only when all of these hold: the package of the file's folder failed
     to build, as a failed `<import path>::TestMain` in the report or a line `FAIL
     <import path> [build failed]` in the output (gotestsum v1.13 writes such a package
-    as an empty test suite), and the report has no other test of that package;
+    as an empty test suite), and the report has no passed TestMain of the package and
+    no test of the file (a unit check that leaves out the files of a build tag may run
+    the other tests of the package);
     the file has at least one new test of the ticket; each one is defined in the file;
     and each line of the test check's output that names a file of the folder is a compile
     error about a seam's name (checks.only_missing_seams).
@@ -166,9 +168,15 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
         if len(builds) != 1:
             continue
         package = builds.pop()
-        if any(t.split("::")[0] == package for t in test_results if t not in failed_main):
-            continue
         now, before = defined_tests(repo, commit, path), defined_tests(repo, start, path)
+        # A test of this file that ran means its package built with it. Another test of
+        # the package may have run in another check, such as a unit check that leaves out
+        # the files of a build tag: that says nothing of this file.
+        ran = [(t, r) for t, r in test_results.items()
+               if t not in failed_main and t.split("::")[0] == package]
+        if any(t.endswith("::TestMain") or junit.in_files(r, [path], {path: now})
+               for t, r in ran):
+            continue
         named = sorted(n for n in now - before if ticket.item(item_of_test(n) or ""))
         # A suite method may be mapped as `Parent/TestX`: the file defines TestX.
         names = [n for n in dict.fromkeys([*(e["name"] for e in mapped if e["file"] == path),
