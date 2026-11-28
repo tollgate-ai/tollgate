@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.17.0](https://github.com/tollgate-ai/tollgate/compare/v0.16.2...v0.17.0) (2026-11-28)
+
+
+### Features
+
+* **checks:** run each check that writes a report as a test check, with the variables it names ([#182](https://github.com/tollgate-ai/tollgate/issues/182)) ([813fe8c](https://github.com/tollgate-ai/tollgate/commit/813fe8c46e15f4ec2a82f871e9026052373d371b))
+* **diagram:** draw diagrams as SVG, in light and dark ([f7c68e1](https://github.com/tollgate-ai/tollgate/commit/f7c68e1bb2652840c5918e2242319d1527f8d669))
+* **driver:** amend a locked ticket when a role shows it is wrong ([#187](https://github.com/tollgate-ai/tollgate/issues/187)) ([32975a0](https://github.com/tollgate-ai/tollgate/commit/32975a0d7ef0eb36f9bf30da53d078436a8beab3))
+* **driver:** analyze, plan, and build each ticket until it passes ([9f5c0ae](https://github.com/tollgate-ai/tollgate/commit/9f5c0ae6070b9948aa43b5042b1ea572c945c751))
+* **gate:** let a ticket list the tests it adapts to a new signature ([#196](https://github.com/tollgate-ai/tollgate/issues/196)) ([188ea2c](https://github.com/tollgate-ai/tollgate/commit/188ea2c472c8aa4003149eacfe4d7af9c513e60a))
+* **gate:** the gate, the store, and the formats it reads ([8766328](https://github.com/tollgate-ai/tollgate/commit/8766328d81d694a19c845205f4e861695b0053cf))
+* **hooks:** the guard and the policy of each role ([8901f93](https://github.com/tollgate-ai/tollgate/commit/8901f93bca19580be4980c0b2c257ca9e73ccdc2))
+* **roles:** the roles, their prompts, and the review lenses ([fb9a103](https://github.com/tollgate-ai/tollgate/commit/fb9a103419ff963ffb99aaa38dc770c78dbd0b83))
+* **session:** hand out review lenses as parallel steps ([#176](https://github.com/tollgate-ai/tollgate/issues/176)) ([27dd5c4](https://github.com/tollgate-ai/tollgate/commit/27dd5c4da8a3b1c00f08513c998113db8d9cfd7c))
+* **session:** let several tasks of one project wait at once ([#172](https://github.com/tollgate-ai/tollgate/issues/172)) ([b500961](https://github.com/tollgate-ai/tollgate/commit/b500961730739efb7746889a4eebb53ae66ca914))
+* **setup:** set up a project, and run the checks of each git step ([6c1bee0](https://github.com/tollgate-ai/tollgate/commit/6c1bee0b31003e0876cbc9ba8fb4c64b31b0edc4))
+* **skills:** the commands you type in Claude Code ([1251c88](https://github.com/tollgate-ai/tollgate/commit/1251c88449dc324c88176146cee06a37fe082b28))
+
+
+### Bug Fixes
+
+* **analysis:** read a fact with no valid citation as assumed ([#183](https://github.com/tollgate-ai/tollgate/issues/183)) ([3edfb4c](https://github.com/tollgate-ai/tollgate/commit/3edfb4cddda21d607a664ede05efd98ca050db35))
+* **checks:** count a member of a seam as a seam name ([#180](https://github.com/tollgate-ai/tollgate/issues/180)) ([dd67774](https://github.com/tollgate-ai/tollgate/commit/dd6777497c6916b60d2c1907bf10f901bb409d74))
+* **checks:** count a seam's owner and a generic type's field as seam names ([#177](https://github.com/tollgate-ai/tollgate/issues/177)) ([342dcad](https://github.com/tollgate-ai/tollgate/commit/342dcade053a84269dd497ee1c50b2f51840a1cd))
+* **driver:** a ticket waits for its amend and asks no new question ([#188](https://github.com/tollgate-ai/tollgate/issues/188)) ([6505aa9](https://github.com/tollgate-ai/tollgate/commit/6505aa922fee961e29ec1cfdaa1b36b38b320de5))
+* **driver:** keep a waiting writer's edits when next runs again ([#190](https://github.com/tollgate-ai/tollgate/issues/190)) ([0e0a3b1](https://github.com/tollgate-ai/tollgate/commit/0e0a3b14534458a1bc80ed9a7454c1b0056251a9))
+* **driver:** key each review on the content it judges ([#179](https://github.com/tollgate-ai/tollgate/issues/179)) ([c8e2a15](https://github.com/tollgate-ai/tollgate/commit/c8e2a153b0463834981bd1462d229c7d3491b382))
+* **driver:** replay the plan's writing in session mode so review stops at four rounds ([#164](https://github.com/tollgate-ai/tollgate/issues/164)) ([d3d815e](https://github.com/tollgate-ai/tollgate/commit/d3d815e28aad48dd9118e494c68484e02880fe52))
+* **driver:** review only the change in plan review rounds after the first ([#184](https://github.com/tollgate-ai/tollgate/issues/184)) ([cd46989](https://github.com/tollgate-ai/tollgate/commit/cd46989681df450705f6a950cf4efd68ce1e732a))
+* **driver:** route each problem to the role that can fix it ([#169](https://github.com/tollgate-ai/tollgate/issues/169)) ([3c34cfa](https://github.com/tollgate-ai/tollgate/commit/3c34cfa0c03ea91f609f78085d2a1492a10e26a0))
+* **gate:** count a Go file as not built when only another check built its package ([#200](https://github.com/tollgate-ai/tollgate/issues/200)) ([e9efd5c](https://github.com/tollgate-ai/tollgate/commit/e9efd5c23e6ddd8c7051d8a2187ecb8e0dc64340))
+* **gate:** lock Go tests in mixed files and on changed seam signatures ([#194](https://github.com/tollgate-ai/tollgate/issues/194)) ([6eb8bf5](https://github.com/tollgate-ai/tollgate/commit/6eb8bf54a89068d1b8474fc69b2842a58fc23760))
+* **gate:** read go test seam errors, suite scores, double maps and amend replays ([#198](https://github.com/tollgate-ai/tollgate/issues/198)) ([8078135](https://github.com/tollgate-ai/tollgate/commit/807813573f05f13493968cdbad7b072a4a144633))
+* **guard:** let a role run commands in its own copy while several steps wait ([#174](https://github.com/tollgate-ai/tollgate/issues/174)) ([27a626a](https://github.com/tollgate-ai/tollgate/commit/27a626a7de96c57dc48f59c77e3496775d560203))
+* **session:** keep the events a replay holds when it never reaches its step ([#166](https://github.com/tollgate-ai/tollgate/issues/166)) ([0683ffe](https://github.com/tollgate-ai/tollgate/commit/0683ffef85c1abb522e7c1022e62fedf5bced6b4))
+* **task:** write and review a plan sent back before a new decision ([#168](https://github.com/tollgate-ai/tollgate/issues/168)) ([537390e](https://github.com/tollgate-ai/tollgate/commit/537390ea420264bfb4c7b142a8239690cb419859))
+
 ## [0.16.2](https://github.com/tollgate-ai/tollgate/compare/v0.16.1...v0.16.2) (2026-11-28)
 
 
