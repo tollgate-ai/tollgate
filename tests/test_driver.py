@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 from driver.driver import Busy, TicketLock, locked_status, score
 from driver.log import Log, LogBusy, read
@@ -126,7 +127,7 @@ class LockedStatusTest(unittest.TestCase):
     # A Go suite method that did not build is locked by its own name and runs under
     # each parent of the suite, as the gate reads it.
     P = "example.com/app/internal/store"
-    MANIFEST = {"tests": [f"{P}::TestC1Saves", f"{P}::TestC2Loads", f"{P}::TestOld"],
+    MANIFEST: ClassVar[dict] = {"tests": [f"{P}::TestC1Saves", f"{P}::TestC2Loads", f"{P}::TestOld"],
                 "not_built": [f"{P}::TestC1Saves", f"{P}::TestC2Loads"]}
 
     def status(self, **runs):
