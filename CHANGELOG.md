@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.3](https://github.com/tollgate-ai/tollgate/compare/v0.15.2...v0.15.3) (2026-11-28)
+
+
+### Bug Fixes
+
+* **gate:** lock Go tests in mixed files and on changed seam signatures ([#194](https://github.com/tollgate-ai/tollgate/issues/194)) ([6eb8bf5](https://github.com/tollgate-ai/tollgate/commit/6eb8bf54a89068d1b8474fc69b2842a58fc23760))
+
 ## [0.15.2](https://github.com/tollgate-ai/tollgate/compare/v0.15.1...v0.15.2) (2026-11-28)
 
 
