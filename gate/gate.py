@@ -17,7 +17,9 @@ manifest) names no test. The gate then takes the locked tests from the report of
 try: each test of the locked test files that the ticket claims. The report must list
 them, they must cover each must-have item, and each must pass. A lock whose Go test
 package did not compile before the build names those tests under `tests` too (and
-`not_built`), so they are checked here as any locked test.
+`not_built`), so they are checked here as any locked test. A testify suite method of
+them is locked by its own name, and the report names it under each parent test that
+runs it: each of those must pass (see junit.runs).
     review       tier 2 and up need a passed review
 
 Approvals are not checked here: the store checks them at merge.
@@ -149,14 +151,19 @@ def evaluate(facts: Facts) -> list:
         if not check.passed:
             fail("tests", f"check {check.name} failed" + (" (time limit)" if check.timed_out else ""))
     if lock:
-        for test_id in lock["manifest"]["tests"]:
-            got = facts.results.tests.get(test_id)
-            if got is None:
-                fail("tests", f"locked test did not run: {test_id}")
-            elif got["status"] == "skipped":
-                fail("tests", f"locked test was skipped: {test_id}")
-            elif got["status"] != "passed":
-                fail("tests", f"locked test failed: {test_id}")
+        # A Go suite method that did not build is locked by its own name; each parent
+        # that runs it after the build counts.
+        not_built = set(lock["manifest"].get("not_built", ()))
+        for locked in lock["manifest"]["tests"]:
+            ran = junit.runs(locked, facts.results.tests) if locked in not_built else [locked]
+            for test_id in ran or [locked]:
+                got = facts.results.tests.get(test_id)
+                if got is None:
+                    fail("tests", f"locked test did not run: {test_id}")
+                elif got["status"] == "skipped":
+                    fail("tests", f"locked test was skipped: {test_id}")
+                elif got["status"] != "passed":
+                    fail("tests", f"locked test failed: {test_id}")
     if facts.late_error:
         fail("tests", facts.late_error)
 

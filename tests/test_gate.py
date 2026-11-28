@@ -251,6 +251,25 @@ class TestsTest(GateCase):
                 del r.tests[TESTS[0]]
             self.assertEqual(self.failed(self.facts(r)), ["tests"], status)
 
+    def test_a_suite_method_that_did_not_build_must_pass_under_each_parent(self):
+        # Locked by its own name before the build; the report names it under each parent.
+        method = "example.com/app/internal/store::TestC1Saves"
+        self.lock["manifest"]["tests"] = [*TESTS, method]
+        self.lock["manifest"]["not_built"] = [method]
+        self.write_lock(self.lock)
+        runs = ["example.com/app/internal/store::TestFake/TestC1Saves",
+                "example.com/app/internal/store::TestPgx/TestC1Saves"]
+        r = passing_results()
+        r.tests.update({t: {"status": "passed", "file": ""} for t in runs})
+        self.assertNotIn("tests", self.failed(self.facts(r)))
+        r.tests[runs[1]]["status"] = "failed"
+        messages = [f["message"] for f in gate.evaluate(self.facts(r)) if f["check"] == "tests"]
+        self.assertEqual(messages, [f"locked test failed: {runs[1]}"])
+        for t in runs:
+            del r.tests[t]
+        messages = [f["message"] for f in gate.evaluate(self.facts(r)) if f["check"] == "tests"]
+        self.assertEqual(messages, [f"locked test did not run: {method}"])
+
 
 class ReviewTest(GateCase):
     plan_required = False

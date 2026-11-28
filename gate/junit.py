@@ -7,8 +7,10 @@ folders, names that file without its extension.
 A Go report, such as gotestsum's, has no `file` attribute, and its class name is the
 package's import path, such as `example.com/app/internal/logging`. A test of it belongs
 to a Go test file when the import path ends with the file's folder and the file
-defines the test's function. Only the caller can read the file, so it passes the names
-each Go file defines. A package that does not compile has no test case for its tests: gotestsum writes
+defines the test's function. A method of a testify suite is a test of its file too: the
+report names it under the top-level test that runs the suite, as
+`<import path>::TestSuite/TestX`, and it belongs to the file that defines TestX. Only the
+caller can read the file, so it passes the names each Go file defines. A package that does not compile has no test case for its tests: gotestsum writes
 an empty test suite or one failed `<import path>::TestMain`.
 """
 
@@ -52,14 +54,17 @@ def in_package(package: str, path: str) -> bool:
 
 def in_files(result: TestResult, files, defined: dict | None = None) -> bool:
     """Return True when the test comes from one of the files. defined maps a Go test file
-    to the names of the test functions it defines."""
+    to the names of the test functions and suite methods it defines. A Go id belongs to a
+    file that defines its first name, or its last name after a `/`, which is a suite
+    method."""
     if result.file:
         return result.file in files
     classname = result.id.split("::")[0]
-    function = result.id.split("::")[-1].split("/")[0]
+    parts = result.id.split("::")[-1].split("/")
     for path in files:
         if path.endswith("_test.go"):
-            if function in (defined or {}).get(path, ()) and in_package(classname, path):
+            names = (defined or {}).get(path, ())
+            if (parts[0] in names or parts[-1] in names) and in_package(classname, path):
                 return True
             continue
         module = classname.replace(".", "/")
@@ -67,3 +72,14 @@ def in_files(result: TestResult, files, defined: dict | None = None) -> bool:
         if module == stem or module.startswith(stem + "/"):
             return True
     return False
+
+
+def runs(test_id: str, results: dict) -> list:
+    """The ids of the report that run a locked Go test: the id itself when the report has
+    it, else each `<import path>::<parent>/<name>` for a suite method locked as
+    `<import path>::<name>`, one for each parent that runs the suite. [] when none ran."""
+    if test_id in results:
+        return [test_id]
+    package, _, name = test_id.rpartition("::")
+    return sorted(t for t in results if "/" in t.split("::")[-1]
+                  and t.rpartition("::")[0] == package and t.split("/")[-1] == name)

@@ -551,5 +551,123 @@ class SummaryTest(unittest.TestCase):
         self.assertIn("Rule 3: changed (`a.py`)", text)
 
 
+SUITE_TICKET = GO_TICKET.replace("seams: internal/logging.Cause", "seams: internal/store.SaveStep") \
+    .replace("tests: internal/logging/cause_test.go, internal/components/components_test.go",
+             "tests: internal/store/contract_step_test.go") \
+    .replace("[C3, must, keeps behavior, regression] The components cause is still short: "
+             "internal/components/components_test.go::TestACauseIsShort.",
+             "[C3, regression] SaveStep keeps a long text.")
+
+# The suite and its parent tests were there at the start. A parent runs the suite on a fake
+# database, and one more parent, under a build tag, on a real one.
+SUITE_START = """package store_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/suite"
+)
+
+type contractSuite struct{ suite.Suite }
+
+func TestFakeDatabaseContract(t *testing.T) { suite.Run(t, new(contractSuite)) }
+
+func TestStoreContract(t *testing.T) { suite.Run(t, new(contractSuite)) }
+
+func (s *contractSuite) TestAcceptAfterTheKeyExpires() {
+	s.True(true)
+}
+"""
+
+SUITE_NEW = """package store_test
+
+import "example.com/app/internal/store"
+
+func (s *contractSuite) TestC1SaveStepIsLoadedBack() { _ = store.SaveStep(1) }
+
+func (s contractSuite) TestC2SaveStepOfAMissingRunFails() { _ = store.SaveStep(0) }
+"""
+
+STORE = "example.com/app/internal/store"
+SUITE_OUTPUT = """=== Errors
+internal/store/contract_step_test.go:5:59: undefined: store.SaveStep
+internal/store/contract_step_test.go:7:63: undefined: store.SaveStep
+FAIL	example.com/app/internal/store [build failed]
+"""
+
+
+class GoSuiteTest(unittest.TestCase):
+    """The new tests of a ticket are methods of a testify suite in a new file. gotestsum
+    names a method under each parent test that runs the suite, such as
+    `TestFakeDatabaseContract/TestC1SaveStepIsLoadedBack`."""
+
+    MAP: ClassVar[list] = [
+        {"item": "C1", "file": "internal/store/contract_step_test.go",
+         "name": "TestC1SaveStepIsLoadedBack"},
+        {"item": "C2", "file": "internal/store/contract_step_test.go",
+         "name": "TestC2SaveStepOfAMissingRunFails"},
+    ]
+
+    def setUp(self):
+        import json
+        self.repo = Repo()
+        self.addCleanup(self.repo.close)
+        self.repo.write(".tollgate/settings.json", settings_text())
+        self.repo.write("go.mod", "module example.com/app\n")
+        self.repo.write("internal/store/contract_test.go", SUITE_START)
+        self.start = self.repo.commit("start")
+        self.settings = st.load_from_ref(str(self.repo.path), "main")
+        self.repo.write(mf.ticket_path("T-1"), SUITE_TICKET)
+        self.repo.write("internal/store/contract_step_test.go", SUITE_NEW)
+        self.repo.write(mf.map_path("T-1"), json.dumps(self.MAP))
+        self.commit = self.repo.commit("test(T-1): the ticket and its locked tests")
+
+    def claim(self, ids, status="passed"):
+        results = {t: junit.TestResult(t, status, "") for t in ids}
+        ticket = freeze.ticket_at(str(self.repo.path), self.commit, "T-1")
+        return mf.claim(str(self.repo.path), self.commit, ticket, results, self.start)
+
+    def test_a_new_file_of_suite_methods_that_needs_a_seam_locks_as_not_built(self):
+        report = {f"{STORE}::TestMain": {"status": "failed", "file": ""}}
+        manifest = freeze.record(str(self.repo.path), "T-1", self.commit, self.start,
+                                 self.settings, report, 1, True, SUITE_OUTPUT)["manifest"]
+        new = [f"{STORE}::TestC1SaveStepIsLoadedBack",
+               f"{STORE}::TestC2SaveStepOfAMissingRunFails"]
+        self.assertEqual(manifest["not_built"], new)
+        self.assertEqual(manifest["items"], {new[0]: "C1", new[1]: "C2"})
+
+    def test_after_the_build_each_parent_that_runs_a_method_maps_to_its_item(self):
+        ids = [f"{STORE}::{parent}/{name}"
+               for parent in ("TestFakeDatabaseContract", "TestStoreContract")
+               for name in ("TestC1SaveStepIsLoadedBack", "TestC2SaveStepOfAMissingRunFails")]
+        old = f"{STORE}::TestFakeDatabaseContract/TestAcceptAfterTheKeyExpires"
+        items = self.claim([*ids, old, f"{STORE}::TestFakeDatabaseContract"])
+        self.assertEqual(items, {ids[0]: "C1", ids[1]: "C2", ids[2]: "C1", ids[3]: "C2"})
+        # The gate takes each parent's run for a method locked by its own name.
+        report = {t: {"status": "passed"} for t in ids}
+        self.assertEqual(junit.runs(f"{STORE}::TestC1SaveStepIsLoadedBack", report),
+                         [ids[0], ids[2]])
+
+    def test_a_method_name_that_no_report_id_ends_with_is_refused(self):
+        ids = [f"{STORE}::TestFakeDatabaseContract/TestC1SaveStepIsLoadedBack",
+               f"{STORE}::TestFakeDatabaseContract/TestC2SaveStepOfAMissingRunFailsLater",
+               f"{STORE}::TestFakeDatabaseContract/TestC2SaveStepOfAMissingRunFails/sub"]
+        with self.assertRaisesRegex(mf.FreezeError, "TestC2SaveStepOfAMissingRunFails is mapped "
+                                    "to C2, but it did not run"):
+            self.claim(ids)
+
+    def test_a_changed_kept_suite_method_is_refused(self):
+        found = mf.go_test_sources(SUITE_START.encode())
+        self.assertIn("s.True(true)", found["TestAcceptAfterTheKeyExpires"])
+        self.assertNotIn("TestMain", mf.go_tests(b"func (s *x) TestMain() {}\n"))
+        self.repo.write("internal/store/contract_test.go",
+                        SUITE_START.replace("s.True(true)", "s.True(1 == 1)"))
+        commit = self.repo.commit("weakened")
+        with self.assertRaisesRegex(mf.FreezeError, "TestAcceptAfterTheKeyExpires was there at "
+                                    "the start, and it changed"):
+            mf.check_kept(str(self.repo.path), commit, self.start,
+                          ["internal/store/contract_test.go"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
