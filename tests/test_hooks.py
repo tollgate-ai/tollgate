@@ -80,6 +80,25 @@ class EditTest(Env):
         self.assertRefuses("locked by ticket T-1", "MultiEdit",
                            {"file_path": "tests/test_t1.py", "edits": []})
 
+    def test_the_test_writer_of_the_ticket_may_edit_its_locked_test(self):
+        # The one replacement lock runs the test writer to fix a locked test of its ticket.
+        self.assertLets("Edit", {"file_path": str(self.copy / "tests/test_t1.py"),
+                                 "old_string": "a", "new_string": "b"}, role="test_writer")
+        # The ticket stays the driver's, and the builder may still not edit the test.
+        self.assertRefuses("under .tollgate/", "Edit",
+                           {"file_path": str(self.copy / ".tollgate/tickets/T-1/ticket.md")},
+                           role="test_writer")
+        self.assertRefuses("locked by ticket T-1", "Edit",
+                           {"file_path": str(self.copy / "tests/test_t1.py")})
+
+    def test_a_test_writer_may_not_edit_a_file_another_ticket_locked(self):
+        other = state.path(str(self.project), "builders", "T-2")
+        other.mkdir()
+        subprocess.run(["git", "init", "-q", "-b", "tg/T-2", str(other)], check=True)
+        self.copy = other   # the test writer of T-2, in its own copy
+        self.assertRefuses("locked by ticket T-1", "Edit",
+                           {"file_path": str(other / "tests/test_t1.py")}, role="test_writer")
+
     def test_an_edit_under_tollgate_is_refused(self):
         self.assertRefuses("under .tollgate/", "Edit",
                            {"file_path": str(self.copy / ".tollgate/settings.json")})
@@ -552,6 +571,11 @@ class PolicyTest(Env):
         for command in ("git push", "git merge", "git commit --no-verify",
                         "git config core.hooksPath"):
             self.assertIn(f"Bash({command}:*)", deny)
+
+    def test_the_test_writer_of_the_ticket_is_not_denied_its_locked_test(self):
+        deny = self.rules("test_writer")["permissions"]["deny"]
+        self.assertNotIn(f"Edit(/{self.copy}/tests/test_t1.py)", deny)
+        self.assertIn(f"Edit(/{self.copy}/.tollgate/**)", deny)
 
     def test_a_planner_may_write_tickets_but_not_settings(self):
         deny = self.rules("planner")["permissions"]["deny"]
