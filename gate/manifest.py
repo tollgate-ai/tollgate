@@ -93,12 +93,17 @@ def python_tests(data: bytes | None) -> dict:
 
 
 # A Go test function: Test, Fuzz, or Example, then a name that does not start in lower
-# case. TestMain runs the tests of a package and is no test of its own.
-GO_TEST = re.compile(r"^func\s+((?:Test|Fuzz|Example)(?![a-z])\w*)\s*\(", re.MULTILINE)
+# case. A method of a testify suite that starts with Test is a test too, such as
+# `func (s *storeSuite) TestC1Saves(`. A top-level test of the package runs the suite, and
+# the report names the method under it: `TestStore/TestC1Saves`. TestMain runs the tests
+# of a package and is no test of its own.
+GO_TEST = re.compile(r"^func\s+(?:\([^)]*\)\s*(?=Test(?![a-z])))?"
+                     r"((?:Test|Fuzz|Example)(?![a-z])\w*)\s*\(", re.MULTILINE)
 
 
 def go_tests(data: bytes | None) -> set:
-    """The names of the test functions in a Go file. An empty set for a missing file."""
+    """The names of the test functions and suite methods in a Go file. An empty set for a
+    missing file."""
     if data is None:
         return set()
     return set(GO_TEST.findall(data.decode(errors="replace"))) - {"TestMain"}
@@ -113,7 +118,8 @@ def defined_tests(repo, commit: str | None, path: str) -> set:
 
 
 def go_defined(repo, commit: str, paths: list) -> dict:
-    """{Go test file: the names of its test functions at the commit}, for junit.in_files."""
+    """{Go test file: the names of its test functions and suite methods at the commit},
+    for junit.in_files."""
     return {p: go_tests(show_bytes(repo, commit, p)) for p in paths if p.endswith("_test.go")}
 
 
@@ -135,7 +141,12 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
     the file has at least one test of the ticket; each one is defined in the file and was
     not there at the start; and each line of the test check's output that names a file
     of the folder is a compile error about a seam's name (checks.only_missing_seams). A
-    test that keeps behavior must pass, so one that cannot compile is refused later."""
+    test that keeps behavior must pass, so one that cannot compile is refused later.
+
+    A testify suite method is a test of its file too. The map may name it by its own name,
+    `TestX`, or under a parent, `TestSuite/TestX`; the id uses the name as the map has it.
+    After the build, the gate takes each `<import path>::<parent>/TestX` of the report
+    for the id `<import path>::TestX` (see junit.runs)."""
     found = {}
     mapped = read_map(repo, commit, ticket.id)
     for path in test_files(ticket, mapped):
@@ -154,7 +165,9 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
         now, before = defined_tests(repo, commit, path), defined_tests(repo, start, path)
         named = sorted(n for n in now - before if ticket.item(item_of_test(n) or ""))
         names = list(dict.fromkeys([*(e["name"] for e in mapped if e["file"] == path), *named]))
-        if not names or any(n not in now or n in before for n in names):
+        # A suite method may be mapped as `Parent/TestX`: the file defines TestX.
+        if not names or any(n.split("/")[-1] not in now or n.split("/")[-1] in before
+                            for n in names):
             continue
         folder = str(PurePosixPath(path).parent) + "/"
         if not only_missing_seams(output, [folder], ticket.seams):
@@ -208,10 +221,10 @@ GO_TOP = re.compile(r"^(?:func|type|var|const|import)\b", re.MULTILINE)
 
 
 def go_test_sources(data: bytes | None) -> dict:
-    """{test name: its source} for each test function of a Go file: from its `func` line
-    to the next top-level declaration or the end of the file, less the blank and comment
-    lines at its end, which belong to the next declaration. A raw string that holds a line
-    `}` does not end it early."""
+    """{test name: its source} for each test function and suite method of a Go file:
+    from its `func` line to the next top-level declaration or the end of the file, less
+    the blank and comment lines at its end, which belong to the next declaration. A raw
+    string that holds a line `}` does not end it early."""
     if data is None:
         return {}
     text = data.decode(errors="replace")
@@ -257,10 +270,20 @@ def unchanged_test(repo, start: str, commit: str, path: str, name: str) -> bool:
     return old is not None and old == sources(now).get(name) and only_added(before, now)
 
 
+def is_mapped(test_id: str, entry: dict, defined: dict) -> bool:
+    """True when a report id is the test a map entry names: the same name, or for a Go
+    suite method mapped by its own name, `<parent>/<name>` when the entry's file defines
+    the method. A suite may run under more than one parent, and each such id counts."""
+    name = test_id.split("::")[-1]
+    return name == entry["name"] or (
+        name.split("/")[-1] == entry["name"] and entry["name"] in defined.get(entry["file"], ()))
+
+
 def claim(repo, commit: str, ticket, test_results: dict, start: str | None = None,
           start_results: dict | None = None) -> dict:
     """{test id: item id} for each test of the report that the ticket claims: a test of
-    the ticket's test files that maps to a checklist item by its name or by the map.
+    the ticket's test files that maps to a checklist item by its name or by the map. A map
+    entry may name a Go suite method by its own name (see is_mapped).
     Raise FreezeError when the report has no test of those files, or a file has no test
     that maps to an item.
 
@@ -278,7 +301,7 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
         raise FreezeError("the test report has no test from the ticket's test files")
     items, at_start = {}, {}
     for entry in mapped:
-        found = [t for t, r in mine.items() if t.split("::")[-1] == entry["name"]
+        found = [t for t, r in mine.items() if is_mapped(t, entry, defined)
                  and junit.in_files(r, [entry["file"]], defined)]
         item = ticket.item(entry["item"])
         if not found and item is not None and item.keeps_behavior and start:
@@ -286,9 +309,10 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
                 raise KeptNotRunError(f"{entry['file']}::{entry['name']} is mapped to "
                                       f"{entry['item']}, but it did not run")
             then = go_defined(repo, start, [entry["file"]])
-            found = [t for t, r in start_results.items() if t.split("::")[-1] == entry["name"]
+            found = [t for t, r in start_results.items() if is_mapped(t, entry, then)
                      and junit.in_files(r, [entry["file"]], then)]
-            if found and not unchanged_test(repo, start, commit, entry["file"], entry["name"]):
+            if found and not unchanged_test(repo, start, commit, entry["file"],
+                                            entry["name"].split("/")[-1]):
                 raise FreezeError(f"{entry['file']}::{entry['name']} was there at the start, "
                                   "and it changed. Leave existing tests as they are")
             at_start.update({t: start_results[t] for t in found})
