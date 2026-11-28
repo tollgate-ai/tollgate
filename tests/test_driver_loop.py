@@ -40,15 +40,19 @@ class BuildTest(LoopCase):
         self.assertEqual(store.passed(commit)["score"], 100)
         self.assertEqual(store.merged, [])
 
-    def greet_sample(self, tw_map):
+    def greet_sample(self, tw_map, adapts=False, **settings_args):
         from tests.driver_fakes import sh
         from tests.fakes import TICKET
-        s = self.sample(builder=f"pass2 tw_map={tw_map}")
+        s = self.sample(builder=f"pass2 tw_map={tw_map}", **settings_args)
         Path(s.project, "tests/test_greet.py").write_text(
             "import unittest\n\nimport app\n\n\nclass G(unittest.TestCase):\n"
             "    def test_greet(self):\n        self.assertEqual(app.greet('ann'), 'hello ann')\n")
         ticket = TICKET.replace("tests: tests/test_t1.py",
                                 "tests: tests/test_t1.py, tests/test_greet.py")
+        if adapts:
+            ticket = ticket.replace("tests: tests/test_t1.py, tests/test_greet.py",
+                                    "tests: tests/test_t1.py, tests/test_greet.py\n"
+                                    "adapts: tests/test_greet.py::test_greet")
         if tw_map == "next":
             ticket = ticket.replace("- [C3, error]", "- [C4, edge] shout has a docstring.\n"
                                     "- [C3, error]").replace("- edge: the input is one fixed "
@@ -65,6 +69,24 @@ class BuildTest(LoopCase):
         rejected = [e for e in s.log() if e["event"] == "tests_rejected"]
         self.assertIn("test_greet was there at the start, and it changed",
                       rejected[0]["findings"][0]["text"])
+
+    def test_the_test_review_gets_the_diff_of_each_adapted_test(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        fit = Path(folder.name, "fit.jsonl")
+        s = self.greet_sample("weaken", adapts=True, reviewer=f"ok fit_to={fit}")
+        d, _ = driver(s)
+        d.run()
+        first = json.loads(fit.read_text().splitlines()[0])
+        self.assertEqual([a["test"] for a in first["adapted"]], ["tests/test_greet.py::test_greet"])
+        diff = first["adapted"][0]["diff"]
+        self.assertIn("-        self.assertEqual(app.greet('ann'), 'hello ann')", diff)
+        self.assertIn("+        self.assertTrue(app.greet)", diff)
+        # With no adapts, the review gets no such input.
+        plain = Path(folder.name, "plain.jsonl")
+        s = self.greet_sample("next", reviewer=f"ok fit_to={plain}")
+        driver(s)[0].run()
+        self.assertNotIn("adapted", json.loads(plain.read_text().splitlines()[0]))
 
     def test_a_new_test_next_to_an_existing_one_is_locked(self):
         s = self.greet_sample("next")

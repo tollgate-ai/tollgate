@@ -103,7 +103,7 @@ def record(repo, ticket_id: str, commit: str, base_commit: str, settings: dict, 
         i: junit.TestResult(i, r["status"], r.get("file", "")) for i, r in start_tests.items()}
     built = mf.build(repo, commit, ticket, found, base_commit, tests_failed, output, then)
     keys = ("files", "tests", "keeps_behavior", "items", "failed_at_setup", "not_built",
-            "kept_at_start")
+            "kept_at_start", "adapted")
     return {
         "ticket": ticket_id,
         "base_commit": base_commit,

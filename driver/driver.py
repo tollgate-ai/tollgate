@@ -386,7 +386,8 @@ class Driver:
             # The inputs name the tests but do not hold them, so the key holds the files
             # of the copy: new tests of the same names get a review of their own.
             review = self.role("reviewer", {"ticket": self.ticket_text,
-                               "tests": answer.data.get("tests", [])}, lens="test_fit",
+                               "tests": answer.data.get("tests", []),
+                               **self.adapted_diffs()}, lens="test_fit",
                                content=session.work_tree(self.copy))
             missing = [i.id for i in self.ticket.items if i.must and not any(
                 t.get("item") == i.id for t in answer.data.get("tests", []))]
@@ -429,6 +430,18 @@ class Driver:
                            + self.claim(answer, "test writer"))
             if st_.rejections > MAX_REJECTIONS:
                 raise Stop(f"the tests were rejected {st_.rejections} times")
+
+    def adapted_diffs(self) -> dict:
+        """{"adapted": [{"test", "diff"}]}: the diff of each test under the ticket's
+        adapts:, from the start to the test writer's copy. {} when the ticket has none."""
+        found = []
+        for entry in self.ticket.adapts:
+            path, _, name = entry.partition("::")
+            file = Path(self.copy, path)
+            now = file.read_bytes() if file.is_file() else None
+            found.append({"test": entry,
+                          "diff": mf.adapted_diff(self.copy, self.start, path, name, now)})
+        return {"adapted": found} if found else {}
 
     def write_map(self) -> None:
         """Write the test map from the test writer's last answer, when a test in it

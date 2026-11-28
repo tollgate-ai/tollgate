@@ -14,7 +14,8 @@ function that does not exist), block=<lens> (that lens finds a blocking problem)
 major=<lens> (that lens finds a major problem in each ticket's change),
 taskmajor=<n> (the first n reviews of the whole task find a major problem),
 c3fail (the checklist reviewer fails C3, with a reason), review_to=<path> (the checklist
-reviewer adds its inputs to this file), plan_review_to=<path> (each plan lens adds its lens
+reviewer adds its inputs to this file), fit_to=<path> (the test fit reviewer adds its
+inputs to this file), plan_review_to=<path> (each plan lens adds its lens
 and inputs to this file). Like a real reviewer, it judges only the items
 that are not in `tested`.
 A plan written with a hint from the review of the whole task adds a third ticket, loud.
@@ -483,6 +484,9 @@ def main() -> int:
         answer({"changed": ["app.py"], "locked_test_wrong": wrong,
                 "decisions": ["shout reuses greet"], "concerns": []}, cost)
     elif first == "# Role: reviewer" and "# Lens: test fit" in prompt:
+        if opts.get("fit_to"):
+            with open(opts["fit_to"], "a") as f:
+                f.write(json.dumps(data) + "\n")
         answer({"verdict": "pass", "findings": [], "items": []}, cost)
     elif first == "# Role: reviewer" and "# Lens: checklist" in prompt:
         if opts.get("review_to"):

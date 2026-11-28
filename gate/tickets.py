@@ -2,8 +2,10 @@
 
 A ticket file has a header and a body. The header sits between two lines of
 three dashes and holds one `key: value` per line. A list is written with
-commas. The keys are `id`, `plan`, `seams`, `tests`, and `fixes`, which is
-optional and names the bug the ticket fixes in one line. The body has four
+commas. The keys are `id`, `plan`, `seams`, `tests`, `fixes`, which is
+optional and names the bug the ticket fixes in one line, and `adapts`, which is
+optional and lists the existing tests, as `file::test`, that must change because a
+seam's signature changes. The file of each one is under `tests`. The body has four
 sections: Current behavior, Desired behavior, Checklist, and Out of scope, and
 an optional fifth, Not covered.
 
@@ -25,8 +27,8 @@ import re
 from dataclasses import dataclass, field
 
 SECTIONS = ("Current behavior", "Desired behavior", "Checklist", "Out of scope")
-HEADER_KEYS = {"id", "plan", "seams", "tests", "fixes"}
-LIST_KEYS = {"seams", "tests"}
+HEADER_KEYS = {"id", "plan", "seams", "tests", "fixes", "adapts"}
+LIST_KEYS = {"seams", "tests", "adapts"}
 ITEM = re.compile(r"^- \[(C\d+)((?:,[ \t]*[a-z][a-z0-9 ]*)*)\]\s+(.+)$")
 KINDS = ("happy", "edge", "boundary", "error", "regression", "integration", "e2e", "security",
          "performance", "concurrency")
@@ -61,9 +63,14 @@ class Ticket:
     sections: dict = field(default_factory=dict)
     fixes: str = ""
     not_covered: dict = field(default_factory=dict)
+    adapts: list = field(default_factory=list)
 
     def item(self, item_id):
         return next((i for i in self.items if i.id == item_id), None)
+
+    def adapted(self, path: str, name: str) -> bool:
+        """True when the ticket lists the test under adapts: it may change."""
+        return f"{path}::{name}" in self.adapts
 
 
 def item_of_test(test_id: str) -> str | None:
@@ -93,6 +100,12 @@ def parse(text: str) -> Ticket:
     for key in ("id", "tests"):
         if not header.get(key):
             raise TicketError(f"the header needs {key}")
+    for entry in header.get("adapts", []):
+        path, sep, name = entry.partition("::")
+        if not sep or not path or not name:
+            raise TicketError(f"an adapts entry must look like file::test: {entry}")
+        if path not in header["tests"]:
+            raise TicketError(f"{path} has a test under adapts, so it must be under tests too")
     sections, current = {}, None
     for line in lines[end + 1 :]:
         if line.startswith("## "):
@@ -140,6 +153,7 @@ def parse(text: str) -> Ticket:
         sections={k: "\n".join(v).strip() for k, v in sections.items()},
         fixes=header.get("fixes", ""),
         not_covered=not_covered,
+        adapts=header.get("adapts", []),
     )
 
 
