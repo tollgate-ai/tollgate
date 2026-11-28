@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/tollgate-ai/tollgate/compare/v0.16.0...v0.16.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **gate:** read go test seam errors, suite scores, double maps and amend replays ([#198](https://github.com/tollgate-ai/tollgate/issues/198)) ([8078135](https://github.com/tollgate-ai/tollgate/commit/807813573f05f13493968cdbad7b072a4a144633))
+
 ## [0.16.0](https://github.com/tollgate-ai/tollgate/compare/v0.15.3...v0.16.0) (2026-11-28)
 
 
