@@ -131,17 +131,20 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
     """{test id: a failed junit.TestResult} for each test of the ticket in a Go test file
     whose package did not compile before the build, only because a new test calls a seam
     the builder adds. The id is `<import path>::<name>`, as the report names it after
-    the build. The ticket's tests of a file are those the map names for it, and its new
-    tests that carry an item in their name.
+    the build. The ticket's new tests of a file are those the map names for it and that
+    were not there at the start, and its new tests that carry an item in their name.
 
     A file counts only when all of these hold: the package of the file's folder failed
     to build, as a failed `<import path>::TestMain` in the report or a line `FAIL
     <import path> [build failed]` in the output (gotestsum v1.13 writes such a package
     as an empty test suite), and the report has no other test of that package;
-    the file has at least one test of the ticket; each one is defined in the file and was
-    not there at the start; and each line of the test check's output that names a file
-    of the folder is a compile error about a seam's name (checks.only_missing_seams). A
-    test that keeps behavior must pass, so one that cannot compile is refused later.
+    the file has at least one new test of the ticket; each one is defined in the file;
+    and each line of the test check's output that names a file of the folder is a compile
+    error about a seam's name (checks.only_missing_seams).
+
+    A mapped test of the file that was there at the start does not stop the file from
+    counting, and it is not counted here. claim takes it from the run at the start when
+    it keeps behavior and is unchanged, and refuses it otherwise.
 
     A testify suite method is a test of its file too. The map may name it by its own name,
     `TestX`, or under a parent, `TestSuite/TestX`; the id uses the name as the map has it.
@@ -164,10 +167,10 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
             continue
         now, before = defined_tests(repo, commit, path), defined_tests(repo, start, path)
         named = sorted(n for n in now - before if ticket.item(item_of_test(n) or ""))
-        names = list(dict.fromkeys([*(e["name"] for e in mapped if e["file"] == path), *named]))
         # A suite method may be mapped as `Parent/TestX`: the file defines TestX.
-        if not names or any(n.split("/")[-1] not in now or n.split("/")[-1] in before
-                            for n in names):
+        names = [n for n in dict.fromkeys([*(e["name"] for e in mapped if e["file"] == path),
+                                           *named]) if n.split("/")[-1] not in before]
+        if not names or any(n.split("/")[-1] not in now for n in names):
             continue
         folder = str(PurePosixPath(path).parent) + "/"
         if not only_missing_seams(output, [folder], ticket.seams):
@@ -279,6 +282,27 @@ def is_mapped(test_id: str, entry: dict, defined: dict) -> bool:
         name.split("/")[-1] == entry["name"] and entry["name"] in defined.get(entry["file"], ()))
 
 
+def check_old_not_run(repo, start: str, commit: str, entry: dict, item) -> None:
+    """Refuse a mapped test that did not run, was there at the start, and either changed
+    or is mapped to an item that does not keep behavior. A new test that calls a seam can
+    stop such a test from building, so "it did not run" would hide the real cause. A suite
+    method mapped as `Parent/TestX` is read by its own name, `TestX`."""
+    path, name = entry["file"], entry["name"]
+    own = name.split("/")[-1]
+    if own not in defined_tests(repo, start, path):
+        return
+    if own not in defined_tests(repo, commit, path):
+        raise FreezeError(f"{path}::{name} was there at the start, and it was removed or "
+                          "renamed. Leave existing tests as they are")
+    if not unchanged_test(repo, start, commit, path, own):
+        raise FreezeError(f"{path}::{name} was there at the start, and it changed. "
+                          "Leave existing tests as they are")
+    if not item.keeps_behavior:
+        raise FreezeError(f"{path}::{name} is mapped to {entry['item']}, but it did not run. "
+                          "It was there at the start, so it can only be mapped to a "
+                          "`keeps behavior` item")
+
+
 def claim(repo, commit: str, ticket, test_results: dict, start: str | None = None,
           start_results: dict | None = None) -> dict:
     """{test id: item id} for each test of the report that the ticket claims: a test of
@@ -292,7 +316,11 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
     Then it cannot run before the build. start_results is the report of the tests at the
     start, the code before the new tests: a mapped test that keeps behavior and is not
     in test_results is taken from it, when its source is the same at the start and at
-    the commit. With no start_results, such a test raises KeptNotRunError."""
+    the commit. With no start_results, such a test raises KeptNotRunError.
+
+    A mapped test that did not run and was there at the start is refused when its source
+    changed, or when its item does not keep behavior: an old test cannot count as failing
+    before the build."""
     mapped = read_map(repo, commit, ticket.id)
     paths = test_files(ticket, mapped)
     defined = go_defined(repo, commit, paths)
@@ -304,6 +332,8 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
         found = [t for t, r in mine.items() if is_mapped(t, entry, defined)
                  and junit.in_files(r, [entry["file"]], defined)]
         item = ticket.item(entry["item"])
+        if not found and start and item is not None:
+            check_old_not_run(repo, start, commit, entry, item)
         if not found and item is not None and item.keeps_behavior and start:
             if start_results is None:
                 raise KeptNotRunError(f"{entry['file']}::{entry['name']} is mapped to "

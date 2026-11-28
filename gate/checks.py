@@ -124,18 +124,31 @@ def run(settings: dict, workdir, only=None) -> Results:
     return results
 
 
-# A compile or type error about a name that is not there yet, in Go, TypeScript, mypy,
-# pyright, and Rust. Each pattern gives the parts of the name, the qualifier first. A Go
-# generic type drops its type arguments: `flow.Spec[testParams]` is `flow.Spec`.
+# A compile or type error about a name that is not there yet, or about the arguments,
+# return values, or methods of a name whose signature the ticket changes, in Go,
+# TypeScript, mypy, pyright, and Rust. Each pattern gives the parts of the name, the
+# qualifier first; a group that did not match gives no part. A Go generic type drops its
+# type arguments: `flow.Spec[testParams]` is `flow.Spec`. In a call such as `j.Notice`,
+# the qualifier may be a variable, so the pattern gives only the name, `Notice`. An error
+# that names no function, such as Go's `too many return values`, is not here.
 MISSING_NAME = [(re.compile(p), order) for p, order in (
     (r"undefined: ([\w.]+)", (1,)),                                          # Go
     (r"\S+ undefined \(type \*?([\w.]+)(?:\[.*\])? has no (?:field or )?method (\w+)", (1, 2)),
     (r"unknown field '?(\w+)'? in struct literal of type \*?([\w.]+)", (2, 1)),
-    (r"has no exported member (?:named )?'([\w$]+)'", (1,)),                  # TypeScript
+    (r"assignment mismatch: .* but (?:[\w.]+\.)?(\w+) returns \d+ values?", (1,)),
+    (r"does not implement \*?([\w.]+)(?:\[.*?\])? \((?:wrong type for|missing) method (\w+)\)",
+     (1, 2)),
+    (r"(?:not enough|too many) arguments in call to (?:[\w.]+\.)?(\w+)", (1,)),
+    (r"Property '([\w$]+)' is missing in type '[^']*' but required in type '([\w$.]+)'",
+     (2, 1)),                                                                 # TypeScript
+    (r"has no exported member (?:named )?'([\w$]+)'", (1,)),
     (r"Cannot find name '([\w$]+)'", (1,)),
     (r"Property '([\w$]+)' does not exist on type", (1,)),
     (r'Module "([\w.]+)" has no attribute "(\w+)"', (1, 2)),                  # mypy
     (r'Name "(\w+)" is not defined', (1,)),
+    ((r'(?:Too (?:few|many) arguments|Unexpected keyword argument "\w+") for "(\w+)"'
+      r'(?: of "(\w+)")?'), (2, 1)),
+    (r'Missing positional arguments? .* in call to "(\w+)"(?: of "(\w+)")?', (2, 1)),
     (r'"(\w+)" has no attribute "(\w+)"', (1, 2)),
     (r'"(\w+)" is not a known attribute of module "([\w.]+)"', (2, 1)),       # pyright
     (r'"(\w+)" is unknown import symbol', (1,)),
@@ -144,6 +157,8 @@ MISSING_NAME = [(re.compile(p), order) for p, order in (
     (r"unresolved import `([\w:]+)`", (1,)),
     (r"no method named `(\w+)` found", (1,)),
     (r"no function or associated item named `(\w+)` found for \w+ `([\w:]+)`", (2, 1)),
+    (r"not all trait items implemented, missing: `(\w+)`", (1,)),
+    (r"method `(\w+)` is not a member of trait `([\w:]+)`", (2, 1)),
 )]
 NOT_A_NAME = {"crate", "self", "super"}
 # Lines that name a file but are no error of their own: the Go compiler stops after 10
@@ -160,14 +175,15 @@ def _missing_name(line: str) -> list | None:
     for pattern, order in MISSING_NAME:
         found = pattern.search(line)
         if found:
-            return [p for g in order for p in _parts(found.group(g))]
+            return [p for g in order for p in _parts(found.group(g) or "")]
     return None
 
 
 def only_missing_seams(output: str, files: list, seams: list) -> bool:
     """True when each line of a check's output that names one of the files is a compile
     or type error about a name that one of the seams names, such as `undefined:
-    logging.Cause` for the seam `internal/logging.Cause`. The name matches when its parts
+    logging.Cause` for the seam `internal/logging.Cause`, or about the arguments, return
+    values, or methods of such a name, as when a seam's signature changes (MISSING_NAME). The name matches when its parts
     end the seam's parts, or end a leading run of them: then it names an owner of the seam,
     such as `ports.JobState` for the seam `internal/ports.JobState.Live`. A Rust error names its file on a later `-->` line, so that line
     counts as the `error` line above it. The Go compiler stops after 10 errors with a line
