@@ -632,6 +632,38 @@ class MissingSeamsTest(unittest.TestCase):
         self.assertTrue(self.jobs_allowed(line))
         self.assertFalse(self.jobs_allowed(line.replace("method List", "method Close")))
 
+    # `go test` names the type of another package by its quoted import path.
+    QUOTED = '"example.com/app/internal/store".Jobs'
+
+    def test_go_test_wrong_type_for_a_method_of_a_quoted_seam_is_allowed(self):
+        line = (f"cannot use jobs (variable of type *fakeJobs) as {self.QUOTED} value in "
+                f"argument to run: *fakeJobs does not implement {self.QUOTED} (wrong type "
+                "for method Notice)")
+        self.assertTrue(self.jobs_allowed(line))
+        self.assertFalse(self.jobs_allowed(line.replace("method Notice", "method Close")))
+        self.assertFalse(self.jobs_allowed(line.replace("store\".Jobs (", "queue\".Jobs (")))
+
+    def test_go_test_missing_field_or_method_of_a_quoted_seam_is_allowed(self):
+        line = f"g.jobs.List undefined (type {self.QUOTED} has no field or method List)"
+        self.assertTrue(self.jobs_allowed(line))
+        self.assertFalse(self.jobs_allowed(line.replace("method List", "method Close")))
+
+    def test_go_test_output_of_a_package_that_waits_for_a_seam_is_allowed(self):
+        out = (
+            "# example.com/app/internal/store_test [example.com/app/internal/store.test]\n"
+            f"internal/store/jobs_test.go:95:36: cannot use jobs (variable of type *fakeJobs) "
+            f"as {self.QUOTED} value in argument to migratedStores: *fakeJobs does not "
+            f"implement {self.QUOTED} (wrong type for method Notice)\n"
+            "\t\thave Notice(context.Context, pgx.Tx) (int64, bool, error)\n"
+            "\t\twant Notice(context.Context, pgx.Tx) error\n"
+            "internal/store/jobs_test.go:60:22: assignment mismatch: 3 variables but "
+            "g.jobs.Operation returns 2 values\n"
+            f"internal/store/jobs_test.go:79:16: g.jobs.List undefined (type {self.QUOTED} "
+            "has no field or method List)\n"
+            "internal/store/jobs_test.go:352:14: too many errors\n"
+            "FAIL\texample.com/app/internal/store [build failed]\n")
+        self.assertTrue(self.allowed(out, self.JOBS_TEST, self.JOBS))
+
     def test_a_go_call_with_too_few_arguments_to_a_seam_is_allowed(self):
         self.assertTrue(self.jobs_allowed("not enough arguments in call to j.Operation"))
         self.assertFalse(self.jobs_allowed("not enough arguments in call to j.Close"))

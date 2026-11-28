@@ -171,7 +171,14 @@ def _parts(text: str) -> list:
     return [p for p in re.findall(r"[A-Za-z_$][\w$]*", text) if p not in NOT_A_NAME]
 
 
+# `go test` names a type of another package by its quoted import path, as in
+# `"example.com/app/internal/store".Jobs`, where `go vet` and golangci-lint write
+# `store.Jobs`. The last element of the path stands for the package, so both read alike.
+GO_IMPORT_PATH = re.compile(r'"(?:[\w.~-]+/)*([\w.~-]+)"\.(?=[A-Za-z_])')
+
+
 def _missing_name(line: str) -> list | None:
+    line = GO_IMPORT_PATH.sub(lambda m: m.group(1) + ".", line)
     for pattern, order in MISSING_NAME:
         found = pattern.search(line)
         if found:
