@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.0](https://github.com/tollgate-ai/tollgate/compare/v0.17.5...v0.18.0) (2026-11-29)
+
+
+### Features
+
+* **driver:** count a try's time from when its subagent starts ([bd932b3](https://github.com/tollgate-ai/tollgate/commit/bd932b32230c5cf43e5efca9becfa2e7daed589c))
+* **gate:** after a merge, lock each test, not the whole file ([8e8c3f4](https://github.com/tollgate-ai/tollgate/commit/8e8c3f48ec54cc3b8d81ae81e0b5e7ce2cd649d7))
+
 ## [0.17.5](https://github.com/tollgate-ai/tollgate/compare/v0.17.4...v0.17.5) (2026-11-29)
 
 
