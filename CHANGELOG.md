@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.4](https://github.com/tollgate-ai/tollgate/compare/v0.17.3...v0.17.4) (2026-11-29)
+
+
+### Bug Fixes
+
+* **gate:** a top-level Go test does not count for a suite method of its name ([a6937b2](https://github.com/tollgate-ai/tollgate/commit/a6937b2fec19f2c7d03e7154bcf99cd7776e3e5e))
+
 ## [0.17.3](https://github.com/tollgate-ai/tollgate/compare/v0.17.2...v0.17.3) (2026-11-29)
 
 
