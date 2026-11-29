@@ -12,7 +12,8 @@ answers, up to the next role. It prints one JSON object:
   "nonce": ...}. Start that subagent in that folder with that prompt, then pipe
   its whole final answer to `answer` with that key and that nonce. The nonce is
   new for each `next`, and the step file keeps only its hash, so only the session
-  that ran `next` can answer.
+  that ran `next` can answer. The prompt ends with the line `Tollgate step: <key>`,
+  so the hook can mark when the subagent starts; the try's time counts from then.
 - steps that run at once: {"steps": [step, ...]}, each step as above, with its own
   key and nonce. These are roles that do not depend on one another, such as the
   lenses that review one plan or one change. Start their subagents in parallel and
@@ -110,7 +111,7 @@ def _merged(project: str, task: str) -> list:
 def _printed(project: str, step: dict, nonce: str) -> dict:
     return {
         "agent": step.get("agent", ""),
-        "prompt": step["prompt"],
+        "prompt": session.marked(step),
         "cwd": step.get("copy") or project,
         "key": step["key"],
         "nonce": nonce,
@@ -377,7 +378,7 @@ def answer(project: str, found_key: str, nonce: str, text: str, store=None) -> t
             session.note_refused(project, step)
             return {
                 "agent": step.get("agent", ""),
-                "prompt": step["prompt"],
+                "prompt": session.marked(step),
                 "cwd": step.get("copy") or project,
                 "key": step["key"],
                 "nonce": nonce,

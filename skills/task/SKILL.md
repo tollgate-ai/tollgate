@@ -60,7 +60,7 @@ For a roadmap, run `next` with `--roadmap "<task id>"` in place of `--task "<tas
 
 It prints one JSON object. Loop on it:
 
-- **A step**, `{"agent", "prompt", "cwd", "key", "nonce"}`: start the subagent named in `agent`, such as `tollgate:builder`. Its message is one line, `Your folder: <cwd>`, then a blank line, then the `prompt` exactly as printed. When it ends, write its whole final answer, unchanged, to a file outside the project, such as `$TMPDIR/tollgate-answer.md`, and run:
+- **A step**, `{"agent", "prompt", "cwd", "key", "nonce"}`: start the subagent named in `agent`, such as `tollgate:builder`. Its message is one line, `Your folder: <cwd>`, then a blank line, then the `prompt` exactly as printed. Its last line, `Tollgate step: <key>`, tells the hook which step the subagent starts, so the try's time counts from then; if you hand the subagent a file with the prompt instead, name that file in the message. When it ends, write its whole final answer, unchanged, to a file outside the project, such as `$TMPDIR/tollgate-answer.md`, and run:
 
   ```
   PYTHONPATH="$TG" python3 -P -m driver.step answer --project . --key "<key>" --nonce "<nonce>" < "$TMPDIR/tollgate-answer.md"

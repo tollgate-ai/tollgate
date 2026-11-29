@@ -9,6 +9,7 @@ import io
 import json
 import subprocess
 import sys
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -206,6 +207,56 @@ class CallerTest(Case):
         # The content the role judges is in the key; with none, the key is as before.
         self.assertEqual(k, session.key("reviewer", "test_fit", {"a": 1, "b": 2}, ""))
         self.assertNotEqual(k, session.key("reviewer", "test_fit", {"a": 1, "b": 2}, "t1"))
+
+
+class TryTimeTest(Case):
+    """A try's time counts from when the hook marked its subagent's start, not from when
+    the driver asked, so the time a step waits for your session does not count."""
+
+    def paused(self, s, asked_ago: float, inputs=None) -> dict:
+        with self.assertRaises(session.Pause) as paused:
+            session.Session()(self.call(s, role="builder", lens=None, inputs=inputs))
+        step = paused.exception.step
+        step["asked_at"] = time.time() - asked_ago
+        return step
+
+    def seconds(self, s, step) -> float:
+        return session.save_answer(str(s.project), step, '```json\n{"done": true}\n```')["seconds"]
+
+    def test_the_time_counts_from_the_start_the_hook_marked(self):
+        s = self.sample()
+        step = self.paused(s, 1000)
+        state.mark_start(str(s.project), step["key"], time.time() - 10)
+        self.assertAlmostEqual(self.seconds(s, step), 10, delta=2)
+        # The answer drops the mark.
+        self.assertIsNone(state.read_start(str(s.project), step["key"]))
+
+    def test_with_no_mark_the_time_counts_from_when_the_driver_asked(self):
+        s = self.sample()
+        self.assertAlmostEqual(self.seconds(s, self.paused(s, 1000)), 1000, delta=2)
+
+    def test_a_mark_before_the_ask_or_after_the_answer_does_not_count(self):
+        s = self.sample()
+        for mark in (-2000, 3600):
+            with self.subTest(mark=mark):
+                step = self.paused(s, 1000, {"x": mark})
+                state.mark_start(str(s.project), step["key"], time.time() + mark)
+                self.assertAlmostEqual(self.seconds(s, step), 1000, delta=2)
+
+    def test_a_mark_that_does_not_verify_does_not_count(self):
+        s = self.sample()
+        step = self.paused(s, 1000)
+        state.start_path(str(s.project), step["key"]).write_text(
+            json.dumps({"key": step["key"], "started_at": time.time() - 10, "mac": "0" * 64})
+        )
+        self.assertAlmostEqual(self.seconds(s, step), 1000, delta=2)
+
+    def test_a_time_in_the_answer_does_not_count(self):
+        s = self.sample()
+        step = self.paused(s, 1000)
+        text = '"seconds": 1, "started_at": 0\n\n```json\n{"seconds": 1}\n```'
+        line = session.save_answer(str(s.project), step, text)
+        self.assertAlmostEqual(line["seconds"], 1000, delta=2)
 
 
 class WorkTest(Case):
@@ -433,6 +484,12 @@ class StepTest(Case):
         )
         # Asked again, next names the same step.
         self.assertEqual(self.next(s, store)[1]["key"], out["key"])
+
+    def test_the_prompt_next_prints_ends_with_the_line_that_names_the_step(self):
+        s, store = self.task_sample()
+        _, out = self.next(s, store)
+        waiting = session.find_step(str(s.project), out["key"])[0]
+        self.assertEqual(out["prompt"], f"{waiting['prompt']}\n\nTollgate step: {out['key']}\n")
 
     def test_the_analyst_gets_the_spec_and_its_specified_facts_are_checked(self):
         from tests.fake_role import inputs

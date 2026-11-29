@@ -55,6 +55,15 @@ refused as before. The hook keeps a role's plain edits, reads, and commands out 
 state folder. As defense in depth, the step file holds only a hash of the nonce
 that `answer` needs, and saved answers carry a code made with the machine secret.
 
+When your own session starts one of Tollgate's subagents (an Agent or Task call),
+the hook notes when it started, for the waiting step that the call names, in
+run/started/<key>.json in the state folder. A try's time counts from that mark, not
+from when the step was asked. The call names a step when its prompt, or a file the
+prompt names, holds the step's key in the line `Tollgate step: <key>` that next
+prints, or the step's whole prompt, and its subagent type is the step's agent. A call
+that names no step, or more than one, gets no mark. The first start of a step's ask
+keeps its mark. A call from a subagent never marks. The hook never refuses such a call.
+
 This hook is one layer. The gate and the records hold even when a role
 gets past it, for example by writing a file from a Bash command.
 """
@@ -66,6 +75,7 @@ import re
 import shlex
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -75,6 +85,7 @@ from gate.gitio import show_bytes
 from setup import kept_tests
 
 EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+AGENTS = {"Agent", "Task"}  # the tool that starts a subagent, by its new and its old name
 READS = {"Read", "Grep", "Glob"}
 GLOB_CHARS = re.compile(r"[*?\[{]")
 READ_ONLY = ("reviewer", "advisor", "analyst")  # the one list; policy and roles read it
@@ -464,6 +475,74 @@ def step_of(project: str, role: str = "", paths=()) -> dict:
     return mine[0] if len(mine) == 1 else {}
 
 
+# A word of a prompt that may name a file: it holds a slash.
+PATH_WORD = re.compile(r"[^\s`'\"<>()\[\]]*/[^\s`'\"<>()\[\]]+")
+MAX_PROMPT_FILES = 20
+MAX_PROMPT_BYTES = 1 << 20
+
+
+def _named_files(prompt: str, cwd: str) -> str:
+    """The text of the files a prompt names, as when your session hands a subagent a
+    line that points to the file of its prompt."""
+    found = []
+    for word in PATH_WORD.findall(prompt)[:MAX_PROMPT_FILES]:
+        target = _real(word.rstrip(".,:;"), cwd)
+        try:
+            if target.is_file() and target.stat().st_size <= MAX_PROMPT_BYTES:
+                found.append(target.read_text(errors="replace"))
+        except OSError:
+            continue
+    return "\n".join(found)
+
+
+def started_step(call: dict, project: str) -> dict:
+    """The waiting step that an Agent call of your own session starts, or {}: the one
+    step of the call's subagent type whose key, in next's last line, or whose whole
+    prompt is in the call's prompt, or else in a file the prompt names."""
+    data = call.get("tool_input") or {}
+    agent = str(data.get("subagent_type") or "")
+    prompt = str(data.get("prompt") or "")
+    mine = [
+        s
+        for s in steps_of(project)
+        if agent
+        and s.get("agent") == agent
+        and isinstance(s.get("key"), str)
+        and state.STEP_KEY.match(s["key"])
+    ]
+    if not mine or not prompt:
+        return {}
+    found = _named_in(mine, prompt) or _named_in(mine, _named_files(prompt, call.get("cwd") or ""))
+    return next(iter(found.values())) if len(found) == 1 else {}
+
+
+def _named_in(steps: list, text: str) -> dict:
+    """{key: step} for each step whose key line or whole prompt is in text."""
+    return {
+        s["key"]: s
+        for s in steps
+        if f"{state.STEP_LINE}{s['key']}" in text
+        or (isinstance(s.get("prompt"), str) and s["prompt"] and s["prompt"] in text)
+    }
+
+
+def note_start(call: dict, project: str) -> None:
+    """Mark when the subagent of the step this call names starts. The first start of the
+    step's ask keeps its mark, so a second start, such as a retry, does not move it; a
+    mark from before the step was asked again is replaced."""
+    step = started_step(call, project)
+    if not step:
+        return
+    try:
+        asked = float(step.get("asked_at") or 0)
+    except (TypeError, ValueError):
+        asked = 0.0
+    old = state.read_start(project, step["key"])
+    if old is not None and old >= asked:
+        return
+    state.mark_start(project, step["key"], time.time())
+
+
 def _words(part: str) -> list:
     try:
         return shlex.split(part)
@@ -624,6 +703,14 @@ def decide(call: dict, role: str = "", copy: str = "", project: str = "") -> str
             copy = str(step.get("copy") or "")
             if role == "builder" and step.get("policy") == "planner":
                 role = "planner"
+    if tool in AGENTS and not role and not call.get("agent_type"):
+        # Your own session starts a subagent: time its step. A mark that cannot be
+        # written leaves the try timed from when the step was asked; the call still runs.
+        try:
+            note_start(call, project)
+        except (OSError, ValueError, TypeError):
+            pass
+        return ""
     if tool in READS and role:
         for path in read_target(tool, data):
             reason = check_read(str(path), cwd, copy, project)

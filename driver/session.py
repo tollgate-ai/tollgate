@@ -497,7 +497,7 @@ def save_answer(project: str, step: dict, text: str) -> dict:
         "key": step["key"],
         "role": step["role"],
         "lens": step.get("lens"),
-        "seconds": round(max(0.0, time.time() - float(step.get("asked_at") or time.time())), 1),
+        "seconds": round(time_taken(project, step), 1),
         "work": work,
         "text": text,
     }
@@ -507,7 +507,27 @@ def save_answer(project: str, step: dict, text: str) -> dict:
     with Log(str(answers_path(project, step["log"]))) as log:
         log.add("answer", **line)
     remove_step(step)
+    state.drop_start(project, step["key"])
     return line
+
+
+def time_taken(project: str, step: dict) -> float:
+    """The seconds the step took, up to now. They count from when its subagent started,
+    as the hook marked it, when that mark falls between the time the driver asked and
+    now. Otherwise they count from the time the driver asked, which also holds the time
+    the step waited for your session. No time in the answer counts."""
+    now = time.time()
+    begin = float(step.get("asked_at") or now)
+    started = state.read_start(project, step["key"])
+    if started is not None and begin <= started <= now:
+        begin = started
+    return max(0.0, now - begin)
+
+
+def marked(step: dict) -> str:
+    """The prompt of a step as next prints it: with a last line that names the step, so
+    the hook can tell which step a subagent starts for."""
+    return f"{step['prompt']}\n\n{state.STEP_LINE}{step['key']}\n"
 
 
 class Background:
