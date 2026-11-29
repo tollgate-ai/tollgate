@@ -592,6 +592,45 @@ class GoNotBuiltTest(unittest.TestCase):
         ):
             self.lock(logging="passed")
 
+    def test_a_tagged_suite_with_an_error_that_names_no_seam_is_refused_with_the_error(self):
+        # The unit check leaves out the tagged file, so the package builds there and its
+        # TestUnitCheck passes. The integration check fails to build the package: one
+        # error is about the seam, one is about a name that is not a seam of the ticket.
+        self.repo.write(
+            "internal/logging/unit_test.go",
+            "package logging\n\nfunc TestUnitCheck(t *testing.T) {}\n",
+        )
+        suite = (
+            "//go:build integration\n\n"
+            + CAUSE_TEST
+            + "\ntype causeSuite struct{}\n\nfunc (s *causeSuite) TestC3Masks() {}\n"
+        )
+        two = SEAM_OUTPUT.replace(
+            "internal/logging/cause_test.go:11:55: undefined: logging.Cause",
+            "internal/logging/cause_test.go:11:55: undefined: logging.Mask",
+        )
+        with self.assertRaisesRegex(
+            mf.FreezeError,
+            r"TestC1CauseKeepsAShortText is mapped to C1, but it did not run: its package did "
+            r"not build, and `undefined: logging.Mask` is not a seam of the ticket\. Add it to "
+            r"seams:, or fix the test$",
+        ):
+            self.lock(cause=suite, logging="empty", other="TestUnitCheck", output=two)
+        with self.subTest("each error is about a seam"):
+            manifest = self.lock(cause=suite, logging="empty", other="TestUnitCheck")
+            self.assertEqual(
+                manifest["not_built"],
+                [
+                    f"{MODULE}logging::TestC1CauseKeepsAShortText",
+                    f"{MODULE}logging::TestC2CauseNeverPanics",
+                ],
+            )
+        with (
+            self.subTest("a test that did not run for another reason"),
+            self.assertRaisesRegex(mf.FreezeError, "TestC1CauseKeepsAShortText.*did not run$"),
+        ):
+            self.lock(cause=suite, logging="empty", other="TestUnitCheck", output="")
+
     def test_a_keeps_behavior_test_must_still_pass_before_the_build(self):
         with self.assertRaisesRegex(mf.FreezeError, "TestACauseIsShort keeps behavior"):
             self.lock(components="failed")

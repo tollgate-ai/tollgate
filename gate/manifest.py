@@ -34,7 +34,7 @@ import re
 from pathlib import PurePosixPath
 
 from gate import junit
-from gate.checks import only_missing_seams
+from gate.checks import not_seam_errors
 from gate.gitio import fingerprint, show_bytes
 from gate.tickets import item_of_test
 from setup.kept_tests import (
@@ -136,7 +136,13 @@ BUILD_FAILED = re.compile(r"^FAIL\s+(\S+) \[build failed\]", re.MULTILINE)
 
 
 def not_built(
-    repo, commit: str, ticket, test_results: dict, start: str | None, output: str
+    repo,
+    commit: str,
+    ticket,
+    test_results: dict,
+    start: str | None,
+    output: str,
+    refused: dict | None = None,
 ) -> dict:
     """{test id: a failed junit.TestResult} for each test of the ticket in a Go test file
     whose package did not compile before the build, only because a new test calls a seam
@@ -162,7 +168,11 @@ def not_built(
     A testify suite method is a test of its file too. The map may name it by its own name,
     `TestX`, or under a parent, `TestSuite/TestX`; the id uses the name as the map has it.
     After the build, the gate takes each `<import path>::<parent>/TestX` of the report
-    for the id `<import path>::TestX` (see junit.runs)."""
+    for the id `<import path>::TestX` (see junit.runs).
+
+    refused, when given, gets {test file: its errors that name no seam} for each file
+    that the seam rule alone stops (checks.not_seam_errors), so claim can say why its
+    tests did not run."""
     found = {}
     mapped = read_map(repo, commit, ticket.id)
     for path in test_files(ticket, mapped):
@@ -206,7 +216,10 @@ def not_built(
         if not names or any(n.split("/")[-1] not in now for n in names):
             continue
         folder = str(PurePosixPath(path).parent) + "/"
-        if not only_missing_seams(output, [folder], ticket.seams):
+        errors = not_seam_errors(output, [folder], ticket.seams)
+        if errors and refused is not None:
+            refused[path] = errors
+        if errors != []:
             continue
         for name in names:
             test_id = f"{package}::{name}"
@@ -389,6 +402,7 @@ def claim(
     test_results: dict,
     start: str | None = None,
     start_results: dict | None = None,
+    refused: dict | None = None,
 ) -> dict:
     """{test id: item id} for each test of the report that the ticket claims: a test of
     the ticket's test files that maps to a checklist item by its name or by the map. A map
@@ -406,7 +420,10 @@ def claim(
     A mapped test that did not run and was there at the start is refused when its source
     changed, or when its item does not keep behavior: an old test cannot count as failing
     before the build. A test under adapts may change, and it counts as a new test: the
-    map must name it."""
+    map must name it.
+
+    refused is {test file: its errors that name no seam}, from not_built: the refusal of
+    a mapped test of such a file that did not run quotes them."""
     mapped = read_map(repo, commit, ticket.id)
     for entry in ticket.adapts:
         path, _, name = entry.partition("::")
@@ -454,6 +471,7 @@ def claim(
         if not found:
             raise FreezeError(
                 f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, but it did not run"
+                + not_seam_reason((refused or {}).get(entry["file"]))
             )
         if ticket.item(entry["item"]) is None:
             raise FreezeError(
@@ -490,6 +508,29 @@ def claim(
                 f" and no test of {path} is in the test map"
             )
     return {t: items[t] for t in sorted({*mine, *at_start}) if t in items}
+
+
+# The refusal quotes at most this many errors that name no seam.
+MAX_QUOTED = 3
+
+
+def not_seam_reason(errors: list | None) -> str:
+    """The end of a "did not run" refusal for a test file whose package did not build only
+    for errors that name no seam of the ticket: it quotes them. "" for no errors."""
+    if not errors:
+        return ""
+    quoted = " and ".join(f"`{e}`" for e in errors[:MAX_QUOTED])
+    more = len(errors) - MAX_QUOTED
+    if more > 0:
+        quoted += f" and {more} more"
+    many = len(errors) > 1
+    return (
+        f": its package did not build, and {quoted} "
+        + ("are not seams" if many else "is not a seam")
+        + " of the ticket. Add "
+        + ("them" if many else "it")
+        + " to seams:, or fix the test"
+    )
 
 
 def missing_items(ticket, items: dict) -> list:
@@ -566,9 +607,10 @@ def build(
             "items": {},
             "failed_at_setup": True,
         }
-    late = not_built(repo, commit, ticket, test_results, start, output)
+    refused = {}
+    late = not_built(repo, commit, ticket, test_results, start, output, refused)
     test_results = {**test_results, **late}
-    items = claim(repo, commit, ticket, test_results, start, start_results)
+    items = claim(repo, commit, ticket, test_results, start, start_results, refused)
     at_start = sorted(t for t in items if t not in test_results)
     adapted = adapted_ids(repo, commit, ticket, paths, test_results, items)
     tests, keeps = [], []
