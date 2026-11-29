@@ -216,7 +216,7 @@ def not_built(
         if not names or any(n.split("/")[-1] not in now for n in names):
             continue
         folder = str(PurePosixPath(path).parent) + "/"
-        errors = not_seam_errors(output, [folder], ticket.seams)
+        errors = not_seam_errors(output, [folder], ticket.seams, ticket.desired_names())
         if errors and refused is not None:
             refused[path] = errors
         if errors != []:

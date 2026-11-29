@@ -16,7 +16,7 @@ import os
 import re
 import subprocess
 from dataclasses import asdict, dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from gate import junit
 from gate import precommit_config as pc
@@ -227,7 +227,7 @@ def _missing_name(line: str) -> list | None:
     return None
 
 
-def only_missing_seams(output: str, files: list, seams: list) -> bool:
+def only_missing_seams(output: str, files: list, seams: list, desired=frozenset()) -> bool:
     """True when each line of a check's output that names one of the files is a compile
     or type error about a name that one of the seams names, such as `undefined:
     logging.Cause` for the seam `internal/logging.Cause`, or about the arguments, return
@@ -239,14 +239,21 @@ def only_missing_seams(output: str, files: list, seams: list) -> bool:
     line `file:1: : # <package>`. Each names the file but is no error of its own, so it
     is skipped.
 
+    desired holds the names that the ticket's Desired behavior writes
+    (tickets.Ticket.desired_names). A missing name counts as a seam's too when the Desired
+    behavior writes its last part and the rest of it names a seam's package or owner, such
+    as `jobs.SweeperOptions` for the seam `jobs.NewSweeper` and the Desired behavior
+    `NewSweeper(o SweeperOptions)`: a type that a seam's signature takes or gives is new
+    with the seam. A bare name counts so in a test that sits in such a package's folder.
+
     Before the build, a new test that calls a seam the builder adds does not compile, so
     a vet, type, or lint check fails on it. That is the test failing for the right reason.
     Any other error on the files, and an output that names none of them, gives False.
     not_seam_errors gives those other errors."""
-    return not_seam_errors(output, files, seams) == []
+    return not_seam_errors(output, files, seams, desired) == []
 
 
-def not_seam_errors(output: str, files: list, seams: list) -> list | None:
+def not_seam_errors(output: str, files: list, seams: list, desired=frozenset()) -> list | None:
     """The errors of a check's output on the files that are not about a seam's name, as
     only_missing_seams reads them, each once and without its file and line number, such
     as `undefined: store.SweepStore`. [] when each error is about a seam, and None when
@@ -268,6 +275,8 @@ def not_seam_errors(output: str, files: list, seams: list) -> list | None:
         parts = _missing_name(line)
         if parts and len(parts) == 1 and _in_seam_folder(file, seams):
             continue
+        if parts and _named_with_a_seam(parts, file, desired, seam_parts):
+            continue
         if not parts or not any(_names_seam_or_owner(parts, s) for s in seam_parts):
             # The token that holds the file and line number, such as `a_test.go:9:5:`
             # or `a.ts(9,5):`, is cut. A Rust `error` line holds neither.
@@ -287,6 +296,25 @@ def _in_seam_folder(file: str, seams: list) -> bool:
     return bool(folder) and any(
         "/" in s and "." not in s.rsplit("/", 1)[-1] and s.strip("/") == folder for s in seams
     )
+
+
+def _named_with_a_seam(parts: list, file: str, desired, seam_parts: list) -> bool:
+    """True when the ticket's Desired behavior writes the name's last part, and the rest
+    of the name is a run of a seam's qualifier: its package or owner, as `jobs` is for the
+    seam `jobs.NewSweeper`. A bare name takes the folder of its test file as its package,
+    as a test inside the package names the type with no prefix."""
+    if parts[-1] not in desired:
+        return False
+    owner = parts[:-1] or [_folder_name(file)]
+    n = len(owner)
+    return any(s[:-1][k : k + n] == owner for s in seam_parts for k in range(len(s) - n))
+
+
+def _folder_name(file: str) -> str:
+    """The name of the folder that holds a file, or of the folder itself for an entry
+    that ends with a slash, as the freeze names the folder of a Go package."""
+    path = PurePosixPath(file)
+    return path.name if file.endswith("/") else path.parent.name
 
 
 def _names_seam_or_owner(parts: list, seam: list) -> bool:

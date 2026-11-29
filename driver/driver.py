@@ -510,7 +510,9 @@ class Driver:
                 waiting = [
                     c.name
                     for c in failed
-                    if checks.only_missing_seams(c.text, self.ticket.tests, self.ticket.seams)
+                    if checks.only_missing_seams(
+                        c.text, self.ticket.tests, self.ticket.seams, self.ticket.desired_names()
+                    )
                 ]
                 failed = [c for c in failed if c.name not in waiting]
                 if failed:

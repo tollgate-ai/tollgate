@@ -477,10 +477,10 @@ class GoNotBuiltTest(unittest.TestCase):
         self.addCleanup(Path(f.name).unlink)
         return {t: {"status": r.status, "file": r.file} for t, r in junit.read(f.name).items()}
 
-    def lock(self, output=SEAM_OUTPUT, cause=CAUSE_TEST, mapped=None, **report):
+    def lock(self, output=SEAM_OUTPUT, cause=CAUSE_TEST, mapped=None, ticket=GO_TICKET, **report):
         import json
 
-        self.repo.write(mf.ticket_path("T-1"), GO_TICKET)
+        self.repo.write(mf.ticket_path("T-1"), ticket)
         self.repo.write("internal/logging/cause_test.go", cause)
         self.repo.write(mf.map_path("T-1"), json.dumps(mapped or self.MAP))
         commit = self.repo.commit("test(T-1): the ticket and its locked tests")
@@ -634,6 +634,28 @@ class GoNotBuiltTest(unittest.TestCase):
     def test_a_keeps_behavior_test_must_still_pass_before_the_build(self):
         with self.assertRaisesRegex(mf.FreezeError, "TestACauseIsShort keeps behavior"):
             self.lock(components="failed")
+
+    def test_a_type_that_the_desired_behavior_gives_a_seam_s_signature_locks_as_failing(self):
+        # The seam Cause takes a CauseOptions, which seams: leaves out. The Desired behavior
+        # names it, in the seam's package, so the builder adds it with the seam.
+        output = SEAM_OUTPUT.replace(
+            "cause_test.go:11:55: undefined: logging.Cause",
+            "cause_test.go:11:55: undefined: logging.CauseOptions",
+        )
+        with self.assertRaisesRegex(mf.FreezeError, "`undefined: logging.CauseOptions`"):
+            self.lock(output=output)
+        signature = GO_TICKET.replace(
+            "logging.Cause masks a text and cuts it.",
+            "logging.Cause(text string, o CauseOptions) masks a text and cuts it.",
+        )
+        manifest = self.lock(output=output, ticket=signature)
+        self.assertEqual(
+            manifest["not_built"],
+            [
+                f"{MODULE}logging::TestC1CauseKeepsAShortText",
+                f"{MODULE}logging::TestC2CauseNeverPanics",
+            ],
+        )
 
     def test_a_compile_error_that_is_not_a_seam_is_refused(self):
         other = SEAM_OUTPUT.replace("undefined: logging.Cause", "undefined: strngs.Cut", 1)
