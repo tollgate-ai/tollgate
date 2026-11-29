@@ -23,10 +23,11 @@ AMENDED = "seams: app.shout, app.loud_name\n"
 
 class Roles:
     """A caller for the ticket's driver: the test writer answers with `claim`, the
-    reviewer rejects the tests, and the advisor decides `decision`."""
+    reviewer rejects the tests with `finding`, and the advisor decides `decision`."""
 
-    def __init__(self, claim=None, decision="park", hint=""):
+    def __init__(self, claim=None, decision="park", hint="", finding=None):
         self.claim, self.decision, self.hint = claim, decision, hint
+        self.finding = finding or {"level": "blocking", "text": "C1 has no direct test"}
         self.calls = []
 
     def __call__(self, call):
@@ -38,10 +39,7 @@ class Roles:
             return roles.Answer(data, 0, 0)
         if call.role == "reviewer":
             return roles.Answer(
-                {
-                    "verdict": "fail",
-                    "findings": [{"level": "blocking", "text": "C1 has no direct test"}],
-                },
+                {"verdict": "fail", "findings": [self.finding]},
                 0,
                 0,
             )
@@ -97,6 +95,23 @@ class ClaimTest(AmendCase):
         self.assertIn("The test writer also says the locked ticket or plan is wrong", reason)
         self.assertIn("add the seam app.loud_name", reason)
         self.assertEqual(self.ticket_events("tests_written")[0]["ticket_wrong"], CLAIM)
+
+    def test_a_test_review_that_finds_the_ticket_wrong_reaches_the_advisor_at_once(self):
+        # The item's own text rules out the kind it is marked with, so no test of that
+        # kind can meet it: writing the tests again cannot fix the ticket either.
+        finding = {
+            "level": "blocking",
+            "about": "ticket",
+            "text": "C1 is an integration item, but its text keeps the test in one module",
+            "fix": "mark C1 happy",
+        }
+        caller = Roles(finding=finding)
+        self.assertEqual(self.driver(caller).run(), 3)
+        self.assertEqual(len(caller.of("test_writer")), 1)
+        reason = caller.of("advisor")[0]["reason"]
+        self.assertIn("The test reviewer says the locked ticket or plan is wrong", reason)
+        self.assertIn("keeps the test in one module", reason)
+        self.assertIn("mark C1 happy", reason)
 
     def test_a_builder_claim_goes_into_the_stop_reason(self):
         answer = roles.Answer({"ticket_wrong": CLAIM, "locked_test_wrong": "test_c1"}, 0, 0)

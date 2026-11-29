@@ -40,6 +40,6 @@ End with one block. The lens says what goes under `items`, if anything.
 {"verdict": "pass", "findings": [{"level": "major", "file": "src/app.py", "line": 12, "text": "the problem", "why": "why it matters", "fix": "the fix"}], "items": []}
 ```
 
-`why` and `fix` are one line each. Leave them out when the lens does not ask for them. `about` is only for a later round of a plan review.
+`why` and `fix` are one line each. Leave them out when the lens does not ask for them. `about` is only for a later round of a plan review, and for a finding of the test fit lens about the ticket.
 
 `verdict` is `fail` when any finding is blocking. Otherwise it is `pass`.

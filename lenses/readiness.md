@@ -13,7 +13,7 @@ You read the plan, the analysis of the project, and the code.
 
 8. **The docs move with the code.** A plan that changes behavior, a command, a setting, an interface, or the architecture, and lists no README, doc, diagram, or comment that describes it, is a `major` finding.
 
-9. **The kinds are honest.** Each reason under `## Not covered` must be true for this change: "no concurrency" is false when the code takes a lock or runs work in parallel. A ticket that fixes a bug and has no `fixes:` line, or a `performance` or `concurrency` item whose number tests nothing that matters, is a `major` finding.
+9. **The kinds are honest.** Each reason under `## Not covered` must be true for this change: "no concurrency" is false when the code takes a lock or runs work in parallel. A ticket that fixes a bug and has no `fixes:` line, a `performance` or `concurrency` item whose number tests nothing that matters, or an item whose text rules out its kind, such as an `integration` item whose text names nothing real for the test to cross, is a `major` finding.
 
 10. **The plan follows the spec.** A plan that differs from a specified fact of the analysis, and lists no change to that doc under Files, is a `major` finding. Give the fact and the part of the plan that differs. When the fact comes from an accepted decision record, the change is a new record that supersedes it, listed as `create <path>`. A plan that only modifies the old record's Decision counts as no change. The same finding applies when the analysis has specified facts, the plan adds behavior that no specified fact describes, and no ticket lists a spec doc under Files: the next analysis could not find the feature.
 
