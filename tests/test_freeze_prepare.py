@@ -447,6 +447,17 @@ class GoNotBuiltTest(unittest.TestCase):
                 self.assertRaisesRegex(mf.FreezeError, "TestC2CauseNeverPanics.*did not run"):
             self.lock(other="TestC1CauseKeepsAShortText")
 
+    def test_a_passed_test_main_does_not_stop_a_file_with_a_build_tag(self):
+        # The unit check builds the package without the integration files, so its
+        # TestMain passes. The tagged file of the new tests still did not build.
+        tagged = "//go:build integration\n\n" + CAUSE_TEST
+        manifest = self.lock(cause=tagged, logging="passed")
+        self.assertEqual(manifest["not_built"], [f"{MODULE}logging::TestC1CauseKeepsAShortText",
+                                                 f"{MODULE}logging::TestC2CauseNeverPanics"])
+        with self.subTest("a file with no build tag"), \
+                self.assertRaisesRegex(mf.FreezeError, "did not run"):
+            self.lock(logging="passed")
+
     def test_a_keeps_behavior_test_must_still_pass_before_the_build(self):
         with self.assertRaisesRegex(mf.FreezeError, "TestACauseIsShort keeps behavior"):
             self.lock(components="failed")

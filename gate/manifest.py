@@ -119,6 +119,19 @@ def defined_tests(repo, commit: str | None, path: str) -> set:
     return go_tests(data) if path.endswith(".go") else set(python_tests(data))
 
 
+GO_BUILD_LINE = re.compile(rb"^//go:build\s", re.M)
+GO_PACKAGE_LINE = re.compile(rb"^package\s", re.M)
+
+
+def go_build_constrained(data: bytes | None) -> bool:
+    """True when a Go file has a `//go:build` line before its package clause, so a build
+    of its package may leave it out."""
+    if not data:
+        return False
+    package = GO_PACKAGE_LINE.search(data)
+    return bool(GO_BUILD_LINE.search(data, 0, package.start() if package else len(data)))
+
+
 def go_defined(repo, commit: str, paths: list) -> dict:
     """{Go test file: the names of its test functions and suite methods at the commit},
     for junit.in_files."""
@@ -140,9 +153,9 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
     A file counts only when all of these hold: the package of the file's folder failed
     to build, as a failed `<import path>::TestMain` in the report or a line `FAIL
     <import path> [build failed]` in the output (gotestsum v1.13 writes such a package
-    as an empty test suite), and the report has no passed TestMain of the package and
-    no test of the file (a unit check that leaves out the files of a build tag may run
-    the other tests of the package);
+    as an empty test suite), and the report has no test of the file and, for a file with
+    no `//go:build` line, no passed TestMain of the package (a unit check that leaves out
+    the files of a build tag may run the other tests of the package, and its TestMain);
     the file has at least one new test of the ticket; each one is defined in the file;
     and each line of the test check's output that names a file of the folder is a compile
     error about a seam's name (checks.only_missing_seams).
@@ -174,8 +187,12 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
         # the files of a build tag: that says nothing of this file.
         ran = [(t, r) for t, r in test_results.items()
                if t not in failed_main and t.split("::")[0] == package]
-        if any(t.endswith("::TestMain") or junit.in_files(r, [path], {path: now})
-               for t, r in ran):
+        # A passed TestMain means the package built, but only with the files of that
+        # build: a file with a build constraint, such as `//go:build integration`, may
+        # have been left out of it.
+        tagged = go_build_constrained(show_bytes(repo, commit, path))
+        if any((t.endswith("::TestMain") and not tagged)
+               or junit.in_files(r, [path], {path: now}) for t, r in ran):
             continue
         named = sorted(n for n in now - before if ticket.item(item_of_test(n) or ""))
         # A suite method may be mapped as `Parent/TestX`: the file defines TestX.
