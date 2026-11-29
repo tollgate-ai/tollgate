@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.3](https://github.com/tollgate-ai/tollgate/compare/v0.18.2...v0.18.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **gate:** count a try's work from the newest main it merged ([d903ed0](https://github.com/tollgate-ai/tollgate/commit/d903ed0827a6dc8b573465a82af2d3bb6e031ddf))
+
 ## [0.18.2](https://github.com/tollgate-ai/tollgate/compare/v0.18.1...v0.18.2) (2026-11-29)
 
 
