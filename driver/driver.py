@@ -683,8 +683,12 @@ class Driver:
 
         Only for a ticket that starts from main. A ticket of a task that starts from the
         ready change before it counts its files from that start, so main's commits would
-        count as its own."""
+        count as its own.
+
+        A replay of the try does what the run before did for it (taken_before)."""
         if self.start != self.base:
+            return
+        if self.taken_before(n):
             return
         git(self.copy, "fetch", "-q", self.project, f"+refs/heads/{BASE}:refs/heads/{BASE}")
         if git(self.copy, "rev-list", "--count", f"HEAD..{BASE}") == "0":
@@ -723,6 +727,35 @@ class Driver:
             return
         commit = self.commit(f"build({self.ticket_id}): merge {BASE} before try {n}")
         self.log.add("main_merged", attempt=n, main=main, commit=commit)
+
+    def taken_before(self, n: int) -> bool:
+        """True when the log shows that this try already took main, or kept the old base,
+        after its last try_started: a session run that replays the try. The copy then goes
+        back to that same merge commit, when it is still there and its first parent is
+        the try's start, so the builder's saved work comes back on the commit it was made
+        on. A new merge of a main that moved since would undo main's newer work in the
+        copy, and log the merge again. False for a try with no such event: it takes main
+        now."""
+        events = read(self.log_path)
+        started = [i for i, e in enumerate(events) if e["event"] == "try_started"]
+        started = [i for i in started if events[i].get("attempt") == n]
+        if not started:
+            return False
+        for e in events[started[-1] + 1 :]:
+            if e.get("attempt") != n or e["event"] not in ("main_merged", "main_not_merged"):
+                continue
+            if e["event"] == "main_not_merged":
+                return True
+            commit = str(e.get("commit") or "")
+            try:
+                parent = git(self.copy, "rev-parse", "-q", "--verify", f"{commit}^1^{{commit}}")
+            except subprocess.CalledProcessError:
+                return False  # the merge commit is gone: take main again
+            if not commit or parent != git(self.copy, "rev-parse", "HEAD"):
+                return False
+            git(self.copy, "reset", "-q", "--hard", commit)
+            return True
+        return False
 
     def _drop_merge(self) -> None:
         """Abort a merge that has not been committed: the copy was clean before it."""
