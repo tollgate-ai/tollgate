@@ -413,7 +413,11 @@ class Driver:
             if not blocking:
                 # The other checks, such as style, run on the new tests now. The builder
                 # may not change a locked test, so a failure there must go back here.
-                others = [n for n in self.settings["checks"] if n != "tests"]
+                # A check that runs tests, such as an `integration` check, is not one of
+                # them: the new tests fail there before the build as they do in `tests`,
+                # and the freeze runs and judges each test check.
+                runs_tests = checks.test_checks(self.settings)
+                others = [n for n in self.settings["checks"] if n not in runs_tests]
                 found = checks.run(self.settings, self.copy, others) if others else None
                 # Only a failure that names one of the new test files is the test
                 # writer's to fix. Any other, such as a missing README, waits for the

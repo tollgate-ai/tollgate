@@ -120,6 +120,18 @@ class BuildTest(LoopCase):
         self.assertTrue(rejected)
         self.assertIn("tests/test_t1.py", rejected[0]["findings"][0]["text"])
 
+    def test_a_second_test_check_that_fails_on_the_new_tests_waits_for_the_freeze(self):
+        # An integration check runs the tests too, so the new tests fail there before the
+        # build, as they do in `tests`. The freeze judges it, not the check of other tools.
+        py = sys.executable
+        fails = f"{py} -c \"print('tests/test_t1.py:3: AssertionError'); raise SystemExit(1)\""
+        s = self.sample(checks={"tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+                                "integration": {"run": fails, "report": "report-int.xml"}})
+        d, _ = driver(s)
+        d.run()
+        self.assertNotIn("tests_rejected", s.events())
+        self.assertIn("tests_reviewed", s.events())
+
     def vet_sample(self, line):
         py = sys.executable
         vet = f"{py} -c \"print('{line}'); raise SystemExit(1)\""
