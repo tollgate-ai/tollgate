@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.1](https://github.com/tollgate-ai/tollgate/compare/v0.18.0...v0.18.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **driver:** merge main into the ticket branch before each try after the first ([d8fa48a](https://github.com/tollgate-ai/tollgate/commit/d8fa48aa6c03b59c222c1e22041ef73f4b915d59))
+* **driver:** merge main into the ticket branch before each try after the first ([ee8975d](https://github.com/tollgate-ai/tollgate/commit/ee8975d83a290df18169ccc4f56dded7bd602162))
+
 ## [0.18.0](https://github.com/tollgate-ai/tollgate/compare/v0.17.5...v0.18.0) (2026-11-29)
 
 
