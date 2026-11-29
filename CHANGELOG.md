@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.2](https://github.com/tollgate-ai/tollgate/compare/v0.18.1...v0.18.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **gate:** quote the compile errors that name no seam when a locked test did not run ([5e23778](https://github.com/tollgate-ai/tollgate/commit/5e23778c5fa01651fc0d2bd0a68e84f10eb6f74c))
+* **gate:** quote the compile errors that name no seam when a locked test did not run ([63743f6](https://github.com/tollgate-ai/tollgate/commit/63743f6dea11c4e6ecc3f1a9f852d86e59b5b72e))
+
 ## [0.18.1](https://github.com/tollgate-ai/tollgate/compare/v0.18.0...v0.18.1) (2026-11-29)
 
 
