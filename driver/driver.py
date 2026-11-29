@@ -835,7 +835,7 @@ class Driver:
         # Only a locked test vouches for an item: the builder's own tests do not, so the
         # reviewer judges every item that no locked test covers, as score() counts them.
         tested = sorted({item_of(t, mapped) for t in locked if item_of(t, mapped)})
-        diff = self.review.diff(self.copy, st_.frozen, "HEAD")
+        diff = self.own_diff(lock, st_.frozen)
         # The checklist reviewer and, from tier 2, the review lenses read the change and
         # not one another, so session mode asks them all at once.
         change = self.review.diff(self.copy, self.start, "HEAD") if tier >= 2 else ""
@@ -944,6 +944,17 @@ class Driver:
         self.log.add("try_passed", **fields)
         st_.passed_commit = commit
         self._keep_if_best(st_, value, commit)
+
+    def own_diff(self, lock: dict, frozen: str) -> str:
+        """The builder's change for the checklist reviewer: from the lock commit to the try.
+        When the try merged main after the start, it is from the newest main merged, less
+        the locked files, which the gate holds to the lock: the changes of main are not
+        the ticket's work."""
+        start = lock.get("base_commit") or ""
+        own = self.gate.own_base(self.copy, self.base, start, "HEAD") if start else start
+        if own == start:
+            return self.review.diff(self.copy, frozen, "HEAD")
+        return self.review.diff(self.copy, own, "HEAD", lock["manifest"]["files"])
 
     def use_fallback(self, st_: history.Ticket) -> bool:
         """When the try after a fallback ended and did not pass, the fallback is the

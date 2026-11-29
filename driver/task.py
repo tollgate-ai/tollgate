@@ -48,6 +48,7 @@ from driver.driver import BASE, Busy, Driver, Parked, fetch_branch, git, run_loc
 from driver.log import Log, read
 from gate import analysis as an
 from gate import brief as bf
+from gate import gate as gatelib
 from gate import plan as pl
 from gate import review as reviewlib
 from gate import settings as st
@@ -940,9 +941,11 @@ class Task:
                 ]
                 lock = state.path(self.project, "locks", f"{tid}.json")
                 if ready and lock.exists():
-                    # From the commit the ticket started on, so a merged ticket still counts.
+                    # From the commit the ticket started on, so a merged ticket still counts,
+                    # or from the newest main its try merged: main's changes are not its work.
                     start = json.loads(lock.read_text())["base_commit"]
-                    parts.append(reviewlib.diff(self.project, start, ready[-1]["commit"]))
+                    own = gatelib.own_base(self.project, BASE, start, ready[-1]["commit"])
+                    parts.append(reviewlib.diff(self.project, own, ready[-1]["commit"]))
                     reviewed.append(tid)
                     trees.append(
                         [
