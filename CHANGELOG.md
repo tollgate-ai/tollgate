@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.4](https://github.com/tollgate-ai/tollgate/compare/v0.18.3...v0.18.4) (2026-11-29)
+
+
+### Bug Fixes
+
+* **checks:** let a word to avoid stand inside a term the word list defines ([fe6fa3b](https://github.com/tollgate-ai/tollgate/commit/fe6fa3b8201a655b359ccf2d894802c87c34358f))
+* **driver:** replay a try on the merge of main it took before ([9f140f3](https://github.com/tollgate-ai/tollgate/commit/9f140f3486d624ce96bfdfd4baed88cfa844d62e))
+* **driver:** send a test review finding about the ticket to the advisor at once ([9a90f6b](https://github.com/tollgate-ai/tollgate/commit/9a90f6b754caab44036d15eec2a0f664055ba3e3))
+* **gate:** count a type that a seam's signature names in the ticket as the seam's ([88bf954](https://github.com/tollgate-ai/tollgate/commit/88bf9544d061ba33f820bf454a916c36819a8da1))
+* **init:** run each check as the step of the project's own check command ([07a7af4](https://github.com/tollgate-ai/tollgate/commit/07a7af409a4912dcfe7fcf7fd83a386f9079ae7b))
+
 ## [0.18.3](https://github.com/tollgate-ai/tollgate/compare/v0.18.2...v0.18.3) (2026-11-29)
 
 
