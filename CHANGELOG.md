@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.2](https://github.com/tollgate-ai/tollgate/compare/v0.17.1...v0.17.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **driver:** a test check does not refuse the new tests before the freeze ([05372dc](https://github.com/tollgate-ai/tollgate/commit/05372dc3ba7362b590d3a62c3d5270e8817ddee2))
+
 ## [0.17.1](https://github.com/tollgate-ai/tollgate/compare/v0.17.0...v0.17.1) (2026-11-28)
 
 
