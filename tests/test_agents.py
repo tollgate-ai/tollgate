@@ -188,6 +188,19 @@ class DecisionRecordTest(unittest.TestCase):
         self.assertEqual(found, list(self.SECTIONS))
         self.assertIn("Status, Decision, Why, Cost, and Where", self.read("CONTEXT.md"))
 
+    def test_init_runs_the_step_of_the_project_s_own_check_command(self):
+        # A copy of the commands inside the step drops its flags, such as build tags, so
+        # the gate would pass a change that the project's own check fails.
+        text = self.read("skills/init/SKILL.md")
+        for words in (
+            "the project's own check command",
+            '`"lint": {"run": "make lint"}`',
+            "not a copy of the commands inside it",
+            "only when the project has no such step",
+        ):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+
     def test_the_analyst_counts_only_an_accepted_record_inside_spec(self):
         role = self.read("roles/analyst.md")
         for words in (
