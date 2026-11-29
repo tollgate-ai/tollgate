@@ -420,6 +420,61 @@ class DriverPauseTest(Case):
         self.assertIsNone(written["cost_usd"])
 
 
+class ReplayMainTest(Case):
+    """Main moves while the builder of a try after the first waits. The replay of that try
+    takes the same merge of main again, so the builder's work comes back on the commit it
+    was made on: the copy holds no change that undoes main's newer commit."""
+
+    def to_second_builder(self):
+        """Run T-1 to the builder of try 2, with one commit on main after the freeze, which
+        try 2 merges. Then main gets one more commit. Return (sample, the step, the merge)."""
+        s = self.sample()
+        moved = False
+        while True:
+            self.assertEqual(driver(s)[0].run(), 5)
+            step = session.read_step(str(s.project))
+            if step["role"] == "builder" and '"attempt": 2' in step["prompt"]:
+                break
+            if step["role"] == "builder" and not moved:
+                self.commit_on_main(s, "one.txt")
+                moved = True
+            session.save_answer(str(s.project), step, fake_answer(step))
+        merged = [e for e in s.log() if e["event"] == "main_merged"]
+        self.assertEqual([e["attempt"] for e in merged], [2])
+        self.commit_on_main(s, "two.txt")
+        return s, step, merged[0]["commit"]
+
+    @staticmethod
+    def commit_on_main(s, name):
+        Path(s.project, name).write_text("main's work\n")
+        sh(s.project, "git", "add", name)
+        sh(s.project, "git", "commit", "-q", "-m", f"main adds {name}")
+
+    def test_the_replay_of_a_waiting_builder_leaves_its_copy_clean_on_the_same_merge(self):
+        s, step, merge = self.to_second_builder()
+        project = str(s.project)
+        # driver.step next saves the waiting builder's copy before its replay, and puts it
+        # back when the run pauses at the same builder again.
+        session.keep_waiting_work(project)
+        self.assertEqual(driver(s)[0].run(), 5)
+        again = session.read_steps(project)
+        self.assertEqual([st["key"] for st in again], [step["key"]])
+        session.put_back_waiting_work(project, again)
+        self.assertEqual(sh(step["copy"], "git", "rev-parse", "HEAD"), merge)
+        self.assertEqual(sh(step["copy"], "git", "status", "--porcelain"), "")
+        self.assertEqual(sum(e["event"] == "main_merged" for e in s.log()), 1)
+
+    def test_the_replay_of_an_answered_builder_commits_only_its_own_work(self):
+        s, step, merge = self.to_second_builder()
+        session.save_answer(str(s.project), step, fake_answer(step))
+        self.assertEqual(driver(s)[0].run(), 5)
+        copy = step["copy"]
+        self.assertEqual(sh(copy, "git", "log", "-1", "--format=%s"), "feat(T-1): try 2")
+        self.assertEqual(sh(copy, "git", "rev-parse", "HEAD^1"), merge)
+        self.assertEqual(sh(copy, "git", "diff", "--name-only", "HEAD^1", "HEAD"), "app.py")
+        self.assertEqual([e["commit"] for e in s.log() if e["event"] == "main_merged"], [merge])
+
+
 class StepTest(Case):
     """driver.step next and answer, as the task skill runs them."""
 
