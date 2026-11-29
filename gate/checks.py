@@ -169,6 +169,9 @@ MISSING_NAME = [
             (1, 2),
         ),
         (r"(?:not enough|too many) arguments in call to (?:[\w.]+\.)?(\w+)", (1,)),
+        # A seam whose return type changes: `cannot use stop(ctx) (value of interface type
+        # error) as int value in return statement`.
+        (r"cannot use (?:[\w.]+\.)?(\w+)\(.*\) \(value of .*\) as .+ value in", (1,)),
         (
             r"Property '([\w$]+)' is missing in type '[^']*' but required in type '([\w$.]+)'",
             (2, 1),

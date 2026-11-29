@@ -853,6 +853,29 @@ class MissingSeamsTest(unittest.TestCase):
         self.assertTrue(self.jobs_allowed("too many arguments in call to j.Notice"))
         self.assertFalse(self.jobs_allowed("too many arguments in call to fmt.Println"))
 
+    def test_a_go_call_whose_seam_return_type_changes_is_allowed(self):
+        line = (
+            "cannot use j.Notice(ctx, tx) (value of interface type error) as int value "
+            "in return statement"
+        )
+        self.assertTrue(self.jobs_allowed(line))
+        self.assertTrue(
+            self.jobs_allowed(
+                "cannot use Notice(ctx) (value of type (int64, bool, error)) as error value "
+                "in assignment"
+            )
+        )
+        self.assertFalse(
+            self.jobs_allowed(
+                "cannot use fmt.Sprint(x) (value of type string) as int value in return statement"
+            )
+        )
+        self.assertFalse(
+            self.jobs_allowed(
+                "cannot use jobs (variable of type *fakeJobs) as int value in argument to f"
+            )
+        )
+
     def test_a_go_return_count_error_that_names_no_function_is_blocking(self):
         self.assertFalse(self.jobs_allowed("too many return values"))
         self.assertFalse(self.jobs_allowed("not enough return values"))
