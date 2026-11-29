@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.3](https://github.com/tollgate-ai/tollgate/compare/v0.17.2...v0.17.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **gate:** a passed TestMain does not count a build-tagged Go file as built ([3b0a48d](https://github.com/tollgate-ai/tollgate/commit/3b0a48d57bc2f16fa74cc04fece19784260e99ef))
+
 ## [0.17.2](https://github.com/tollgate-ai/tollgate/compare/v0.17.1...v0.17.2) (2026-11-29)
 
 
