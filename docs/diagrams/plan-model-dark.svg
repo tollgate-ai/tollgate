@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 895 898" width="895" height="898" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<title id="title">The plan and its tickets, and the records that lock them</title>
+<desc id="desc">A plan lists one or more tickets, and each ticket owns 3 to 10 checklist items. The store writes a plan lock that fingerprints the plan, and up to two locks for each ticket's tests. A pass record from the gate names the fingerprint of the ticket's lock, and your approval of the same commit lets a tier 3 or 4 change merge.</desc>
+<defs><marker id="end-triangle" data-end="triangle" viewBox="0 0 16 14" refX="16" refY="7" markerWidth="16" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L15,7 L1,13 Z" fill="#0d1117" stroke="#656c76" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-arrow" data-end="arrow" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2,2 L13,7 L2,12" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="end-diamond" data-end="diamond" viewBox="0 0 22 12" refX="22" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L11,1 L21,6 L11,11 Z" fill="#656c76" stroke="#656c76" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-open-diamond" data-end="open diamond" viewBox="0 0 22 12" refX="22" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L11,1 L21,6 L11,11 Z" fill="#0d1117" stroke="#656c76" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-exactly-one" data-end="exactly one" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M14,2 V16 M19,2 V16" fill="none" stroke="#656c76" stroke-width="1.5"/></marker><marker id="end-zero-or-one" data-end="zero or one" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle cx="9" cy="9" r="4" fill="#0d1117" stroke="#656c76" stroke-width="1.5"/><path d="M19,2 V16" fill="none" stroke="#656c76" stroke-width="1.5"/></marker><marker id="end-one-or-many" data-end="one or many" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8,2 V16 M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" stroke="#656c76" stroke-width="1.5"/></marker><marker id="end-zero-or-many" data-end="zero or many" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle cx="6" cy="9" r="4" fill="#0d1117" stroke="#656c76" stroke-width="1.5"/><path d="M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" stroke="#656c76" stroke-width="1.5"/></marker><pattern id="grid" x="-24" y="-24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#161b22" stroke-width="1"/></pattern></defs>
+<rect x="-24" y="-24" width="895" height="898" fill="#0d1117"/>
+<rect x="-24" y="-24" width="895" height="898" fill="url(#grid)"/>
+<path class="relation" data-from="planlock" data-to="plan" d="M193.6,92.0 L402.8,92.0" fill="none" stroke="#656c76" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
+<path class="relation" data-from="plan" data-to="ticket" d="M481.6,184.0 L481.6,248.0" fill="none" stroke="#656c76" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-open-diamond)"/>
+<path class="relation" data-from="ticket" data-to="item" d="M560.4,389.5 L675.0,389.5" fill="none" stroke="#656c76" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-diamond)"/>
+<path class="relation" data-from="lock" data-to="ticket" d="M193.6,389.5 L402.8,389.5" fill="none" stroke="#656c76" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
+<path class="relation" data-from="pass" data-to="lock" d="M96.8,615.0 L96.8,490.0" fill="none" stroke="#656c76" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
+<path class="relation" data-from="approval" data-to="pass" d="M402.8,732.5 L193.6,732.5" fill="none" stroke="#656c76" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
+<g class="class-box" data-box="planlock">
+<rect x="0.0" y="0.0" width="193.6" height="184.0" rx="4" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
+<g transform="translate(14.0,12.0) scale(0.7500)" fill="none" stroke="#3fb950" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2.5"/></g>
+<text x="40.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#3fb950">STORE</text>
+<text x="14.0" y="50.0" font-size="12" fill="#3fb950">«record»</text>
+<text x="14.0" y="69.0" font-size="14" font-weight="700" fill="#f0f6fc">Plan lock</text>
+<line x1="0.0" y1="85.0" x2="193.6" y2="85.0" stroke="#3fb950" stroke-width="1" stroke-opacity="0.6"/>
+<text x="14.0" y="104.0" font-size="12" fill="#f0f6fc">task: str</text>
+<text x="14.0" y="121.0" font-size="12" fill="#f0f6fc">commit: str</text>
+<text x="14.0" y="138.0" font-size="12" fill="#f0f6fc">files: dict</text>
+<text x="14.0" y="155.0" font-size="12" fill="#f0f6fc">version: int (2 and up)</text>
+<text x="14.0" y="172.0" font-size="12" fill="#f0f6fc">at: str</text>
+</g>
+<g class="class-box" data-box="plan">
+<rect x="402.8" y="0.0" width="157.6" height="184.0" rx="4" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
+<g transform="translate(416.8,12.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h7M9 15.5h7M9 19h4"/></g>
+<text x="442.8" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
+<text x="416.8" y="50.0" font-size="12" fill="#ab7df8">«dataclass»</text>
+<text x="416.8" y="69.0" font-size="14" font-weight="700" fill="#f0f6fc">Plan</text>
+<line x1="402.8" y1="85.0" x2="560.4" y2="85.0" stroke="#ab7df8" stroke-width="1" stroke-opacity="0.6"/>
+<text x="416.8" y="104.0" font-size="12" fill="#f0f6fc">id: str</text>
+<text x="416.8" y="121.0" font-size="12" fill="#f0f6fc">tickets: list</text>
+<text x="416.8" y="138.0" font-size="12" fill="#f0f6fc">sections: dict</text>
+<text x="416.8" y="155.0" font-size="12" fill="#f0f6fc">files: dict</text>
+<text x="416.8" y="172.0" font-size="12" fill="#f0f6fc">assumptions: list</text>
+</g>
+<g class="class-box" data-box="lock">
+<rect x="0.0" y="289.0" width="193.6" height="201.0" rx="4" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
+<g transform="translate(14.0,301.0) scale(0.7500)" fill="none" stroke="#3fb950" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2.5"/></g>
+<text x="40.0" y="314.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#3fb950">STORE</text>
+<text x="14.0" y="339.0" font-size="12" fill="#3fb950">«record»</text>
+<text x="14.0" y="358.0" font-size="14" font-weight="700" fill="#f0f6fc">Lock</text>
+<line x1="0.0" y1="374.0" x2="193.6" y2="374.0" stroke="#3fb950" stroke-width="1" stroke-opacity="0.6"/>
+<text x="14.0" y="393.0" font-size="12" fill="#f0f6fc">ticket: str</text>
+<text x="14.0" y="410.0" font-size="12" fill="#f0f6fc">base_commit: str</text>
+<text x="14.0" y="427.0" font-size="12" fill="#f0f6fc">commit: str</text>
+<text x="14.0" y="444.0" font-size="12" fill="#f0f6fc">manifest: dict</text>
+<text x="14.0" y="461.0" font-size="12" fill="#f0f6fc">number: int</text>
+<text x="14.0" y="478.0" font-size="12" fill="#f0f6fc">at: str</text>
+</g>
+<g class="class-box" data-box="ticket">
+<rect x="402.8" y="248.0" width="157.6" height="283.0" rx="4" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
+<g transform="translate(416.8,260.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M15 7v2M15 11v2M15 15v2"/></g>
+<text x="442.8" y="273.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
+<text x="416.8" y="298.0" font-size="12" fill="#ab7df8">«dataclass»</text>
+<text x="416.8" y="317.0" font-size="14" font-weight="700" fill="#f0f6fc">Ticket</text>
+<line x1="402.8" y1="333.0" x2="560.4" y2="333.0" stroke="#ab7df8" stroke-width="1" stroke-opacity="0.6"/>
+<text x="416.8" y="352.0" font-size="12" fill="#f0f6fc">id: str</text>
+<text x="416.8" y="369.0" font-size="12" fill="#f0f6fc">plan: str</text>
+<text x="416.8" y="386.0" font-size="12" fill="#f0f6fc">seams: list</text>
+<text x="416.8" y="403.0" font-size="12" fill="#f0f6fc">tests: list</text>
+<text x="416.8" y="420.0" font-size="12" fill="#f0f6fc">items: list</text>
+<text x="416.8" y="437.0" font-size="12" fill="#f0f6fc">sections: dict</text>
+<text x="416.8" y="454.0" font-size="12" fill="#f0f6fc">fixes: str</text>
+<text x="416.8" y="471.0" font-size="12" fill="#f0f6fc">not_covered: dict</text>
+<text x="416.8" y="488.0" font-size="12" fill="#f0f6fc">adapts: list</text>
+<line x1="402.8" y1="500.0" x2="560.4" y2="500.0" stroke="#ab7df8" stroke-width="1" stroke-opacity="0.6"/>
+<text x="416.8" y="519.0" font-size="12" fill="#f0f6fc">item(item_id) Item</text>
+</g>
+<g class="class-box" data-box="item">
+<rect x="675.0" y="297.5" width="172.0" height="184.0" rx="4" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
+<g transform="translate(689.0,309.5) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5l-5.2 8.7A1.9 1.9 0 0 0 6.4 21h11.2a1.9 1.9 0 0 0 1.6-2.8L14 9.5V3"/><path d="M7.4 15h9.2"/></g>
+<text x="715.0" y="322.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
+<text x="689.0" y="347.5" font-size="12" fill="#ab7df8">«dataclass»</text>
+<text x="689.0" y="366.5" font-size="14" font-weight="700" fill="#f0f6fc">Item</text>
+<line x1="675.0" y1="382.5" x2="847.0" y2="382.5" stroke="#ab7df8" stroke-width="1" stroke-opacity="0.6"/>
+<text x="689.0" y="401.5" font-size="12" fill="#f0f6fc">id: str</text>
+<text x="689.0" y="418.5" font-size="12" fill="#f0f6fc">text: str</text>
+<text x="689.0" y="435.5" font-size="12" fill="#f0f6fc">must: bool</text>
+<text x="689.0" y="452.5" font-size="12" fill="#f0f6fc">keeps_behavior: bool</text>
+<text x="689.0" y="469.5" font-size="12" fill="#f0f6fc">kind: str | None</text>
+</g>
+<g class="class-box" data-box="pass">
+<rect x="0.0" y="615.0" width="193.6" height="235.0" rx="4" fill="#221a08" stroke="#d29922" stroke-width="1.3"/>
+<g transform="translate(14.0,627.0) scale(0.7500)" fill="none" stroke="#d29922" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3v12.5h-3z"/><path d="M6.5 10h14v3h-14z"/><path d="M10 10l-2 3M14 10l-2 3M18 10l-2 3"/><path d="M2 20.5h20"/></g>
+<text x="40.0" y="640.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#d29922">GATE</text>
+<text x="14.0" y="665.0" font-size="12" fill="#d29922">«record»</text>
+<text x="14.0" y="684.0" font-size="14" font-weight="700" fill="#f0f6fc">Pass record</text>
+<line x1="0.0" y1="700.0" x2="193.6" y2="700.0" stroke="#d29922" stroke-width="1" stroke-opacity="0.6"/>
+<text x="14.0" y="719.0" font-size="12" fill="#f0f6fc">commit: str</text>
+<text x="14.0" y="736.0" font-size="12" fill="#f0f6fc">ticket: str</text>
+<text x="14.0" y="753.0" font-size="12" fill="#f0f6fc">tier: int</text>
+<text x="14.0" y="770.0" font-size="12" fill="#f0f6fc">base_commit: str</text>
+<text x="14.0" y="787.0" font-size="12" fill="#f0f6fc">lock_sha256: str</text>
+<text x="14.0" y="804.0" font-size="12" fill="#f0f6fc">checks: dict</text>
+<text x="14.0" y="821.0" font-size="12" fill="#f0f6fc">score: int</text>
+<text x="14.0" y="838.0" font-size="12" fill="#f0f6fc">at: str</text>
+</g>
+<g class="class-box" data-box="approval">
+<rect x="402.8" y="649.0" width="157.6" height="167.0" rx="4" fill="#0d1d35" stroke="#4493f8" stroke-width="1.3"/>
+<g transform="translate(416.8,661.0) scale(0.7500)" fill="none" stroke="#4493f8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h17v15h-17z"/><path d="M7 9l3 3l-3 3"/><path d="M12.5 15H17"/></g>
+<text x="442.8" y="674.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#4493f8">YOU</text>
+<text x="416.8" y="699.0" font-size="12" fill="#4493f8">«record»</text>
+<text x="416.8" y="718.0" font-size="14" font-weight="700" fill="#f0f6fc">Approval</text>
+<line x1="402.8" y1="734.0" x2="560.4" y2="734.0" stroke="#4493f8" stroke-width="1" stroke-opacity="0.6"/>
+<text x="416.8" y="753.0" font-size="12" fill="#f0f6fc">commit: str</text>
+<text x="416.8" y="770.0" font-size="12" fill="#f0f6fc">ticket: str</text>
+<text x="416.8" y="787.0" font-size="12" fill="#f0f6fc">approver: str</text>
+<text x="416.8" y="804.0" font-size="12" fill="#f0f6fc">at: str</text>
+</g>
+<text class="end" x="199.6" y="81.0" font-size="11" fill="#9198a1">0..1</text>
+<text class="end" x="390.2" y="81.0" font-size="11" fill="#9198a1">1</text>
+<rect class="label" x="251.6" y="82.0" width="93.2" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="298.2" y="95.8" text-anchor="middle" font-size="11" fill="#9198a1">fingerprints</text>
+<text class="end" x="492.6" y="199.0" font-size="11" fill="#9198a1">1</text>
+<text class="end" x="492.6" y="241.0" font-size="11" fill="#9198a1">tickets 1..*</text>
+<text class="end" x="566.4" y="378.5" font-size="11" fill="#9198a1">1</text>
+<text class="end" x="596.4" y="378.5" font-size="11" fill="#9198a1">items 3..10</text>
+<text class="end" x="199.6" y="378.5" font-size="11" fill="#9198a1">0..2</text>
+<text class="end" x="390.2" y="378.5" font-size="11" fill="#9198a1">1</text>
+<rect class="label" x="231.8" y="379.5" width="132.8" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="298.2" y="393.3" text-anchor="middle" font-size="11" fill="#9198a1">locks the tests of</text>
+<text class="end" x="107.8" y="608.0" font-size="11" fill="#9198a1">0..*</text>
+<text class="end" x="107.8" y="505.0" font-size="11" fill="#9198a1">1</text>
+<rect class="label" x="10.6" y="542.5" width="172.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="96.8" y="556.3" text-anchor="middle" font-size="11" fill="#9198a1">names the fingerprint of</text>
+<text class="end" x="370.4" y="721.5" font-size="11" fill="#9198a1">0..1</text>
+<text class="end" x="199.6" y="721.5" font-size="11" fill="#9198a1">0..1</text>
+<rect class="label" x="241.7" y="722.5" width="113.0" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="298.2" y="736.3" text-anchor="middle" font-size="11" fill="#9198a1">the same commit</text>
+</svg>
