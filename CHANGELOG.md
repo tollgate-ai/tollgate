@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.5](https://github.com/tollgate-ai/tollgate/compare/v0.17.4...v0.17.5) (2026-11-29)
+
+
+### Bug Fixes
+
+* **checks:** allow a Go seam call whose return type changes ([988b1d9](https://github.com/tollgate-ai/tollgate/commit/988b1d998f5c9356fafd568a484e7128331915b7))
+
 ## [0.17.4](https://github.com/tollgate-ai/tollgate/compare/v0.17.3...v0.17.4) (2026-11-29)
 
 
