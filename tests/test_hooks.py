@@ -517,6 +517,102 @@ class StepFileTest(Env):
         )
 
 
+class StartMarkTest(Env):
+    """Your session starts a step's subagent: the hook marks when, for that step's key,
+    so the try's time counts from then and not from when the step was asked."""
+
+    def setUp(self):
+        super().setUp()
+        self.steps = {}
+        for n, (lens, run) in enumerate(
+            (("simplicity", "task-one"), ("readiness", "task-one"), ("readiness", "task-two"))
+        ):
+            found_key = f"{n}" * 64
+            step = {
+                "agent": "tollgate:reviewer",
+                "role": "reviewer",
+                "policy": "reviewer",
+                "lens": lens,
+                "copy": str(self.copy),
+                "key": found_key,
+                "log": "T-1",
+                "task": run,
+                "prompt": f"# Role: reviewer\n\n# Lens: {lens}\n\n{run}",
+                "asked_at": 1000.0,
+            }
+            folder = state.path(str(self.project), "run", "steps") / run
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"{found_key}.json").write_text(json.dumps(step))
+            self.steps[found_key] = step
+
+    def start(self, prompt, agent="tollgate:reviewer", agent_type=None):
+        self.assertLets(
+            "Agent",
+            {"description": "review", "subagent_type": agent, "prompt": prompt},
+            role="",
+            agent_type=agent_type,
+        )
+
+    def marks(self):
+        return {
+            k: state.read_start(str(self.project), k)
+            for k in self.steps
+            if state.read_start(str(self.project), k) is not None
+        }
+
+    def test_the_line_next_prints_names_the_step(self):
+        first = "0" * 64
+        self.start(f"Your folder: {self.copy}\n\nanything\n\nTollgate step: {first}\n")
+        self.assertEqual(list(self.marks()), [first])
+        self.assertGreater(self.marks()[first], 1000.0)
+
+    def test_the_whole_prompt_of_the_step_names_it(self):
+        second = "1" * 64
+        self.start(f"Your folder: {self.copy}\n\n{self.steps[second]['prompt']}")
+        self.assertEqual(list(self.marks()), [second])
+
+    def test_a_line_that_points_to_the_prompt_s_file_names_the_step(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        folder = Path(tmp.name)
+        (folder / "prompt.md").write_text(f"{self.steps['2' * 64]['prompt']}\n")
+        self.start(f"Your folder: {self.copy}\n\nRead your prompt in `{folder}/prompt.md`.")
+        self.assertEqual(list(self.marks()), ["2" * 64])
+
+    def test_a_call_that_names_no_step_or_two_marks_none(self):
+        self.start("Review the plan.")
+        self.start(f"Tollgate step: {'9' * 64}")
+        self.start(f"Tollgate step: {'0' * 64}\nTollgate step: {'1' * 64}")
+        self.assertEqual(self.marks(), {})
+
+    def test_another_subagent_type_or_a_subagent_s_own_call_marks_none(self):
+        line = f"Tollgate step: {'0' * 64}"
+        self.start(line, agent="general-purpose")
+        self.start(line, agent_type="tollgate:builder")
+        self.start(line, agent_type="Explore")
+        self.assertEqual(self.marks(), {})
+
+    def test_a_second_start_keeps_the_first_mark(self):
+        first = "0" * 64
+        self.start(f"Tollgate step: {first}")
+        mark = self.marks()[first]
+        self.start(f"Tollgate step: {first}")
+        self.assertEqual(self.marks()[first], mark)
+
+    def test_a_mark_from_before_the_step_was_asked_again_is_replaced(self):
+        first = "0" * 64
+        state.mark_start(str(self.project), first, 10.0)
+        self.start(f"Tollgate step: {first}")
+        self.assertGreater(self.marks()[first], 1000.0)
+
+    def test_a_mark_written_by_hand_does_not_verify(self):
+        first = "0" * 64
+        state.start_path(str(self.project), first).write_text(
+            json.dumps({"key": first, "started_at": 5000.0, "mac": "0" * 64})
+        )
+        self.assertIsNone(state.read_start(str(self.project), first))
+
+
 class StepsOfTwoTasksTest(Env):
     """Two tasks wait at once, each at a builder step in its own copy, one file a step
     under run/steps/<run>/."""
@@ -952,6 +1048,12 @@ class HooksJsonTest(unittest.TestCase):
             hooks[0]["matcher"], "Edit|Write|MultiEdit|NotebookEdit|Bash|Read|Grep|Glob"
         )
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/guard.py", hooks[0]["hooks"][0]["command"])
+
+    def test_the_plugin_runs_the_guard_when_your_session_starts_a_subagent(self):
+        hooks = json.loads(HOOKS_JSON.read_text())["hooks"]["PreToolUse"]
+        found = [h for h in hooks if h["matcher"] == "Agent|Task"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/guard.py", found[0]["hooks"][0]["command"])
 
 
 class PolicyTest(Env):

@@ -13,13 +13,16 @@ The state folder holds:
     questions/<n>.json                 a question for you, and your answer
     builders/<ticket>/                 the builder's copy of the project
     logs/  reports/  lessons/  run/    the driver's logs, reports, lessons, run locks
+    run/started/<key>.json             when the subagent of a waiting step started
 
 TOLLGATE_STATE and TOLLGATE_KEYS override the two roots, for tests.
 """
 
 import hashlib
+import hmac
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -108,3 +111,55 @@ def machine_secret() -> bytes:
         with os.fdopen(fd, "wb") as f:
             f.write(os.urandom(32))
     return path.read_bytes()
+
+
+STEP_KEY = re.compile(r"^[0-9a-f]{64}$")
+# The last line of a step's prompt as next prints it. The hook finds the step by it.
+STEP_LINE = "Tollgate step: "
+
+
+def _start_mac(found_key: str, at: float) -> str:
+    secret = hashlib.sha256(b"tollgate-started\0" + machine_secret()).digest()
+    return hmac.new(secret, f"{found_key}\0{at!r}".encode(), hashlib.sha256).hexdigest()
+
+
+def start_path(project: str, found_key: str) -> Path:
+    """The mark of when the subagent of the waiting step `found_key` started."""
+    if not STEP_KEY.match(found_key):
+        raise ValueError(f"not a step key: {found_key!r}")
+    folder = path(project, "run", "started")
+    folder.mkdir(exist_ok=True)
+    return folder / f"{found_key}.json"
+
+
+def mark_start(project: str, found_key: str, at: float) -> None:
+    """Note that the step's subagent started at `at`. The hook writes it, and only the
+    hook: no role may write the state folder. It carries a code made with the machine
+    secret, so a mark that a role writes some other way counts for nothing."""
+    at = float(at)
+    target = start_path(project, found_key)
+    tmp = target.with_name(f".{target.name}.{os.getpid()}")
+    tmp.write_bytes(dumps({"key": found_key, "started_at": at, "mac": _start_mac(found_key, at)}))
+    os.replace(tmp, target)
+
+
+def read_start(project: str, found_key: str) -> float | None:
+    """When the step's subagent started, or None: no mark, or one whose code does not
+    verify."""
+    try:
+        found = json.loads(start_path(project, found_key).read_bytes())
+        at = found["started_at"]
+        if (
+            isinstance(at, (int, float))
+            and not isinstance(at, bool)
+            and hmac.compare_digest(str(found["mac"]), _start_mac(found_key, float(at)))
+        ):
+            return float(at)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def drop_start(project: str, found_key: str) -> None:
+    if STEP_KEY.match(found_key):
+        start_path(project, found_key).unlink(missing_ok=True)
