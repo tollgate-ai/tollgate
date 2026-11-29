@@ -531,13 +531,16 @@ class Driver:
             st_.rejections += 1
             self.log.add("tests_rejected", round=n, cost_usd=review.cost_usd, findings=findings)
             rejected = st_.rejected = findings
-            if wrong:
-                # The test writer says the locked ticket itself is wrong. Writing the tests
-                # again cannot fix that, so the claim goes to the advisor now.
+            about_ticket = self.ticket_findings(review)
+            if wrong or about_ticket:
+                # The test writer, or the test reviewer, says the locked ticket itself is
+                # wrong, such as an item whose text rules out its kind of test. Writing the
+                # tests again cannot fix that, so the claim goes to the advisor now.
                 raise Stop(
                     f"the tests were rejected {st_.rejections} "
                     f"{'time' if st_.rejections == 1 else 'times'}"
                     + self.claim(answer, "test writer")
+                    + about_ticket
                 )
             if st_.rejections > MAX_REJECTIONS:
                 raise Stop(f"the tests were rejected {st_.rejections} times")
@@ -654,6 +657,23 @@ class Driver:
                     wrong if isinstance(wrong, str) else json.dumps(wrong)
                 )
         return out
+
+    @staticmethod
+    def ticket_findings(review) -> str:
+        """The test reviewer's blocking findings about the locked ticket, not the tests
+        (`"about": "ticket"`), as a claim for the advisor's reason, or "". Each gives what is
+        wrong and the change to make, so the advisor can choose amend."""
+        found = [
+            f
+            for f in review.data.get("findings", [])
+            if isinstance(f, dict) and f.get("level") == "blocking" and f.get("about") == "ticket"
+        ]
+        return "".join(
+            ". The test reviewer says the locked ticket or plan is wrong: "
+            + str(f.get("text", ""))
+            + (f". The change: {f['fix']}" if f.get("fix") else "")
+            for f in found
+        )
 
     def send_back(self, st_: history.Ticket, findings: list):
         """Send the tests back to the test writer for the one replacement lock, or park
