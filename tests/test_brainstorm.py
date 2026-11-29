@@ -30,8 +30,7 @@ def ai(options=""):
 
 class Case(unittest.TestCase):
     def sample(self, builder="pass2", advisor=AI, runner="background", **settings_args):
-        s = Sample(ticket=False, builder=builder, advisor=advisor, runner=runner,
-                   **settings_args)
+        s = Sample(ticket=False, builder=builder, advisor=advisor, runner=runner, **settings_args)
         self.addCleanup(s.close)
         Path(s.project, bf.IDEAS).mkdir(parents=True)
         Path(s.project, bf.idea_path("demo")).write_text(IDEA)
@@ -57,14 +56,29 @@ class BackgroundTest(Case):
     def test_an_idea_becomes_a_brief_after_questions_readiness_analysis_and_four_lenses(self):
         s, store = self.sample()
         seen = self.tmp(s, "lenses.jsonl")
-        s.commit_settings(builder="pass2", advisor=ai(), runner="background",
-                          reviewer=f"ok idea_review_to={seen}")
+        s.commit_settings(
+            builder="pass2", advisor=ai(), runner="background", reviewer=f"ok idea_review_to={seen}"
+        )
         self.assertEqual(self.run_it(s, store), 0)
         events = self.events(s)
-        self.assertEqual(events, [
-            "started", "asked", "answered", "asked", "answered", "stated", "confirmed",
-            "analysis_written", "idea_reviewed", "idea_reviewed", "idea_reviewed",
-            "idea_reviewed", "brief_written"])
+        self.assertEqual(
+            events,
+            [
+                "started",
+                "asked",
+                "answered",
+                "asked",
+                "answered",
+                "stated",
+                "confirmed",
+                "analysis_written",
+                "idea_reviewed",
+                "idea_reviewed",
+                "idea_reviewed",
+                "idea_reviewed",
+                "brief_written",
+            ],
+        )
         answered = [e for e in self.log(s) if e["event"] == "answered"]
         self.assertEqual([e["by"] for e in answered], ["ai", "ai"])
         self.assertEqual(answered[0]["answer"], "Ann, who greets her friends.")
@@ -87,8 +101,9 @@ class BackgroundTest(Case):
     def test_the_questions_stop_at_the_cap(self):
         s, store = self.sample()
         seen = self.tmp(s, "ideas.jsonl")
-        s.commit_settings(builder=f"pass2 questions=9 idea_to={seen}", advisor=ai(),
-                          runner="background")
+        s.commit_settings(
+            builder=f"pass2 questions=9 idea_to={seen}", advisor=ai(), runner="background"
+        )
         self.assertEqual(self.run_it(s, store), 0)
         self.assertEqual(self.events(s).count("asked"), bs.MAX_QUESTIONS)
         left = [json.loads(x)["questions_left"] for x in Path(seen).read_text().splitlines()]
@@ -106,14 +121,17 @@ class BackgroundTest(Case):
     def test_a_skipped_question_becomes_an_open_question_of_the_brief(self):
         s, store = self.sample(advisor=ai("idea=skip"))
         self.assertEqual(self.run_it(s, store), 0)
-        self.assertEqual(self.brief(s).open_questions,
-                         ["Who uses shout, in round 1?", "Who uses shout, in round 2?"])
+        self.assertEqual(
+            self.brief(s).open_questions,
+            ["Who uses shout, in round 1?", "Who uses shout, in round 2?"],
+        )
 
     def test_the_advisor_adds_what_the_statement_misses(self):
         s, store = self.sample(advisor=ai("statement=add"))
         seen = self.tmp(s, "ideas.jsonl")
-        s.commit_settings(builder=f"pass2 idea_to={seen}", advisor=ai("statement=add"),
-                          runner="background")
+        s.commit_settings(
+            builder=f"pass2 idea_to={seen}", advisor=ai("statement=add"), runner="background"
+        )
         self.assertEqual(self.run_it(s, store), 0)
         events = self.events(s)
         self.assertEqual(events[5:9], ["stated", "changed", "stated", "confirmed"])
@@ -188,8 +206,10 @@ class BackgroundTest(Case):
             store.answer(n, f"tollgate decide {next(decisions)}")
         self.assertEqual(code, 0)
         answered = [e for e in self.log(s) if e["event"] == "answered"]
-        self.assertEqual([(e["by"], e["answer"]) for e in answered],
-                         [("person", "Ann greets her friends."), ("person", "")])
+        self.assertEqual(
+            [(e["by"], e["answer"]) for e in answered],
+            [("person", "Ann greets her friends."), ("person", "")],
+        )
         self.assertEqual(self.brief(s).open_questions, ["Who uses shout, in round 2?"])
 
     def test_an_id_that_is_not_a_plain_name_is_refused(self):
@@ -215,12 +235,18 @@ class SessionTest(Case):
     def step(self, store, *argv, stdin=""):
         from driver import step
         from tests.test_session import expand
+
         out = io.StringIO()
         with redirect_stdout(out):
             code = step.main(list(argv), store=store, stdin=io.StringIO(stdin))
         project = argv[argv.index("--project") + 1]
-        return code, expand(lambda *a, **k: self.step(store, *a, **k), project,
-                            json.loads(out.getvalue()), self.mode, seen=getattr(self, "seen", None))
+        return code, expand(
+            lambda *a, **k: self.step(store, *a, **k),
+            project,
+            json.loads(out.getvalue()),
+            self.mode,
+            seen=getattr(self, "seen", None),
+        )
 
     def next(self, s, store):
         return self.step(store, "next", "--project", str(s.project), "--brainstorm", "demo")
@@ -238,15 +264,24 @@ class SessionTest(Case):
             if out.get("done") or "parked" in out:
                 return out, agents
             agents.append(out["agent"])
-            code, out = self.step(store, "answer", "--project", str(s.project), "--key",
-                                  out["key"], "--nonce", out["nonce"],
-                                  stdin=fake_answer(out, mode))
+            code, out = self.step(
+                store,
+                "answer",
+                "--project",
+                str(s.project),
+                "--key",
+                out["key"],
+                "--nonce",
+                out["nonce"],
+                stdin=fake_answer(out, mode),
+            )
         self.fail(f"the brainstorm did not end: {out}")
 
     def test_a_person_answers_in_session_mode(self):
         s, store = self.sample(advisor=("person",), runner="session")
-        out, agents = self.loop(s, store, lambda q: "answer Ann." if "answer" in q["options"]
-                                else "confirm")
+        out, agents = self.loop(
+            s, store, lambda q: "answer Ann." if "answer" in q["options"] else "confirm"
+        )
         self.assertTrue(out["done"], out)
         self.assertEqual(out["brief"], str(Path(s.project, bf.brief_path("demo")).resolve()))
         self.assertEqual(out["size"], "task")
@@ -265,8 +300,10 @@ class SessionTest(Case):
         self.assertEqual(events.count("started"), 1)
         self.assertEqual(events.count("asked"), 2)
         self.assertEqual(events.count("brief_invalid"), 1)
-        lines = [json.dumps({k: v for k, v in e.items() if k != "at"}, sort_keys=True)
-                 for e in self.log(s)]
+        lines = [
+            json.dumps({k: v for k, v in e.items() if k != "at"}, sort_keys=True)
+            for e in self.log(s)
+        ]
         self.assertEqual(len(lines), len(set(lines)))
 
     def test_next_with_no_idea_is_an_error(self):
@@ -278,6 +315,7 @@ class SessionTest(Case):
 
     def test_a_brainstorm_is_not_a_ticket_in_the_status(self):
         from driver import report
+
         s, store = self.sample()
         self.assertEqual(self.run_it(s, store), 0)
         self.assertEqual(report.rows(str(s.project)), [])
@@ -286,18 +324,25 @@ class SessionTest(Case):
 class TaskFromBriefTest(Case):
     def brief_text(self, size="task"):
         from tests.test_brief import BRIEF
+
         return BRIEF.replace("id: shout", "id: demo").replace("size: task", f"size: {size}")
 
     def task(self, s, store, text):
         from driver.task import Task
         from tests.driver_fakes import gate_api, review_api
-        return Task(str(s.project), "demo", text, store,
-                    driver_args={"gate_api": gate_api(), "review_api": review_api()})
+
+        return Task(
+            str(s.project),
+            "demo",
+            text,
+            store,
+            driver_args={"gate_api": gate_api(), "review_api": review_api()},
+        )
 
     def test_the_open_questions_of_the_brief_become_the_plan_s_assumptions(self):
         s, store = self.sample(advisor=("person",), checkpoints=[])
         self.assertEqual(self.task(s, store, self.brief_text()).run(), 3)
-        (_, q), = store.open_questions().items()
+        ((_, q),) = store.open_questions().items()
         self.assertIn("- Should shout keep accents?", q["body"])
         written = [e for e in s.log("task-demo") if e["event"] == "plan_written"]
         self.assertEqual(len(written), 1)
@@ -312,6 +357,7 @@ class TaskFromBriefTest(Case):
 
     def test_a_brief_too_big_for_one_task_points_to_the_roadmap(self):
         from gate import plan as pl
+
         s, store = self.sample()
         with self.assertRaises(pl.PlanError) as err:
             self.task(s, store, self.brief_text("roadmap"))
@@ -320,6 +366,7 @@ class TaskFromBriefTest(Case):
 
     def test_a_brief_in_a_bad_format_is_refused_as_a_request(self):
         from gate import plan as pl
+
         s, store = self.sample()
         with self.assertRaises(pl.PlanError) as err:
             self.task(s, store, self.brief_text().replace("## Goals", "## Aims"))
@@ -329,17 +376,21 @@ class TaskFromBriefTest(Case):
         from unittest import mock
 
         from driver import task as tk
+
         s, store = self.sample()
         Path(s.project, bf.BRIEFS).mkdir(parents=True)
         Path(s.project, bf.brief_path("demo")).write_text(self.brief_text())
         with mock.patch.object(tk.Task, "run", return_value=0) as run:
-            self.assertEqual(tk.main(["--project", str(s.project), "--task", "demo",
-                                      "--brief", "demo"], store), 0)
+            self.assertEqual(
+                tk.main(["--project", str(s.project), "--task", "demo", "--brief", "demo"], store),
+                0,
+            )
         run.assert_called_once()
         err = io.StringIO()
         with redirect_stderr(err):
-            code = tk.main(["--project", str(s.project), "--task", "demo", "--brief", "nope"],
-                           store)
+            code = tk.main(
+                ["--project", str(s.project), "--task", "demo", "--brief", "nope"], store
+            )
         self.assertEqual(code, 1)
         self.assertIn("/tollgate:brainstorm", err.getvalue())
 

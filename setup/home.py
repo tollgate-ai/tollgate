@@ -27,8 +27,9 @@ class HomeError(RuntimeError):
 
 
 def git(cwd, *args):
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
-                          text=True).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def load(home) -> dict:
@@ -53,7 +54,8 @@ def init(home: str) -> str:
     Path(root, "README.md").write_text(
         "# Home\n\nThis repository holds projects as git submodules under `projects/`, and the "
         "rules they share under `rules/`. `/tollgate:home sync` puts the shared rules in each "
-        "project as a ready change, and you merge each one with `/tollgate:merge`.\n")
+        "project as a ready change, and you merge each one with `/tollgate:merge`.\n"
+    )
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "chore(home): start")
     return "created"
@@ -77,13 +79,18 @@ def add(home: str, source: str, name: str | None = None) -> dict:
         Path(home, HOME_FILE).write_text(json.dumps(data, indent=2) + "\n")
         git(home, "add", "-A")
         git(home, "commit", "-q", "-m", f"chore(home): add {name}")
-    return {"name": name, "path": path, "added": added,
-            "has_settings": Path(home, path, ".tollgate/settings.json").exists()}
+    return {
+        "name": name,
+        "path": path,
+        "added": added,
+        "has_settings": Path(home, path, ".tollgate/settings.json").exists(),
+    }
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="home", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="home", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--home", default=".")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("init")

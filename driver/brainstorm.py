@@ -52,10 +52,10 @@ from gate import settings as st
 from gate import state
 from gate.store import Store, StoreError
 
-MAX_QUESTIONS = 5    # the questions the builder may ask before it must state the idea
-MAX_STATEMENTS = 3   # the additions the advisor may make before the brainstorm parks
-BUILDER_TRIES = 3    # the tries the builder gets to ask a question or state the idea
-BRIEF_TRIES = 3      # the tries the builder gets to write a brief that reads
+MAX_QUESTIONS = 5  # the questions the builder may ask before it must state the idea
+MAX_STATEMENTS = 3  # the additions the advisor may make before the brainstorm parks
+BUILDER_TRIES = 3  # the tries the builder gets to ask a question or state the idea
+BRIEF_TRIES = 3  # the tries the builder gets to write a brief that reads
 LENSES = ("need", "user", "risk", "shape")
 NOT_CODE = (".md", ".markdown", ".txt", ".rst")
 SENTENCE_END = re.compile(r"[.!?](\s|$)")
@@ -77,31 +77,36 @@ def has_code(copy: str) -> bool:
 def has_spec(copy: str, spec) -> bool:
     """True when a path of the spec setting exists inside the copy."""
     root = os.path.realpath(copy)
-    return any(os.path.commonpath([root, real]) == root and os.path.exists(real)
-               for real in (os.path.realpath(os.path.join(root, p)) for p in spec))
+    return any(
+        os.path.commonpath([root, real]) == root and os.path.exists(real)
+        for real in (os.path.realpath(os.path.join(root, p)) for p in spec)
+    )
 
 
 class Brainstorm:
-    def __init__(self, project: str, brainstorm_id: str, idea: str, store=None,
-                 runner: str | None = None):
+    def __init__(
+        self, project: str, brainstorm_id: str, idea: str, store=None, runner: str | None = None
+    ):
         if not bf.ID.match(brainstorm_id or ""):
             raise bf.BriefError(f"not a valid brainstorm id: {brainstorm_id!r}")
         self.project = os.path.abspath(project)
         self.id = brainstorm_id
         self.idea = idea
         self.store = store or Store(self.project)
-        self.runner = runner    # None: the setting `runner` decides
+        self.runner = runner  # None: the setting `runner` decides
         self.name = f"brainstorm-{brainstorm_id}"
         self.log_path = str(state.path(self.project, "logs", f"{self.name}.jsonl"))
         self.events = []
 
     def call(self, name, inputs, lens=None, command=None) -> session.Call:
         s = self.settings
-        command = command or (s["ai"]["reviewer"] if name in ("reviewer", "analyst")
-                              else s["ai"]["builder"])
+        command = command or (
+            s["ai"]["reviewer"] if name in ("reviewer", "analyst") else s["ai"]["builder"]
+        )
         policy = "planner" if name == "builder" else name
-        return session.Call(name, inputs, lens, command, policy, self.copy, self.project,
-                            self.name, "", self.id)
+        return session.Call(
+            name, inputs, lens, command, policy, self.copy, self.project, self.name, "", self.id
+        )
 
     def role(self, name, inputs, lens=None, command=None):
         return self.caller(self.call(name, inputs, lens, command))
@@ -130,14 +135,17 @@ class Brainstorm:
         for entry in self.settings["ai"]["advisor"]:
             if entry == "person":
                 try:
-                    return advisor.ask_person(self.store, self.log, self.log_path, subject,
-                                              reason, options), "person"
+                    return advisor.ask_person(
+                        self.store, self.log, self.log_path, subject, reason, options
+                    ), "person"
                 except advisor.Waiting as waiting:
                     raise Parked(str(waiting)) from None
             answer = self.role("advisor", inputs, command=entry)
-            decision = {"decision": answer.data.get("decision"),
-                        "hint": str(answer.data.get("hint") or "").strip(),
-                        "cost_usd": answer.cost_usd}
+            decision = {
+                "decision": answer.data.get("decision"),
+                "hint": str(answer.data.get("hint") or "").strip(),
+                "cost_usd": answer.cost_usd,
+            }
             if decision["decision"] in options:
                 return decision, "ai"
         raise Parked(f"no advisor decided on {subject}")
@@ -157,8 +165,10 @@ class Brainstorm:
             elif len(stated) > len(changed):
                 self.confirm(stated[-1]["statement"])
             elif len(changed) >= MAX_STATEMENTS:
-                raise Parked(f"the advisor did not confirm the statement of the idea after "
-                             f"{MAX_STATEMENTS} additions")
+                raise Parked(
+                    f"the advisor did not confirm the statement of the idea after "
+                    f"{MAX_STATEMENTS} additions"
+                )
             else:
                 self.next_question(len(asked))
 
@@ -167,9 +177,18 @@ class Brainstorm:
         left = MAX_QUESTIONS - asked
         problems = []
         for _ in range(BUILDER_TRIES):
-            answer = self.role("builder", {
-                "mode": "idea", "id": self.id, "idea": self.idea, "answers": self.answers(),
-                "additions": self.additions(), "questions_left": left, "problems": problems})
+            answer = self.role(
+                "builder",
+                {
+                    "mode": "idea",
+                    "id": self.id,
+                    "idea": self.idea,
+                    "answers": self.answers(),
+                    "additions": self.additions(),
+                    "questions_left": left,
+                    "problems": problems,
+                },
+            )
             question = str(answer.data.get("question") or "").strip()
             statement = str(answer.data.get("statement") or "").strip()
             problems = idea_problems(question, statement, left)
@@ -180,31 +199,62 @@ class Brainstorm:
                 self.add("asked", round=asked + 1, question=question, cost_usd=answer.cost_usd)
                 return
             self.add("idea_invalid", problems=problems, cost_usd=answer.cost_usd)
-        raise Parked("the builder did not ask a question or state the idea: "
-                     + "; ".join(problems))
+        raise Parked("the builder did not ask a question or state the idea: " + "; ".join(problems))
 
     def answer_question(self, question: str, n: int) -> None:
-        reason = (f"A question about the idea of brainstorm {self.id}:\n\n{question}\n\n"
-                  f"The idea:\n\n{self.idea}\n\nPick answer, with your answer as the hint. "
-                  "Pick skip when you do not know: the question then goes to the open "
-                  "questions of the brief.")
-        decision, by = self.ask(f"brainstorm {self.id}, question {n}", reason, {
-            "brainstorm": "question", "idea": self.idea, "question": question,
-            "answers": self.answers()}, ["answer", "skip"])
+        reason = (
+            f"A question about the idea of brainstorm {self.id}:\n\n{question}\n\n"
+            f"The idea:\n\n{self.idea}\n\nPick answer, with your answer as the hint. "
+            "Pick skip when you do not know: the question then goes to the open "
+            "questions of the brief."
+        )
+        decision, by = self.ask(
+            f"brainstorm {self.id}, question {n}",
+            reason,
+            {
+                "brainstorm": "question",
+                "idea": self.idea,
+                "question": question,
+                "answers": self.answers(),
+            },
+            ["answer", "skip"],
+        )
         text = decision["hint"] if decision["decision"] == "answer" else ""
-        self.add("answered", round=n, question=question, answer=text, by=by,
-                 cost_usd=decision.get("cost_usd"))
+        self.add(
+            "answered",
+            round=n,
+            question=question,
+            answer=text,
+            by=by,
+            cost_usd=decision.get("cost_usd"),
+        )
 
     def confirm(self, statement: str) -> None:
-        reason = (f"The idea of brainstorm {self.id}, as a statement:\n\n{statement}\n\n"
-                  "Pick confirm when it says what is meant. Pick add, with what it misses "
-                  "as the hint, and the builder states it again.")
-        decision, by = self.ask(f"brainstorm {self.id}, statement", reason, {
-            "brainstorm": "statement", "idea": self.idea, "statement": statement,
-            "answers": self.answers(), "additions": self.additions()}, ["confirm", "add"])
+        reason = (
+            f"The idea of brainstorm {self.id}, as a statement:\n\n{statement}\n\n"
+            "Pick confirm when it says what is meant. Pick add, with what it misses "
+            "as the hint, and the builder states it again."
+        )
+        decision, by = self.ask(
+            f"brainstorm {self.id}, statement",
+            reason,
+            {
+                "brainstorm": "statement",
+                "idea": self.idea,
+                "statement": statement,
+                "answers": self.answers(),
+                "additions": self.additions(),
+            },
+            ["confirm", "add"],
+        )
         if decision["decision"] == "add" and decision["hint"]:
-            self.add("changed", statement=statement, addition=decision["hint"], by=by,
-                     cost_usd=decision.get("cost_usd"))
+            self.add(
+                "changed",
+                statement=statement,
+                addition=decision["hint"],
+                by=by,
+                cost_usd=decision.get("cost_usd"),
+            )
         else:
             self.add("confirmed", statement=statement, by=by, cost_usd=decision.get("cost_usd"))
 
@@ -235,18 +285,27 @@ class Brainstorm:
             try:
                 answer = self.role("reviewer", inputs, lens=lens)
             except roles.RoleError as err:
-                return {"findings": [{"level": "major",
-                                      "text": f"the {lens} lens did not answer: {err}"}],
-                        "items": [], "cost_usd": None}
-        findings = [f for f in answer.data.get("findings", [])
-                    if isinstance(f, dict) and f.get("text")]
+                return {
+                    "findings": [
+                        {"level": "major", "text": f"the {lens} lens did not answer: {err}"}
+                    ],
+                    "items": [],
+                    "cost_usd": None,
+                }
+        findings = [
+            f for f in answer.data.get("findings", []) if isinstance(f, dict) and f.get("text")
+        ]
         items = [i for i in answer.data.get("items", []) if isinstance(i, dict)]
         return {"findings": findings, "items": items, "cost_usd": answer.cost_usd}
 
     def review(self, statement: str, analysis: str) -> tuple:
         """Each lens reads the idea alone. Return (findings, alternatives) of all four."""
-        inputs = {"idea": self.idea, "statement": statement, "answers": self.answers(),
-                  "analysis": analysis}
+        inputs = {
+            "idea": self.idea,
+            "statement": statement,
+            "answers": self.answers(),
+            "analysis": analysis,
+        }
         done = {e["lens"] for e in self.of("idea_reviewed")}
         todo = [lens for lens in LENSES if lens not in done]
         if isinstance(self.caller, session.Session):
@@ -265,22 +324,34 @@ class Brainstorm:
                 self.add("idea_reviewed", lens=lens, **answer)
         reviewed = sorted(self.of("idea_reviewed"), key=lambda e: LENSES.index(e["lens"]))
         findings = [dict(f, lens=e["lens"]) for e in reviewed for f in e["findings"]]
-        alternatives = [dict(i, lens=e["lens"]) for e in reviewed for i in e["items"]
-                        if i.get("alternative")]
+        alternatives = [
+            dict(i, lens=e["lens"]) for e in reviewed for i in e["items"] if i.get("alternative")
+        ]
         return findings, alternatives
 
     # Step 5: the brief.
 
-    def write_brief(self, statement: str, analysis: str, findings: list,
-                    alternatives: list) -> None:
+    def write_brief(
+        self, statement: str, analysis: str, findings: list, alternatives: list
+    ) -> None:
         skipped = [e["question"] for e in self.of("answered") if not e["answer"]]
         problems = []
         for _ in range(BRIEF_TRIES):
-            answer = self.role("builder", {
-                "mode": "brief", "id": self.id, "idea": self.idea, "statement": statement,
-                "answers": self.answers(), "analysis": analysis, "findings": findings,
-                "alternatives": alternatives, "open_questions": skipped,
-                "problems": problems})
+            answer = self.role(
+                "builder",
+                {
+                    "mode": "brief",
+                    "id": self.id,
+                    "idea": self.idea,
+                    "statement": statement,
+                    "answers": self.answers(),
+                    "analysis": analysis,
+                    "findings": findings,
+                    "alternatives": alternatives,
+                    "open_questions": skipped,
+                    "problems": problems,
+                },
+            )
             text = str(answer.data.get("brief") or "")
             problems = self.brief_problems(text, skipped)
             if not problems:
@@ -288,9 +359,14 @@ class Brainstorm:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text.strip() + "\n")
                 found = bf.parse(text)
-                self.add("brief_written", path=str(path), size=found.size,
-                         open_questions=len(found.open_questions), text=text,
-                         cost_usd=answer.cost_usd)
+                self.add(
+                    "brief_written",
+                    path=str(path),
+                    size=found.size,
+                    open_questions=len(found.open_questions),
+                    text=text,
+                    cost_usd=answer.cost_usd,
+                )
                 return
             self.add("brief_invalid", problems=problems, cost_usd=answer.cost_usd)
         raise Parked("the brief could not be read: " + "; ".join(problems))
@@ -302,8 +378,11 @@ class Brainstorm:
             return [str(err)]
         if found.id != self.id:
             return [f"the brief header must say id: {self.id}"]
-        return [f"the Open questions of the brief must ask, word for word: {q}"
-                for q in skipped if q not in found.open_questions]
+        return [
+            f"the Open questions of the brief must ask, word for word: {q}"
+            for q in skipped
+            if q not in found.open_questions
+        ]
 
     def run(self) -> int:
         problem = session.cannot_pass(self.project)
@@ -359,23 +438,35 @@ def idea_problems(question: str, statement: str, left: int) -> list:
 
 
 def main(argv=None, store=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate brainstorm", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate brainstorm",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".")
     parser.add_argument("--brainstorm", required=True, help="the id of the brainstorm")
     args = parser.parse_args(argv)
     idea = Path(args.project, bf.idea_path(args.brainstorm))
     if not bf.ID.match(args.brainstorm) or not idea.exists():
-        print(f"tollgate brainstorm: the idea is missing: write it to "
-              f"{bf.idea_path(args.brainstorm)}", file=sys.stderr)
+        print(
+            f"tollgate brainstorm: the idea is missing: write it to "
+            f"{bf.idea_path(args.brainstorm)}",
+            file=sys.stderr,
+        )
         return 1
     try:
         return Brainstorm(args.project, args.brainstorm, idea.read_text(), store).run()
     except Busy as err:
         print(err, file=sys.stderr)
         return 4
-    except (roles.RoleError, bf.BriefError, st.SettingsError, StoreError, OSError,
-            subprocess.CalledProcessError) as err:
+    except (
+        roles.RoleError,
+        bf.BriefError,
+        st.SettingsError,
+        StoreError,
+        OSError,
+        subprocess.CalledProcessError,
+    ) as err:
         print(f"tollgate brainstorm: {err}", file=sys.stderr)
         return 1
 

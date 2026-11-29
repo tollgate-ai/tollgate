@@ -31,8 +31,14 @@ from hooks.guard import READ_ONLY
 GUARD = Path(__file__).resolve().parent / "guard.py"
 ROLES = ("builder", "test_writer", "planner", "reviewer", "advisor", "analyst")
 EDIT_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
-BASH_DENY = ("git push", "git merge", "git commit --no-verify", "git commit -n",
-             "git config core.hooksPath", "git -c core.hooksPath")
+BASH_DENY = (
+    "git push",
+    "git merge",
+    "git commit --no-verify",
+    "git commit -n",
+    "git config core.hooksPath",
+    "git -c core.hooksPath",
+)
 
 
 def _abs(path: str) -> str:
@@ -50,13 +56,16 @@ def _locked(project: str, role: str = "", copy: str = "") -> list:
     if not project:
         return []
     from hooks.guard import locked_files, writes_own_lock
+
     own = Path(os.path.realpath(copy)) if copy else None
-    return sorted(p for p, t in locked_files(project).items()
-                  if not writes_own_lock(role, own, t, p))
+    return sorted(
+        p for p, t in locked_files(project).items() if not writes_own_lock(role, own, t, p)
+    )
 
 
-def settings_for(role: str, copy: str, project: str, sandbox: bool = True,
-                 hook: bool = True) -> dict:
+def settings_for(
+    role: str, copy: str, project: str, sandbox: bool = True, hook: bool = True
+) -> dict:
     """The settings of one role session in its copy. project names the state folder;
     "" leaves out the rules that need it."""
     if role not in ROLES:
@@ -81,18 +90,35 @@ def settings_for(role: str, copy: str, project: str, sandbox: bool = True,
         deny += list(EDIT_TOOLS) + ["Bash", "WebFetch", "WebSearch"]
     else:
         allow = ["Read", "Grep", "Glob", "Bash", *_edit(f"{here}/**")]
-    out = {"permissions": {"allow": allow, "deny": deny,
-                           "disableBypassPermissionsMode": "disable"}}
+    out = {"permissions": {"allow": allow, "deny": deny, "disableBypassPermissionsMode": "disable"}}
     if sandbox:
         # Commands run in Claude Code's sandbox: they write only in the copy.
-        out["sandbox"] = {"enabled": True, "autoAllowBashIfSandboxed": role not in READ_ONLY,
-                          "allowUnsandboxedCommands": False}
+        out["sandbox"] = {
+            "enabled": True,
+            "autoAllowBashIfSandboxed": role not in READ_ONLY,
+            "allowUnsandboxedCommands": False,
+        }
     if hook:
-        command = shlex.join([sys.executable, str(GUARD), "--role", role, "--copy",
-                              os.path.realpath(copy), "--project",
-                              os.path.realpath(project) if project else ""])
-        out["hooks"] = {"PreToolUse": [{"matcher": "|".join([*EDIT_TOOLS, "Bash"]),
-                                        "hooks": [{"type": "command", "command": command}]}]}
+        command = shlex.join(
+            [
+                sys.executable,
+                str(GUARD),
+                "--role",
+                role,
+                "--copy",
+                os.path.realpath(copy),
+                "--project",
+                os.path.realpath(project) if project else "",
+            ]
+        )
+        out["hooks"] = {
+            "PreToolUse": [
+                {
+                    "matcher": "|".join([*EDIT_TOOLS, "Bash"]),
+                    "hooks": [{"type": "command", "command": command}],
+                }
+            ]
+        }
     return out
 
 
@@ -102,6 +128,7 @@ def write(role: str, copy: str, project: str, path: str) -> str:
     if Path(os.path.realpath(target)).is_relative_to(os.path.realpath(copy)):
         raise ValueError("a role's settings file must not be in its own copy")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(settings_for(role, copy, project), indent=1, sort_keys=True)
-                      + "\n")
+    target.write_text(
+        json.dumps(settings_for(role, copy, project), indent=1, sort_keys=True) + "\n"
+    )
     return str(target)

@@ -8,8 +8,14 @@ SETTINGS = {"stop": {"attempts": 3, "attempt_minutes": 30, "ticket_usd": 10, "ta
 
 
 def failed(n, checks=(), tests=(), score=-1, items=None, **fields):
-    return {"event": "try_failed", "attempt": n, "failed_key": [list(checks), list(tests)],
-            "score": score, "items": items or {}, **fields}
+    return {
+        "event": "try_failed",
+        "attempt": n,
+        "failed_key": [list(checks), list(tests)],
+        "score": score,
+        "items": items or {},
+        **fields,
+    }
 
 
 def retry():
@@ -32,31 +38,51 @@ class TriesTest(unittest.TestCase):
         self.assertEqual(stop.check(events, SETTINGS), "stop: the ticket used 4 tries")
 
     def test_a_retry_before_the_tests_are_locked_grants_no_try(self):
-        events = [retry(), {"event": "frozen", "commit": "c"}, failed(1, tests=["a"]),
-                  failed(2, tests=["b"]), failed(3, tests=["c"])]
+        events = [
+            retry(),
+            {"event": "frozen", "commit": "c"},
+            failed(1, tests=["a"]),
+            failed(2, tests=["b"]),
+            failed(3, tests=["c"]),
+        ]
         self.assertEqual(stop.check(events, SETTINGS), "stop: the ticket used 3 tries")
 
 
 class SameFailureTest(unittest.TestCase):
     def test_different_checks_go_on(self):
-        events = [failed(1, checks=["tests"], tests=["a"]), failed(2, checks=["tests"], tests=["b"])]
+        events = [
+            failed(1, checks=["tests"], tests=["a"]),
+            failed(2, checks=["tests"], tests=["b"]),
+        ]
         self.assertEqual(stop.check(events, SETTINGS), stop.GO)
 
     def test_the_same_checks_twice_stop(self):
-        events = [failed(1, checks=["tests"], tests=["a"]), failed(2, checks=["tests"], tests=["a"])]
-        self.assertTrue(stop.check(events, SETTINGS).startswith(
-            "stop: try 2 failed the same way as the try before it: checks tests, a"))
+        events = [
+            failed(1, checks=["tests"], tests=["a"]),
+            failed(2, checks=["tests"], tests=["a"]),
+        ]
+        self.assertTrue(
+            stop.check(events, SETTINGS).startswith(
+                "stop: try 2 failed the same way as the try before it: checks tests, a"
+            )
+        )
 
     def test_the_same_items_at_another_score_go_on(self):
-        events = [failed(1, score=67, items={"C1": True, "C3": False}),
-                  failed(2, score=50, items={"C1": True, "C3": False})]
+        events = [
+            failed(1, score=67, items={"C1": True, "C3": False}),
+            failed(2, score=50, items={"C1": True, "C3": False}),
+        ]
         self.assertEqual(stop.check(events, SETTINGS), stop.GO)
 
     def test_the_same_items_at_the_same_score_stop(self):
-        events = [failed(1, score=67, items={"C1": True, "C3": False}),
-                  failed(2, score=67, items={"C1": True, "C3": False})]
-        self.assertEqual(stop.check(events, SETTINGS), "stop: try 2 failed the same way as the "
-                                                       "try before it: items C3 at score 67")
+        events = [
+            failed(1, score=67, items={"C1": True, "C3": False}),
+            failed(2, score=67, items={"C1": True, "C3": False}),
+        ]
+        self.assertEqual(
+            stop.check(events, SETTINGS),
+            "stop: try 2 failed the same way as the try before it: items C3 at score 67",
+        )
 
     def test_after_a_retry_the_old_pair_does_not_count(self):
         events = [failed(1, tests=["a"]), failed(2, tests=["a"]), retry()]
@@ -68,16 +94,20 @@ class TimeTest(unittest.TestCase):
         self.assertEqual(stop.check([failed(1, tests=["a"], seconds=60)], SETTINGS), stop.GO)
 
     def test_a_try_past_30_minutes_stops(self):
-        self.assertEqual(stop.check([failed(1, tests=["a"], seconds=1800)], SETTINGS),
-                         "stop: try 1 ran past 30 minutes")
-        self.assertEqual(stop.check([failed(1, timed_out=True)], SETTINGS),
-                         "stop: try 1 ran past 30 minutes")
+        self.assertEqual(
+            stop.check([failed(1, tests=["a"], seconds=1800)], SETTINGS),
+            "stop: try 1 ran past 30 minutes",
+        )
+        self.assertEqual(
+            stop.check([failed(1, timed_out=True)], SETTINGS), "stop: try 1 ran past 30 minutes"
+        )
 
 
 class CostTest(unittest.TestCase):
     def test_under_10_usd_goes_on(self):
-        self.assertEqual(stop.check([{"event": "tests_written", "cost_usd": 9.99}], SETTINGS),
-                         stop.GO)
+        self.assertEqual(
+            stop.check([{"event": "tests_written", "cost_usd": 9.99}], SETTINGS), stop.GO
+        )
 
     def test_10_usd_for_a_ticket_stops_hard(self):
         verdict = stop.check([{"event": "tests_written", "cost_usd": 10}], SETTINGS)
@@ -106,11 +136,11 @@ class CostTest(unittest.TestCase):
 
     def test_every_number_comes_from_the_settings(self):
         tight = {"stop": {"attempts": 1, "attempt_minutes": 1, "ticket_usd": 1, "task_usd": 2}}
-        self.assertEqual(stop.check([failed(1, tests=["a"])], tight),
-                         "stop: the ticket used 1 try")
+        self.assertEqual(stop.check([failed(1, tests=["a"])], tight), "stop: the ticket used 1 try")
         self.assertTrue(stop.check([failed(1, seconds=61)], tight).endswith("ran past 1 minutes"))
-        self.assertTrue(stop.check([{"event": "x", "cost_usd": 1}], tight).startswith(
-            "stop: the ticket cost"))
+        self.assertTrue(
+            stop.check([{"event": "x", "cost_usd": 1}], tight).startswith("stop: the ticket cost")
+        )
         self.assertTrue(stop.check([], tight, task_spent=2).startswith("stop: the task cost"))
 
 

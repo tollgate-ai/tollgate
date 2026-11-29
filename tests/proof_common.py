@@ -32,10 +32,15 @@ class Project(Sample):
 
     def run(self, module: str, *args, cwd=None, timeout=600) -> subprocess.CompletedProcess:
         """Run python3 -m <module> as its own process, in the project folder or in cwd."""
-        return subprocess.run([sys.executable, "-m", module, *args], cwd=cwd or self.project,
-                              env={**os.environ, "PYTHONPATH": str(ROOT)}, capture_output=True,
-                              text=True,
-                              timeout=timeout, check=False)
+        return subprocess.run(
+            [sys.executable, "-m", module, *args],
+            cwd=cwd or self.project,
+            env={**os.environ, "PYTHONPATH": str(ROOT)},
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
 
     def drive(self, ticket="T-1") -> subprocess.CompletedProcess:
         return self.run("driver.driver", "--project", ".", "--ticket", ticket)
@@ -47,12 +52,23 @@ class Project(Sample):
         return read(str(state.path(str(self.project), "logs", f"{name}.jsonl")))
 
     def main_has(self, commit: str) -> bool:
-        return subprocess.run(["git", "merge-base", "--is-ancestor", commit, "main"],
-                              cwd=self.project, check=False).returncode == 0
+        return (
+            subprocess.run(
+                ["git", "merge-base", "--is-ancestor", commit, "main"],
+                cwd=self.project,
+                check=False,
+            ).returncode
+            == 0
+        )
 
     def main_log(self) -> str:
-        return subprocess.run(["git", "log", "--format=%s", "main"], cwd=self.project,
-                              capture_output=True, text=True, check=True).stdout
+        return subprocess.run(
+            ["git", "log", "--format=%s", "main"],
+            cwd=self.project,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
 
     def lock(self, ticket="T-1") -> dict:
         """The ticket's lock."""

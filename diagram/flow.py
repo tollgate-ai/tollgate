@@ -84,16 +84,17 @@ from xml.sax.saxutils import escape
 from diagram import aws
 from diagram.icons import FOR_KIND, icon
 
-MONO = ("ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, "
-        "'Liberation Mono', monospace")
+MONO = (
+    "ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, "
+    "'Liberation Mono', monospace"
+)
 
 TITLE, SUB, EYEBROW, LABEL = 14, 12, 10.5, 11
 ICON, PAD_X, PAD_Y, RADIUS = 18, 14, 12, 4
 AWS_ICON = 48
 MIN_W, GAP_X, GAP_Y, MARGIN = 180, 48, 40, 24
 GROUP_PAD, GROUP_HEAD = 16, 26
-KIND_NAMES = {"you": "YOU", "ai": "AI", "server": "SERVER", "check": "CHECK",
-              "advisor": "ADVISOR"}
+KIND_NAMES = {"you": "YOU", "ai": "AI", "server": "SERVER", "check": "CHECK", "advisor": "ADVISOR"}
 
 # Arrows are dotted, and the dots move the way the arrow points. A side path
 # has longer dashes and moves slower. Readers who ask for less motion get still
@@ -120,28 +121,51 @@ def packet(path, points, color, page, n, side=False):
     not move in step. `path` is the arrow as an SVG path, `points` where it turns."""
     length = sum(math.dist(a, b) for a, b in pairwise(points))
     dur = max(length / (60 if side else 110), 1.2)
-    return (f'<circle class="packet" r="{3 if side else 3.8}" fill="{color}" '
-            f'stroke="{page}" stroke-width="1.2">'
-            f'<animateMotion path="{path}" dur="{dur:.2f}s" begin="-{n * 0.37 % dur:.2f}s" '
-            f'repeatCount="indefinite"/></circle>')
+    return (
+        f'<circle class="packet" r="{3 if side else 3.8}" fill="{color}" '
+        f'stroke="{page}" stroke-width="1.2">'
+        f'<animateMotion path="{path}" dur="{dur:.2f}s" begin="-{n * 0.37 % dur:.2f}s" '
+        f'repeatCount="indefinite"/></circle>'
+    )
+
 
 # Every pair passes WCAG 2.1: text 4.5 to 1 on its fill, lines 3 to 1 on the page.
 # tests/test_diagrams.py checks this.
 THEMES = {
     "light": {
-        "page": "#ffffff", "grid": "#eef1f4", "box": "#ffffff", "border": "#d1d9e0",
-        "text": "#1f2328", "sub": "#59636e", "edge": "#818b98",
-        "kinds": {"you": ("#0969da", "#f3f8ff"), "ai": ("#8250df", "#f9f6ff"),
-                  "server": ("#1a7f37", "#f2fbf4"), "check": ("#9a6700", "#fff9e5"),
-                  "advisor": ("#bc4c00", "#fff5ee"), "neutral": ("#59636e", "#f6f8fa")},
+        "page": "#ffffff",
+        "grid": "#eef1f4",
+        "box": "#ffffff",
+        "border": "#d1d9e0",
+        "text": "#1f2328",
+        "sub": "#59636e",
+        "edge": "#818b98",
+        "kinds": {
+            "you": ("#0969da", "#f3f8ff"),
+            "ai": ("#8250df", "#f9f6ff"),
+            "server": ("#1a7f37", "#f2fbf4"),
+            "check": ("#9a6700", "#fff9e5"),
+            "advisor": ("#bc4c00", "#fff5ee"),
+            "neutral": ("#59636e", "#f6f8fa"),
+        },
         "tones": {"fail": "#cf222e", "pass": "#1a7f37"},
     },
     "dark": {
-        "page": "#0d1117", "grid": "#161b22", "box": "#151b23", "border": "#3d444d",
-        "text": "#f0f6fc", "sub": "#9198a1", "edge": "#656c76",
-        "kinds": {"you": ("#4493f8", "#0d1d35"), "ai": ("#ab7df8", "#1b1430"),
-                  "server": ("#3fb950", "#0c2114"), "check": ("#d29922", "#221a08"),
-                  "advisor": ("#f0883e", "#271608"), "neutral": ("#9198a1", "#151b23")},
+        "page": "#0d1117",
+        "grid": "#161b22",
+        "box": "#151b23",
+        "border": "#3d444d",
+        "text": "#f0f6fc",
+        "sub": "#9198a1",
+        "edge": "#656c76",
+        "kinds": {
+            "you": ("#4493f8", "#0d1d35"),
+            "ai": ("#ab7df8", "#1b1430"),
+            "server": ("#3fb950", "#0c2114"),
+            "check": ("#d29922", "#221a08"),
+            "advisor": ("#f0883e", "#271608"),
+            "neutral": ("#9198a1", "#151b23"),
+        },
         "tones": {"fail": "#f85149", "pass": "#3fb950"},
     },
 }
@@ -162,16 +186,41 @@ def eyebrow(node):
 
 
 # Flowchart shapes (ISO 5807): what each step is decides its outline.
-SHAPES = ("step", "start", "end", "decision", "io", "document", "data", "subprocess", "wait",
-          "manual", "person", "queue", "node", "oval")
+SHAPES = (
+    "step",
+    "start",
+    "end",
+    "decision",
+    "io",
+    "document",
+    "data",
+    "subprocess",
+    "wait",
+    "manual",
+    "person",
+    "queue",
+    "node",
+    "oval",
+)
 GROUP_STYLES = ("boundary", "node", "system")
-HEAD_R, SHOULDER, DEPTH = 15, 26, 10   # a person's head and where its body starts; a node's depth
+HEAD_R, SHOULDER, DEPTH = 15, 26, 10  # a person's head and where its body starts; a node's depth
 # Room each shape needs around its text: left, right, top, bottom.
-INSETS = {"step": (0, 0, 0, 0), "start": (14, 14, 0, 0), "end": (14, 14, 0, 0),
-          "io": (16, 16, 0, 0), "document": (0, 0, 0, 10), "data": (0, 0, 12, 4),
-          "subprocess": (10, 10, 0, 0), "wait": (0, 18, 0, 0), "manual": (16, 16, 0, 0),
-          "decision": (0, 0, 0, 0), "person": (0, 0, SHOULDER, 0), "queue": (8, 22, 0, 0),
-          "node": (0, DEPTH, DEPTH, 0), "oval": (24, 24, 8, 8)}
+INSETS = {
+    "step": (0, 0, 0, 0),
+    "start": (14, 14, 0, 0),
+    "end": (14, 14, 0, 0),
+    "io": (16, 16, 0, 0),
+    "document": (0, 0, 0, 10),
+    "data": (0, 0, 12, 4),
+    "subprocess": (10, 10, 0, 0),
+    "wait": (0, 18, 0, 0),
+    "manual": (16, 16, 0, 0),
+    "decision": (0, 0, 0, 0),
+    "person": (0, 0, SHOULDER, 0),
+    "queue": (8, 22, 0, 0),
+    "node": (0, DEPTH, DEPTH, 0),
+    "oval": (24, 24, 8, 8),
+}
 CENTERED = {"start", "end", "decision", "oval"}
 
 
@@ -273,11 +322,22 @@ def layout(spec):
     rows = sorted({n["row"] for n in nodes})
     # Each gap gets only the room its own borders need: an inner border, then
     # each border around it, each with its label above.
-    col_gap = gaps(cols, [(d, lo, hi) for d, lo, hi, _, _ in spans], GAP_X,
-                   lambda d: GROUP_PAD * (d + 1), lambda d: GROUP_PAD * (d + 1), col_labels)
-    row_gap = gaps(rows, [(d, lo, hi) for d, _, _, lo, hi in spans], GAP_Y,
-                   lambda d: (GROUP_PAD + GROUP_HEAD) * (d + 1), lambda d: GROUP_PAD * (d + 1),
-                   row_labels)
+    col_gap = gaps(
+        cols,
+        [(d, lo, hi) for d, lo, hi, _, _ in spans],
+        GAP_X,
+        lambda d: GROUP_PAD * (d + 1),
+        lambda d: GROUP_PAD * (d + 1),
+        col_labels,
+    )
+    row_gap = gaps(
+        rows,
+        [(d, lo, hi) for d, _, _, lo, hi in spans],
+        GAP_Y,
+        lambda d: (GROUP_PAD + GROUP_HEAD) * (d + 1),
+        lambda d: GROUP_PAD * (d + 1),
+        row_labels,
+    )
     xs, x = {}, 0
     for c in cols:
         xs[c] = x
@@ -309,15 +369,27 @@ def layout(spec):
         if n.get("shape") == "decision":
             mid, half = (top + bottom) / 2, node_size(n)[1] / 2
             top, bottom = mid - half, mid + half
-        bx = {"l": left, "t": top, "r": left + own, "b": bottom, "x": left + own / 2,
-              "y": (top + bottom) / 2, "row": n["row"], "col": n["col"],
-              "cell": (left, top, left + own, bottom)}
+        bx = {
+            "l": left,
+            "t": top,
+            "r": left + own,
+            "b": bottom,
+            "x": left + own / 2,
+            "y": (top + bottom) / 2,
+            "row": n["row"],
+            "col": n["col"],
+            "cell": (left, top, left + own, bottom),
+        }
         if n.get("aws"):
             # Arrows meet the icon at its sides and top, and leave from below its
             # name, so no arrow crosses the words under an icon.
             cx = left + own / 2
-            bx.update(l=cx - AWS_ICON / 2 - 4, r=cx + AWS_ICON / 2 + 4, y=top + AWS_ICON / 2,
-                      b=top + node_size(n)[1])
+            bx.update(
+                l=cx - AWS_ICON / 2 - 4,
+                r=cx + AWS_ICON / 2 + 4,
+                y=top + AWS_ICON / 2,
+                b=top + node_size(n)[1],
+            )
         elif n["row"] in aws_rows and n.get("shape") != "decision":
             # In a row with AWS icons, arrows run level with the icons.
             bx["y"] = top + AWS_ICON / 2
@@ -368,8 +440,11 @@ def loop_lanes(spec, boxes):
             # Start outside any group that holds either end, so the lane clears its border.
             groups = spec.get("groups", [])
             depths = group_depths(spec)
-            held = [d for g, d in zip(groups, depths, strict=True)
-                    if e["from"] in g["nodes"] or e["to"] in g["nodes"]]
+            held = [
+                d
+                for g, d in zip(groups, depths, strict=True)
+                if e["from"] in g["nodes"] or e["to"] in g["nodes"]
+            ]
             if held:
                 offset += GROUP_PAD * (max(held) + 1) + (GROUP_HEAD if side == "above" else 0)
             lanes[id(e)] = base - offset if side in ("left", "above") else base + offset
@@ -465,14 +540,18 @@ def travel(spec, boxes, lanes, t, arrow=None):
     fill_values = ";".join(c for _, c in colors)
     fill_times = ";".join(f"{c / dur:.4f}" for c, _ in colors)
     shared = f'dur="{dur:.2f}s" repeatCount="indefinite"'
-    color = (f'<animate attributeName="fill" values="{fill_values}" keyTimes="{fill_times}" '
-             f'calcMode="discrete" {shared}/>')
+    color = (
+        f'<animate attributeName="fill" values="{fill_values}" keyTimes="{fill_times}" '
+        f'calcMode="discrete" {shared}/>'
+    )
     return [
         '<g class="ticket">',
         f'<circle r="13" fill="{base}" opacity="0.2">{color}</circle>',
         f'<circle r="6.5" fill="{base}" stroke="{t["page"]}" stroke-width="2">{color}</circle>',
-        (f'<animateMotion path="{path}" keyPoints="{key_points}" keyTimes="{key_times}" '
-         f'calcMode="linear" {shared}/>'),
+        (
+            f'<animateMotion path="{path}" keyPoints="{key_points}" keyTimes="{key_times}" '
+            f'calcMode="linear" {shared}/>'
+        ),
         "</g>",
     ]
 
@@ -488,76 +567,106 @@ def draw_groups(spec, boxes, t, seen, front):
         inside = [boxes[n]["cell"] for n in g["nodes"]]
         pad = GROUP_PAD * (depth[i] + 1)
         head = GROUP_HEAD * (depth[i] + 1)
-        l = min(c[0] for c in inside) - pad
+        lft = min(c[0] for c in inside) - pad
         top = min(c[1] for c in inside) - pad - head + 4
         r = max(c[2] for c in inside) + pad
         bottom = max(c[3] for c in inside) + pad
-        seen += [(l, top), (r, bottom)]
+        seen += [(lft, top), (r, bottom)]
         if g.get("style") in GROUP_STYLES:
-            out += styled_group(g, (l, top, r, bottom), t, seen, front)
+            out += styled_group(g, (lft, top, r, bottom), t, seen, front)
             continue
         if g.get("aws"):
             svg, color, dashed = aws.group(g["aws"], prefix=f"g{i}")
             dash = ' stroke-dasharray="6 4"' if dashed else ""
-            out.append(f'<rect x="{l:.1f}" y="{top:.1f}" width="{r - l:.1f}" '
-                       f'height="{bottom - top:.1f}" fill="none" stroke="{color}" '
-                       f'stroke-width="1.6"{dash}/>')
-            out.append(aws.place(svg, l, top, 26))
-            out.append(f'<text x="{l + 34:.1f}" y="{top + 17:.1f}" font-size="12" '
-                       f'fill="{t["text"]}">{escape(g["label"])}</text>')
+            out.append(
+                f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" '
+                f'height="{bottom - top:.1f}" fill="none" stroke="{color}" '
+                f'stroke-width="1.6"{dash}/>'
+            )
+            out.append(aws.place(svg, lft, top, 26))
+            out.append(
+                f'<text x="{lft + 34:.1f}" y="{top + 17:.1f}" font-size="12" '
+                f'fill="{t["text"]}">{escape(g["label"])}</text>'
+            )
             continue
         accent = t["kinds"][g.get("kind", "neutral")][0]
-        out.append(f'<rect x="{l:.1f}" y="{top:.1f}" width="{r - l:.1f}" '
-                   f'height="{bottom - top:.1f}" rx="6" fill="none" stroke="{accent}" '
-                   f'stroke-opacity="0.7" stroke-width="1.3" stroke-dasharray="2 4" '
-                   f'stroke-linecap="round"/>')
+        out.append(
+            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" '
+            f'height="{bottom - top:.1f}" rx="6" fill="none" stroke="{accent}" '
+            f'stroke-opacity="0.7" stroke-width="1.3" stroke-dasharray="2 4" '
+            f'stroke-linecap="round"/>'
+        )
         name = g.get("icon") or FOR_KIND.get(g.get("kind"))
-        x = l + 12
+        x = lft + 12
         if name:
             out.append(icon(name, x, top + 8, 15, accent, 1.6))
             x += 21
-        out.append(f'<text x="{x:.1f}" y="{top + 20:.1f}" font-size="{EYEBROW}" '
-                   f'font-weight="700" letter-spacing="1.2" fill="{accent}">'
-                   f'{escape(g["label"].upper())}</text>')
+        out.append(
+            f'<text x="{x:.1f}" y="{top + 20:.1f}" font-size="{EYEBROW}" '
+            f'font-weight="700" letter-spacing="1.2" fill="{accent}">'
+            f"{escape(g['label'].upper())}</text>"
+        )
     return out
 
 
 def styled_group(g, edges, t, seen, front):
     """A border of architecture: a C4 boundary, a UML node, or a UML system."""
-    l, top, r, bottom = edges
+    lft, top, r, bottom = edges
     style = g["style"]
     accent, tint = t["kinds"][g.get("kind", "neutral")]
     dash = ' stroke-dasharray="7 5"' if style == "boundary" else ""
     rx = {"boundary": 6, "system": 4, "node": 0}[style]
-    out = [f'<g class="{style}">',
-           (f'<rect x="{l:.1f}" y="{top:.1f}" width="{r - l:.1f}" height="{bottom - top:.1f}" '
-            f'rx="{rx}" fill="none" stroke="{accent}" stroke-width="1.4"{dash}/>')]
+    out = [
+        f'<g class="{style}">',
+        (
+            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{bottom - top:.1f}" '
+            f'rx="{rx}" fill="none" stroke="{accent}" stroke-width="1.4"{dash}/>'
+        ),
+    ]
     if style == "node":
         d = DEPTH * 0.8
         seen.append((r + d, top - d))
-        out += faces(l, top, r, bottom, d, accent, tint)
-    x, y = l + 12, top + 18
-    words = [(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{TITLE - 1}" font-weight="700" '
-              f'fill="{t["text"]}">{escape(g["label"])}</text>')]
+        out += faces(lft, top, r, bottom, d, accent, tint)
+    x, y = lft + 12, top + 18
+    words = [
+        (
+            f'<text x="{x:.1f}" y="{y:.1f}" font-size="{TITLE - 1}" font-weight="700" '
+            f'fill="{t["text"]}">{escape(g["label"])}</text>'
+        )
+    ]
     if g.get("type"):
         kind = f"«{g['type']}»" if style == "node" else f"[{g['type']}]"
         x += text_width(g["label"], TITLE - 1) + 8
-        words.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{SUB - 1}" fill="{t["sub"]}">'
-                     f'{escape(kind)}</text>')
-    end = l + group_label_width(g) - 6
-    front += [f'<g class="{style}-label">',
-              (f'<rect x="{l + 6:.1f}" y="{top + 4:.1f}" width="{end - l - 12:.1f}" height="19" '
-               f'fill="{t["page"]}"/>'), *words, "</g>"]
+        words.append(
+            f'<text x="{x:.1f}" y="{y:.1f}" font-size="{SUB - 1}" fill="{t["sub"]}">'
+            f"{escape(kind)}</text>"
+        )
+    end = lft + group_label_width(g) - 6
+    front += [
+        f'<g class="{style}-label">',
+        (
+            f'<rect x="{lft + 6:.1f}" y="{top + 4:.1f}" width="{end - lft - 12:.1f}" height="19" '
+            f'fill="{t["page"]}"/>'
+        ),
+        *words,
+        "</g>",
+    ]
     return [*out, "</g>"]
 
 
-def faces(l, top, r, b, d, accent, tint):
+def faces(lft, top, r, b, d, accent, tint):
     """The top face and the right face of a box in three dimensions, behind its front."""
     paint = f'fill="{tint}" stroke="{accent}" stroke-width="1.3" stroke-linejoin="round"'
-    return [(f'<polygon points="{l:.1f},{top:.1f} {l + d:.1f},{top - d:.1f} '
-             f'{r + d:.1f},{top - d:.1f} {r:.1f},{top:.1f}" {paint}/>'),
-            (f'<polygon points="{r:.1f},{top:.1f} {r + d:.1f},{top - d:.1f} '
-             f'{r + d:.1f},{b - d:.1f} {r:.1f},{b:.1f}" {paint}/>')]
+    return [
+        (
+            f'<polygon points="{lft:.1f},{top:.1f} {lft + d:.1f},{top - d:.1f} '
+            f'{r + d:.1f},{top - d:.1f} {r:.1f},{top:.1f}" {paint}/>'
+        ),
+        (
+            f'<polygon points="{r:.1f},{top:.1f} {r + d:.1f},{top - d:.1f} '
+            f'{r + d:.1f},{b - d:.1f} {r:.1f},{b:.1f}" {paint}/>'
+        ),
+    ]
 
 
 def draw_node(n, bx, t, i):
@@ -567,13 +676,17 @@ def draw_node(n, bx, t, i):
         x = bx["x"] - AWS_ICON / 2
         out.append(aws.place(aws.service(n["aws"], prefix=f"n{i}"), x, bx["t"], AWS_ICON))
         y = bx["t"] + AWS_ICON + 18
-        out.append(f'<text x="{bx["x"]:.1f}" y="{y:.1f}" text-anchor="middle" '
-                   f'font-size="{TITLE - 1}" font-weight="700" fill="{t["text"]}">'
-                   f'{escape(title)}</text>')
+        out.append(
+            f'<text x="{bx["x"]:.1f}" y="{y:.1f}" text-anchor="middle" '
+            f'font-size="{TITLE - 1}" font-weight="700" fill="{t["text"]}">'
+            f"{escape(title)}</text>"
+        )
         for j, s in enumerate(sub):
-            out.append(f'<text x="{bx["x"]:.1f}" y="{y + 17 * (j + 1):.1f}" '
-                       f'text-anchor="middle" font-size="{SUB}" fill="{t["sub"]}">'
-                       f'{escape(s)}</text>')
+            out.append(
+                f'<text x="{bx["x"]:.1f}" y="{y + 17 * (j + 1):.1f}" '
+                f'text-anchor="middle" font-size="{SUB}" fill="{t["sub"]}">'
+                f"{escape(s)}</text>"
+            )
         return out
     accent, tint = t["kinds"][n.get("kind", "neutral")]
     shape = n.get("shape", "step")
@@ -582,66 +695,86 @@ def draw_node(n, bx, t, i):
     if shape == "step":
         # Corner ticks, like marks on a drawing.
         for cx, cy, dx, dy in ((bx["l"], bx["t"], 1, 1), (bx["r"], bx["b"], -1, -1)):
-            out.append(f'<path d="M{cx + 9 * dx:.1f},{cy - 4 * dy:.1f} H{cx - 4 * dx:.1f} '
-                       f'V{cy + 9 * dy:.1f}" fill="none" stroke="{accent}" stroke-width="1.2"/>')
+            out.append(
+                f'<path d="M{cx + 9 * dx:.1f},{cy - 4 * dy:.1f} H{cx - 4 * dx:.1f} '
+                f'V{cy + 9 * dy:.1f}" fill="none" stroke="{accent}" stroke-width="1.2"/>'
+            )
     out += content(n, bx, t, accent, shape)
     return [*out, "</g>"]
 
 
 def outline(shape, bx, accent, tint):
     """The outline of one node, by its flowchart shape."""
-    l, r, top, b = bx["l"], bx["r"], bx["t"], bx["b"]
-    w, h = r - l, b - top
+    lft, r, top, b = bx["l"], bx["r"], bx["t"], bx["b"]
+    w, h = r - lft, b - top
     paint = f'fill="{tint}" stroke="{accent}" stroke-width="1.3" stroke-linejoin="round"'
     if shape in ("start", "end"):
-        return f'<rect x="{l:.1f}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h / 2:.1f}" {paint}/>'
+        return f'<rect x="{lft:.1f}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h / 2:.1f}" {paint}/>'
     if shape == "decision":
-        return (f'<polygon points="{bx["x"]:.1f},{top:.1f} {r:.1f},{bx["y"]:.1f} '
-                f'{bx["x"]:.1f},{b:.1f} {l:.1f},{bx["y"]:.1f}" {paint}/>')
+        return (
+            f'<polygon points="{bx["x"]:.1f},{top:.1f} {r:.1f},{bx["y"]:.1f} '
+            f'{bx["x"]:.1f},{b:.1f} {lft:.1f},{bx["y"]:.1f}" {paint}/>'
+        )
     if shape == "io":
         k = 14
-        return f'<polygon points="{l + k:.1f},{top:.1f} {r:.1f},{top:.1f} {r - k:.1f},{b:.1f} {l:.1f},{b:.1f}" {paint}/>'
+        return f'<polygon points="{lft + k:.1f},{top:.1f} {r:.1f},{top:.1f} {r - k:.1f},{b:.1f} {lft:.1f},{b:.1f}" {paint}/>'
     if shape == "manual":
         k = 14
-        return f'<polygon points="{l:.1f},{top:.1f} {r:.1f},{top:.1f} {r - k:.1f},{b:.1f} {l + k:.1f},{b:.1f}" {paint}/>'
+        return f'<polygon points="{lft:.1f},{top:.1f} {r:.1f},{top:.1f} {r - k:.1f},{b:.1f} {lft + k:.1f},{b:.1f}" {paint}/>'
     if shape == "document":
         wave = 8
-        return (f'<path d="M{l:.1f},{top:.1f} H{r:.1f} V{b - wave:.1f} '
-                f'C{r - w * 0.25:.1f},{b - 2 * wave:.1f} {l + w * 0.6:.1f},{b + wave:.1f} '
-                f'{l:.1f},{b - wave / 2:.1f} Z" {paint}/>')
+        return (
+            f'<path d="M{lft:.1f},{top:.1f} H{r:.1f} V{b - wave:.1f} '
+            f"C{r - w * 0.25:.1f},{b - 2 * wave:.1f} {lft + w * 0.6:.1f},{b + wave:.1f} "
+            f'{lft:.1f},{b - wave / 2:.1f} Z" {paint}/>'
+        )
     if shape == "data":
         ry = 8
-        return (f'<path d="M{l:.1f},{top + ry:.1f} A{w / 2:.1f},{ry} 0 0 1 {r:.1f},{top + ry:.1f} '
-                f'V{b - ry:.1f} A{w / 2:.1f},{ry} 0 0 1 {l:.1f},{b - ry:.1f} Z" {paint}/>'
-                f'<path d="M{l:.1f},{top + ry:.1f} A{w / 2:.1f},{ry} 0 0 0 {r:.1f},{top + ry:.1f}" '
-                f'fill="none" stroke="{accent}" stroke-width="1.3"/>')
+        return (
+            f'<path d="M{lft:.1f},{top + ry:.1f} A{w / 2:.1f},{ry} 0 0 1 {r:.1f},{top + ry:.1f} '
+            f'V{b - ry:.1f} A{w / 2:.1f},{ry} 0 0 1 {lft:.1f},{b - ry:.1f} Z" {paint}/>'
+            f'<path d="M{lft:.1f},{top + ry:.1f} A{w / 2:.1f},{ry} 0 0 0 {r:.1f},{top + ry:.1f}" '
+            f'fill="none" stroke="{accent}" stroke-width="1.3"/>'
+        )
     if shape == "wait":
         k = h / 2
-        return (f'<path d="M{l:.1f},{top:.1f} H{r - k:.1f} A{k:.1f},{k:.1f} 0 0 1 {r - k:.1f},{b:.1f} '
-                f'H{l:.1f} Z" {paint}/>')
+        return (
+            f'<path d="M{lft:.1f},{top:.1f} H{r - k:.1f} A{k:.1f},{k:.1f} 0 0 1 {r - k:.1f},{b:.1f} '
+            f'H{lft:.1f} Z" {paint}/>'
+        )
     if shape == "person":
         body = top + SHOULDER
-        return (f'<rect x="{l:.1f}" y="{body:.1f}" width="{w:.1f}" height="{b - body:.1f}" '
-                f'rx="20" {paint}/><circle cx="{bx["x"]:.1f}" cy="{top + HEAD_R:.1f}" '
-                f'r="{HEAD_R}" {paint}/>')
+        return (
+            f'<rect x="{lft:.1f}" y="{body:.1f}" width="{w:.1f}" height="{b - body:.1f}" '
+            f'rx="20" {paint}/><circle cx="{bx["x"]:.1f}" cy="{top + HEAD_R:.1f}" '
+            f'r="{HEAD_R}" {paint}/>'
+        )
     if shape == "queue":
         k = 10
-        return (f'<path d="M{l + k:.1f},{top:.1f} H{r - k:.1f} A{k},{h / 2:.1f} 0 0 1 {r - k:.1f},{b:.1f} '
-                f'H{l + k:.1f} A{k},{h / 2:.1f} 0 0 1 {l + k:.1f},{top:.1f} Z" {paint}/>'
-                f'<path d="M{r - k:.1f},{top:.1f} A{k},{h / 2:.1f} 0 0 0 {r - k:.1f},{b:.1f}" '
-                f'fill="none" stroke="{accent}" stroke-width="1.3"/>')
+        return (
+            f'<path d="M{lft + k:.1f},{top:.1f} H{r - k:.1f} A{k},{h / 2:.1f} 0 0 1 {r - k:.1f},{b:.1f} '
+            f'H{lft + k:.1f} A{k},{h / 2:.1f} 0 0 1 {lft + k:.1f},{top:.1f} Z" {paint}/>'
+            f'<path d="M{r - k:.1f},{top:.1f} A{k},{h / 2:.1f} 0 0 0 {r - k:.1f},{b:.1f}" '
+            f'fill="none" stroke="{accent}" stroke-width="1.3"/>'
+        )
     if shape == "node":
         d = DEPTH
-        return (f'<rect x="{l:.1f}" y="{top + d:.1f}" width="{w - d:.1f}" height="{h - d:.1f}" '
-                f'{paint}/>' + "".join(faces(l, top + d, r - d, b, d, accent, tint)))
+        return (
+            f'<rect x="{lft:.1f}" y="{top + d:.1f}" width="{w - d:.1f}" height="{h - d:.1f}" '
+            f"{paint}/>" + "".join(faces(lft, top + d, r - d, b, d, accent, tint))
+        )
     if shape == "oval":
-        return (f'<ellipse cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" rx="{w / 2:.1f}" ry="{h / 2:.1f}" '
-                f'{paint}/>')
+        return (
+            f'<ellipse cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" rx="{w / 2:.1f}" ry="{h / 2:.1f}" '
+            f"{paint}/>"
+        )
     if shape == "subprocess":
-        return (f'<rect x="{l:.1f}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2" {paint}/>'
-                f'<path d="M{l + 8:.1f},{top:.1f} V{b:.1f} M{r - 8:.1f},{top:.1f} V{b:.1f}" '
-                f'stroke="{accent}" stroke-width="1.3"/>')
-    return f'<rect x="{l:.1f}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{RADIUS}" {paint}/>'
+        return (
+            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2" {paint}/>'
+            f'<path d="M{lft + 8:.1f},{top:.1f} V{b:.1f} M{r - 8:.1f},{top:.1f} V{b:.1f}" '
+            f'stroke="{accent}" stroke-width="1.3"/>'
+        )
+    return f'<rect x="{lft:.1f}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{RADIUS}" {paint}/>'
 
 
 def content(n, bx, t, accent, shape):
@@ -657,27 +790,39 @@ def content(n, bx, t, accent, shape):
         hx = bx["x"] - head_w / 2
         out.append(icon(name, hx, y, ICON, accent))
         if brow:
-            out.append(f'<text x="{hx + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
-                       f'font-weight="700" letter-spacing="1.2" fill="{accent}">{escape(brow)}</text>')
+            out.append(
+                f'<text x="{hx + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
+                f'font-weight="700" letter-spacing="1.2" fill="{accent}">{escape(brow)}</text>'
+            )
         y += ICON + 9
-        out.append(f'<text x="{bx["x"]:.1f}" y="{y + 13:.1f}" text-anchor="middle" '
-                   f'font-size="{TITLE}" font-weight="700" fill="{t["text"]}">{escape(title)}</text>')
+        out.append(
+            f'<text x="{bx["x"]:.1f}" y="{y + 13:.1f}" text-anchor="middle" '
+            f'font-size="{TITLE}" font-weight="700" fill="{t["text"]}">{escape(title)}</text>'
+        )
         for j, s in enumerate(sub):
-            out.append(f'<text x="{bx["x"]:.1f}" y="{y + 31 + 17 * j:.1f}" text-anchor="middle" '
-                       f'font-size="{SUB}" fill="{t["sub"]}">{escape(s)}</text>')
+            out.append(
+                f'<text x="{bx["x"]:.1f}" y="{y + 31 + 17 * j:.1f}" text-anchor="middle" '
+                f'font-size="{SUB}" fill="{t["sub"]}">{escape(s)}</text>'
+            )
         return out
     left, _, top, _ = INSETS[shape]
     x, y = bx["l"] + PAD_X + left, bx["t"] + PAD_Y + top
     out.append(icon(name, x, y, ICON, accent))
     if brow:
-        out.append(f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
-                   f'font-weight="700" letter-spacing="1.2" fill="{accent}">{escape(brow)}</text>')
+        out.append(
+            f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
+            f'font-weight="700" letter-spacing="1.2" fill="{accent}">{escape(brow)}</text>'
+        )
     y += ICON + 9
-    out.append(f'<text x="{x:.1f}" y="{y + 13:.1f}" font-size="{TITLE}" font-weight="700" '
-               f'fill="{t["text"]}">{escape(title)}</text>')
+    out.append(
+        f'<text x="{x:.1f}" y="{y + 13:.1f}" font-size="{TITLE}" font-weight="700" '
+        f'fill="{t["text"]}">{escape(title)}</text>'
+    )
     for j, s in enumerate(sub):
-        out.append(f'<text x="{x:.1f}" y="{y + 31 + 17 * j:.1f}" font-size="{SUB}" '
-                   f'fill="{t["sub"]}">{escape(s)}</text>')
+        out.append(
+            f'<text x="{x:.1f}" y="{y + 31 + 17 * j:.1f}" font-size="{SUB}" '
+            f'fill="{t["sub"]}">{escape(s)}</text>'
+        )
     return out
 
 
@@ -685,6 +830,7 @@ def check(spec):
     """Stop with a plain message when a spec cannot be drawn."""
     from diagram.aws import GROUPS
     from diagram.icons import ICONS
+
     for key in ("title", "desc"):
         if not spec.get(key):
             raise ValueError(f"the diagram needs a '{key}'")
@@ -712,8 +858,9 @@ def check(spec):
         if g.get("aws") and g["aws"] not in GROUPS:
             raise ValueError(f"no AWS group '{g['aws']}'; use one of {', '.join(GROUPS)}")
         if g.get("style") not in (None, *GROUP_STYLES):
-            raise ValueError(f"group '{g.get('label')}': style must be one of "
-                             f"{', '.join(GROUP_STYLES)}")
+            raise ValueError(
+                f"group '{g.get('label')}': style must be one of {', '.join(GROUP_STYLES)}"
+            )
         if not g.get("nodes") or set(g["nodes"]) - ids:
             raise ValueError(f"group '{g.get('label')}' names nodes that do not exist")
     for a, b in (spec.get("ticket") or {}).get("path", []):
@@ -727,8 +874,13 @@ def draw(spec, theme):
     check(spec)
     names = {k: v.upper() for k, v in (spec.get("names") or {}).items()}
     if names:
-        spec = dict(spec, nodes=[dict(n, kind_name=names[n["kind"]]) if n.get("kind") in names
-                                 else n for n in spec["nodes"]])
+        spec = dict(
+            spec,
+            nodes=[
+                dict(n, kind_name=names[n["kind"]]) if n.get("kind") in names else n
+                for n in spec["nodes"]
+            ],
+        )
     t = THEMES[theme]
     boxes = layout(spec)
     lanes = loop_lanes(spec, boxes)
@@ -746,27 +898,38 @@ def draw(spec, theme):
         color = t["tones"].get(tone, t["edge"])
         if e.get("arrow", True):
             flow = "side" if e.get("dashed") else "main"
-            edges.append(f'<path class="{flow}" d="{rounded(pts)}" fill="none" stroke="{color}" '
-                         f'stroke-linecap="round" stroke-linejoin="round" '
-                         f'marker-end="url(#arrow-{tone or "plain"})"/>')
+            edges.append(
+                f'<path class="{flow}" d="{rounded(pts)}" fill="none" stroke="{color}" '
+                f'stroke-linecap="round" stroke-linejoin="round" '
+                f'marker-end="url(#arrow-{tone or "plain"})"/>'
+            )
             if spec.get("packets"):
-                edges.append(packet(rounded(pts), pts, color, t["page"], len(edges),
-                                    side=bool(e.get("dashed"))))
+                edges.append(
+                    packet(
+                        rounded(pts), pts, color, t["page"], len(edges), side=bool(e.get("dashed"))
+                    )
+                )
         else:
-            edges.append(f'<path class="line" d="{rounded(pts)}" fill="none" stroke="{color}" '
-                         f'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')
+            edges.append(
+                f'<path class="line" d="{rounded(pts)}" fill="none" stroke="{color}" '
+                f'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+            )
         if e.get("label"):
             w, h = label_size(e["label"])
             ink = t["tones"].get(tone, t["sub"])
             frame = t["tones"].get(tone, t["border"])
             seen += [(mid[0] - w / 2, mid[1] - h / 2), (mid[0] + w / 2, mid[1] + h / 2)]
-            labels.append(f'<rect class="label" x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
-                          f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
-                          f'stroke="{frame}" stroke-width="1"/>')
+            labels.append(
+                f'<rect class="label" x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
+                f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
+                f'stroke="{frame}" stroke-width="1"/>'
+            )
             for j, line in enumerate(e["label"].split("\n")):
                 y = mid[1] - h / 2 + 13.8 + 14 * j
-                labels.append(f'<text x="{mid[0]:.1f}" y="{y:.1f}" text-anchor="middle" '
-                              f'font-size="{LABEL}" fill="{ink}">{escape(line)}</text>')
+                labels.append(
+                    f'<text x="{mid[0]:.1f}" y="{y:.1f}" text-anchor="middle" '
+                    f'font-size="{LABEL}" fill="{ink}">{escape(line)}</text>'
+                )
 
     body = []
     for i, n in enumerate(spec["nodes"]):
@@ -775,8 +938,10 @@ def draw(spec, theme):
     if spec.get("heading"):
         hx, hy = min(p[0] for p in seen), min(p[1] for p in seen) - 16
         seen += [(hx, hy - 14), (hx + text_width(spec["heading"], 16), hy)]
-        labels.append(f'<text x="{hx:.1f}" y="{hy:.1f}" font-size="16" font-weight="700" '
-                      f'fill="{t["text"]}">{escape(spec["heading"])}</text>')
+        labels.append(
+            f'<text x="{hx:.1f}" y="{hy:.1f}" font-size="16" font-weight="700" '
+            f'fill="{t["text"]}">{escape(spec["heading"])}</text>'
+        )
 
     x0 = min(p[0] for p in seen) - MARGIN
     y0 = min(p[1] for p in seen) - MARGIN
@@ -785,20 +950,26 @@ def draw(spec, theme):
     w, h = x1 - x0, y1 - y0
     markers = []
     for name, color in [("plain", t["edge"])] + list(t["tones"].items()):
-        markers.append(f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-                       f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
-                       f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" '
-                       f'fill="{color}"/></marker>')
-    grid = (f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
-            f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
-            f'stroke="{t["grid"]}" stroke-width="1"/></pattern>')
+        markers.append(
+            f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
+            f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
+            f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" '
+            f'fill="{color}"/></marker>'
+        )
+    grid = (
+        f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
+        f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
+        f'stroke="{t["grid"]}" stroke-width="1"/></pattern>'
+    )
     head = [
-        (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
-         f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
-         f'font-family="{MONO}">'),
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
+            f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
+            f'font-family="{MONO}">'
+        ),
         f'<title id="title">{escape(spec["title"])}</title>',
         f'<desc id="desc">{escape(spec["desc"])}</desc>',
-        f'<defs>{"".join(markers)}{grid}</defs>',
+        f"<defs>{''.join(markers)}{grid}</defs>",
         f"<style>{motion(spec.get('packets'))}</style>",
         # A full square: no corner is see-through, whatever the page behind it.
         f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="{t["page"]}"/>',

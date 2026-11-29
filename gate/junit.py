@@ -81,5 +81,10 @@ def runs(test_id: str, results: dict) -> list:
     if test_id in results:
         return [test_id]
     package, _, name = test_id.rpartition("::")
-    return sorted(t for t in results if "/" in t.split("::")[-1]
-                  and t.rpartition("::")[0] == package and t.split("/")[-1] == name)
+    return sorted(
+        t
+        for t in results
+        if "/" in t.split("::")[-1]
+        and t.rpartition("::")[0] == package
+        and t.split("/")[-1] == name
+    )

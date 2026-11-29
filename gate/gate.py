@@ -52,29 +52,31 @@ class GateError(ValueError):
 
 @dataclass
 class Facts:
-    settings: dict             # from main, never from the try
+    settings: dict  # from main, never from the try
     ticket: str
     head_sha: str
-    changes: dict              # path -> lines changed, from main to the try
+    changes: dict  # path -> lines changed, from main to the try
     results: Results
-    lock: dict | None = None   # the lock record
-    lock_error: str = ""       # why there is no lock
-    lock_sha256: str = ""      # of the lock record's exact bytes
-    lock_files_differ: list = field(default_factory=list)  # locked files that differ at the lock commit
+    lock: dict | None = None  # the lock record
+    lock_error: str = ""  # why there is no lock
+    lock_sha256: str = ""  # of the lock record's exact bytes
+    lock_files_differ: list = field(
+        default_factory=list
+    )  # locked files that differ at the lock commit
     lock_commit_files: list = field(default_factory=list)  # files the lock commit changed
-    lock_in_history: bool = True   # the lock commit is an ancestor of the try
+    lock_in_history: bool = True  # the lock commit is an ancestor of the try
     locked_now_changed: list = field(default_factory=list)  # locked files that differ at the try
     plan_task: str = ""
-    plan: dict | None = None   # the plan lock
+    plan: dict | None = None  # the plan lock
     plan_error: str = ""
     review_passed: bool | None = None  # the review verdict the driver hands in
-    late_error: str = ""       # why the try's report cannot name the tests of a lock made
-                               # when the tests could not start before the build
+    late_error: str = ""  # why the try's report cannot name the tests of a lock made
+    # when the tests could not start before the build
 
 
 def ticket_of(branch: str) -> str | None:
     if branch.startswith(BRANCH_PREFIX) and len(branch) > len(BRANCH_PREFIX):
-        rest = branch[len(BRANCH_PREFIX):]
+        rest = branch[len(BRANCH_PREFIX) :]
         if "/" not in rest:
             return rest
     return None
@@ -98,8 +100,15 @@ def evaluate(facts: Facts) -> list:
     findings = []
 
     def fail(check, message, file=""):
-        findings.append({"check": check, "rule": RULES[check], "file": file,
-                         "message": message, "fixable": check in FIXABLE})
+        findings.append(
+            {
+                "check": check,
+                "rule": RULES[check],
+                "file": file,
+                "message": message,
+                "fixable": check in FIXABLE,
+            }
+        )
 
     ticket = facts.ticket
     lock = facts.lock
@@ -121,8 +130,9 @@ def evaluate(facts: Facts) -> list:
             fail("lock", "the lock does not hold the ticket file", ticket_path(ticket))
         for path in facts.lock_commit_files:
             if path not in allowed:
-                fail("lock", "the lock commit changed a file that is not a test or the ticket",
-                     path)
+                fail(
+                    "lock", "the lock commit changed a file that is not a test or the ticket", path
+                )
 
     level, reason = tier_of(facts)
 
@@ -135,10 +145,12 @@ def evaluate(facts: Facts) -> list:
             fail("plan", f"the plan lock is for {plan.get('task')}, not {facts.plan_task}")
         elif ticket_path(ticket) not in plan.get("files", {}):
             fail("plan", f"the approved plan does not list ticket {ticket}")
-        elif lock and plan["files"][ticket_path(ticket)] != \
-                lock["manifest"]["files"].get(ticket_path(ticket)):
-            fail("plan", "the ticket differs from the one in the approved plan",
-                 ticket_path(ticket))
+        elif lock and plan["files"][ticket_path(ticket)] != lock["manifest"]["files"].get(
+            ticket_path(ticket)
+        ):
+            fail(
+                "plan", "the ticket differs from the one in the approved plan", ticket_path(ticket)
+            )
 
     # Locked files.
     for path in facts.locked_now_changed:
@@ -149,7 +161,9 @@ def evaluate(facts: Facts) -> list:
     # Tests and checks.
     for check in facts.results.checks:
         if not check.passed:
-            fail("tests", f"check {check.name} failed" + (" (time limit)" if check.timed_out else ""))
+            fail(
+                "tests", f"check {check.name} failed" + (" (time limit)" if check.timed_out else "")
+            )
     if lock:
         # A Go suite method that did not build is locked by its own name; each parent
         # that runs it after the build counts.
@@ -235,15 +249,19 @@ def _tests_kept(repo, lock: dict, path: str, head_sha: str) -> bool:
     """True when every test of a Python file that an earlier lock froze is still there,
     unchanged, at the try. Tests added since then may be new."""
     data = show_bytes(repo, lock["commit"], path)
-    if not path.endswith(".py") or data is None or \
-            fingerprint(data) != lock["manifest"]["files"][path]:
+    if (
+        not path.endswith(".py")
+        or data is None
+        or fingerprint(data) != lock["manifest"]["files"][path]
+    ):
         return False
     now = python_tests(show_bytes(repo, head_sha, path))
     return all(now.get(name) == source for name, source in python_tests(data).items())
 
 
-def _chain_changed(project: str, repo, base: str, head_sha: str, ticket: str,
-                   own: dict | None = None) -> list:
+def _chain_changed(
+    project: str, repo, base: str, head_sha: str, ticket: str, own: dict | None = None
+) -> list:
     """The locked files of the other tickets this try builds on, and that are not on main
     yet, which differ at the try. In a task each ticket starts from the ready change
     before it, so its try holds the earlier tickets' locked tests too."""
@@ -256,8 +274,11 @@ def _chain_changed(project: str, repo, base: str, head_sha: str, ticket: str,
             commit = json.loads(path.read_text()).get("commit") or ""
         except (OSError, ValueError, AttributeError):
             continue
-        if not commit or not _is_ancestor(repo, commit, head_sha) or _is_ancestor(repo, commit,
-                                                                                    base):
+        if (
+            not commit
+            or not _is_ancestor(repo, commit, head_sha)
+            or _is_ancestor(repo, commit, base)
+        ):
             continue
         other, _, _ = _read(project, "locks", path.stem)
         if not other:
@@ -272,8 +293,16 @@ def _chain_changed(project: str, repo, base: str, head_sha: str, ticket: str,
     return out
 
 
-def collect(project: str, repo, base: str, head: str, ticket: str, results: Results,
-            review_passed: bool | None = None, start: str | None = None) -> Facts:
+def collect(
+    project: str,
+    repo,
+    base: str,
+    head: str,
+    ticket: str,
+    results: Results,
+    review_passed: bool | None = None,
+    start: str | None = None,
+) -> Facts:
     """Gather the facts.
 
     project names the state folder. repo is the copy that holds the try.
@@ -283,8 +312,14 @@ def collect(project: str, repo, base: str, head: str, ticket: str, results: Resu
     """
     settings = st.load_from_ref(repo, base)
     head_sha = git(repo, "rev-parse", head).strip()
-    facts = Facts(settings, ticket, head_sha, changed_files(repo, start or base, head), results,
-                  review_passed=review_passed)
+    facts = Facts(
+        settings,
+        ticket,
+        head_sha,
+        changed_files(repo, start or base, head),
+        results,
+        review_passed=review_passed,
+    )
     lock, digest, error = _read(project, "locks", ticket)
     if lock is None:
         facts.lock_error = f"the lock of ticket {ticket} cannot be read: {error}"
@@ -305,13 +340,16 @@ def collect(project: str, repo, base: str, head: str, ticket: str, results: Resu
     except GitError as err:
         facts.lock_error = f"the lock commit cannot be compared to its base: {err}"
     facts.locked_now_changed = _differ(repo, head_sha, files)
-    facts.locked_now_changed += [p for p in _chain_changed(project, repo, base, head_sha, ticket,
-                                                           files)
-                                 if p not in facts.locked_now_changed]
+    facts.locked_now_changed += [
+        p
+        for p in _chain_changed(project, repo, base, head_sha, ticket, files)
+        if p not in facts.locked_now_changed
+    ]
 
     data = show_bytes(repo, commit, ticket_path(ticket))
     if data is not None:
         from gate.tickets import parse
+
         try:
             parsed = parse(data.decode())
             facts.plan_task = parsed.plan
@@ -334,13 +372,17 @@ def take_late_tests(facts: Facts, repo, ticket) -> None:
     """For a lock made when the tests could not start before the build: put the tests
     that the try's report lists for the locked files into the facts' copy of the lock, as
     if the lock had named them. The record on disk does not change."""
-    found = {t: junit.TestResult(t, r["status"], r.get("file", ""))
-             for t, r in facts.results.tests.items()}
+    found = {
+        t: junit.TestResult(t, r["status"], r.get("file", ""))
+        for t, r in facts.results.tests.items()
+    }
     try:
         items = after_setup(repo, facts.lock, ticket, found)
     except FreezeError as err:
-        facts.late_error = (f"the tests could not start before the build, so the report "
-                            f"must list the locked tests now: {err}")
+        facts.late_error = (
+            f"the tests could not start before the build, so the report "
+            f"must list the locked tests now: {err}"
+        )
         return
     manifest = {**facts.lock["manifest"], "tests": sorted(items), "items": items}
     facts.lock = {**facts.lock, "manifest": manifest}
@@ -351,33 +393,47 @@ def summary(findings: list, level: int) -> tuple:
     if not findings:
         return f"Passed. Tier {level}.", f"Every gate check passed. Tier {level}."
     title = f"Failed: {len(findings)} finding(s). Tier {level}."
-    lines = [f"- Rule {f['rule']}: {f['message']}" + (f" (`{f['file']}`)" if f["file"] else "")
-             for f in findings]
+    lines = [
+        f"- Rule {f['rule']}: {f['message']}" + (f" (`{f['file']}`)" if f["file"] else "")
+        for f in findings
+    ]
     return title, "\n".join(lines)
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate gate", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate gate",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".", help="the project, which names the state folder")
     parser.add_argument("--repo", default=".", help="the copy that holds the try")
     parser.add_argument("--base", default="main")
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--ticket", required=True)
     parser.add_argument("--results", required=True, help="results file from gate.checks")
-    parser.add_argument("--review", choices=("passed", "failed"),
-                        help="the review verdict, for tier 2 and up")
+    parser.add_argument(
+        "--review", choices=("passed", "failed"), help="the review verdict, for tier 2 and up"
+    )
     args = parser.parse_args(argv)
     review = {"passed": True, "failed": False}.get(args.review)
     try:
         with open(args.results) as f:
             results = Results.from_json(f.read())
-        facts = collect(args.project, args.repo, args.base, args.head, args.ticket, results,
-                        review)
+        facts = collect(args.project, args.repo, args.base, args.head, args.ticket, results, review)
         findings, level = evaluate(facts), tier_of(facts)[0]
     except Exception as err:  # noqa: BLE001 - any failure must fail the try
-        print(json.dumps({"check": "", "rule": 0, "file": "", "fixable": False,
-                          "message": f"the gate could not run: {err}"}))
+        print(
+            json.dumps(
+                {
+                    "check": "",
+                    "rule": 0,
+                    "file": "",
+                    "fixable": False,
+                    "message": f"the gate could not run: {err}",
+                }
+            )
+        )
         return 2
     for finding in findings:
         print(json.dumps(finding))

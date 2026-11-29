@@ -68,7 +68,7 @@ from gate import state
 EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 READS = {"Read", "Grep", "Glob"}
 GLOB_CHARS = re.compile(r"[*?\[{]")
-READ_ONLY = ("reviewer", "advisor", "analyst")   # the one list; policy and roles read it
+READ_ONLY = ("reviewer", "advisor", "analyst")  # the one list; policy and roles read it
 # What a planner, and your own session, may write under .tollgate/.
 DRAFTS = (".tollgate/plans/", ".tollgate/tickets/", ".tollgate/roadmaps/")
 # What only your own session may also write: the request of a task (step 2 of /tollgate:task).
@@ -125,7 +125,8 @@ def check_edit(path: str, cwd: str, role: str, copy: str, project: str) -> str:
     rel = target.relative_to(base).as_posix()
     allowed = DRAFTS + SESSION_DRAFTS if role == "" else DRAFTS
     if (rel.startswith(".tollgate/") or rel == ".tollgate") and not (
-            role in ("planner", "") and rel.startswith(allowed)):
+        role in ("planner", "") and rel.startswith(allowed)
+    ):
         return f"{rel} is under .tollgate/; only the driver writes there"
     ticket = locked_files(project).get(rel)
     if ticket and not writes_own_lock(role, own, ticket, rel):
@@ -148,8 +149,10 @@ def writes_own_lock(role: str, copy: Path | None, ticket: str, rel: str = "") ->
 def _places(project: str) -> list:
     """(name, folder) for the two places no role may read: the key folder and the state
     folders of every project."""
-    return [("key folder", Path(os.path.realpath(state.key_dir()))),
-            ("state folder", Path(os.path.realpath(state.state_dir(project).parent)))]
+    return [
+        ("key folder", Path(os.path.realpath(state.key_dir()))),
+        ("state folder", Path(os.path.realpath(state.state_dir(project).parent))),
+    ]
 
 
 def check_read(path: str, cwd: str, copy: str, project: str) -> str:
@@ -184,8 +187,9 @@ def read_target(tool: str, data: dict) -> list:
     if tool == "Glob" and pattern.startswith(("/", "~")):
         # The part of an absolute pattern before its first wildcard is a folder it reads.
         fixed = GLOB_CHARS.split(pattern, 1)[0]
-        paths.append(fixed if fixed.endswith("/") or fixed == pattern
-                     else os.path.dirname(fixed) or "/")
+        paths.append(
+            fixed if fixed.endswith("/") or fixed == pattern else os.path.dirname(fixed) or "/"
+        )
     return paths
 
 
@@ -247,10 +251,16 @@ def check_paths(command: str, cwd: str, copy: str, project: str) -> str:
     for word, target in command_paths(command, cwd):
         if _under(target, keys):
             return f"the command names {word}, in the key folder, which no role may reach"
-        if (_under(target, root) and not (own and _under(target, own))
-                and not (own and _under(own, target)) and not _under(target, copies)):
-            return (f"the command names {word}, in the state folder outside the role's "
-                    "own copy, which no role may reach")
+        if (
+            _under(target, root)
+            and not (own and _under(target, own))
+            and not (own and _under(own, target))
+            and not _under(target, copies)
+        ):
+            return (
+                f"the command names {word}, in the state folder outside the role's "
+                "own copy, which no role may reach"
+            )
     return ""
 
 
@@ -272,9 +282,22 @@ def check_names(command: str, copy: str, project: str) -> str:
 # Tollgate's commands that change its state: they answer steps, record your answers,
 # lock, sign, and merge. Only your own session runs them. The hook refuses them as a
 # role would write them plainly; it is not a wall against a role that hides one.
-STATEFUL = ("driver.step", "driver.task", "driver.brainstorm", "driver.driver", "driver.roadmap",
-            "driver.retro", "driver.report", "setup.merge", "setup.inbox", "setup.init", "setup.home",
-            "setup.sync_rules", "gate.store", "gate.gate")
+STATEFUL = (
+    "driver.step",
+    "driver.task",
+    "driver.brainstorm",
+    "driver.driver",
+    "driver.roadmap",
+    "driver.retro",
+    "driver.report",
+    "setup.merge",
+    "setup.inbox",
+    "setup.init",
+    "setup.home",
+    "setup.sync_rules",
+    "gate.store",
+    "gate.gate",
+)
 _RUN_FILE = re.compile(r"(.*/)?(" + "|".join(m.replace(".", "/") for m in STATEFUL) + r")\.py")
 GIT_FOLDER = re.compile(r"(\./)?\.git(/|$)")
 
@@ -300,8 +323,10 @@ def check_git_folder(command: str) -> str:
     for part in SPLIT.split(command):
         for word in _words(part):
             if GIT_FOLDER.match(REDIRECT.sub("", word)) or "/.git/" in word:
-                return ("the command reads or writes a .git folder; no role works there. "
-                        "Use git's own commands, such as git log or git show, to read it")
+                return (
+                    "the command reads or writes a .git folder; no role works there. "
+                    "Use git's own commands, such as git log or git show, to read it"
+                )
     return ""
 
 
@@ -341,15 +366,20 @@ def _words(part: str) -> list:
 
 
 def _branch(cwd: str) -> str:
-    done = subprocess.run(["git", "-C", cwd or ".", "symbolic-ref", "-q", "--short", "HEAD"],
-                          capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        ["git", "-C", cwd or ".", "symbolic-ref", "-q", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return done.stdout.strip()
 
 
 def _remotes(cwd: str) -> set:
     try:
-        out = subprocess.run(["git", "-C", cwd, "remote"], capture_output=True, text=True,
-                             check=False, timeout=10).stdout
+        out = subprocess.run(
+            ["git", "-C", cwd, "remote"], capture_output=True, text=True, check=False, timeout=10
+        ).stdout
     except (OSError, subprocess.TimeoutExpired):
         return set()
     return set(out.split())
@@ -366,8 +396,9 @@ def is_sync(rest: list, cwd: str) -> bool:
         return False
     remotes = _remotes(cwd)
     for target in targets:
-        if target in ("@{u}", "@{upstream}") or re.fullmatch(r"(main|master)@\{(u|upstream)\}",
-                                                             target):
+        if target in ("@{u}", "@{upstream}") or re.fullmatch(
+            r"(main|master)@\{(u|upstream)\}", target
+        ):
             continue
         found = re.fullmatch(r"(?:refs/remotes/)?([^/\s]+)/(main|master)", target)
         if not found or found.group(1) not in remotes:
@@ -388,9 +419,9 @@ def pushes_main(rest: list, cwd: str) -> bool:
     """rest follows "git push". True when it would update main on the remote."""
     if {"--all", "--mirror"} & set(rest):
         return True
-    targets = [w for w in rest if not w.startswith("-")][1:]   # after the remote
+    targets = [w for w in rest if not w.startswith("-")][1:]  # after the remote
     if not targets:
-        return _branch(cwd) in MAIN   # git push, or git push <remote>: the current branch
+        return _branch(cwd) in MAIN  # git push, or git push <remote>: the current branch
     for target in targets:
         dest = target.lstrip("+").split(":")[-1]
         if (_branch(cwd) if dest == "HEAD" else dest) in MAIN:
@@ -413,7 +444,7 @@ def check_git(words: list, cwd: str, on_main: bool = False, role: str = "") -> s
             i += 1
     if any(c.lower().startswith("core.hookspath") for c in configs):
         return "the command changes core.hooksPath"
-    sub, rest = (words[i], words[i + 1:]) if i < len(words) else ("", [])
+    sub, rest = (words[i], words[i + 1 :]) if i < len(words) else ("", [])
     lowered = [w.lower() for w in rest]
     if sub == "push" and role:
         return "no role pushes; the store merges a ready change"
@@ -450,8 +481,8 @@ def check_bash(command: str, cwd: str, role: str = "") -> str:
                 reason = check_git(words[n:], cwd, on_main, role)
                 if reason:
                     return reason
-                if set(words[n + 1:n + 2]) & {"checkout", "switch"}:
-                    on_main = bool(MAIN & set(words[n + 2:]))
+                if set(words[n + 1 : n + 2]) & {"checkout", "switch"}:
+                    on_main = bool(MAIN & set(words[n + 2 :]))
                 break
     return ""
 
@@ -472,10 +503,16 @@ def decide(call: dict, role: str = "", copy: str = "", project: str = "") -> str
             # The command's paths in the copy of a waiting step tell which step it works
             # in. Its other words, such as python3, a path in the project, or `cd ..`,
             # do not; the checks below still refuse them where they must.
-            copies = [Path(os.path.realpath(s["copy"])) for s in steps_of(project)
-                      if isinstance(s.get("copy"), str) and s["copy"]]
-            paths = [t for _, t in command_paths(str(data.get("command") or ""), cwd)
-                     if any(_under(t, c) for c in copies)]
+            copies = [
+                Path(os.path.realpath(s["copy"]))
+                for s in steps_of(project)
+                if isinstance(s.get("copy"), str) and s["copy"]
+            ]
+            paths = [
+                t
+                for _, t in command_paths(str(data.get("command") or ""), cwd)
+                if any(_under(t, c) for c in copies)
+            ]
         step = step_of(project, role, paths or [_real(".", cwd)])
         if step.get("role") == role:
             copy = str(step.get("copy") or "")
@@ -497,9 +534,12 @@ def decide(call: dict, role: str = "", copy: str = "", project: str = "") -> str
             return f"the {role} reads only; it may not run commands"
         if role:
             command = data.get("command", "")
-            reason = (check_tollgate(command) or check_git_folder(command)
-                      or check_names(command, copy, project)
-                      or check_paths(command, cwd, copy, project))
+            reason = (
+                check_tollgate(command)
+                or check_git_folder(command)
+                or check_names(command, copy, project)
+                or check_paths(command, cwd, copy, project)
+            )
             if reason:
                 return reason
         return check_bash(data.get("command", ""), cwd, role)
@@ -507,8 +547,11 @@ def decide(call: dict, role: str = "", copy: str = "", project: str = "") -> str
 
 
 def main(argv=None, stdin=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate guard", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate guard",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--role", default=os.environ.get("TOLLGATE_ROLE", ""))
     parser.add_argument("--copy", default=os.environ.get("TOLLGATE_COPY", ""))
     parser.add_argument("--project", default=os.environ.get("TOLLGATE_PROJECT", ""))

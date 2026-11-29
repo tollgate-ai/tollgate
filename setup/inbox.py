@@ -32,8 +32,14 @@ def inbox(paths: list, store=Store) -> list:
             out.append({"project": path, "n": None, "title": f"cannot read: {err}", "options": []})
             continue
         for n, q in sorted(questions.items()):
-            out.append({"project": path, "n": n, "title": q.get("title", ""),
-                        "options": q.get("options") or []})
+            out.append(
+                {
+                    "project": path,
+                    "n": n,
+                    "title": q.get("title", ""),
+                    "options": q.get("options") or [],
+                }
+            )
     return out
 
 
@@ -48,8 +54,9 @@ def answer(path: str, n: int, decision: str, hint: str = "", store=Store) -> Non
 
 
 def main(argv=None, store=Store) -> int:
-    parser = argparse.ArgumentParser(prog="inbox", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="inbox", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--home", default=".")
     parser.add_argument("--project")
     sub = parser.add_subparsers(dest="command")
@@ -60,8 +67,13 @@ def main(argv=None, store=Store) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "answer":
-            answer(projects(args.home, args.project or ".")[0], args.n, args.decision,
-                   " ".join(args.hint), store)
+            answer(
+                projects(args.home, args.project or ".")[0],
+                args.n,
+                args.decision,
+                " ".join(args.hint),
+                store,
+            )
             print(f"answered question {args.n}")
             return 0
         found = inbox(projects(args.home, args.project), store)

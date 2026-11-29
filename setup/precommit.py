@@ -42,18 +42,27 @@ HERE = Path(__file__).resolve().parent
 CONFIG = pc.CONFIG
 CHECKS_DIR = ".tollgate/checks"
 SETTINGS = ".tollgate/settings.json"
-HEADER = ["# Tollgate: /tollgate:init writes the hook tollgate and keeps every other line.",
-          "# The other hooks are the project's own. The settings name the ones the gate runs."]
+HEADER = [
+    "# Tollgate: /tollgate:init writes the hook tollgate and keeps every other line.",
+    "# The other hooks are the project's own. The settings name the ones the gate runs.",
+]
 # The header lines that an older Tollgate wrote.
-OLD_HEADER = ("# Written by Tollgate: python3 -m setup.precommit.",
-              "# Change the checks in .tollgate/settings.json, then run /tollgate:init.")
+OLD_HEADER = (
+    "# Written by Tollgate: python3 -m setup.precommit.",
+    "# Change the checks in .tollgate/settings.json, then run /tollgate:init.",
+)
 # The hooks of an older Tollgate, such as tollgate-pre-push, have ids that start with this.
 # The hook `tollgate` replaces them.
 RETIRED_PREFIX = "tollgate-"
 # The check that keeps its command in the settings: Tollgate's own writing check.
 OWN_CHECK = "writing"
-SCRIPTS = ("check_locked.py", "check_writing.py", "check_commit_msg.py", "check_merge.py",
-           "tollgate_checks.py")
+SCRIPTS = (
+    "check_locked.py",
+    "check_writing.py",
+    "check_commit_msg.py",
+    "check_merge.py",
+    "tollgate_checks.py",
+)
 # Copies an older Tollgate made, which this one no longer uses.
 RETIRED = ("run_checks.py",)
 HOOK_TYPES = ("pre-commit", "commit-msg", "pre-merge-commit", "pre-push")
@@ -64,15 +73,24 @@ RUN = "uv run --no-project python"
 # message file at the commit-msg stage and the changed files at the others, so `files`
 # keeps only the message files, and the script gets no list of changed files.
 STAGE_FILES = r"(^|/)(COMMIT_EDITMSG|MERGE_MSG|SQUASH_MSG|TAG_EDITMSG)$"
-TOLLGATE_HOOK = {"id": "tollgate", "name": "Tollgate: the checks of each git step",
-                 "stages": list(HOOK_TYPES), "files": STAGE_FILES, "pass_filenames": True,
-                 "always_run": True}
+TOLLGATE_HOOK = {
+    "id": "tollgate",
+    "name": "Tollgate: the checks of each git step",
+    "stages": list(HOOK_TYPES),
+    "files": STAGE_FILES,
+    "pass_filenames": True,
+    "always_run": True,
+}
 
 LANGUAGES = {
-    "python": {"files": ("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt"),
-               "ends": (".py",)},
-    "javascript": {"files": ("package.json",), "ends": (".js", ".jsx", ".mjs", ".cjs", ".ts",
-                                                        ".tsx")},
+    "python": {
+        "files": ("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt"),
+        "ends": (".py",),
+    },
+    "javascript": {
+        "files": ("package.json",),
+        "ends": (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"),
+    },
     "go": {"files": ("go.mod",), "ends": (".go",)},
     "rust": {"files": ("Cargo.toml",), "ends": (".rs",)},
 }
@@ -95,8 +113,13 @@ def checks_dir(root: Path) -> str:
 
 
 def project_files(root: Path) -> list:
-    proc = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-                          cwd=root, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if proc.returncode == 0:
         return proc.stdout.splitlines()
     return [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()]
@@ -105,8 +128,11 @@ def project_files(root: Path) -> list:
 def languages(root: Path) -> list:
     names = project_files(root)
     base = {Path(n).name for n in names if "/" not in n}
-    return [lang for lang, rule in LANGUAGES.items()
-            if base & set(rule["files"]) or any(n.endswith(rule["ends"]) for n in names)]
+    return [
+        lang
+        for lang, rule in LANGUAGES.items()
+        if base & set(rule["files"]) or any(n.endswith(rule["ends"]) for n in names)
+    ]
 
 
 def _text(root: Path, name: str) -> str:
@@ -136,35 +162,79 @@ def tool_hooks(root: Path) -> list:
     hooks = []
     if "python" in found:
         if _any(root, "ruff.toml", ".ruff.toml") or "[tool.ruff" in pyproject:
-            hooks.append({"id": "ruff", "name": "ruff", "entry": "ruff check --force-exclude",
-                          "types": ["python"]})
+            hooks.append(
+                {
+                    "id": "ruff",
+                    "name": "ruff",
+                    "entry": "ruff check --force-exclude",
+                    "types": ["python"],
+                }
+            )
         if "[tool.black" in pyproject:
-            hooks.append({"id": "black", "name": "black", "entry": "black --check",
-                          "types": ["python"]})
+            hooks.append(
+                {"id": "black", "name": "black", "entry": "black --check", "types": ["python"]}
+            )
         if _any(root, "mypy.ini", ".mypy.ini") or "[tool.mypy" in pyproject:
             hooks.append({"id": "mypy", "name": "mypy", "entry": "mypy", "types": ["python"]})
     if "javascript" in found:
         if _any(root, "eslint.config.*", ".eslintrc*") or _js_uses(root, "eslint"):
-            hooks.append({"id": "eslint", "name": "eslint", "entry": "npx --no-install eslint",
-                          "files": JS_FILES})
+            hooks.append(
+                {
+                    "id": "eslint",
+                    "name": "eslint",
+                    "entry": "npx --no-install eslint",
+                    "files": JS_FILES,
+                }
+            )
         if _any(root, ".prettierrc*", "prettier.config.*") or _js_uses(root, "prettier"):
-            hooks.append({"id": "prettier", "name": "prettier",
-                          "entry": "npx --no-install prettier --check", "files": JS_FILES})
+            hooks.append(
+                {
+                    "id": "prettier",
+                    "name": "prettier",
+                    "entry": "npx --no-install prettier --check",
+                    "files": JS_FILES,
+                }
+            )
     if "go" in found:
-        hooks.append({"id": "gofmt", "name": "gofmt",
-                      "entry": "sh -c 'test -z \"$(gofmt -l \"$@\")\"' --", "types": ["go"]})
+        hooks.append(
+            {
+                "id": "gofmt",
+                "name": "gofmt",
+                "entry": 'sh -c \'test -z "$(gofmt -l "$@")"\' --',
+                "types": ["go"],
+            }
+        )
         if _any(root, ".golangci.*"):
-            hooks.append({"id": "golangci-lint", "name": "golangci-lint",
-                          "entry": "golangci-lint run", "types": ["go"],
-                          "pass_filenames": False})
+            hooks.append(
+                {
+                    "id": "golangci-lint",
+                    "name": "golangci-lint",
+                    "entry": "golangci-lint run",
+                    "types": ["go"],
+                    "pass_filenames": False,
+                }
+            )
     if "rust" in found:
         if _any(root, "rustfmt.toml", ".rustfmt.toml"):
-            hooks.append({"id": "rustfmt", "name": "rustfmt", "entry": "cargo fmt -- --check",
-                          "types": ["rust"], "pass_filenames": False})
+            hooks.append(
+                {
+                    "id": "rustfmt",
+                    "name": "rustfmt",
+                    "entry": "cargo fmt -- --check",
+                    "types": ["rust"],
+                    "pass_filenames": False,
+                }
+            )
         if _any(root, "clippy.toml", ".clippy.toml"):
-            hooks.append({"id": "clippy", "name": "clippy",
-                          "entry": "cargo clippy -- -D warnings", "types": ["rust"],
-                          "pass_filenames": False})
+            hooks.append(
+                {
+                    "id": "clippy",
+                    "name": "clippy",
+                    "entry": "cargo clippy -- -D warnings",
+                    "types": ["rust"],
+                    "pass_filenames": False,
+                }
+            )
     return hooks
 
 
@@ -176,9 +246,12 @@ def _q(value) -> str:
 def hook_lines(hook: dict, indent: int = 2, column: int = 4) -> list:
     """The lines of one hook, with its dash at indent and its keys at column."""
     pad = " " * column
-    lines = [f"{' ' * indent}-{' ' * (column - indent - 1)}id: {hook['id']}",
-             f"{pad}name: {_q(hook['name'])}", f"{pad}entry: {_q(hook['entry'])}",
-             f"{pad}language: system"]
+    lines = [
+        f"{' ' * indent}-{' ' * (column - indent - 1)}id: {hook['id']}",
+        f"{pad}name: {_q(hook['name'])}",
+        f"{pad}entry: {_q(hook['entry'])}",
+        f"{pad}language: system",
+    ]
     for key in ("args", "types", "stages"):
         if key in hook:
             lines.append(f"{pad}{key}: [{', '.join(_q(v) for v in hook[key])}]")
@@ -197,9 +270,15 @@ def tollgatehook_lines(root: Path) -> dict:
 def projecthook_lines(name: str, command: str) -> dict:
     """The local hook for a check that an older Tollgate kept as a command in the settings.
     It runs at a push, on the whole project, as Tollgate ran it."""
-    return {"id": f"check-{name}", "name": f"check: {name}", "entry": "sh -c",
-            "args": [command], "pass_filenames": False, "always_run": True,
-            "stages": ["pre-push"]}
+    return {
+        "id": f"check-{name}",
+        "name": f"check: {name}",
+        "entry": "sh -c",
+        "args": [command],
+        "pass_filenames": False,
+        "always_run": True,
+        "stages": ["pre-push"],
+    }
 
 
 def migrate_checks(checks: dict) -> tuple:
@@ -220,16 +299,23 @@ def render(settings: dict, root: Path) -> str:
     """A new config: the header, the hook `tollgate`, the hooks of the checks that the
     settings still keep as commands, and the standard tools the project uses."""
     _, moved = migrate_checks(settings.get("checks", {}))
-    lines = [*HEADER, f"default_install_hook_types: [{', '.join(HOOK_TYPES)}]",
-             "default_stages: [pre-commit]", "repos:", "- repo: local", "  hooks:"]
+    lines = [
+        *HEADER,
+        f"default_install_hook_types: [{', '.join(HOOK_TYPES)}]",
+        "default_stages: [pre-commit]",
+        "repos:",
+        "- repo: local",
+        "  hooks:",
+    ]
     for hook in [tollgatehook_lines(root), *moved, *tool_hooks(root)]:
         lines += hook_lines(hook)
     return "\n".join(lines) + "\n"
 
 
 def _top_key(lines: list, key: str) -> int | None:
-    return next((n for n, line in enumerate(lines)
-                 if line.startswith(f"{key}:") or line == key + ":"), None)
+    return next(
+        (n for n, line in enumerate(lines) if line.startswith(f"{key}:") or line == key + ":"), None
+    )
 
 
 def _install_types(lines: list) -> list:
@@ -237,8 +323,11 @@ def _install_types(lines: list) -> list:
     n = _top_key(lines, "default_install_hook_types")
     if n is None:
         first = next((i for i, line in enumerate(lines) if not line.startswith("#")), len(lines))
-        return lines[:first] + [f"default_install_hook_types: [{', '.join(HOOK_TYPES)}]"] + \
-            lines[first:]
+        return (
+            lines[:first]
+            + [f"default_install_hook_types: [{', '.join(HOOK_TYPES)}]"]
+            + lines[first:]
+        )
     value = lines[n].split(":", 1)[1]
     end = n + 1
     if value.strip() and not value.strip().startswith("#"):
@@ -255,8 +344,14 @@ def _install_types(lines: list) -> list:
 
 
 def _local_repo(text: str):
-    return next((i for i in pc.items(text.splitlines())
-                 if pc.scalar(i.keys.get("repo", "")) == "local" and "hooks" in i.keys), None)
+    return next(
+        (
+            i
+            for i in pc.items(text.splitlines())
+            if pc.scalar(i.keys.get("repo", "")) == "local" and "hooks" in i.keys
+        ),
+        None,
+    )
 
 
 def _add_tollgate(lines: list, hook: dict) -> list:
@@ -265,39 +360,46 @@ def _add_tollgate(lines: list, hook: dict) -> list:
     text = "\n".join(lines)
     old = pc.find(text, "tollgate")
     if old:
-        return lines[:old.start] + hook_lines(hook, old.indent, old.column) + lines[old.end:]
+        return lines[: old.start] + hook_lines(hook, old.indent, old.column) + lines[old.end :]
     repo = _local_repo(text)
     if repo:
         at = repo.lines["hooks"]
         inside = [h for h in pc.hooks(text) if repo.start < h.start < repo.end]
         if inside:
             first = inside[0]
-            return lines[:first.start] + hook_lines(hook, first.indent, first.column) + \
-                lines[first.start:]
+            return (
+                lines[: first.start]
+                + hook_lines(hook, first.indent, first.column)
+                + lines[first.start :]
+            )
         _flat(lines[at], "the hooks of the local repo")
         indent = repo.column + 2
         head = lines[at].split(":", 1)[0] + ":"
-        return lines[:at] + [head] + hook_lines(hook, indent, indent + 2) + lines[at + 1:]
+        return lines[:at] + [head] + hook_lines(hook, indent, indent + 2) + lines[at + 1 :]
     n = _top_key(lines, "repos")
     if n is None:
         return lines + ["repos:", "- repo: local", "  hooks:"] + hook_lines(hook)
     repos = [i for i in pc.items(text.splitlines()) if "repo" in i.keys and i.start > n]
     indent = repos[0].indent if repos else 0
     column = repos[0].column if repos else 2
-    block = [f"{' ' * indent}-{' ' * (column - indent - 1)}repo: local",
-             f"{' ' * column}hooks:"] + hook_lines(hook, column, column + 2)
+    block = [
+        f"{' ' * indent}-{' ' * (column - indent - 1)}repo: local",
+        f"{' ' * column}hooks:",
+    ] + hook_lines(hook, column, column + 2)
     if repos:
-        return lines[:repos[0].start] + block + lines[repos[0].start:]
+        return lines[: repos[0].start] + block + lines[repos[0].start :]
     _flat(lines[n], "repos")
-    return lines[:n] + ["repos:"] + block + lines[n + 1:]
+    return lines[:n] + ["repos:"] + block + lines[n + 1 :]
 
 
 def _flat(line: str, what: str) -> None:
     """Refuse a list on one line, other than [], that the block style would replace."""
     value = pc.scalar(line.split(":", 1)[1])
     if value and value != "[]":
-        raise PrecommitError(f"{CONFIG} writes {what} on one line. Write them as a block "
-                             "list, one item on each line, then run init again.")
+        raise PrecommitError(
+            f"{CONFIG} writes {what} on one line. Write them as a block "
+            "list, one item on each line, then run init again."
+        )
 
 
 def update(text: str, root: Path, moved: list) -> str:
@@ -308,16 +410,21 @@ def update(text: str, root: Path, moved: list) -> str:
     while lines and (lines[0] in OLD_HEADER or lines[0] in HEADER):
         lines.pop(0)
     lines = HEADER + lines
-    for old in reversed([h for h in pc.hooks("\n".join(lines))
-                         if pc.scalar(h.keys["id"]).startswith(RETIRED_PREFIX)]):
-        del lines[old.start:old.end]
+    for old in reversed(
+        [
+            h
+            for h in pc.hooks("\n".join(lines))
+            if pc.scalar(h.keys["id"]).startswith(RETIRED_PREFIX)
+        ]
+    ):
+        del lines[old.start : old.end]
     lines = _install_types(lines)
     lines = _add_tollgate(lines, tollgatehook_lines(root))
     have = pc.hook_ids("\n".join(lines))
     placed = "tollgate"
     for hook in [h for h in moved if h["id"] not in have]:
         last = pc.find("\n".join(lines), placed)
-        lines = lines[:last.end] + hook_lines(hook, last.indent, last.column) + lines[last.end:]
+        lines = lines[: last.end] + hook_lines(hook, last.indent, last.column) + lines[last.end :]
         placed = hook["id"]
     return "\n".join(lines) + "\n"
 
@@ -366,8 +473,9 @@ def write(project: str = ".") -> list:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="precommit", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="precommit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--project", default=".")
     args = parser.parse_args(argv)
     try:

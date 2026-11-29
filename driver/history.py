@@ -9,12 +9,22 @@ from pathlib import Path
 
 # The state of a ticket, as a person reads it, from the last event that sets one.
 STATES = {
-    "merged": "merged", "waiting_for_merge": "ready to merge", "ready": "ready to merge",
-    "parked": "parked", "waiting_for_advisor": "waits for a person", "still_waiting":
-    "waits for a person", "stopped": "stopped", "try_passed": "building",
-    "try_failed": "building", "try_started": "building", "frozen": "frozen",
-    "tests_sent_back": "tests written", "relocked": "frozen",
-    "tests_reviewed": "tests written", "tests_written": "tests written", "started": "started",
+    "merged": "merged",
+    "waiting_for_merge": "ready to merge",
+    "ready": "ready to merge",
+    "parked": "parked",
+    "waiting_for_advisor": "waits for a person",
+    "still_waiting": "waits for a person",
+    "stopped": "stopped",
+    "try_passed": "building",
+    "try_failed": "building",
+    "try_started": "building",
+    "frozen": "frozen",
+    "tests_sent_back": "tests written",
+    "relocked": "frozen",
+    "tests_reviewed": "tests written",
+    "tests_written": "tests written",
+    "started": "started",
     "ticket_amended": "amended",
 }
 TRY_ENDS = ("try_failed", "try_passed")
@@ -24,28 +34,29 @@ REASONS = ("parked", "waiting_for_advisor", "stopped")
 @dataclass
 class Ticket:
     """A ticket as its log tells it. The driver changes it as it works, then logs the change."""
+
     ticket: str = ""
     task: str = ""
     state: str = "not started"
     tests_done: bool = False
-    frozen: str = ""           # the lock commit
-    rejections: int = 0        # since the tests were last written again on a decision
-    rejected: list = field(default_factory=list)   # the findings of the last rejection
-    attempts: int = 0          # tries that ended
+    frozen: str = ""  # the lock commit
+    rejections: int = 0  # since the tests were last written again on a decision
+    rejected: list = field(default_factory=list)  # the findings of the last rejection
+    attempts: int = 0  # tries that ended
     best_commit: str = ""
     best_score: int = -1
     passed_commit: str = ""
     tier: int | None = None
-    ready: str = ""            # the commit of the ready change
+    ready: str = ""  # the commit of the ready change
     reason: str = ""
     ai_decisions: int = 0
     hint: str = ""
     stronger: bool = False
-    relock_from: str = ""      # the lock commit that a replacement lock builds on, while one waits
-    relocks: int = 0           # the tests sent back after the lock: at most one replacement
-    fallback: str = ""         # a try that passed but for major findings: it has a pass record
+    relock_from: str = ""  # the lock commit that a replacement lock builds on, while one waits
+    relocks: int = 0  # the tests sent back after the lock: at most one replacement
+    fallback: str = ""  # a try that passed but for major findings: it has a pass record
     fallback_attempt: int = 0  # its try number; a later try that does not pass falls back to it
-    amending: bool = False     # the plan lock amended the ticket; the driver has not taken it yet
+    amending: bool = False  # the plan lock amended the ticket; the driver has not taken it yet
     amend_wanted: bool = False  # amend was chosen and the task has not amended the ticket yet
 
 
@@ -56,8 +67,10 @@ def better(score: int, best: int) -> bool:
 
 def replay(events: list) -> Ticket:
     """Read the events of one ticket in order, and return where the ticket stands."""
-    t = Ticket(ticket=events[0].get("ticket", "") if events else "",
-               task=events[0].get("task", "") if events else "")
+    t = Ticket(
+        ticket=events[0].get("ticket", "") if events else "",
+        task=events[0].get("task", "") if events else "",
+    )
     for e in events:
         kind = e["event"]
         t.state = STATES.get(kind, t.state)
@@ -78,7 +91,7 @@ def replay(events: list) -> Ticket:
             t.frozen, t.tests_done, t.rejections = "", False, 0
             t.rejected = e.get("findings", [])
             t.relock_from, t.relocks = e.get("lock", ""), t.relocks + 1
-            t.fallback, t.fallback_attempt = "", 0   # its pass record is of the old lock
+            t.fallback, t.fallback_attempt = "", 0  # its pass record is of the old lock
         elif kind == "ticket_amended":
             # The task amended the ticket in the plan lock. Before the lock the test writer
             # writes the tests again; after it, the same tests are locked again with the
@@ -124,12 +137,18 @@ def replay(events: list) -> Ticket:
 
 def open_question(events: list) -> dict | None:
     """The question a person has not answered yet, or None: {"question", "reason"}."""
-    answered = {e.get("question") for e in events
-                if e["event"] == "advisor_decided" and e.get("by") == "person"}
+    answered = {
+        e.get("question")
+        for e in events
+        if e["event"] == "advisor_decided" and e.get("by") == "person"
+    }
     for e in reversed(events):
         if e["event"] == "waiting_for_advisor" and e.get("question"):
-            return None if e["question"] in answered else {"question": e["question"],
-                                                           "reason": e.get("reason", "")}
+            return (
+                None
+                if e["question"] in answered
+                else {"question": e["question"], "reason": e.get("reason", "")}
+            )
     return None
 
 
@@ -150,6 +169,9 @@ def logs(folder, pattern: str = "*.jsonl") -> list:
 
 def minutes(events: list) -> int:
     """Minutes from the first event to the last."""
-    stamps = [datetime.strptime(e["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
-              for e in events if "at" in e]
+    stamps = [
+        datetime.strptime(e["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+        for e in events
+        if "at" in e
+    ]
     return round((max(stamps) - min(stamps)).total_seconds() / 60) if stamps else 0

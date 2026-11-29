@@ -40,15 +40,21 @@ def _results(queue, n):
 
 
 def _dead_pid() -> int:
-    done = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"],
-                          capture_output=True, text=True, check=True)
+    done = subprocess.run(
+        [sys.executable, "-c", "import os; print(os.getpid())"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     return int(done.stdout)
 
 
 # The run lock.
 
+
 def _take_and_hold(path, barrier, results, release):
     from driver.driver import Busy, TicketLock
+
     lock = TicketLock(path)
     barrier.wait(WAIT)
     try:
@@ -63,6 +69,7 @@ def _take_and_hold(path, barrier, results, release):
 
 def _take_once(path, results):
     from driver.driver import Busy, TicketLock
+
     lock = TicketLock(path)
     try:
         lock.acquire()
@@ -76,6 +83,7 @@ def _take_once(path, results):
 def _take_slowly(path, started, go_on, results):
     """Take the lock, but stop at its first write, before the lock is whole."""
     from driver import driver
+
     real = os.write
 
     def write(fd, data):
@@ -95,6 +103,7 @@ def _take_slowly(path, started, go_on, results):
 def _take_after_stale_check(path, checked, go_on, results):
     """Take the lock, but stop once it has found the holder dead."""
     from driver import driver
+
     real = driver._alive
 
     def alive(pid):
@@ -121,8 +130,7 @@ class RunLockTest(unittest.TestCase):
     def test_one_of_eight_processes_gets_the_lock_and_the_rest_are_busy(self):
         with within(10):
             barrier, results, release = CTX.Barrier(8), CTX.Queue(), CTX.Event()
-            procs = [_start(_take_and_hold, self.path, barrier, results, release)
-                     for _ in range(8)]
+            procs = [_start(_take_and_hold, self.path, barrier, results, release) for _ in range(8)]
             found = _results(results, 8)
             release.set()
             _join(procs)
@@ -137,8 +145,7 @@ class RunLockTest(unittest.TestCase):
             Path(self.path).parent.mkdir(parents=True)
             Path(self.path).write_text(str(_dead_pid()))
             barrier, results, release = CTX.Barrier(8), CTX.Queue(), CTX.Event()
-            procs = [_start(_take_and_hold, self.path, barrier, results, release)
-                     for _ in range(8)]
+            procs = [_start(_take_and_hold, self.path, barrier, results, release) for _ in range(8)]
             found = _results(results, 8)
             release.set()
             _join(procs)
@@ -179,8 +186,10 @@ class RunLockTest(unittest.TestCase):
 
 # The log.
 
+
 def _append(path, name, barrier, n):
     from driver.log import Log, LogBusy
+
     barrier.wait(WAIT)
     for i in range(n):
         while True:
@@ -195,6 +204,7 @@ def _append(path, name, barrier, n):
 
 def _hold_log(path, held, release):
     from driver.log import Log
+
     with Log(path, writer="holder") as log:
         log.add("line", n=0)
         held.set()
@@ -203,6 +213,7 @@ def _hold_log(path, held, release):
 
 def _write_once(path, results):
     from driver.log import Log, LogBusy
+
     try:
         with Log(path, writer="second") as log:
             log.add("line", n=0)
@@ -226,8 +237,7 @@ class LogTest(unittest.TestCase):
             self.assertEqual(len(lines), 400)
             events = [json.loads(line) for line in lines]
             for name in ("a", "b"):
-                self.assertEqual([e["n"] for e in events if e["writer"] == name],
-                                 list(range(200)))
+                self.assertEqual([e["n"] for e in events if e["writer"] == name], list(range(200)))
 
     def test_a_second_process_cannot_write_a_log_another_holds(self):
         with within(10):
@@ -239,14 +249,17 @@ class LogTest(unittest.TestCase):
             _join([holder])
             self.assertEqual(results.get(timeout=WAIT), "busy")
             from driver.log import read
+
             self.assertEqual([e["writer"] for e in read(self.path)], ["holder"])
 
 
 # driver.step next.
 
+
 def _next(project, barrier, holding, other_done, results):
     from driver import roles, step
     from tests.driver_fakes import FakeStore
+
     real = roles.make_copy
 
     def make_copy(*args, **kw):
@@ -269,14 +282,14 @@ class StepNextTest(unittest.TestCase):
         from driver.step import answer
         from tests.driver_fakes import FakeStore, Sample
         from tests.test_session import fake_answer
+
         with within(10), Sample(ticket=False, runner="session") as s:
             project = str(s.project)
             Path(project, ".tollgate/requests").mkdir(parents=True)
             Path(project, ".tollgate/requests/demo.md").write_text("Add shout and whisper.\n")
             barrier, holding, other_done = CTX.Barrier(2), CTX.Event(), CTX.Event()
             results = CTX.Queue()
-            _join([_start(_next, project, barrier, holding, other_done, results)
-                   for _ in range(2)])
+            _join([_start(_next, project, barrier, holding, other_done, results) for _ in range(2)])
             found = sorted(_results(results, 2), key=lambda r: r[0])
             (ran_code, ran), (busy_code, busy) = found
             self.assertEqual(ran_code, 0, ran)
@@ -286,8 +299,9 @@ class StepNextTest(unittest.TestCase):
             step = session.read_step(project)
             self.assertEqual(step["key"], ran["key"])
             self.assertEqual(step["nonce_sha256"], session.digest(ran["nonce"]))
-            following, code = answer(project, ran["key"], ran["nonce"], fake_answer(ran),
-                                     FakeStore(project))
+            following, code = answer(
+                project, ran["key"], ran["nonce"], fake_answer(ran), FakeStore(project)
+            )
             self.assertEqual(code, 0, following)
             self.assertNotEqual(following["key"], ran["key"])
 

@@ -90,11 +90,11 @@ from diagram.flow import (
 )
 from diagram.icons import FOR_KIND, ICONS, icon
 
-RADIUS, PARENT_RADIUS = 12, 16   # rounder than a flow step: the UML state look
+RADIUS, PARENT_RADIUS = 12, 16  # rounder than a flow step: the UML state look
 GAP_X, GAP_Y = 56, 48
-PAD = 20                         # room inside a state with children, around them
-DOT, RING = 7, 11                # the initial dot and the final ring
-LOOP, LOOP_HALF = 26, 14         # how far a self-transition reaches out, and half its width
+PAD = 20  # room inside a state with children, around them
+DOT, RING = 7, 11  # the initial dot and the final ring
+LOOP, LOOP_HALF = 26, 14  # how far a self-transition reaches out, and half its width
 SIDES = ("left", "right", "above", "below")
 ROUTES = ("vhv", "vh", "hv")
 
@@ -130,8 +130,8 @@ def content_size(s, names):
     return w, ICON + 9 + 16 + 17 * len(sub)
 
 
-def box(l, t, w, h):
-    return {"l": l, "t": t, "r": l + w, "b": t + h, "x": l + w / 2, "y": t + h / 2}
+def box(lft, t, w, h):
+    return {"l": lft, "t": t, "r": lft + w, "b": t + h, "x": lft + w / 2, "y": t + h / 2}
 
 
 def moved(b, dx, dy):
@@ -139,6 +139,7 @@ def moved(b, dx, dy):
 
 
 # Layout.
+
 
 def grid(members, sizes, trs, parents):
     """Place the states of one level on their grid, in their own units."""
@@ -229,8 +230,11 @@ def layout(spec, names):
     for p in parents:
         kids = [s for s in states if s.get("parent") == p]
         local = grid(kids, sizes, trs, set())
-        seen = extent(spec, local, [i for i, tr in enumerate(trs)
-                                    if tr["from"] in local and tr["to"] in local])
+        seen = extent(
+            spec,
+            local,
+            [i for i, tr in enumerate(trs) if tr["from"] in local and tr["to"] in local],
+        )
         x0, y0 = min(q[0] for q in seen), min(q[1] for q in seen)
         x1, y1 = max(q[0] for q in seen), max(q[1] for q in seen)
         cw, ch = content_size(by_id[p], names)
@@ -274,8 +278,13 @@ def loop_lanes(spec, boxes, which):
         mates = [k for k in boxes if parent.get(k) == level]
         for side in SIDES:
             across = side in ("left", "right")
-            loops = [i for i in which if trs[i].get("loop") == side
-                     and trs[i]["from"] != trs[i]["to"] and parent[trs[i]["from"]] == level]
+            loops = [
+                i
+                for i in which
+                if trs[i].get("loop") == side
+                and trs[i]["from"] != trs[i]["to"]
+                and parent[trs[i]["from"]] == level
+            ]
 
             def span(i, across=across):
                 a, b = boxes[trs[i]["from"]], boxes[trs[i]["to"]]
@@ -291,13 +300,15 @@ def loop_lanes(spec, boxes, which):
                 if across:
                     lo, hi = sorted((a["y"], b["y"]))
                     near = [boxes[k] for k in mates if boxes[k]["b"] >= lo and boxes[k]["t"] <= hi]
-                    base = (min(n["l"] for n in near) if side == "left"
-                            else max(n["r"] for n in near))
+                    base = (
+                        min(n["l"] for n in near) if side == "left" else max(n["r"] for n in near)
+                    )
                 else:
                     lo, hi = sorted((a["x"], b["x"]))
                     near = [boxes[k] for k in mates if boxes[k]["r"] >= lo and boxes[k]["l"] <= hi]
-                    base = (min(n["t"] for n in near) if side == "above"
-                            else max(n["b"] for n in near))
+                    base = (
+                        min(n["t"] for n in near) if side == "above" else max(n["b"] for n in near)
+                    )
                 lanes[i] = base - offset if side in ("left", "above") else base + offset
     return lanes
 
@@ -378,6 +389,7 @@ def travel(spec, boxes, lanes, t):
 
 # Drawing.
 
+
 def words(s, names, x, y, t, accent):
     """The icon, the small label, the title, and the lines under it, from x, y."""
     title, *sub = s["text"].split("\n")
@@ -385,42 +397,67 @@ def words(s, names, x, y, t, accent):
     brow = eyebrow(s, names)
     out = [icon(name, x, y, ICON, accent)]
     if brow:
-        out.append(f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
-                   f'font-weight="700" letter-spacing="1.2" fill="{accent}">{escape(brow)}</text>')
+        out.append(
+            f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
+            f'font-weight="700" letter-spacing="1.2" fill="{accent}">{escape(brow)}</text>'
+        )
     y += ICON + 9
-    out.append(f'<text x="{x:.1f}" y="{y + 13:.1f}" font-size="{TITLE}" font-weight="700" '
-               f'fill="{t["text"]}">{escape(title)}</text>')
+    out.append(
+        f'<text x="{x:.1f}" y="{y + 13:.1f}" font-size="{TITLE}" font-weight="700" '
+        f'fill="{t["text"]}">{escape(title)}</text>'
+    )
     for j, line in enumerate(sub):
-        out.append(f'<text x="{x:.1f}" y="{y + 31 + 17 * j:.1f}" font-size="{SUB}" '
-                   f'fill="{t["sub"]}">{escape(line)}</text>')
+        out.append(
+            f'<text x="{x:.1f}" y="{y + 31 + 17 * j:.1f}" font-size="{SUB}" '
+            f'fill="{t["sub"]}">{escape(line)}</text>'
+        )
     return out
 
 
 def draw_state(s, bx, t, names):
     kind = pseudo(s)
     if kind == "initial":
-        return [(f'<g class="initial"><circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="{DOT}" '
-                 f'fill="{t["text"]}"/></g>')]
+        return [
+            (
+                f'<g class="initial"><circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="{DOT}" '
+                f'fill="{t["text"]}"/></g>'
+            )
+        ]
     if kind == "final":
-        return [(f'<g class="final"><circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="{RING}" '
-                 f'fill="{t["page"]}" stroke="{t["text"]}" stroke-width="2"/>'
-                 f'<circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="6" fill="{t["text"]}"/></g>')]
+        return [
+            (
+                f'<g class="final"><circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="{RING}" '
+                f'fill="{t["page"]}" stroke="{t["text"]}" stroke-width="2"/>'
+                f'<circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="6" fill="{t["text"]}"/></g>'
+            )
+        ]
     accent, tint = t["kinds"][s.get("kind", "neutral")]
-    l, top, r, b = bx["l"], bx["t"], bx["r"], bx["b"]
+    lft, top, r, b = bx["l"], bx["t"], bx["r"], bx["b"]
     if "band" in bx:
         k, band = PARENT_RADIUS, top + bx["band"]
         return [
             f'<g class="parent" data-state="{escape(s["id"])}">',
-            (f'<rect x="{l:.1f}" y="{top:.1f}" width="{r - l:.1f}" height="{b - top:.1f}" '
-             f'rx="{k}" fill="{tint}" fill-opacity="0.35" stroke="{accent}" stroke-width="1.3"/>'),
-            (f'<path d="M{l:.1f},{band:.1f} V{top + k:.1f} Q{l:.1f},{top:.1f} {l + k:.1f},{top:.1f} '
-             f'H{r - k:.1f} Q{r:.1f},{top:.1f} {r:.1f},{top + k:.1f} V{band:.1f} Z" fill="{tint}" '
-             f'stroke="{accent}" stroke-width="1.3" stroke-linejoin="round"/>'),
-            *words(s, names, l + PAD_X, top + PAD_Y, t, accent), "</g>"]
-    return [f'<g class="state" data-state="{escape(s["id"])}">',
-            (f'<rect x="{l:.1f}" y="{top:.1f}" width="{r - l:.1f}" height="{b - top:.1f}" '
-             f'rx="{RADIUS}" fill="{tint}" stroke="{accent}" stroke-width="1.3"/>'),
-            *words(s, names, l + PAD_X, top + PAD_Y + 1, t, accent), "</g>"]
+            (
+                f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{b - top:.1f}" '
+                f'rx="{k}" fill="{tint}" fill-opacity="0.35" stroke="{accent}" stroke-width="1.3"/>'
+            ),
+            (
+                f'<path d="M{lft:.1f},{band:.1f} V{top + k:.1f} Q{lft:.1f},{top:.1f} {lft + k:.1f},{top:.1f} '
+                f'H{r - k:.1f} Q{r:.1f},{top:.1f} {r:.1f},{top + k:.1f} V{band:.1f} Z" fill="{tint}" '
+                f'stroke="{accent}" stroke-width="1.3" stroke-linejoin="round"/>'
+            ),
+            *words(s, names, lft + PAD_X, top + PAD_Y, t, accent),
+            "</g>",
+        ]
+    return [
+        f'<g class="state" data-state="{escape(s["id"])}">',
+        (
+            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{b - top:.1f}" '
+            f'rx="{RADIUS}" fill="{tint}" stroke="{accent}" stroke-width="1.3"/>'
+        ),
+        *words(s, names, lft + PAD_X, top + PAD_Y + 1, t, accent),
+        "</g>",
+    ]
 
 
 def whole(v):
@@ -442,8 +479,9 @@ def check_types(spec):
             raise ValueError(f"the diagram's '{key}' must be text")  # noqa: TRY004
     names = spec.get("names", {})
     if not isinstance(names, dict) or not all(isinstance(v, str) for v in names.values()):
-        raise ValueError("'names' must be an object of kind: label, such as "
-                         '{"server": "Your machine"}')
+        raise ValueError(
+            '\'names\' must be an object of kind: label, such as {"server": "Your machine"}'
+        )
     states = spec.get("states", [])
     if not isinstance(states, list) or not all(isinstance(x, dict) for x in states):
         raise ValueError("'states' must be a list of objects")
@@ -467,8 +505,10 @@ def check_types(spec):
             if key in tr and not isinstance(tr[key], str):
                 raise ValueError(f"a transition's '{key}' must be text")
         shift = tr.get("shift", 0)
-        if not (number(shift) or (isinstance(shift, list) and len(shift) == 2
-                                  and all(number(v) for v in shift))):
+        if not (
+            number(shift)
+            or (isinstance(shift, list) and len(shift) == 2 and all(number(v) for v in shift))
+        ):
             raise ValueError("a transition's shift is a number, or a pair [from, to]")
     ticket = spec.get("ticket")
     if ticket is None:
@@ -477,8 +517,9 @@ def check_types(spec):
         raise ValueError("the ticket must be an object with a path")  # noqa: TRY004
     path = ticket.get("path", [])
     if not isinstance(path, list) or not all(
-            isinstance(step, list) and len(step) == 2 and all(isinstance(v, str) for v in step)
-            for step in path):
+        isinstance(step, list) and len(step) == 2 and all(isinstance(v, str) for v in step)
+        for step in path
+    ):
         raise ValueError("the ticket's path must be a list of [from, to] pairs")
     wait = ticket.get("wait", {})
     if not isinstance(wait, dict) or not all(number(v) for v in wait.values()):
@@ -521,24 +562,30 @@ def check(spec):
         if p == sid:
             raise ValueError(f"state '{sid}' cannot be inside itself")
         if by_id[p].get("parent"):
-            raise ValueError(f"state '{sid}' is inside '{p}', which is inside "
-                             f"'{by_id[p]['parent']}': nest states one level deep only")
+            raise ValueError(
+                f"state '{sid}' is inside '{p}', which is inside "
+                f"'{by_id[p]['parent']}': nest states one level deep only"
+            )
         if pseudo(by_id[p]):
-            raise ValueError(f"state '{sid}' is inside '{p}', an {pseudo(by_id[p])} state, "
-                             "which cannot hold states")
+            raise ValueError(
+                f"state '{sid}' is inside '{p}', an {pseudo(by_id[p])} state, "
+                "which cannot hold states"
+            )
     cells, starts = {}, {}
     for s in states:
         level = s.get("parent")
         where = (level, s["col"], s["row"])
         if where in cells:
-            raise ValueError(f"states '{cells[where]}' and '{s['id']}' share col {s['col']}, "
-                             f"row {s['row']}")
+            raise ValueError(
+                f"states '{cells[where]}' and '{s['id']}' share col {s['col']}, row {s['row']}"
+            )
         cells[where] = s["id"]
         if s.get("initial"):
             if level in starts:
                 place = f"inside '{level}'" if level else "at the top level"
-                raise ValueError(f"two initial states {place}: '{starts[level]}' and "
-                                 f"'{s['id']}'; keep one")
+                raise ValueError(
+                    f"two initial states {place}: '{starts[level]}' and '{s['id']}'; keep one"
+                )
             starts[level] = s["id"]
     for tr in spec.get("transitions", []):
         for end in ("from", "to"):
@@ -561,8 +608,9 @@ def check(spec):
         drawn = {(tr["from"], tr["to"]) for tr in spec.get("transitions", [])}
         for a, b in ticket["path"]:
             if (a, b) not in drawn:
-                raise ValueError(f"the ticket's path uses a transition {a} -> {b} "
-                                 "that is not drawn")
+                raise ValueError(
+                    f"the ticket's path uses a transition {a} -> {b} that is not drawn"
+                )
 
 
 def draw(spec, theme):
@@ -582,10 +630,12 @@ def draw(spec, theme):
         seen += pts
         tone = tr.get("tone")
         color = t["tones"].get(tone, t["edge"])
-        edges.append(f'<path class="transition" d="{rounded(pts)}" fill="none" '
-                     f'stroke="{color}" stroke-width="1.6" '
-                     f'stroke-linecap="round" stroke-linejoin="round" '
-                     f'marker-end="url(#arrow-{tone or "plain"})"/>')
+        edges.append(
+            f'<path class="transition" d="{rounded(pts)}" fill="none" '
+            f'stroke="{color}" stroke-width="1.6" '
+            f'stroke-linecap="round" stroke-linejoin="round" '
+            f'marker-end="url(#arrow-{tone or "plain"})"/>'
+        )
         if spec.get("packets"):
             edges.append(packet(rounded(pts), pts, color, t["page"], i))
         text = label_of(tr)
@@ -594,18 +644,30 @@ def draw(spec, theme):
             ink = t["tones"].get(tone, t["sub"])
             frame = t["tones"].get(tone, t["border"])
             seen += [(mid[0] - w / 2, mid[1] - h / 2), (mid[0] + w / 2, mid[1] + h / 2)]
-            labels.append(f'<rect x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
-                          f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
-                          f'stroke="{frame}" stroke-width="1"/>')
-            labels.append(f'<text x="{mid[0]:.1f}" y="{mid[1] + 3.8:.1f}" text-anchor="middle" '
-                          f'font-size="{LABEL}" fill="{ink}">{escape(text)}</text>')
+            labels.append(
+                f'<rect x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
+                f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
+                f'stroke="{frame}" stroke-width="1"/>'
+            )
+            labels.append(
+                f'<text x="{mid[0]:.1f}" y="{mid[1] + 3.8:.1f}" text-anchor="middle" '
+                f'font-size="{LABEL}" fill="{ink}">{escape(text)}</text>'
+            )
 
     # Outer states first, so their children and arrows sit on top of them.
     order = sorted(spec["states"], key=lambda s: "band" not in boxes[s["id"]])
-    outer = [part for s in order if "band" in boxes[s["id"]]
-             for part in draw_state(s, boxes[s["id"]], t, names)]
-    body = [part for s in order if "band" not in boxes[s["id"]]
-            for part in draw_state(s, boxes[s["id"]], t, names)]
+    outer = [
+        part
+        for s in order
+        if "band" in boxes[s["id"]]
+        for part in draw_state(s, boxes[s["id"]], t, names)
+    ]
+    body = [
+        part
+        for s in order
+        if "band" not in boxes[s["id"]]
+        for part in draw_state(s, boxes[s["id"]], t, names)
+    ]
     ticket = travel(spec, boxes, lanes, t) if spec.get("ticket") else []
 
     x0 = min(p[0] for p in seen) - MARGIN
@@ -615,20 +677,26 @@ def draw(spec, theme):
     w, h = x1 - x0, y1 - y0
     markers = []
     for name, color in [("plain", t["edge"])] + list(t["tones"].items()):
-        markers.append(f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-                       f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
-                       f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" '
-                       f'fill="{color}"/></marker>')
-    grid_ = (f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
-             f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
-             f'stroke="{t["grid"]}" stroke-width="1"/></pattern>')
+        markers.append(
+            f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
+            f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
+            f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" '
+            f'fill="{color}"/></marker>'
+        )
+    grid_ = (
+        f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
+        f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
+        f'stroke="{t["grid"]}" stroke-width="1"/></pattern>'
+    )
     head = [
-        (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
-         f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
-         f'font-family="{MONO}">'),
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
+            f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
+            f'font-family="{MONO}">'
+        ),
         f'<title id="title">{escape(spec["title"])}</title>',
         f'<desc id="desc">{escape(spec["desc"])}</desc>',
-        f'<defs>{"".join(markers)}{grid_}</defs>',
+        f"<defs>{''.join(markers)}{grid_}</defs>",
         f"<style>{motion(spec.get('packets'))}</style>",
         # A full square: no corner is see-through, whatever the page behind it.
         f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="{t["page"]}"/>',

@@ -44,7 +44,7 @@ class Plan:
     id: str
     tickets: list
     sections: dict = field(default_factory=dict)
-    files: dict = field(default_factory=dict)       # path -> create, modify, or delete
+    files: dict = field(default_factory=dict)  # path -> create, modify, or delete
     assumptions: list = field(default_factory=list)  # each asks the advisor a question
 
 
@@ -82,7 +82,7 @@ def parse(text: str) -> Plan:
         if not ID.match(t):
             raise PlanError(f"not a valid ticket id: {t!r}")
     sections, current = {}, None
-    for line in lines[end + 1:]:
+    for line in lines[end + 1 :]:
         if line.startswith("## "):
             current = line[3:].strip()
             sections[current] = []
@@ -95,8 +95,13 @@ def parse(text: str) -> Plan:
     for t in tickets:
         if t not in listed:
             raise PlanError(f"the Tickets section does not describe {t}")
-    return Plan(header["id"], tickets, {k: "\n".join(v).strip() for k, v in sections.items()},
-                _files(sections["Files"]), _assumptions(sections["Assumptions"]))
+    return Plan(
+        header["id"],
+        tickets,
+        {k: "\n".join(v).strip() for k, v in sections.items()},
+        _files(sections["Files"]),
+        _assumptions(sections["Assumptions"]),
+    )
 
 
 def _items(lines: list) -> list:

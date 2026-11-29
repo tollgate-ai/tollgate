@@ -38,6 +38,7 @@ def git(root, *args):
 
 # The state folder: a copy of gate/state.py.
 
+
 def state_root() -> Path:
     if os.environ.get("TOLLGATE_STATE"):
         return Path(os.environ["TOLLGATE_STATE"])
@@ -87,14 +88,22 @@ def check_start(root, folder: Path, record: dict, onto: str) -> list:
     if hashlib.sha256(path.read_bytes()).hexdigest() != record.get("lock_sha256"):
         return [f"ticket {ticket} was locked again after its pass record; it must pass again"]
     if "base_commit" not in record:
-        return [(f"the pass record of ticket {ticket} was made by an older Tollgate, with no "
-                 "start; the change must pass the gate again")]
+        return [
+            (
+                f"the pass record of ticket {ticket} was made by an older Tollgate, with no "
+                "start; the change must pass the gate again"
+            )
+        ]
     start = record.get("base_commit")
     if not isinstance(start, str) or not start or lock.get("base_commit") != start:
         return [f"the pass record of ticket {ticket} names no start, or not its lock's start"]
     if git(root, "merge-base", "--is-ancestor", start, onto)[0] != 0:
-        return [(f"ticket {ticket} builds on {start[:12]}, which is not on {MAIN}; merge the "
-                 "ticket before it first")]
+        return [
+            (
+                f"ticket {ticket} builds on {start[:12]}, which is not on {MAIN}; merge the "
+                "ticket before it first"
+            )
+        ]
     return []
 
 
@@ -108,21 +117,29 @@ def check_commit(root, commit: str, onto: str = f"refs/heads/{MAIN}") -> list:
         approval = read(folder / "approvals" / f"{commit}.json")
         if approval and approval.get("commit") == commit and not approval.get("ticket"):
             return []
-        return [(f"commit {commit[:12]} has no pass record, and no approval of a "
-                 "change made by hand. Approve it with /tollgate:merge.")]
+        return [
+            (
+                f"commit {commit[:12]} has no pass record, and no approval of a "
+                "change made by hand. Approve it with /tollgate:merge."
+            )
+        ]
     tier = record.get("tier", 4)
     if not isinstance(tier, int) or tier >= 3:
         approval = read(folder / "approvals" / f"{commit}.json")
         if not approval or approval.get("commit") != commit:
-            return [(f"commit {commit[:12]} is tier {tier} and has no approval. "
-                     "Approve it with /tollgate:merge.")]
+            return [
+                (
+                    f"commit {commit[:12]} is tier {tier} and has no approval. "
+                    "Approve it with /tollgate:merge."
+                )
+            ]
     return check_start(root, folder, record, onto)
 
 
 def merge_heads(root) -> list:
     """The commits a merge in progress brings. In the pre-merge-commit hook git has
     not written MERGE_HEAD yet; it names each one in a GITHEAD_<commit> variable."""
-    heads = sorted(k[len("GITHEAD_"):] for k in os.environ if k.startswith("GITHEAD_"))
+    heads = sorted(k[len("GITHEAD_") :] for k in os.environ if k.startswith("GITHEAD_"))
     if heads:
         return heads
     path = git(root, "rev-parse", "--git-path", "MERGE_HEAD")[1]
@@ -160,8 +177,10 @@ def check_push(root, to_ref: str, from_ref: str = "", branch: str = "") -> list:
         if not parents or not has_settings(root, parents[0]):
             continue  # from before Tollgate was set up, or the setup itself
         if len(parents) < 2:
-            problems.append(f"commit {commit[:12]} was made on main. A change reaches main "
-                            "only as a merge by /tollgate:merge.")
+            problems.append(
+                f"commit {commit[:12]} was made on main. A change reaches main "
+                "only as a merge by /tollgate:merge."
+            )
             continue
         problems += check_commit(root, parents[1], parents[0])
     return problems
@@ -173,9 +192,12 @@ def main(argv=None) -> int:
     root = git(".", "rev-parse", "--show-toplevel")[1] or "."
     if stage == "push":
         env = os.environ
-        problems = check_push(root, env.get("PRE_COMMIT_TO_REF", ""),
-                              env.get("PRE_COMMIT_FROM_REF", ""),
-                              env.get("PRE_COMMIT_REMOTE_BRANCH", ""))
+        problems = check_push(
+            root,
+            env.get("PRE_COMMIT_TO_REF", ""),
+            env.get("PRE_COMMIT_FROM_REF", ""),
+            env.get("PRE_COMMIT_REMOTE_BRANCH", ""),
+        )
     else:
         problems = check_merge(root)
     for line in problems:

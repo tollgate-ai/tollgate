@@ -61,19 +61,29 @@ class PlanFormatTest(unittest.TestCase):
     def test_each_file_says_create_modify_or_delete(self):
         with self.assertRaisesRegex(pl.PlanError, "create, modify, or delete: src/retry.py"):
             pl.parse(PLAN.replace("modify src/retry.py", "src/retry.py"))
-        plan = pl.parse(PLAN.replace("modify src/retry.py", "create src/retry.py\ndelete src/old.py"))
+        plan = pl.parse(
+            PLAN.replace("modify src/retry.py", "create src/retry.py\ndelete src/old.py")
+        )
         self.assertEqual(plan.files, {"src/retry.py": "create", "src/old.py": "delete"})
 
     def test_none_means_no_assumptions(self):
         self.assertEqual(pl.parse(PLAN).assumptions, [])
 
     def test_each_assumption_ends_with_a_question_mark(self):
-        asks = PLAN.replace("## Assumptions\nnone", "## Assumptions\n- Is three tries enough?\n"
-                            "- Should a failure write to the log?")
-        self.assertEqual(pl.parse(asks).assumptions,
-                         ["Is three tries enough?", "Should a failure write to the log?"])
-        with self.assertRaisesRegex(pl.PlanError, "end with a question mark: Three tries is enough."):
-            pl.parse(PLAN.replace("## Assumptions\nnone", "## Assumptions\n- Three tries is enough."))
+        asks = PLAN.replace(
+            "## Assumptions\nnone",
+            "## Assumptions\n- Is three tries enough?\n- Should a failure write to the log?",
+        )
+        self.assertEqual(
+            pl.parse(asks).assumptions,
+            ["Is three tries enough?", "Should a failure write to the log?"],
+        )
+        with self.assertRaisesRegex(
+            pl.PlanError, "end with a question mark: Three tries is enough."
+        ):
+            pl.parse(
+                PLAN.replace("## Assumptions\nnone", "## Assumptions\n- Three tries is enough.")
+            )
 
     def test_refuses_a_ticket_the_tickets_section_does_not_describe(self):
         with self.assertRaisesRegex(pl.PlanError, "does not describe T-2"):
@@ -81,9 +91,10 @@ class PlanFormatTest(unittest.TestCase):
 
     def test_checks_that_each_ticket_names_the_plan(self):
         p = pl.parse(PLAN)
-        self.assertEqual(pl.check_tickets(p, lambda path: TICKET.replace("plan: retries",
-                                                                           "plan: other")),
-                         ["ticket T-1 names plan other, not retries"])
+        self.assertEqual(
+            pl.check_tickets(p, lambda path: TICKET.replace("plan: retries", "plan: other")),
+            ["ticket T-1 names plan other, not retries"],
+        )
         self.assertEqual(pl.check_tickets(p, lambda path: None), ["ticket T-1 has no file"])
 
 
@@ -96,7 +107,9 @@ class PlanLockTest(unittest.TestCase):
         commit = repo.commit()
         body = plantag.record(str(repo.path), "retries", commit)
         self.assertEqual((body["task"], body["commit"]), ("retries", commit))
-        self.assertEqual(sorted(body["files"]), sorted([mf.ticket_path("T-1"), pl.plan_path("retries")]))
+        self.assertEqual(
+            sorted(body["files"]), sorted([mf.ticket_path("T-1"), pl.plan_path("retries")])
+        )
 
     def test_refuses_a_plan_whose_ticket_file_is_missing(self):
         repo = Repo()
@@ -127,16 +140,24 @@ class LocalReviewTest(unittest.TestCase):
     def test_tier_1_passes_without_the_reviewer(self):
         def never(lens, inputs):
             raise AssertionError("the reviewer ran")
+
         passed, findings, text = review.review(1, TICKET, DIFF, never)
         self.assertEqual((passed, findings), (True, []))
         self.assertEqual(text, "Not needed for tier 1.")
 
     def test_each_tier_runs_its_lenses(self):
-        for level, lenses in ((2, ["review"]), (3, ["review", "security"]),
-                              (4, ["review", "security"])):
+        for level, lenses in (
+            (2, ["review"]),
+            (3, ["review", "security"]),
+            (4, ["review", "security"]),
+        ):
             seen = []
-            review.review(level, TICKET, DIFF,
-                          lambda lens, inputs, seen=seen: seen.append(lens) or {"verdict": "pass"})
+            review.review(
+                level,
+                TICKET,
+                DIFF,
+                lambda lens, inputs, seen=seen: seen.append(lens) or {"verdict": "pass"},
+            )
             with self.subTest(tier=level):
                 self.assertEqual(seen, lenses)
 
@@ -144,8 +165,12 @@ class LocalReviewTest(unittest.TestCase):
         def fake(lens, inputs):
             self.assertEqual(inputs["diff"], DIFF)
             if lens == "security":
-                return {"verdict": "fail", "findings": [
-                    finding("blocking", "src/auth/login.py", 12, "the login check is skipped")]}
+                return {
+                    "verdict": "fail",
+                    "findings": [
+                        finding("blocking", "src/auth/login.py", 12, "the login check is skipped")
+                    ],
+                }
             return {"verdict": "pass", "findings": []}
 
         passed, findings, text = review.review(3, TICKET, DIFF, fake)
@@ -154,12 +179,15 @@ class LocalReviewTest(unittest.TestCase):
         self.assertIn("the login check is skipped", text)
 
     def test_a_finding_outside_the_change_is_dropped(self):
-        found = [finding("blocking", "src/auth/login.py", 90),   # a line the change does not touch
-                 finding("blocking", "src/other.py", 1),         # a file the change does not touch
-                 {"level": "blocking", "text": "no place given"},
-                 finding("major", "src/auth/login.py", 11, "kept")]
+        found = [
+            finding("blocking", "src/auth/login.py", 90),  # a line the change does not touch
+            finding("blocking", "src/other.py", 1),  # a file the change does not touch
+            {"level": "blocking", "text": "no place given"},
+            finding("major", "src/auth/login.py", 11, "kept"),
+        ]
         passed, findings, text = review.review(
-            2, TICKET, DIFF, lambda lens, inputs: {"verdict": "fail", "findings": found})
+            2, TICKET, DIFF, lambda lens, inputs: {"verdict": "fail", "findings": found}
+        )
         self.assertTrue(passed, "every blocking finding pointed outside the change")
         self.assertEqual([f["text"] for f in findings], ["kept"])
         self.assertIn("dropped 3 finding(s) that point outside the change", text)
@@ -170,16 +198,23 @@ class LocalReviewTest(unittest.TestCase):
 
     def test_tier_3_passes_when_no_finding_blocks(self):
         passed, _, text = review.review(
-            3, TICKET, DIFF,
-            lambda lens, inputs: {"verdict": "pass",
-                                  "findings": [finding("minor", "src/auth/login.py", 10)]})
+            3,
+            TICKET,
+            DIFF,
+            lambda lens, inputs: {
+                "verdict": "pass",
+                "findings": [finding("minor", "src/auth/login.py", 10)],
+            },
+        )
         self.assertTrue(passed)
         self.assertTrue(text.startswith("Passed. Tier 3."))
 
     def test_findings_come_worst_first(self):
-        found = [finding("minor", "src/auth/login.py", 10, "small"),
-                 finding("blocking", "src/auth/login.py", 11, "bad"),
-                 finding("major", "src/auth/login.py", 12, "middle")]
+        found = [
+            finding("minor", "src/auth/login.py", 10, "small"),
+            finding("blocking", "src/auth/login.py", 11, "bad"),
+            finding("major", "src/auth/login.py", 12, "middle"),
+        ]
         _, findings, _ = review.review(2, TICKET, DIFF, lambda lens, i: {"findings": found})
         self.assertEqual([f["text"] for f in findings], ["bad", "middle", "small"])
 

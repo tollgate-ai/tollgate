@@ -21,10 +21,14 @@ from tests.driver_fakes import FAKE_ROLE, FakeStore, Sample, driver, sh
 
 def fake_answer(step: dict, mode: str = "pass2") -> str:
     """What the subagent says: the fake role run in the step's folder with its prompt."""
-    done = subprocess.run([sys.executable, FAKE_ROLE, *mode.split(), "cost=0.1"],
-                          input=step["prompt"],
-                          cwd=step["cwd"] if "cwd" in step else step["copy"],
-                          capture_output=True, text=True, check=True)
+    done = subprocess.run(
+        [sys.executable, FAKE_ROLE, *mode.split(), "cost=0.1"],
+        input=step["prompt"],
+        cwd=step["cwd"] if "cwd" in step else step["copy"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     return json.loads(done.stdout)["result"]
 
 
@@ -36,8 +40,16 @@ def expand(step_fn, project: str, out: dict, mode: str, reverse=False, seen=None
         return out
     order = list(reversed(out["steps"])) if reverse else list(out["steps"])
     for step in order[:-1]:
-        code, got = step_fn("answer", "--project", project, "--key", step["key"],
-                            "--nonce", step["nonce"], stdin=fake_answer(step, mode))
+        code, got = step_fn(
+            "answer",
+            "--project",
+            project,
+            "--key",
+            step["key"],
+            "--nonce",
+            step["nonce"],
+            stdin=fake_answer(step, mode),
+        )
         assert code == 0 and got.get("saved") == step["key"] and got["waiting"], got
         if seen is not None:
             seen.append(step["agent"])
@@ -45,10 +57,10 @@ def expand(step_fn, project: str, out: dict, mode: str, reverse=False, seen=None
 
 
 class Case(unittest.TestCase):
-    mode = "pass2"          # what the fake roles of steps that run at once answer
-    reverse = False         # answer those steps out of the order they came in
-    batches = None          # a list that gets the agent:lens of each list of steps
-    expand_steps = True     # False: step returns a list of steps as next printed it
+    mode = "pass2"  # what the fake roles of steps that run at once answer
+    reverse = False  # answer those steps out of the order they came in
+    batches = None  # a list that gets the agent:lens of each list of steps
+    expand_steps = True  # False: step returns a list of steps as next printed it
 
     def sample(self, **settings_args):
         s = Sample(**{"runner": "session", **settings_args})
@@ -56,22 +68,45 @@ class Case(unittest.TestCase):
         return s
 
     def call(self, s, role="reviewer", inputs=None, lens="test_fit", copy=None):
-        return session.Call(role=role, inputs=inputs or {"x": 1}, lens=lens, command="claude -p",
-                            policy=role, copy=str(copy or s.project), project=str(s.project),
-                            log="T-1", ticket="T-1", task="retries")
+        return session.Call(
+            role=role,
+            inputs=inputs or {"x": 1},
+            lens=lens,
+            command="claude -p",
+            policy=role,
+            copy=str(copy or s.project),
+            project=str(s.project),
+            log="T-1",
+            ticket="T-1",
+            task="retries",
+        )
 
 
 class CallerTest(Case):
     def test_the_background_caller_is_today_s_role_run(self):
         s = self.sample()
-        settings = {"stop": {"attempt_minutes": 7}, "isolation": "sandbox",
-                    "container_image": "img", "runner": "background"}
+        settings = {
+            "stop": {"attempt_minutes": 7},
+            "isolation": "sandbox",
+            "container_image": "img",
+            "runner": "background",
+        }
         caller = session.caller(settings)
         self.assertIsInstance(caller, session.Background)
         with mock.patch.object(roles, "run", return_value="answer") as run:
             self.assertEqual(caller(self.call(s)), "answer")
-        run.assert_called_once_with("claude -p", "reviewer", {"x": 1}, str(s.project), 7,
-                                    "test_fit", "sandbox", "img", str(s.project), "reviewer")
+        run.assert_called_once_with(
+            "claude -p",
+            "reviewer",
+            {"x": 1},
+            str(s.project),
+            7,
+            "test_fit",
+            "sandbox",
+            "img",
+            str(s.project),
+            "reviewer",
+        )
 
     def test_the_session_caller_writes_the_step_and_pauses(self):
         s = self.sample()
@@ -90,8 +125,9 @@ class CallerTest(Case):
         caller = session.Session()
         with self.assertRaises(session.Pause) as paused:
             caller(self.call(s))
-        session.save_answer(str(s.project), paused.exception.step,
-                            'Done.\n\n```json\n{"verdict": "pass"}\n```')
+        session.save_answer(
+            str(s.project), paused.exception.step, 'Done.\n\n```json\n{"verdict": "pass"}\n```'
+        )
         self.assertIsNone(session.read_step(str(s.project)))
         answer = caller(self.call(s))
         self.assertEqual(answer.data, {"verdict": "pass"})
@@ -102,8 +138,11 @@ class CallerTest(Case):
     def test_roles_asked_at_once_wait_together_and_answer_in_the_order_asked(self):
         s = self.sample()
         caller = session.Session()
-        calls = [self.call(s, lens="simplicity"), self.call(s, lens="readiness"),
-                 self.call(s, lens="fresh_reader")]
+        calls = [
+            self.call(s, lens="simplicity"),
+            self.call(s, lens="readiness"),
+            self.call(s, lens="fresh_reader"),
+        ]
         with self.assertRaises(session.Pause):
             caller.many(calls)
         steps = session.read_steps(str(s.project))
@@ -113,10 +152,10 @@ class CallerTest(Case):
             session.save_answer(str(s.project), st, f'```json\n{{"verdict": "{verdict}"}}\n```')
         with self.assertRaises(session.Pause):
             caller.many(calls)
-        self.assertEqual([st["lens"] for st in session.read_steps(str(s.project))],
-                         ["readiness"])
-        session.save_answer(str(s.project), session.read_steps(str(s.project))[0],
-                            '```json\n{"verdict": "b"}\n```')
+        self.assertEqual([st["lens"] for st in session.read_steps(str(s.project))], ["readiness"])
+        session.save_answer(
+            str(s.project), session.read_steps(str(s.project))[0], '```json\n{"verdict": "b"}\n```'
+        )
         self.assertEqual([a.data["verdict"] for a in caller.many(calls)], ["a", "b", "c"])
         self.assertEqual(session.read_steps(str(s.project)), [])
 
@@ -136,8 +175,17 @@ class CallerTest(Case):
         step = paused.exception.step
         # A role that got a line into the answers file, with the right key.
         path = session.answers_path(str(s.project), "T-1")
-        path.write_text(json.dumps({"event": "answer", "key": step["key"], "work": "",
-                                    "text": '```json\n{"verdict": "pass"}\n```'}) + "\n")
+        path.write_text(
+            json.dumps(
+                {
+                    "event": "answer",
+                    "key": step["key"],
+                    "work": "",
+                    "text": '```json\n{"verdict": "pass"}\n```',
+                }
+            )
+            + "\n"
+        )
         with self.assertRaises(session.Pause):
             caller(self.call(s))
         session.save_answer(str(s.project), step, '```json\n{"verdict": "fail"}\n```')
@@ -171,8 +219,9 @@ class WorkTest(Case):
         Path(copy, "app.py").write_text("changed\n")
         Path(copy, "new.py").write_text("new\n")
         Path(copy, "run_tests.py").unlink()
-        session.save_answer(str(s.project), paused.exception.step,
-                            '```json\n{"changed": ["app.py"]}\n```')
+        session.save_answer(
+            str(s.project), paused.exception.step, '```json\n{"changed": ["app.py"]}\n```'
+        )
         self.assertEqual(sh(copy, "git", "status", "--porcelain").count("\n"), 2)
         # The next try starts again from the best try so far, as try_once does.
         sh(copy, "git", "reset", "-q", "--hard", "HEAD")
@@ -191,12 +240,17 @@ class WorkTest(Case):
         with self.assertRaises(session.Pause) as paused:
             caller(call)
         Path(copy, "app.py").write_text("saved\n")
-        session.save_answer(str(s.project), paused.exception.step, '```json\n{}\n```')
+        session.save_answer(str(s.project), paused.exception.step, "```json\n{}\n```")
         sh(copy, "git", "reset", "-q", "--hard", "HEAD")
         # A role in the copy points the ref at other work.
         Path(copy, "app.py").write_text("forged\n")
-        sh(copy, "git", "update-ref", session.work_ref(paused.exception.step["key"]),
-           session.save_work(copy, "other"))
+        sh(
+            copy,
+            "git",
+            "update-ref",
+            session.work_ref(paused.exception.step["key"]),
+            session.save_work(copy, "other"),
+        )
         sh(copy, "git", "reset", "-q", "--hard", "HEAD")
         caller(call)
         self.assertEqual(Path(copy, "app.py").read_text(), "saved\n")
@@ -209,7 +263,7 @@ class WorkTest(Case):
         with self.assertRaises(session.Pause) as paused:
             caller(call)
         Path(copy, "app.py").write_text("saved\n")
-        line = session.save_answer(str(s.project), paused.exception.step, '```json\n{}\n```')
+        line = session.save_answer(str(s.project), paused.exception.step, "```json\n{}\n```")
         sh(copy, "git", "reset", "-q", "--hard", "HEAD")
         Path(copy, "app.py").write_text("evil\n")
         evil = session.save_work(copy, "evil")
@@ -235,7 +289,7 @@ class WorkTest(Case):
         copy = roles.make_copy(str(s.project), "T-1")
         with self.assertRaises(session.Pause) as paused:
             session.Session()(self.call(s, copy=copy))
-        line = session.save_answer(str(s.project), paused.exception.step, '```json\n{}\n```')
+        line = session.save_answer(str(s.project), paused.exception.step, "```json\n{}\n```")
         self.assertEqual(line["work"], "")
 
 
@@ -262,8 +316,10 @@ class DriverPauseTest(Case):
         # The test writer's tests are back in the copy for the reviewer.
         self.assertTrue(Path(second["copy"], "tests/test_t1.py").exists())
 
-    FAIL = ('```json\n{"verdict": "fail", "findings": '
-            '[{"level": "blocking", "text": "the test is weak"}]}\n```')
+    FAIL = (
+        '```json\n{"verdict": "fail", "findings": '
+        '[{"level": "blocking", "text": "the test is weak"}]}\n```'
+    )
 
     def rewrite_after_a_rejection(self, change: str):
         """The test writer writes tests, the test_fit reviewer fails them, and the test
@@ -324,25 +380,45 @@ class StepTest(Case):
 
     def step(self, store, *argv, stdin=""):
         from driver import step
+
         out = io.StringIO()
         with redirect_stdout(out):
             code = step.main(list(argv), store=store, stdin=io.StringIO(stdin))
         found = json.loads(out.getvalue())
         project = argv[argv.index("--project") + 1]
         if "steps" in found and self.batches is not None:
-            self.batches.append([f"{st['agent']}:{session.find_step(project, st['key'])[0]['lens']}"
-                                 for st in found["steps"]])
+            self.batches.append(
+                [
+                    f"{st['agent']}:{session.find_step(project, st['key'])[0]['lens']}"
+                    for st in found["steps"]
+                ]
+            )
         if not self.expand_steps:
             return code, found
-        return code, expand(lambda *a, **k: self.step(store, *a, **k), project, found,
-                            self.mode, self.reverse, getattr(self, "seen", None))
+        return code, expand(
+            lambda *a, **k: self.step(store, *a, **k),
+            project,
+            found,
+            self.mode,
+            self.reverse,
+            getattr(self, "seen", None),
+        )
 
     def next(self, s, store):
         return self.step(store, "next", "--project", str(s.project), "--task", "demo")
 
     def answer(self, s, store, out, text, key=None, nonce=None):
-        return self.step(store, "answer", "--project", str(s.project), "--key",
-                         key or out["key"], "--nonce", nonce or out["nonce"], stdin=text)
+        return self.step(
+            store,
+            "answer",
+            "--project",
+            str(s.project),
+            "--key",
+            key or out["key"],
+            "--nonce",
+            nonce or out["nonce"],
+            stdin=text,
+        )
 
     def test_next_names_the_subagent_its_prompt_its_folder_and_the_key(self):
         s, store = self.task_sample()
@@ -351,13 +427,16 @@ class StepTest(Case):
         self.assertEqual(sorted(out), ["agent", "cwd", "key", "nonce", "prompt"])
         self.assertEqual(out["agent"], "tollgate:analyst")
         self.assertTrue(out["prompt"].startswith("# Role: analyst"))
-        self.assertEqual(Path(out["cwd"]).resolve(),
-                         state.path(str(s.project), "builders", "task-demo").resolve())
+        self.assertEqual(
+            Path(out["cwd"]).resolve(),
+            state.path(str(s.project), "builders", "task-demo").resolve(),
+        )
         # Asked again, next names the same step.
         self.assertEqual(self.next(s, store)[1]["key"], out["key"])
 
     def test_the_analyst_gets_the_spec_and_its_specified_facts_are_checked(self):
         from tests.fake_role import inputs
+
         s, store = self.task_sample(spec=["docs/"])
         Path(s.project, "docs").mkdir()
         Path(s.project, "docs/design.md").write_text("# Design\n\n## Retries\n\nThree.\n")
@@ -367,24 +446,29 @@ class StepTest(Case):
         self.assertEqual(out["agent"], "tollgate:analyst")
         asked = inputs(out["prompt"])
         self.assertEqual(asked["spec"], ["docs/"])
-        text = (f"---\ntask: demo\ncommit: {asked['commit']}\n---\n"
-                "## Structure\n- confirmed: greet builds the greeting [app.py::greet]\n"
-                "## Entry points\n- confirmed: greet is the entry point [app.py::greet]\n"
-                "## Frameworks\n"
-                "- specified: a failed send is retried 3 times [docs/design.md::Retries]\n"
-                "- specified: a send times out after 5 seconds [docs/design.md::Timeouts]\n"
-                "## Similar features\n- assumed: none\n"
-                "## Tests\n- confirmed: tests run with run_tests.py [run_tests.py:1]\n"
-                "## Standards\n- assumed: none written\n")
+        text = (
+            f"---\ntask: demo\ncommit: {asked['commit']}\n---\n"
+            "## Structure\n- confirmed: greet builds the greeting [app.py::greet]\n"
+            "## Entry points\n- confirmed: greet is the entry point [app.py::greet]\n"
+            "## Frameworks\n"
+            "- specified: a failed send is retried 3 times [docs/design.md::Retries]\n"
+            "- specified: a send times out after 5 seconds [docs/design.md::Timeouts]\n"
+            "## Similar features\n- assumed: none\n"
+            "## Tests\n- confirmed: tests run with run_tests.py [run_tests.py:1]\n"
+            "## Standards\n- assumed: none written\n"
+        )
         self.answer(s, store, out, "Done.\n\n```json\n" + json.dumps({"analysis": text}) + "\n```")
         written = next(e for e in s.log("task-demo") if e["event"] == "analysis_written")
         self.assertEqual(written["not_found"], ["docs/design.md::Timeouts"])
-        self.assertIn("- specified: a failed send is retried 3 times [docs/design.md::Retries]",
-                      written["text"])
+        self.assertIn(
+            "- specified: a failed send is retried 3 times [docs/design.md::Retries]",
+            written["text"],
+        )
         self.assertIn("- assumed: a send times out after 5 seconds", written["text"])
 
     def test_the_analyst_key_is_the_same_with_no_spec_as_before_spec_existed(self):
         from tests.fake_role import inputs
+
         s, store = self.task_sample()
         _, out = self.next(s, store)
         asked = inputs(out["prompt"])
@@ -414,8 +498,10 @@ class StepTest(Case):
             self.assertNotIn("error", out, (task, out))
             if "question" in out:
                 options = out["question"]["options"]
-                store.answer(out["question"]["n"], "tollgate decide "
-                             + ("approve" if "approve" in options else "continue"))
+                store.answer(
+                    out["question"]["n"],
+                    "tollgate decide " + ("approve" if "approve" in options else "continue"),
+                )
                 outs[task] = self.next_of(s, store, task)[1]
             elif "parked" in out:
                 self.fail(f"{task} parked: {out}")
@@ -425,8 +511,10 @@ class StepTest(Case):
         self.fail(f"the tasks did not end: {outs}")
 
     def test_two_tasks_of_one_project_wait_at_once_and_both_finish(self):
-        for name, order in (("demo first", lambda outs: ["demo", "other"]),
-                            ("other first", lambda outs: ["other", "demo"])):
+        for name, order in (
+            ("demo first", lambda outs: ["demo", "other"]),
+            ("other first", lambda outs: ["other", "demo"]),
+        ):
             with self.subTest(name):
                 s, store = self.two_tasks()
                 first = {t: self.next_of(s, store, t)[1] for t in ("demo", "other")}
@@ -491,6 +579,7 @@ class StepTest(Case):
 
     def test_a_second_next_while_the_task_runs_leaves_the_step_alone(self):
         import os
+
         s, store = self.task_sample()
         _, out = self.next(s, store)
         state.path(str(s.project), "run", "task-demo.lock").write_text(str(os.getpid()))
@@ -503,6 +592,7 @@ class StepTest(Case):
         import os
 
         from driver.task import Task
+
         s, store = self.task_sample()
         self.next(s, store)
         before = session.step_path(str(s.project)).read_text()
@@ -521,8 +611,10 @@ class StepTest(Case):
         code, again = self.answer(s, store, out, "I looked around. All")
         self.assertEqual(code, 0)
         self.assertIn("json block", again["retry"])
-        self.assertEqual((again["key"], again["nonce"], again["prompt"], again["agent"]),
-                         (out["key"], out["nonce"], out["prompt"], out["agent"]))
+        self.assertEqual(
+            (again["key"], again["nonce"], again["prompt"], again["agent"]),
+            (out["key"], out["nonce"], out["prompt"], out["agent"]),
+        )
         self.assertIsNotNone(session.read_step(str(s.project)))
         code, refused = self.answer(s, store, again, "I looked around. All good.")
         self.assertEqual(code, 1)
@@ -559,7 +651,7 @@ class StepTest(Case):
             agents.append(out["agent"])
             code, out = self.answer(s, store, out, fake_answer(out))
         self.assertTrue(out.get("done"), out)
-        self.assertEqual(questions, 2)   # the plan and the task checkpoints
+        self.assertEqual(questions, 2)  # the plan and the task checkpoints
         self.assertEqual([m[1] for m in store.ready_marks], ["demo-1", "demo-2"])
         self.assertIn("demo-2", out["result"])
         self.assertEqual(out["merged"], [])
@@ -571,12 +663,15 @@ class StepTest(Case):
         self.assertIn("Cost: unknown", report)
 
     def test_the_lenses_come_as_steps_at_once_and_may_answer_in_any_order(self):
-        s, store = self.task_sample(tier1={"max_files": 0, "max_lines": 0})   # tier 2
+        s, store = self.task_sample(tier1={"max_files": 0, "max_lines": 0})  # tier 2
         self.batches, self.reverse = [], True
         out = self.run_task(s, store)
         self.assertTrue(out.get("done"), out)
-        plan = ["tollgate:reviewer:simplicity", "tollgate:reviewer:fresh_reader",
-                "tollgate:reviewer:readiness"]
+        plan = [
+            "tollgate:reviewer:simplicity",
+            "tollgate:reviewer:fresh_reader",
+            "tollgate:reviewer:readiness",
+        ]
         self.assertIn(plan, self.batches)
         # The checklist reviewer of a try and the tier's review lenses run at once too.
         change = [b for b in self.batches if b[0] == "tollgate:reviewer:checklist"]
@@ -620,8 +715,13 @@ class StepTest(Case):
             self.assertEqual(code, 0, out)
             if "question" in out:
                 options = out["question"]["options"]
-                pick = ("approve" if "approve" in options else "continue" if "continue" in options
-                        else decide(out["question"]))
+                pick = (
+                    "approve"
+                    if "approve" in options
+                    else "continue"
+                    if "continue" in options
+                    else decide(out["question"])
+                )
                 store.answer(out["question"]["n"], f"tollgate decide {pick}")
                 code, out = self.next(s, store)
                 continue
@@ -635,11 +735,15 @@ class StepTest(Case):
         """A writing check that fails, naming the new test file, while it holds the mark.
         Its output also holds the time, so it differs on each run."""
         py = sys.executable
-        bad = (f"{py} -c \"import sys,time,pathlib;p=pathlib.Path('tests/test_t1.py');"
-               "b=p.exists() and 'BADSTYLE' in p.read_text();"
-               "print(time.time());print('tests/test_t1.py:9: bad style'*b);sys.exit(b)\"")
-        return {"tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
-                "writing": {"run": bad}}
+        bad = (
+            f"{py} -c \"import sys,time,pathlib;p=pathlib.Path('tests/test_t1.py');"
+            "b=p.exists() and 'BADSTYLE' in p.read_text();"
+            "print(time.time());print('tests/test_t1.py:9: bad style'*b);sys.exit(b)\""
+        )
+        return {
+            "tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+            "writing": {"run": bad},
+        }
 
     def test_a_replay_logs_each_event_once(self):
         s, store = self.task_sample(checks=self.style_check())
@@ -648,12 +752,29 @@ class StepTest(Case):
 
         def counts(name):
             from collections import Counter
+
             return Counter(e["event"] for e in s.log(name))
+
         ticket = counts("demo-1")
-        self.assertEqual([e["event"] for e in s.log("demo-1")], [
-            "started", "tests_written", "tests_rejected", "tests_written", "tests_reviewed",
-            "frozen", "try_started", "builder_said", "try_failed", "try_started",
-            "builder_said", "try_passed", "ready", "waiting_for_merge"])
+        self.assertEqual(
+            [e["event"] for e in s.log("demo-1")],
+            [
+                "started",
+                "tests_written",
+                "tests_rejected",
+                "tests_written",
+                "tests_reviewed",
+                "frozen",
+                "try_started",
+                "builder_said",
+                "try_failed",
+                "try_started",
+                "builder_said",
+                "try_passed",
+                "ready",
+                "waiting_for_merge",
+            ],
+        )
         self.assertEqual(ticket["started"], 1)
         self.assertEqual(ticket["tests_written"], 2)
         self.assertEqual(ticket["tests_rejected"], 1)
@@ -665,10 +786,11 @@ class StepTest(Case):
         self.assertEqual(task["plan_reviewed"], 3)
         self.assertEqual(task["analysis_written"], 1)
         for name in ("demo-2", "task-demo"):
-            lines = [json.dumps({k: v for k, v in e.items() if k != "at"}, sort_keys=True)
-                     for e in s.log(name)]
+            lines = [
+                json.dumps({k: v for k, v in e.items() if k != "at"}, sort_keys=True)
+                for e in s.log(name)
+            ]
             self.assertEqual(len(lines), len(set(lines)), name)
-
 
     def test_plan_review_stops_after_four_rounds_when_each_fix_changes_the_plan(self):
         # Each answer to a finding changes the plan, so each round's reviewers get new
@@ -687,12 +809,15 @@ class StepTest(Case):
     def until_plan_answer(self, s, store, mode="pass2 planfind=99"):
         """next and answer until the builder's step that answers the plan's findings."""
         from tests.fake_role import inputs
+
         self.mode = mode
         code, out = self.next(s, store)
         for _ in range(40):
             self.assertEqual(code, 0, out)
-            if out.get("agent") == "tollgate:builder" and inputs(out["prompt"]).get(
-                    "mode") == "answer":
+            if (
+                out.get("agent") == "tollgate:builder"
+                and inputs(out["prompt"]).get("mode") == "answer"
+            ):
                 return out
             code, out = self.answer(s, store, out, fake_answer(out, mode))
         self.fail(f"no builder answer step: {out}")
@@ -708,8 +833,8 @@ class StepTest(Case):
         plan.write_text(plan.read_text() + "\nThe builder's fix.\n")
         ticket.write_text(ticket.read_text() + "\nThe builder's ticket fix.\n")
         Path(copy, "added.md").write_text("new\n")
-        Path(copy, "app.py").unlink()                           # a file HEAD tracks
-        Path(copy, ".tollgate/tickets/demo-2/ticket.md").unlink()   # one an answer saved
+        Path(copy, "app.py").unlink()  # a file HEAD tracks
+        Path(copy, ".tollgate/tickets/demo-2/ticket.md").unlink()  # one an answer saved
         edited = session.work_tree(str(copy))
         code, again = self.next(s, store)
         self.assertEqual((code, again["key"]), (0, out["key"]))
@@ -725,10 +850,13 @@ class StepTest(Case):
         self.answer(s, store, again, fake_answer(again, "pass2 planfind=99"))
         work = session.saved(str(s.project), "task-demo", out["key"])["work"]
         names = sh(copy, "git", "ls-tree", "-r", "--name-only", work).split("\n")
-        self.assertIn("The builder's fix.",
-                      sh(copy, "git", "show", f"{work}:.tollgate/plans/demo.md"))
-        self.assertIn("The builder's ticket fix.",
-                      sh(copy, "git", "show", f"{work}:.tollgate/tickets/demo-1/ticket.md"))
+        self.assertIn(
+            "The builder's fix.", sh(copy, "git", "show", f"{work}:.tollgate/plans/demo.md")
+        )
+        self.assertIn(
+            "The builder's ticket fix.",
+            sh(copy, "git", "show", f"{work}:.tollgate/tickets/demo-1/ticket.md"),
+        )
         self.assertIn("added.md", names)
         self.assertNotIn("app.py", names)
         self.assertNotIn(".tollgate/tickets/demo-2/ticket.md", names)
@@ -737,8 +865,12 @@ class StepTest(Case):
         s, store = self.task_sample()
         out = self.until_plan_answer(s, store)
         copy = Path(out["cwd"])
-        files = (".tollgate/plans/demo.md", ".tollgate/tickets/demo-1/ticket.md",
-                 ".tollgate/tickets/demo-2/ticket.md", "app.py")
+        files = (
+            ".tollgate/plans/demo.md",
+            ".tollgate/tickets/demo-1/ticket.md",
+            ".tollgate/tickets/demo-2/ticket.md",
+            "app.py",
+        )
         before = {f: Path(copy, f).read_text() for f in files}
         code, again = self.next(s, store)
         self.assertEqual((code, again["key"]), (0, out["key"]))
@@ -765,6 +897,7 @@ class StepTest(Case):
         # the new plan's answer and log it, not take the plan as written already.
         s, store = self.task_sample()
         from tests.driver_fakes import sh
+
         Path(s.project, ".tollgate/checks").mkdir(parents=True, exist_ok=True)
         Path(s.project, ".tollgate/checks/check_writing.py").write_text("")
         sh(s.project, "git", "add", "-A")
@@ -774,7 +907,9 @@ class StepTest(Case):
         events = [e["event"] for e in s.log("task-demo")]
         self.assertEqual(events.count("plan_invalid"), 1)
         self.assertEqual(events.count("plan_written"), 2)
-        self.assertLess(events.index("plan_invalid"), len(events) - events[::-1].index("plan_written"))
+        self.assertLess(
+            events.index("plan_invalid"), len(events) - events[::-1].index("plan_written")
+        )
         plan = sh(s.project, "git", "show", "tg-plan/demo:.tollgate/plans/demo.md")
         self.assertIn("create README.md", plan)
 
@@ -834,6 +969,7 @@ class StepTest(Case):
         def decide(question):
             asked.append(question)
             return "retry fix the style"
+
         out = self.run_task(s, store, "pass2 tw_bad=hint", decide=decide)
         self.assertEqual(len(asked), 1)
         self.assertIn("retry", asked[0]["options"])
@@ -841,8 +977,9 @@ class StepTest(Case):
         self.assert_tests_written_again_with_the_hint(s, out, "fix the style")
 
     def test_the_ai_advisor_s_retry_before_the_lock_writes_the_tests_again(self):
-        s, store = self.task_sample(checks=self.style_check(),
-                                    advisor=(f"{sys.executable} {FAKE_ROLE} ok",))
+        s, store = self.task_sample(
+            checks=self.style_check(), advisor=(f"{sys.executable} {FAKE_ROLE} ok",)
+        )
         out = self.run_task(s, store, "pass2 tw_bad=hint decision=retry")
         self.assert_tests_written_again_with_the_hint(s, out, "try harder")
 
@@ -854,7 +991,7 @@ class StepTest(Case):
 
     def test_a_run_that_no_longer_reaches_its_saved_answer_still_logs_what_is_new(self):
         s, store = self.task_sample()
-        _, out = self.next(s, store)                       # the analyst
+        _, out = self.next(s, store)  # the analyst
         _, out = self.answer(s, store, out, fake_answer(out))
         self.assertEqual(out["agent"], "tollgate:builder")  # the plan
         # The request changes, so the plan's question has a new key: the step it paused
@@ -882,14 +1019,14 @@ class StepTest(Case):
             code, out = self.answer(s, store, out, fake_answer(out))
         else:
             self.fail(f"the plan review did not reach the readiness lens: {out}")
-        session.save_answer(str(s.project), session.read_step(str(s.project)),
-                            fake_answer(out))
+        session.save_answer(str(s.project), session.read_step(str(s.project)), fake_answer(out))
         session.replay_path(str(s.project), "task-demo").write_text("a step no run reaches\n")
         asked = []
 
         def decide(question):
             asked.append(question["n"])
             return "approve"
+
         code, out = self.next(s, store)
         self.assertIn("question", out, out)
         asked.append(out["question"]["n"])
@@ -938,14 +1075,18 @@ class StepTest(Case):
 
     def test_tests_the_freeze_refused_are_reviewed_again_once_rewritten(self):
         from tests.fake_role import inputs
+
         s, store = self.task_sample()
         reviewed = []
         code, out = self.next(s, store)
         for _ in range(150):
             self.assertEqual(code, 0, out)
             if "question" in out:
-                store.answer(out["question"]["n"], "tollgate decide " + (
-                    "approve" if "approve" in out["question"]["options"] else "continue"))
+                store.answer(
+                    out["question"]["n"],
+                    "tollgate decide "
+                    + ("approve" if "approve" in out["question"]["options"] else "continue"),
+                )
                 code, out = self.next(s, store)
                 continue
             if out.get("done") or "parked" in out:
@@ -956,9 +1097,19 @@ class StepTest(Case):
             code, out = self.answer(s, store, out, fake_answer(out, "pass2 tw_freeze=1"))
         self.assertTrue(out.get("done"), out)
         events = [e["event"] for e in s.log("demo-1")]
-        self.assertEqual(events[:8], [
-            "started", "tests_written", "tests_reviewed", "tests_rejected", "tests_written",
-            "tests_reviewed", "frozen", "try_started"])
+        self.assertEqual(
+            events[:8],
+            [
+                "started",
+                "tests_written",
+                "tests_reviewed",
+                "tests_rejected",
+                "tests_written",
+                "tests_reviewed",
+                "frozen",
+                "try_started",
+            ],
+        )
         # demo-1's tests are rewritten after the freeze refused them, with the same names,
         # so they get a second review; demo-2's tests get one.
         first = [k for k, files in reviewed if "tests/test_t1.py" in files]
@@ -971,7 +1122,9 @@ class StepTest(Case):
         s, store = self.task_sample()
         session.replay_path(str(s.project), "task-demo").write_text("a step no run reaches\n")
         _, out = self.next(s, store)
-        self.assertEqual(session.replay_path(str(s.project), "task-demo").read_text().strip(), out["key"])
+        self.assertEqual(
+            session.replay_path(str(s.project), "task-demo").read_text().strip(), out["key"]
+        )
         self.answer(s, store, out, fake_answer(out))
         events = [e["event"] for e in s.log("task-demo")]
         self.assertEqual(events.count("analysis_written"), 1)
@@ -987,10 +1140,11 @@ class StepTest(Case):
         built = events.index(("ticket_done", "demo-3"))
         self.assertLess(fixed, names.index("fix_round"))
         self.assertLess(names.index("fix_round"), built)
-        self.assertEqual(names[fixed + 1:built].count("plan_reviewed"), 3)
+        self.assertEqual(names[fixed + 1 : built].count("plan_reviewed"), 3)
         self.assertNotIn("plan_reviewed", names[built:])
         rounds = [e.get("round") for e in s.log("task-demo") if e["event"] == "task_reviewed"]
         self.assertEqual(rounds, [0, 1])
+
 
 class ReadyTest(Case):
     def test_a_task_needs_settings_on_main_that_can_be_read(self):
@@ -1000,6 +1154,7 @@ class ReadyTest(Case):
         sh(s.project, "git", "commit", "-q", "-am", "bad settings")
         self.assertIn("/tollgate:init", session.cannot_pass(str(s.project)))
         from driver.task import Task
+
         with self.assertRaisesRegex(session.NotReady, "cannot be read"):
             Task(str(s.project), "demo", "Add shout.", FakeStore(s.project)).run()
 
@@ -1029,10 +1184,11 @@ class RoadmapStepTest(Case):
     answer = StepTest.answer
 
     def roadmap_sample(self, base="- demo: Add shout and whisper.", features=""):
-        s = self.sample()   # its ticket T-1 is the roadmap's checklist
+        s = self.sample()  # its ticket T-1 is the roadmap's checklist
         Path(s.project, ".tollgate/roadmaps").mkdir(parents=True)
         Path(s.project, ".tollgate/roadmaps/road.md").write_text(
-            ROADMAP.format(base=base, features=features))
+            ROADMAP.format(base=base, features=features)
+        )
         return s, FakeStore(s.project)
 
     def next_roadmap(self, s, store):
@@ -1074,8 +1230,10 @@ class RoadmapStepTest(Case):
         self.assertEqual(events[0]["event"], "checklist_frozen")
         # A task that waits for a person stops the roadmap with 3, as in background mode;
         # the next run goes on with it.
-        self.assertEqual([(e["event"], e.get("code")) for e in events[-3:]],
-                         [("task_done", 0), ("base_passed", None), ("roadmap_done", None)])
+        self.assertEqual(
+            [(e["event"], e.get("code")) for e in events[-3:]],
+            [("task_done", 0), ("base_passed", None), ("roadmap_done", None)],
+        )
         self.assertNotIn(5, [e.get("code") for e in events])
         self.assertIsNone(session.read_step(str(s.project)))
         self.assertTrue(Path(out["reports"][0]).exists())
@@ -1086,17 +1244,24 @@ class RoadmapStepTest(Case):
             out, _ = self.run_roadmap(s, store, rounds=400)
         self.assertTrue(out.get("done"), out)
         self.assertEqual(out["tasks"], ["demo", "more"])
-        self.assertEqual([e.get("task") for e in self.roadmap_log(s)
-                          if e["event"] == "task_done" and e["code"] == 0], ["demo", "more"])
+        self.assertEqual(
+            [
+                e.get("task")
+                for e in self.roadmap_log(s)
+                if e["event"] == "task_done" and e["code"] == 0
+            ],
+            ["demo", "more"],
+        )
 
     def test_a_base_suite_that_fails_parks_the_roadmap_before_the_next_stage(self):
         s, store = self.roadmap_sample(base="", features="- demo: Add shout and whisper.")
         with mock.patch("setup.base_suite.run", return_value=BASE_FAILS):
             out, agents = self.run_roadmap(s, store)
         self.assertIn("the base is not ready: builds (no command)", out["parked"])
-        self.assertNotIn("tollgate:analyst", agents)   # the task did not start
-        self.assertEqual([e["event"] for e in self.roadmap_log(s)],
-                         ["checklist_frozen", "roadmap_waiting"])
+        self.assertNotIn("tollgate:analyst", agents)  # the task did not start
+        self.assertEqual(
+            [e["event"] for e in self.roadmap_log(s)], ["checklist_frozen", "roadmap_waiting"]
+        )
 
     def test_next_refuses_a_roadmap_that_is_not_there(self):
         s, store = self.roadmap_sample()
@@ -1112,6 +1277,7 @@ class RoadmapStepTest(Case):
 
     def test_the_background_roadmap_still_runs_each_role_as_its_own_process(self):
         from driver import roadmap
+
         s, store = self.roadmap_sample()
         runners = []
 
@@ -1119,15 +1285,21 @@ class RoadmapStepTest(Case):
             def make(*args, runner=None, **kwargs):
                 runners.append((kind, runner))
                 return mock.Mock(run=mock.Mock(return_value=0))
+
             return make
 
-        with mock.patch.object(roadmap, "Driver", fake("checklist")), \
-                mock.patch.object(roadmap, "Task", fake("task")), \
-                mock.patch("setup.base_suite.run", return_value=BASE_PASSES):
-            self.assertEqual(roadmap.main(["--project", str(s.project), "--roadmap", "road"],
-                                          store=store), 0)
-        self.assertEqual(runners, [("checklist", "background"), ("task", "background"),
-                                   ("checklist", "background")])
+        with (
+            mock.patch.object(roadmap, "Driver", fake("checklist")),
+            mock.patch.object(roadmap, "Task", fake("task")),
+            mock.patch("setup.base_suite.run", return_value=BASE_PASSES),
+        ):
+            self.assertEqual(
+                roadmap.main(["--project", str(s.project), "--roadmap", "road"], store=store), 0
+            )
+        self.assertEqual(
+            runners,
+            [("checklist", "background"), ("task", "background"), ("checklist", "background")],
+        )
 
 
 if __name__ == "__main__":

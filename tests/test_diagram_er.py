@@ -20,31 +20,78 @@ from tests.test_diagram_class import (
     words,
 )
 
-EXAMPLE = Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src" / "store-records.json"
+EXAMPLE = (
+    Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src" / "store-records.json"
+)
 
 SPEC = {
-    "type": "er", "title": "A library", "desc": "Members borrow books; each loan has one book.",
+    "type": "er",
+    "title": "A library",
+    "desc": "Members borrow books; each loan has one book.",
     "names": {"server": "Library"},
     "tables": [
-        {"id": "member", "name": "members", "col": 0, "row": 0, "kind": "you",
-         "columns": [{"name": "id", "type": "int", "key": "pk"},
-                     {"name": "name", "type": "text"}]},
-        {"id": "loan", "name": "loans", "col": 1, "row": 0, "kind": "server",
-         "columns": [{"name": "member", "type": "int", "key": "pk fk"},
-                     {"name": "book", "type": "int", "key": "pk fk"},
-                     {"name": "due", "type": "date"}]},
-        {"id": "book", "name": "books", "col": 2, "row": 0, "kind": "ai", "icon": "plan",
-         "columns": [{"name": "id", "type": "int", "key": "pk"},
-                     {"name": "title", "type": "text"}]},
-        {"id": "card", "name": "cards", "col": 0, "row": 1, "kind": "check",
-         "columns": [{"name": "member", "type": "int", "key": "pk fk"}]},
-        {"id": "review", "name": "reviews", "col": 2, "row": 1, "kind": "advisor",
-         "columns": [{"name": "book", "type": "int", "key": "fk"},
-                     {"name": "stars", "type": "int"}]},
+        {
+            "id": "member",
+            "name": "members",
+            "col": 0,
+            "row": 0,
+            "kind": "you",
+            "columns": [
+                {"name": "id", "type": "int", "key": "pk"},
+                {"name": "name", "type": "text"},
+            ],
+        },
+        {
+            "id": "loan",
+            "name": "loans",
+            "col": 1,
+            "row": 0,
+            "kind": "server",
+            "columns": [
+                {"name": "member", "type": "int", "key": "pk fk"},
+                {"name": "book", "type": "int", "key": "pk fk"},
+                {"name": "due", "type": "date"},
+            ],
+        },
+        {
+            "id": "book",
+            "name": "books",
+            "col": 2,
+            "row": 0,
+            "kind": "ai",
+            "icon": "plan",
+            "columns": [
+                {"name": "id", "type": "int", "key": "pk"},
+                {"name": "title", "type": "text"},
+            ],
+        },
+        {
+            "id": "card",
+            "name": "cards",
+            "col": 0,
+            "row": 1,
+            "kind": "check",
+            "columns": [{"name": "member", "type": "int", "key": "pk fk"}],
+        },
+        {
+            "id": "review",
+            "name": "reviews",
+            "col": 2,
+            "row": 1,
+            "kind": "advisor",
+            "columns": [
+                {"name": "book", "type": "int", "key": "fk"},
+                {"name": "stars", "type": "int"},
+            ],
+        },
     ],
     "relations": [
-        {"from": "member", "to": "loan", "ends": ["exactly one", "zero or many"],
-         "label": "borrows"},
+        {
+            "from": "member",
+            "to": "loan",
+            "ends": ["exactly one", "zero or many"],
+            "label": "borrows",
+        },
         {"from": "loan", "to": "book", "ends": ["one or many", "one"]},
         {"from": "member", "to": "card", "ends": ["one", "zero or one"], "label": "holds"},
         {"from": "book", "to": "review", "ends": ["exactly one", "many"]},
@@ -61,8 +108,20 @@ def spec(**change):
 class ErTest(unittest.TestCase):
     def test_every_table_draws_its_name_and_columns_with_types(self):
         svg = draw(SPEC, "light")
-        for text in ("members", "loans", "books", "due", "date", "title", "text", "stars",
-                     "YOU", "LIBRARY", "borrows", "holds"):
+        for text in (
+            "members",
+            "loans",
+            "books",
+            "due",
+            "date",
+            "title",
+            "text",
+            "stars",
+            "YOU",
+            "LIBRARY",
+            "borrows",
+            "holds",
+        ):
             self.assertIn(text, words(svg))
         self.assertEqual(ET.fromstring(svg).find(f"{NS}title").text, "A library")
 
@@ -79,10 +138,12 @@ class ErTest(unittest.TestCase):
 
     def test_each_end_is_its_crows_foot(self):
         svg = draw(SPEC, "light")
-        cases = [("member", "loan", "exactly one", "zero or many"),
-                 ("loan", "book", "one or many", "exactly one"),
-                 ("member", "card", "exactly one", "zero or one"),
-                 ("book", "review", "exactly one", "zero or many")]
+        cases = [
+            ("member", "loan", "exactly one", "zero or many"),
+            ("loan", "book", "one or many", "exactly one"),
+            ("member", "card", "exactly one", "zero or one"),
+            ("book", "review", "exactly one", "zero or many"),
+        ]
         for a, b, start, end in cases:
             with self.subTest(relation=f"{a} -> {b}"):
                 line = ends_of(svg, a, b)
@@ -106,16 +167,31 @@ class ErTest(unittest.TestCase):
 
     def test_an_end_touches_its_table(self):
         svg = draw(SPEC, "light")
-        line = [float(v) for v in ends_of(svg, "member", "loan").get("d")
-                .replace("M", " ").replace("L", " ").replace(",", " ").split()]
+        line = [
+            float(v)
+            for v in ends_of(svg, "member", "loan")
+            .get("d")
+            .replace("M", " ")
+            .replace("L", " ")
+            .replace(",", " ")
+            .split()
+        ]
         self.assertEqual(line[0], outline(svg, "member")[2])
         self.assertEqual(line[-2], outline(svg, "loan")[0])
 
     def test_a_relation_to_its_own_table_loops_out_and_back(self):
         loop = {"from": "book", "to": "book", "ends": ["zero or one", "many"], "label": "sequel"}
         svg = draw(spec(relations=[loop]), "light")
-        line = [float(v) for v in ends_of(svg, "book", "book").get("d")
-                .replace("M", " ").replace("L", " ").replace("Q", " ").replace(",", " ").split()]
+        line = [
+            float(v)
+            for v in ends_of(svg, "book", "book")
+            .get("d")
+            .replace("M", " ")
+            .replace("L", " ")
+            .replace("Q", " ")
+            .replace(",", " ")
+            .split()
+        ]
         t = outline(svg, "book")[1]
         self.assertEqual((line[1], line[-1]), (t, t), "both ends on the top of the table")
         self.assertGreaterEqual(abs(line[-2] - line[0]), 40, "room for an end on each leg")
@@ -141,8 +217,15 @@ class ErTest(unittest.TestCase):
             (spec(relations=[dict(rel, to="nowhere")]), "nowhere"),
             (spec(relations=[dict(rel, ends=["one", "lots"])]), "zero or many"),
             (spec(relations=[{"from": "member", "to": "loan"}]), "needs 'ends'"),
-            (spec(tables=[dict(tables[0], columns=[{"name": "id", "key": "primary"}]),
-                          *tables[1:]]), "pk"),
+            (
+                spec(
+                    tables=[
+                        dict(tables[0], columns=[{"name": "id", "key": "primary"}]),
+                        *tables[1:],
+                    ]
+                ),
+                "pk",
+            ),
             (spec(tables=[dict(tables[0], columns=[]), *tables[1:]]), "columns"),
             (spec(tables=[dict(tables[0], kind="robot"), *tables[1:]]), "kind"),
             (spec(tables=[*tables, dict(tables[0], id="again")]), "share col"),

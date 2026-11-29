@@ -9,8 +9,13 @@ from diagram import draw
 
 SRC = Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src"
 # One docs diagram of each kind that has arrows.
-KINDS = {"flow": "a-task", "c4": "c4-context", "sequence": "one-ticket-sequence",
-         "state": "task-lifecycle", "usecase": "usecase"}
+KINDS = {
+    "flow": "a-task",
+    "c4": "c4-context",
+    "sequence": "one-ticket-sequence",
+    "state": "task-lifecycle",
+    "usecase": "usecase",
+}
 
 
 def spec(name: str, **extra) -> dict:
@@ -40,8 +45,11 @@ class PacketsTest(unittest.TestCase):
 
     def test_a_dot_runs_over_and_over_on_a_path_of_the_arrow(self):
         svg = draw(spec("a-task", packets=True), "light")
-        found = re.findall(r'<circle class="packet"[^>]*><animateMotion path="(M[^"]+)" '
-                           r'dur="([0-9.]+)s" begin="(-[0-9.]+)s" repeatCount="indefinite"/>', svg)
+        found = re.findall(
+            r'<circle class="packet"[^>]*><animateMotion path="(M[^"]+)" '
+            r'dur="([0-9.]+)s" begin="(-[0-9.]+)s" repeatCount="indefinite"/>',
+            svg,
+        )
         self.assertEqual(len(found), packets(svg))
         for path, dur, begin in found:
             with self.subTest(path=path[:30]):
@@ -56,8 +64,9 @@ class PacketsTest(unittest.TestCase):
     def test_a_reader_who_asks_for_less_motion_sees_no_dots(self):
         for kind, name in KINDS.items():
             with self.subTest(kind=kind):
-                style = re.search(r"<style>(.*?)</style>", draw(spec(name, packets=True), "light"),
-                                  re.DOTALL).group(1)
+                style = re.search(
+                    r"<style>(.*?)</style>", draw(spec(name, packets=True), "light"), re.DOTALL
+                ).group(1)
                 self.assertIn("prefers-reduced-motion", style)
                 self.assertRegex(style, r"\.packet[^{]*\{display:none\}|\.packet,")
 

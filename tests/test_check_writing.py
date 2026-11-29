@@ -74,9 +74,12 @@ class DocsTest(unittest.TestCase):
         self.repo = Repo(Path(self.tmp.name))
         r = self.repo
         r.write("src/send.py", "def send():\n    pass\n\n\ndef retry():\n    pass\n")
-        r.write("docs/guide.md", "See [the sender](../src/send.py).\n"
-                "The code is in `src/send.py`, and `src/send.py::retry` retries.\n"
-                "An example ticket names `tests/test_example.py`.\n")
+        r.write(
+            "docs/guide.md",
+            "See [the sender](../src/send.py).\n"
+            "The code is in `src/send.py`, and `src/send.py::retry` retries.\n"
+            "An example ticket names `tests/test_example.py`.\n",
+        )
         r.commit("docs(guide): add a guide")
         sh(r.root, "git", "update-ref", "refs/heads/main", "HEAD")
 
@@ -88,24 +91,29 @@ class DocsTest(unittest.TestCase):
         self.repo.commit("refactor(send): remove the sender")
         code, out = self.repo.check()
         self.assertEqual(code, 1)
-        self.assertIn("docs/guide.md:1: links to src/send.py, which this change removes. "
-                      "Update the doc.", out)
-        self.assertIn("docs/guide.md:2: names src/send.py, which this change removes. "
-                      "Update the doc.", out)
+        self.assertIn(
+            "docs/guide.md:1: links to src/send.py, which this change removes. Update the doc.", out
+        )
+        self.assertIn(
+            "docs/guide.md:2: names src/send.py, which this change removes. Update the doc.", out
+        )
 
     def test_moving_a_file_that_a_doc_names_fails(self):
         sh(self.repo.root, "git", "mv", "src/send.py", "src/sender.py")
         self.repo.commit("refactor(send): rename the module")
-        self.assertIn("docs/guide.md:2: names src/send.py, which this change removes.",
-                      self.repo.check()[1])
+        self.assertIn(
+            "docs/guide.md:2: names src/send.py, which this change removes.", self.repo.check()[1]
+        )
 
     def test_removing_a_name_that_a_doc_cites_fails(self):
         self.repo.write("src/send.py", "def send():\n    pass\n")
         self.repo.commit("refactor(send): drop retry")
         code, out = self.repo.check()
         self.assertEqual(code, 1)
-        self.assertIn("docs/guide.md:2: names src/send.py::retry, which this change removes. "
-                      "Update the doc.", out)
+        self.assertIn(
+            "docs/guide.md:2: names src/send.py::retry, which this change removes. Update the doc.",
+            out,
+        )
 
     def test_a_doc_updated_in_the_same_change_passes(self):
         (self.repo.root / "src/send.py").unlink()
@@ -114,10 +122,13 @@ class DocsTest(unittest.TestCase):
         self.assertEqual(self.repo.check(), (0, ""))
 
     def test_a_new_link_to_a_missing_file_fails(self):
-        self.repo.write("docs/more.md", "Read [the setup](setup.md) and [the web](https://x.org).\n")
+        self.repo.write(
+            "docs/more.md", "Read [the setup](setup.md) and [the web](https://x.org).\n"
+        )
         self.repo.commit("docs(more): add a page")
-        self.assertIn("docs/more.md:1: links to docs/setup.md, which does not exist.",
-                      self.repo.check()[1])
+        self.assertIn(
+            "docs/more.md:1: links to docs/setup.md, which does not exist.", self.repo.check()[1]
+        )
 
     def test_a_reference_broken_on_main_or_an_example_is_not_reported(self):
         # tests/test_example.py never existed: an example, not drift.
@@ -135,16 +146,20 @@ class DocsTest(unittest.TestCase):
         sh(self.repo.root, "git", "update-ref", "refs/heads/main", "HEAD")
         (self.repo.root / ".tool/run.py").unlink()
         self.repo.commit("refactor(tool): remove the tool")
-        self.assertIn("docs/tool.md:1: names .tool/run.py, which this change removes.",
-                      self.repo.check()[1])
+        self.assertIn(
+            "docs/tool.md:1: names .tool/run.py, which this change removes.", self.repo.check()[1]
+        )
 
     def test_a_new_mermaid_block_fails(self):
         self.repo.write("docs/flow.md", "The flow:\n\n```mermaid\ngraph TD; a-->b\n```\n")
         self.repo.commit("docs(flow): add the flow")
         code, out = self.repo.check()
         self.assertEqual(code, 1)
-        self.assertIn("docs/flow.md:3: a Mermaid block. Draw the diagram with the diagram "
-                      "skill: a spec in a src folder, drawn as SVG.", out)
+        self.assertIn(
+            "docs/flow.md:3: a Mermaid block. Draw the diagram with the diagram "
+            "skill: a spec in a src folder, drawn as SVG.",
+            out,
+        )
 
     def test_a_mermaid_block_already_on_main_is_not_reported(self):
         self.repo.write("docs/old.md", "```mermaid\ngraph TD; a-->b\n```\n")
@@ -204,23 +219,30 @@ class CheckWritingTest(unittest.TestCase):
         self.assertIn("docs/guide.md:1: 'judge'. The word list says: gate.", out)
 
     def test_the_words_drawn_in_a_diagram_follow_the_word_list(self):
-        self.repo.write("docs/diagrams/src/shop.json",
-                        '{"type": "flow", "title": "The shop", "desc": "How a ticket moves.",\n'
-                        ' "nodes": [{"id": "judge", "text": "The judge reads it", "kind": "check"},\n'
-                        '           {"id": "t", "text": "One ticket", "kind": "ai"}],\n'
-                        ' "edges": [{"from": "judge", "to": "t", "label": "opens an issue"}]}\n')
+        self.repo.write(
+            "docs/diagrams/src/shop.json",
+            '{"type": "flow", "title": "The shop", "desc": "How a ticket moves.",\n'
+            ' "nodes": [{"id": "judge", "text": "The judge reads it", "kind": "check"},\n'
+            '           {"id": "t", "text": "One ticket", "kind": "ai"}],\n'
+            ' "edges": [{"from": "judge", "to": "t", "label": "opens an issue"}]}\n',
+        )
         self.repo.commit("docs(diagrams): draw the shop")
         code, out = self.repo.check()
         self.assertEqual(code, 1)
-        self.assertEqual(out, "docs/diagrams/src/shop.json:2: 'judge'. The word list says: gate.\n"
-                              "docs/diagrams/src/shop.json:4: 'issue'. The word list says: ticket.\n")
+        self.assertEqual(
+            out,
+            "docs/diagrams/src/shop.json:2: 'judge'. The word list says: gate.\n"
+            "docs/diagrams/src/shop.json:4: 'issue'. The word list says: ticket.\n",
+        )
 
     def test_ids_and_settings_in_a_diagram_are_not_words(self):
-        self.repo.write("docs/diagrams/src/shop.json",
-                        '{"type": "flow", "title": "The shop", "desc": "How a ticket moves.",\n'
-                        ' "nodes": [{"id": "judge", "text": "The gate", "kind": "check",'
-                        ' "icon": "issue"}],\n'
-                        ' "edges": [{"from": "judge", "to": "judge", "loop": "right"}]}\n')
+        self.repo.write(
+            "docs/diagrams/src/shop.json",
+            '{"type": "flow", "title": "The shop", "desc": "How a ticket moves.",\n'
+            ' "nodes": [{"id": "judge", "text": "The gate", "kind": "check",'
+            ' "icon": "issue"}],\n'
+            ' "edges": [{"from": "judge", "to": "judge", "loop": "right"}]}\n',
+        )
         self.repo.commit("docs(diagrams): draw the shop")
         self.assertEqual(self.repo.check(), (0, ""))
 
@@ -238,8 +260,9 @@ class CheckWritingTest(unittest.TestCase):
         self.assertIn("docs/guide.md:2: 'it's worth noting' is filler. Cut the sentence.", out)
 
     def test_a_capitalized_word_is_a_name_and_a_term_is_never_avoided(self):
-        self.repo.write("docs/guide.md", "Lead with the action. The ticket is small.\n"
-                        "The Action runs it.\n")
+        self.repo.write(
+            "docs/guide.md", "Lead with the action. The ticket is small.\nThe Action runs it.\n"
+        )
         self.repo.commit("docs(guide): add a guide")
         out = self.repo.check()[1]
         self.assertEqual(out, "docs/guide.md:2: 'Action'. The word list says: workflow.\n")
@@ -247,12 +270,16 @@ class CheckWritingTest(unittest.TestCase):
     def test_a_longer_word_wins_over_a_word_inside_it(self):
         self.repo.write("docs/guide.md", "Each work item.\n")
         self.repo.commit("docs(guide): add a guide")
-        self.assertEqual(self.repo.check()[1],
-                         "docs/guide.md:1: 'work item'. The word list says: ticket.\n")
+        self.assertEqual(
+            self.repo.check()[1], "docs/guide.md:1: 'work item'. The word list says: ticket.\n"
+        )
 
     def test_code_quotes_and_links_are_not_checked(self):
-        self.repo.write("docs/guide.md", 'Run `issue` here. The word "judge" is old. '
-                        "[Read](https://example.com/issue).\n\n```\nissue\n```\n")
+        self.repo.write(
+            "docs/guide.md",
+            'Run `issue` here. The word "judge" is old. '
+            "[Read](https://example.com/issue).\n\n```\nissue\n```\n",
+        )
         self.repo.commit("docs(guide): add a guide")
         self.assertEqual(self.repo.check(), (0, ""))
 
@@ -295,13 +322,14 @@ class CheckWritingTest(unittest.TestCase):
 
     def test_a_plain_comment_in_source_passes(self):
         self.repo.write("src/a.py", '"""Count the books."""\n\nleverage = 1  # the plain count\n')
-        self.repo.write("src/b.ts", "// Count the books.\nconst s = \"a — b\";\n")
+        self.repo.write("src/b.ts", '// Count the books.\nconst s = "a — b";\n')
         self.repo.commit("feat(shop): count")
         self.assertEqual(self.repo.check(), (0, ""))
 
     def test_filler_or_a_long_dash_in_a_comment_fails_but_not_the_word_list(self):
-        self.repo.write("src/a.py", 'def f():\n    """We leverage the issue."""\n'
-                        "    return 1  # one — two\n")
+        self.repo.write(
+            "src/a.py", 'def f():\n    """We leverage the issue."""\n    return 1  # one — two\n'
+        )
         self.repo.write("src/b.go", "package b\n/* we utilize\n   this */\nvar x = 1 // a — b\n")
         self.repo.commit("feat(shop): count")
         out = self.repo.check()[1]
@@ -320,8 +348,11 @@ class CheckWritingTest(unittest.TestCase):
         self.assertEqual(self.repo.check(staged=True)[0], 1)
 
     def test_the_driver_commit_subjects_pass(self):
-        for subject in ("test(shop-1): the ticket and its locked tests",
-                        "feat(shop-1): attempt 2", "docs(order-totals): the plan"):
+        for subject in (
+            "test(shop-1): the ticket and its locked tests",
+            "feat(shop-1): attempt 2",
+            "docs(order-totals): the plan",
+        ):
             self.assertTrue(check_writing.SUBJECT.match(subject), subject)
 
 
@@ -329,18 +360,28 @@ class InstallTest(unittest.TestCase):
     def test_install_copies_the_check_and_adds_it_as_harness(self):
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, ".tollgate").mkdir()
-            Path(tmp, ".tollgate/settings.json").write_text(json.dumps(
-                {"checks": {"tests": {"run": "pytest"}}, "harness": ["tests/helpers.py"]}))
+            Path(tmp, ".tollgate/settings.json").write_text(
+                json.dumps(
+                    {"checks": {"tests": {"run": "pytest"}}, "harness": ["tests/helpers.py"]}
+                )
+            )
             changed = install_writing_check.install(tmp)
-            self.assertEqual(changed, [install_writing_check.TARGET, install_writing_check.SETTINGS])
+            self.assertEqual(
+                changed, [install_writing_check.TARGET, install_writing_check.SETTINGS]
+            )
             settings = json.loads(Path(tmp, ".tollgate/settings.json").read_text())
-            self.assertEqual(settings["checks"]["writing"],
-                             {"run": "uv run --no-project python .tollgate/checks/check_writing.py"})
+            self.assertEqual(
+                settings["checks"]["writing"],
+                {"run": "uv run --no-project python .tollgate/checks/check_writing.py"},
+            )
             self.assertIn("tests", settings["checks"])
-            self.assertEqual(settings["harness"],
-                             ["tests/helpers.py", ".tollgate/checks/check_writing.py"])
-            self.assertEqual(Path(tmp, install_writing_check.TARGET).read_bytes(),
-                             install_writing_check.SOURCE.read_bytes())
+            self.assertEqual(
+                settings["harness"], ["tests/helpers.py", ".tollgate/checks/check_writing.py"]
+            )
+            self.assertEqual(
+                Path(tmp, install_writing_check.TARGET).read_bytes(),
+                install_writing_check.SOURCE.read_bytes(),
+            )
             self.assertEqual(install_writing_check.install(tmp), [])
 
     def test_in_tollgates_own_project_the_check_runs_from_setup_and_no_copy_is_made(self):
@@ -350,9 +391,16 @@ class InstallTest(unittest.TestCase):
                 Path(tmp, "setup", name).write_text("# source\n")
             Path(tmp, ".tollgate").mkdir()
             settings_path = Path(tmp, ".tollgate/settings.json")
-            settings_path.write_text(json.dumps(
-                {"checks": {"writing": {"run": "uv run --no-project python setup/check_writing.py"}},
-                 "harness": ["setup/**"]}))
+            settings_path.write_text(
+                json.dumps(
+                    {
+                        "checks": {
+                            "writing": {"run": "uv run --no-project python setup/check_writing.py"}
+                        },
+                        "harness": ["setup/**"],
+                    }
+                )
+            )
             self.assertEqual(install_writing_check.install(tmp), [])
             settings = json.loads(settings_path.read_text())
             self.assertEqual(settings["checks"]["writing"], install_writing_check.OWN_CHECK)
@@ -362,16 +410,20 @@ class InstallTest(unittest.TestCase):
     def test_an_old_python3_writing_check_moves_to_uv_and_the_rest_stays_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, ".tollgate").mkdir()
-            old = ('{\n  "checks": {\n    "tests": { "run": "go test ./..." },\n'
-                   '    "writing": {\n      "run": "python3 .tollgate/checks/check_writing.py"\n'
-                   '    }\n  },\n  "spec": ["docs"],\n'
-                   '  "harness": [".tollgate/checks/check_writing.py"]\n}\n')
+            old = (
+                '{\n  "checks": {\n    "tests": { "run": "go test ./..." },\n'
+                '    "writing": {\n      "run": "python3 .tollgate/checks/check_writing.py"\n'
+                '    }\n  },\n  "spec": ["docs"],\n'
+                '  "harness": [".tollgate/checks/check_writing.py"]\n}\n'
+            )
             path = Path(tmp, ".tollgate/settings.json")
             path.write_text(old)
             changed = install_writing_check.install(tmp)
             self.assertIn(install_writing_check.SETTINGS, changed)
-            want = old.replace('"python3 .tollgate/checks/check_writing.py"',
-                               '"uv run --no-project python .tollgate/checks/check_writing.py"')
+            want = old.replace(
+                '"python3 .tollgate/checks/check_writing.py"',
+                '"uv run --no-project python .tollgate/checks/check_writing.py"',
+            )
             self.assertEqual(path.read_text(), want)
             self.assertEqual(install_writing_check.install(tmp), [])
 
@@ -389,8 +441,13 @@ class InstallTest(unittest.TestCase):
             repo = Repo(Path(tmp))
             install_writing_check.install(tmp)
             repo.commit("chore(writing): install the check")
-            proc = subprocess.run(["python3", "-I", ".tollgate/checks/check_writing.py"],
-                                  cwd=tmp, capture_output=True, text=True, check=False)
+            proc = subprocess.run(
+                ["python3", "-I", ".tollgate/checks/check_writing.py"],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
             self.assertEqual((proc.returncode, proc.stdout), (0, ""))
 
 

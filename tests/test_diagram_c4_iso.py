@@ -13,32 +13,91 @@ from diagram.flow import THEMES, text_width
 from tests.test_diagram_c4 import CONTAINER, CONTEXT, DEPLOYMENT, DYNAMIC, SRC
 
 NS = "{http://www.w3.org/2000/svg}"
-LEVELS = {"context": CONTEXT, "container": CONTAINER, "component": dict(CONTAINER,
-                                                                         level="component"),
-          "dynamic": DYNAMIC, "deployment": DEPLOYMENT}
+LEVELS = {
+    "context": CONTEXT,
+    "container": CONTAINER,
+    "component": dict(CONTAINER, level="component"),
+    "dynamic": DYNAMIC,
+    "deployment": DEPLOYMENT,
+}
 EXAMPLES = ("c4-context", "c4-container", "c4-dynamic", "c4-deployment")
 # A busier made-up spec: a grid of three by three, lanes across it, and two boundaries.
 BUSY = {
-    "type": "c4", "level": "component", "title": "A library",
+    "type": "c4",
+    "level": "component",
+    "title": "A library",
     "desc": "Readers borrow books through an app; staff run the catalog.",
-    "boundaries": [{"id": "lib", "name": "The library", "type": "Software System"},
-                   {"id": "back", "name": "Back office", "type": "Software System",
-                    "parent": "lib"}],
+    "boundaries": [
+        {"id": "lib", "name": "The library", "type": "Software System"},
+        {"id": "back", "name": "Back office", "type": "Software System", "parent": "lib"},
+    ],
     "elements": [
-        {"id": "reader", "type": "person", "name": "Reader",
-         "description": "Borrows and returns books", "col": 0, "row": 0},
-        {"id": "app", "type": "container", "name": "Library app", "tech": "Python",
-         "description": "Lends books and takes returns", "col": 1, "row": 0, "parent": "lib"},
-        {"id": "search", "type": "component", "name": "Search", "tech": "Python",
-         "description": "Finds a book by its title", "col": 2, "row": 0, "parent": "lib"},
-        {"id": "loans", "type": "database", "name": "Loans", "tech": "SQLite",
-         "description": "Who has which book", "col": 1, "row": 1, "parent": "back"},
-        {"id": "late", "type": "queue", "name": "Late notices", "tech": "Files",
-         "description": "Letters to send", "col": 2, "row": 1, "parent": "back"},
-        {"id": "staff", "type": "person", "name": "Staff", "kind": "check",
-         "description": "Keeps the catalog", "col": 0, "row": 2},
-        {"id": "mail", "type": "system", "external": True, "name": "Post office",
-         "description": "Sends the letters", "col": 2, "row": 2},
+        {
+            "id": "reader",
+            "type": "person",
+            "name": "Reader",
+            "description": "Borrows and returns books",
+            "col": 0,
+            "row": 0,
+        },
+        {
+            "id": "app",
+            "type": "container",
+            "name": "Library app",
+            "tech": "Python",
+            "description": "Lends books and takes returns",
+            "col": 1,
+            "row": 0,
+            "parent": "lib",
+        },
+        {
+            "id": "search",
+            "type": "component",
+            "name": "Search",
+            "tech": "Python",
+            "description": "Finds a book by its title",
+            "col": 2,
+            "row": 0,
+            "parent": "lib",
+        },
+        {
+            "id": "loans",
+            "type": "database",
+            "name": "Loans",
+            "tech": "SQLite",
+            "description": "Who has which book",
+            "col": 1,
+            "row": 1,
+            "parent": "back",
+        },
+        {
+            "id": "late",
+            "type": "queue",
+            "name": "Late notices",
+            "tech": "Files",
+            "description": "Letters to send",
+            "col": 2,
+            "row": 1,
+            "parent": "back",
+        },
+        {
+            "id": "staff",
+            "type": "person",
+            "name": "Staff",
+            "kind": "check",
+            "description": "Keeps the catalog",
+            "col": 0,
+            "row": 2,
+        },
+        {
+            "id": "mail",
+            "type": "system",
+            "external": True,
+            "name": "Post office",
+            "description": "Sends the letters",
+            "col": 2,
+            "row": 2,
+        },
     ],
     "relations": [
         {"from": "reader", "to": "app", "label": "Borrows a book", "tech": "HTTPS"},
@@ -80,23 +139,56 @@ class IsometricC4Test(unittest.TestCase):
     def test_nesting_three_deep_stacks_each_platform_on_the_one_below(self):
         def rise(levels):
             """How far the nested element stands above one on the ground beside it."""
-            bounds = [{"id": f"b{k}", "name": f"Level {k}", "type": "node", "kind": "neutral",
-                       **({"parent": f"b{k - 1}"} if k else {})} for k in range(levels)]
-            spec = {"type": "c4", "level": "deployment", "title": "t", "desc": "d",
-                    "style": "isometric", "boundaries": bounds,
-                    "elements": [{"id": "in", "type": "container", "name": "Inside",
-                                  "kind": "advisor", "col": 0, "row": 0,
-                                  **({"parent": f"b{levels - 1}"} if levels else {})},
-                                 {"id": "out", "type": "container", "name": "Outside",
-                                  "kind": "ai", "col": 1, "row": 0}]}
+            bounds = [
+                {
+                    "id": f"b{k}",
+                    "name": f"Level {k}",
+                    "type": "node",
+                    "kind": "neutral",
+                    **({"parent": f"b{k - 1}"} if k else {}),
+                }
+                for k in range(levels)
+            ]
+            spec = {
+                "type": "c4",
+                "level": "deployment",
+                "title": "t",
+                "desc": "d",
+                "style": "isometric",
+                "boundaries": bounds,
+                "elements": [
+                    {
+                        "id": "in",
+                        "type": "container",
+                        "name": "Inside",
+                        "kind": "advisor",
+                        "col": 0,
+                        "row": 0,
+                        **({"parent": f"b{levels - 1}"} if levels else {}),
+                    },
+                    {
+                        "id": "out",
+                        "type": "container",
+                        "name": "Outside",
+                        "kind": "ai",
+                        "col": 1,
+                        "row": 0,
+                    },
+                ],
+            }
             svg = draw(spec, "light")
             kinds = THEMES["light"]["kinds"]
 
             def bottom(kind):
-                return max(float(v) for p in ET.fromstring(svg).iter(f"{NS}polygon")
-                           if p.get("stroke") == kinds[kind][0]
-                           for v in p.get("points").replace(",", " ").split()[1::2])
+                return max(
+                    float(v)
+                    for p in ET.fromstring(svg).iter(f"{NS}polygon")
+                    if p.get("stroke") == kinds[kind][0]
+                    for v in p.get("points").replace(",", " ").split()[1::2]
+                )
+
             return bottom("ai") - bottom("advisor")
+
         heights = [rise(n) for n in range(4)]
         self.assertEqual(heights, sorted(heights))
         self.assertEqual(len(set(heights)), 4, "each level of nesting lifts it higher")
@@ -126,11 +218,11 @@ class IsometricC4Test(unittest.TestCase):
             # Each numbered label sits on its step's lane: the dot passes it, in order.
             passes = []
             for n in range(1, len(spec["relations"]) + 1):
-                label = next(e for e in root.iter(f"{NS}text")
-                             if (e.text or "").startswith(f"{n}. "))
+                label = next(
+                    e for e in root.iter(f"{NS}text") if (e.text or "").startswith(f"{n}. ")
+                )
                 x, y = float(label.get("x")), float(label.get("y"))
-                near = min(range(len(path) - 1), key=lambda i: gap(path[i], path[i + 1],
-                                                                   (x, y)))
+                near = min(range(len(path) - 1), key=lambda i: gap(path[i], path[i + 1], (x, y)))
                 self.assertLess(gap(path[near], path[near + 1], (x, y)), 40, n)
                 passes.append(near)
             self.assertEqual(passes, sorted(passes))
@@ -147,7 +239,7 @@ class IsometricC4Test(unittest.TestCase):
                 lines = edges(root)
                 for box, text, own in labels(root):
                     for a, b, lane in lines:
-                        if own is None or lane != own:   # a lane runs under its own label
+                        if own is None or lane != own:  # a lane runs under its own label
                             self.assertFalse(cuts(a, b, box), f"a line crosses '{text}'")
 
     def test_every_label_sits_next_to_its_part(self):
@@ -156,8 +248,11 @@ class IsometricC4Test(unittest.TestCase):
                 root = ET.fromstring(draw(iso(spec), "light"))
                 heads = {t: box for box, t, _ in labels(root)}
                 for e in spec["elements"]:
-                    part = next(g for g in root.iter(f"{NS}g")
-                                if g.get("class") == "part" and g.get("data-name") == e["name"])
+                    part = next(
+                        g
+                        for g in root.iter(f"{NS}g")
+                        if g.get("class") == "part" and g.get("data-name") == e["name"]
+                    )
                     near = distance(heads[e["name"].upper()], extent(part))
                     self.assertLess(near, 30, f"{e['name']} is {near:.0f} from its label")
 
@@ -166,8 +261,9 @@ class IsometricC4Test(unittest.TestCase):
         root = ET.fromstring(svg)
         ticket = next(g for g in root.iter(f"{NS}g") if g.get("class") == "ticket")
         # Where a reader sees it with no animation: its circles, moved by its transform.
-        dx, dy = (float(v) for v in re.findall(r"-?\d+(?:\.\d+)?",
-                                              ticket.get("transform") or "0 0"))
+        dx, dy = (
+            float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", ticket.get("transform") or "0 0")
+        )
         circle = ticket.find(f"{NS}circle")
         still = (float(circle.get("cx") or 0) + dx, float(circle.get("cy") or 0) + dy)
         motion = ticket.find(f"{NS}animateMotion")
@@ -176,14 +272,16 @@ class IsometricC4Test(unittest.TestCase):
         self.assertLess(abs(still[0] - start[0]) + abs(still[1] - start[1]), 1)
         self.assertGreater(still[0] + still[1], 100, "not at the corner of the page")
         one = next(e for e in root.iter(f"{NS}text") if (e.text or "").startswith("1. "))
-        self.assertLess(abs(float(one.get("x")) - still[0]) + abs(float(one.get("y"))
-                                                                  - still[1]), 260)
+        self.assertLess(
+            abs(float(one.get("x")) - still[0]) + abs(float(one.get("y")) - still[1]), 260
+        )
 
     def test_a_loop_is_refused_in_isometric_with_a_plain_error(self):
         looped = copy.deepcopy(CONTAINER)
-        looped["relations"].append({"from": "web", "to": "web", "label": "Retries",
-                                    "loop": "right"})
-        draw(looped, "light")   # flat draws it
+        looped["relations"].append(
+            {"from": "web", "to": "web", "label": "Retries", "loop": "right"}
+        )
+        draw(looped, "light")  # flat draws it
         with self.assertRaises(ValueError) as err:
             draw(iso(looped), "light")
         self.assertIn("loop", str(err.exception))
@@ -214,8 +312,13 @@ def labels(root):
     for r in root.iter(f"{NS}rect"):
         if r.get("class") == "pill":
             x, y = float(r.get("x")), float(r.get("y"))
-            out.append(((x, y, x + float(r.get("width")), y + float(r.get("height"))),
-                        "a lane's label", r.get("data-lane")))
+            out.append(
+                (
+                    (x, y, x + float(r.get("width")), y + float(r.get("height"))),
+                    "a lane's label",
+                    r.get("data-lane"),
+                )
+            )
     return out
 
 
@@ -283,7 +386,7 @@ def path_points(d):
             out.append((n[0], n[1]))
             x, y = n[2], n[3]
         elif cmd == "A":
-            out.append(((x + n[5]) / 2, max(y, n[6]) + n[1]))   # the arc bulges down
+            out.append(((x + n[5]) / 2, max(y, n[6]) + n[1]))  # the arc bulges down
             x, y = n[5], n[6]
         out.append((x, y))
     return out
@@ -298,8 +401,7 @@ def distance(a, b):
 def gap(a, b, p):
     """The distance from page point p to the segment a-b."""
     dx, dy = b[0] - a[0], b[1] - a[1]
-    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / max(dx * dx + dy * dy,
-                                                                        1e-9)))
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / max(dx * dx + dy * dy, 1e-9)))
     return ((a[0] + t * dx - p[0]) ** 2 + (a[1] + t * dy - p[1]) ** 2) ** 0.5
 
 
@@ -315,10 +417,10 @@ def assert_clean(test, svg):
         anchor = e.get("text-anchor")
         left = x - width / 2 if anchor == "middle" else x - width if anchor == "end" else x
         boxes.append((left, y - size * 0.8, left + width, y + size * 0.25, e.text))
-    for a, (l, t, r, b, text) in enumerate(boxes):
-        test.assertTrue(x0 <= l and r <= x0 + w and y0 <= t and b <= y0 + h, f"clipped: {text}")
-        for l2, t2, r2, b2, other in boxes[a + 1:]:
-            test.assertFalse(l < r2 and l2 < r and t < b2 and t2 < b, (text, other))
+    for a, (lft, t, r, b, text) in enumerate(boxes):
+        test.assertTrue(x0 <= lft and r <= x0 + w and y0 <= t and b <= y0 + h, f"clipped: {text}")
+        for l2, t2, r2, b2, other in boxes[a + 1 :]:
+            test.assertFalse(lft < r2 and l2 < r and t < b2 and t2 < b, (text, other))
     for e in list(root.iter(f"{NS}polyline")) + list(root.iter(f"{NS}polygon")):
         nums = [float(v) for v in e.get("points").replace(",", " ").split()]
         for x, y in zip(nums[::2], nums[1::2], strict=True):

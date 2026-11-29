@@ -92,16 +92,14 @@ from diagram.icons import ICONS
 LEVELS = {
     "context": ("System Context", ("person", "system")),
     "container": ("Container", ("person", "system", "container", "database", "queue")),
-    "component": ("Component", ("person", "system", "container", "database", "queue",
-                                "component")),
-    "dynamic": ("Dynamic", ("person", "system", "container", "database", "queue",
-                            "component")),
+    "component": ("Component", ("person", "system", "container", "database", "queue", "component")),
+    "dynamic": ("Dynamic", ("person", "system", "container", "database", "queue", "component")),
     "deployment": ("Deployment", ("node", "system", "container", "database", "queue")),
 }
 TYPES = ("person", "system", "container", "database", "queue", "component", "node")
 SHAPE = {"person": "person", "database": "data", "queue": "queue", "node": "node"}
 ICON = {"person": "person", "database": "database", "queue": "queue", "node": "server"}
-WRAP = 24   # characters on a line of a description
+WRAP = 24  # characters on a line of a description
 
 
 def type_line(e):
@@ -109,9 +107,15 @@ def type_line(e):
     kind, tech = e["type"], e.get("tech")
     if kind == "node" and e.get("stereotype"):
         return f"«{e['stereotype']}»"
-    word = {"person": "Person", "system": "System" if e.get("external") else "Software System",
-            "container": "Container", "database": "Container", "queue": "Container",
-            "component": "Component", "node": "Node"}[kind]
+    word = {
+        "person": "Person",
+        "system": "System" if e.get("external") else "Software System",
+        "container": "Container",
+        "database": "Container",
+        "queue": "Container",
+        "component": "Component",
+        "node": "Node",
+    }[kind]
     if e.get("external"):
         word = f"External {word}"
     return f"[{word}: {tech}]" if tech else f"[{word}]"
@@ -122,8 +126,13 @@ def node_of(e):
     lines = [e["name"], type_line(e)]
     for part in (e.get("description") or "").split("\n"):
         lines += textwrap.wrap(part, WRAP)
-    out = {"id": e["id"], "text": "\n".join(lines), "col": e["col"], "row": e["row"],
-           "shape": SHAPE.get(e["type"], "step")}
+    out = {
+        "id": e["id"],
+        "text": "\n".join(lines),
+        "col": e["col"],
+        "row": e["row"],
+        "shape": SHAPE.get(e["type"], "step"),
+    }
     if e.get("external"):
         out["kind"] = "neutral"
         out["icon"] = e.get("icon") or ICON.get(e["type"], "globe")
@@ -170,10 +179,11 @@ def groups(spec):
         rows = [cells[n][1] for n in nodes]
         for other, (c, r) in cells.items():
             if other not in nodes and min(cols) <= c <= max(cols) and min(rows) <= r <= max(rows):
-                raise ValueError(f"element '{other}' sits in the box of boundary '{b['id']}' but "
-                                 "is not inside it: move it to another col or row")
-        g = {"label": b["name"], "nodes": nodes, "style": style,
-             "kind": b.get("kind", "neutral")}
+                raise ValueError(
+                    f"element '{other}' sits in the box of boundary '{b['id']}' but "
+                    "is not inside it: move it to another col or row"
+                )
+        g = {"label": b["name"], "nodes": nodes, "style": style, "kind": b.get("kind", "neutral")}
         if b.get("type"):
             g["type"] = b["type"]
         out.append(g)
@@ -191,9 +201,14 @@ def to_flow(spec):
         e = {"from": r["from"], "to": r["to"], "label": label_of(r, n, dynamic)}
         e.update({k: r[k] for k in ("tone", "dashed", "loop", "route") if k in r})
         edges.append(e)
-    out = {"title": title, "heading": title, "desc": spec["desc"],
-           "nodes": [node_of(e) for e in spec["elements"]], "edges": edges,
-           "groups": groups(spec)}
+    out = {
+        "title": title,
+        "heading": title,
+        "desc": spec["desc"],
+        "nodes": [node_of(e) for e in spec["elements"]],
+        "edges": edges,
+        "groups": groups(spec),
+    }
     if spec.get("names"):
         out["names"] = spec["names"]
     if spec.get("packets"):
@@ -205,6 +220,7 @@ def draw(spec, theme):
     style = spec.get("style", "flat") if isinstance(spec, dict) else "flat"
     if style == "isometric":
         from diagram import c4iso
+
         return c4iso.draw(spec, theme)
     if style != "flat":
         raise ValueError("the style must be flat or isometric")
@@ -225,13 +241,18 @@ def check_types(spec):
             raise ValueError(f"the diagram's '{key}' must be text")  # noqa: TRY004
     names = spec.get("names", {})
     if not isinstance(names, dict) or not all(isinstance(v, str) for v in names.values()):
-        raise ValueError("'names' must be an object of kind: label, such as "
-                         '{"server": "Tollgate"}')
+        raise ValueError(
+            '\'names\' must be an object of kind: label, such as {"server": "Tollgate"}'
+        )
     for part, texts, flags in (
-            ("elements", ("id", "type", "name", "tech", "description", "parent", "kind", "icon",
-                          "stereotype"), ("external",)),
-            ("boundaries", ("id", "name", "type", "parent", "kind"), ()),
-            ("relations", ("from", "to", "label", "tech", "tone", "loop", "route"), ("dashed",))):
+        (
+            "elements",
+            ("id", "type", "name", "tech", "description", "parent", "kind", "icon", "stereotype"),
+            ("external",),
+        ),
+        ("boundaries", ("id", "name", "type", "parent", "kind"), ()),
+        ("relations", ("from", "to", "label", "tech", "tone", "loop", "route"), ("dashed",)),
+    ):
         items = spec.get(part, [])
         if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
             raise ValueError(f"'{part}' must be a list of objects")
@@ -265,8 +286,9 @@ def check(spec):
         seen, at = {b["id"]}, b
         while at.get("parent"):
             if at["parent"] not in bounds:
-                raise ValueError(f"boundary '{at['id']}' is inside '{at['parent']}', "
-                                 "which is not a boundary")
+                raise ValueError(
+                    f"boundary '{at['id']}' is inside '{at['parent']}', which is not a boundary"
+                )
             at = bounds[at["parent"]]
             if at["id"] in seen:
                 raise ValueError(f"boundary '{b['id']}' ends up inside itself")
@@ -283,8 +305,10 @@ def check(spec):
         if e.get("type") not in TYPES:
             raise ValueError(f"element '{eid}': type must be one of {', '.join(TYPES)}")
         if e["type"] not in allowed:
-            raise ValueError(f"a {level} diagram cannot hold a {e['type']} ('{eid}'); "
-                             f"it holds {', '.join(allowed)}")
+            raise ValueError(
+                f"a {level} diagram cannot hold a {e['type']} ('{eid}'); "
+                f"it holds {', '.join(allowed)}"
+            )
         if not e.get("name"):
             raise ValueError(f"element '{eid}' needs a 'name'")
         if e.get("external") and e.get("kind"):
@@ -298,5 +322,4 @@ def check(spec):
             if r.get(end) not in ids:
                 raise ValueError(f"a relation {end} '{r.get(end)}', which is not an element")
         if not r.get("label"):
-            raise ValueError(f"the relation {r['from']} -> {r['to']} needs a 'label': "
-                             "what happens")
+            raise ValueError(f"the relation {r['from']} -> {r['to']} needs a 'label': what happens")

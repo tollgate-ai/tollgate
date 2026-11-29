@@ -27,23 +27,32 @@ FAKE_ROLE = str(Path(__file__).resolve().parent / "fake_role.py")
 
 
 def sh(cwd, *args) -> str:
-    return subprocess.run(list(args), cwd=cwd, check=True, capture_output=True,
-                          text=True).stdout.strip()
+    return subprocess.run(
+        list(args), cwd=cwd, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def settings(builder="pass2", reviewer="ok", advisor=("person",), **extra):
     py = sys.executable
     role = f"{py} {FAKE_ROLE}"
-    stop = {"attempts": 3, "attempt_minutes": 1, "ticket_usd": 10, "task_usd": 60,
-            **extra.pop("stop", {})}
+    stop = {
+        "attempts": 3,
+        "attempt_minutes": 1,
+        "ticket_usd": 10,
+        "task_usd": 60,
+        **extra.pop("stop", {}),
+    }
     return {
         "checks": {"tests": {"run": f"{py} run_tests.py", "report": "report.xml"}},
         "harness": ["run_tests.py"],
         "require_plan": False,
         "runner": "background",
         "isolation": "sandbox",
-        "ai": {"builder": f"{role} {builder}", "reviewer": f"{role} {reviewer}",
-               "advisor": list(advisor)},
+        "ai": {
+            "builder": f"{role} {builder}",
+            "reviewer": f"{role} {reviewer}",
+            "advisor": list(advisor),
+        },
         "stop": stop,
         **extra,
     }
@@ -59,11 +68,19 @@ class Sample:
         self.root = root
         self.project = root / "project"
         gitconfig = root / "gitconfig"
-        gitconfig.write_text("[user]\n\temail = t@example.com\n\tname = Test\n"
-                             "[commit]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n")
-        self.env = mock.patch.dict(os.environ, {
-            "TOLLGATE_STATE": str(root / "state"), "TOLLGATE_KEYS": str(root / "keys"),
-            "GIT_CONFIG_GLOBAL": str(gitconfig), "GIT_CONFIG_NOSYSTEM": "1"})
+        gitconfig.write_text(
+            "[user]\n\temail = t@example.com\n\tname = Test\n"
+            "[commit]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n"
+        )
+        self.env = mock.patch.dict(
+            os.environ,
+            {
+                "TOLLGATE_STATE": str(root / "state"),
+                "TOLLGATE_KEYS": str(root / "keys"),
+                "GIT_CONFIG_GLOBAL": str(gitconfig),
+                "GIT_CONFIG_NOSYSTEM": "1",
+            },
+        )
         self.env.start()
         p = self.project
         p.mkdir()
@@ -90,6 +107,7 @@ class Sample:
 
     def log(self, name="T-1") -> list:
         from driver.log import read
+
         return read(str(state.path(str(self.project), "logs", f"{name}.jsonl")))
 
     def events(self, name="T-1") -> list:
@@ -138,8 +156,9 @@ class FakeStore:
         if data is None:
             raise StoreError(f"{mf.ticket_path(ticket)} is not in {commit}")
         tk = tickets.parse(data.decode())
-        found = {i: junit.TestResult(i, r["status"], r.get("file", ""))
-                 for i, r in results.tests.items()}
+        found = {
+            i: junit.TestResult(i, r["status"], r.get("file", "")) for i, r in results.tests.items()
+        }
         try:
             built = mf.build(self.project, commit, tk, found, base)
         except mf.FreezeError as err:
@@ -147,22 +166,36 @@ class FakeStore:
         files, tests, keeps = built["files"], built["tests"], built["keeps_behavior"]
         path = state.path(self.project, "locks", f"{ticket}.json")
         number = json.loads(path.read_text())["number"] + 1 if path.exists() else 1
-        self._write(path, {"ticket": ticket, "base_commit": base, "commit": commit,
-                          "manifest": {"files": files, "tests": tests, "keeps_behavior": keeps,
-                                       "items": built["items"]},
-                          "number": number, "at": "2026-11-22T00:00:00Z"})
+        self._write(
+            path,
+            {
+                "ticket": ticket,
+                "base_commit": base,
+                "commit": commit,
+                "manifest": {
+                    "files": files,
+                    "tests": tests,
+                    "keeps_behavior": keeps,
+                    "items": built["items"],
+                },
+                "number": number,
+                "at": "2026-11-22T00:00:00Z",
+            },
+        )
         self.freezes += 1
         return str(path)
 
     def lock_plan(self, task: str, amend: str = "") -> str:
-        self.amended = [*getattr(self, "amended", []), amend] if amend else getattr(
-            self, "amended", [])
+        self.amended = (
+            [*getattr(self, "amended", []), amend] if amend else getattr(self, "amended", [])
+        )
         commit = sh(self.project, "git", "rev-parse", f"refs/heads/tg-plan/{task}")
         names = sh(self.project, "git", "diff", "--name-only", f"main...{commit}").split()
         files = {n: fingerprint(show_bytes(self.project, commit, n)) for n in names}
         path = state.path(self.project, "plans", f"{task}.json")
-        self._write(path, {"task": task, "commit": commit, "files": files,
-                           "at": "2026-11-22T00:00:00Z"})
+        self._write(
+            path, {"task": task, "commit": commit, "files": files, "at": "2026-11-22T00:00:00Z"}
+        )
         return str(path)
 
     # Questions.
@@ -172,8 +205,17 @@ class FakeStore:
 
     def ask(self, title, body, options=None) -> int:
         n = len(list(state.path(self.project, "questions").glob("*.json"))) + 1
-        self._q(n).write_bytes(state.dumps({"n": n, "title": title, "body": body,
-                                            "options": list(options or []), "answer": None}))
+        self._q(n).write_bytes(
+            state.dumps(
+                {
+                    "n": n,
+                    "title": title,
+                    "body": body,
+                    "options": list(options or []),
+                    "answer": None,
+                }
+            )
+        )
         return n
 
     def question(self, n):
@@ -249,16 +291,29 @@ class Refusing:
         return getattr(self.inner, name)
 
     def evaluate(self, facts):
-        return self.inner.evaluate(facts) + [{"check": "lock", "rule": 1, "file": "",
-                                              "message": "the lock does not verify",
-                                              "fixable": False}]
+        return self.inner.evaluate(facts) + [
+            {
+                "check": "lock",
+                "rule": 1,
+                "file": "",
+                "message": "the lock does not verify",
+                "fixable": False,
+            }
+        ]
 
 
 def driver(sample: Sample, ticket="T-1", gate=None, **kw):
     from driver.driver import Driver
+
     store = kw.pop("store", None) or FakeStore(sample.project)
-    return Driver(str(sample.project), ticket, store, gate_api=gate or gate_api(),
-                  review_api=review_api(), **kw), store
+    return Driver(
+        str(sample.project),
+        ticket,
+        store,
+        gate_api=gate or gate_api(),
+        review_api=review_api(),
+        **kw,
+    ), store
 
 
 __all__ = ["FAKE_ROLE", "FakeStore", "Sample", "SimpleNamespace", "driver", "settings"]

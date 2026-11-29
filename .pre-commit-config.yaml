@@ -30,7 +30,12 @@ repos:
     pass_filenames: false
     always_run: true
   - id: ruff
-    name: "ruff"
-    entry: "ruff check --force-exclude"
+    name: "ruff check --fix"
+    entry: "uv run --no-project --with-requirements requirements-dev.txt ruff check --fix"
+    language: system
+    types: ["python"]
+  - id: ruff-format
+    name: "ruff format"
+    entry: "uv run --no-project --with-requirements requirements-dev.txt ruff format"
     language: system
     types: ["python"]

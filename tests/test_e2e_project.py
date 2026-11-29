@@ -27,16 +27,28 @@ class MakeProjectTest(unittest.TestCase):
     def test_the_project_is_set_up_and_next_names_the_analyst_first(self):
         from driver import step
         from gate import state
+
         paths = make_project.make(self.root, which=installed, install=False)
         project = str(paths["project"])
         self.assertEqual(os.environ["TOLLGATE_STATE"], str(self.root.resolve() / "state"))
         self.assertTrue(state.state_dir(project).is_relative_to(self.root.resolve() / "state"))
-        settings = json.loads(subprocess.run(
-            ["git", "show", "main:.tollgate/settings.json"], cwd=project, check=True,
-            capture_output=True, text=True).stdout)
+        settings = json.loads(
+            subprocess.run(
+                ["git", "show", "main:.tollgate/settings.json"],
+                cwd=project,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+        )
         self.assertEqual(settings["checks"]["tests"]["hook"], "check-tests")
-        config = subprocess.run(["git", "show", "main:.pre-commit-config.yaml"], cwd=project,
-                                check=True, capture_output=True, text=True).stdout
+        config = subprocess.run(
+            ["git", "show", "main:.pre-commit-config.yaml"],
+            cwd=project,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
         self.assertIn("pytest", config)
         self.assertNotIn("signers", settings)
         self.assertNotIn("owners", settings)

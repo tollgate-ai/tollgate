@@ -30,7 +30,7 @@ from gate.store import Store
 from setup import base_suite
 
 BACKGROUND = "background"
-PAUSED = 5    # a role waits for your session; see driver/session.py
+PAUSED = 5  # a role waits for your session; see driver/session.py
 
 
 def check_base(project: str, log, ref: str = BASE) -> int:
@@ -38,8 +38,9 @@ def check_base(project: str, log, ref: str = BASE) -> int:
     try:
         settings = st.load_from_ref(project, ref)
     except (st.SettingsError, OSError, ValueError, subprocess.CalledProcessError) as err:
-        log.add("roadmap_waiting", reason=f"cannot read the settings on {ref} for the base "
-                                          f"suite: {err}")
+        log.add(
+            "roadmap_waiting", reason=f"cannot read the settings on {ref} for the base suite: {err}"
+        )
         return 1
     try:
         results = base_suite.run(settings, project)
@@ -48,8 +49,12 @@ def check_base(project: str, log, ref: str = BASE) -> int:
         return 1
     failed = [r for r in results if not r["passed"]]
     if failed:
-        log.add("roadmap_waiting", reason="the base is not ready: " + "; ".join(
-            f"{r['name']} ({r['why']})" for r in failed), base=results)
+        log.add(
+            "roadmap_waiting",
+            reason="the base is not ready: "
+            + "; ".join(f"{r['name']} ({r['why']})" for r in failed),
+            base=results,
+        )
         return 1
     log.add("base_passed", base=results)
     return 0
@@ -107,8 +112,11 @@ def run(project: str, roadmap_id: str, store=None, runner: str = BACKGROUND) -> 
 
 
 def main(argv=None, store=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate roadmap", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate roadmap",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".")
     parser.add_argument("--roadmap", required=True)
     args = parser.parse_args(argv)

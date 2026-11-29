@@ -46,8 +46,10 @@ BUILT_IN_HARNESS = [
 # own Claude Code image, with git, Python, Node, and Go, pinned to one build by its
 # digest. A weekly workflow (.github/workflows/image-bump.yml) proposes a newer build
 # once it passes tests/proof_container.py. Set "container_image" to use another image.
-DEFAULT_IMAGE = ("docker/sandbox-templates:claude-code@sha256:"
-                 "30ec2b1bb76e3993aff912c553a5c249ad95b595249a32fde7158eafb71bda25")
+DEFAULT_IMAGE = (
+    "docker/sandbox-templates:claude-code@sha256:"
+    "30ec2b1bb76e3993aff912c553a5c249ad95b595249a32fde7158eafb71bda25"
+)
 
 DEFAULTS = {
     "setup": [],
@@ -55,8 +57,12 @@ DEFAULTS = {
     "harness": [],
     "tiers": {"3": [], "4": []},
     "tier1": {"max_files": 3, "max_lines": 50},
-    "ai": {"builder": "claude -p", "reviewer": "claude -p", "advisor": ["person"],
-           "stronger_builder": ""},
+    "ai": {
+        "builder": "claude -p",
+        "reviewer": "claude -p",
+        "advisor": ["person"],
+        "stronger_builder": "",
+    },
     "container_image": DEFAULT_IMAGE,
     "stop": {"attempts": 3, "attempt_minutes": 30, "ticket_usd": 10.0, "task_usd": 60.0},
     "pass_score": 70,
@@ -82,8 +88,13 @@ DEFAULTS = {
     # are entries of their own in the pre-commit config, and pre-commit runs those in turn.
     "parallel": True,
     # The base suite: one command for each of the five things a base must prove.
-    "base": {"checks_run": "", "parallel_tests": "", "env_up_down": "",
-             "bad_setting_stops": "", "one_log_line": ""},
+    "base": {
+        "checks_run": "",
+        "parallel_tests": "",
+        "env_up_down": "",
+        "bad_setting_stops": "",
+        "one_log_line": "",
+    },
 }
 
 CHECK_KEYS = {"hook", "run", "report", "minutes", "env"}
@@ -123,14 +134,18 @@ def check_one(name: str, check) -> None:
     if extra:
         raise SettingsError(f"unknown key: checks.{name}.{min(extra)}")
     if "run" in check and name != OWN_CHECK:
-        raise SettingsError(f"checks.{name} has a run command. The project's commands live "
-                            "in .pre-commit-config.yaml: run /tollgate:init to move it there "
-                            "as a hook, and the settings then name the hook")
+        raise SettingsError(
+            f"checks.{name} has a run command. The project's commands live "
+            "in .pre-commit-config.yaml: run /tollgate:init to move it there "
+            "as a hook, and the settings then name the hook"
+        )
     key = "run" if name == OWN_CHECK and "hook" not in check else "hook"
     if not isinstance(check.get(key), str) or not check[key].strip():
-        raise SettingsError(f"checks.{name} needs a hook: the id of a hook in "
-                            ".pre-commit-config.yaml" if key == "hook" else
-                            f"checks.{name} needs a run command")
+        raise SettingsError(
+            f"checks.{name} needs a hook: the id of a hook in .pre-commit-config.yaml"
+            if key == "hook"
+            else f"checks.{name} needs a run command"
+        )
     if "hook" in check and "run" in check:
         raise SettingsError(f"checks.{name} has both a hook and a run command")
     env = check.get("env", [])
@@ -181,10 +196,15 @@ def parse(text: str) -> dict:
 def load_from_ref(repo: str, ref: str) -> dict:
     """Read the settings file as it is at a git ref, for example origin/main."""
     from gate.gitio import safe_env
+
     # With no replace refs: a role can write them in its copy, and this reads the copy.
     result = subprocess.run(
-        ["git", "-C", repo, "show", f"{ref}:{PATH}"], capture_output=True, text=True, check=False,
-        env=safe_env())
+        ["git", "-C", repo, "show", f"{ref}:{PATH}"],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=safe_env(),
+    )
     if result.returncode != 0:
         raise SettingsError(f"{PATH} not found at {ref}")
     return parse(result.stdout)
@@ -194,8 +214,9 @@ def main(argv=None) -> int:
     import argparse
     import sys
 
-    parser = argparse.ArgumentParser(prog="tollgate settings",
-                                     description="Check a settings file and print it in full.")
+    parser = argparse.ArgumentParser(
+        prog="tollgate settings", description="Check a settings file and print it in full."
+    )
     parser.add_argument("path", nargs="?", default=PATH)
     args = parser.parse_args(argv)
     try:

@@ -57,13 +57,13 @@ from gate.store import Store, StoreError
 
 PLAN_LENSES = ("simplicity", "fresh_reader", "readiness")
 WRITING_CHECK = ".tollgate/checks/check_writing.py"
-OWN_WRITING_CHECK = "setup/check_writing.py"   # in Tollgate's own project, which holds the source
+OWN_WRITING_CHECK = "setup/check_writing.py"  # in Tollgate's own project, which holds the source
 MAX_ROUNDS = 4
 OPEN_LEVELS = ("blocking", "major")
-TASK_TIER = 2   # the review of the whole task reads like a tier 2 review: the review lens only
+TASK_TIER = 2  # the review of the whole task reads like a tier 2 review: the review lens only
 FIX_ROUNDS = 1  # the fix rounds a task may run after a failed review of the whole task
 MAX_AMENDS = 2  # the amends of one ticket in the plan lock
-LOCKS = ("plan_locked", "plan_amended")   # the events that lock the plan at a new commit
+LOCKS = ("plan_locked", "plan_amended")  # the events that lock the plan at a new commit
 
 
 def analyze(role, log, copy: str, request: str, task_id: str, spec=()) -> None:
@@ -76,23 +76,22 @@ def analyze(role, log, copy: str, request: str, task_id: str, spec=()) -> None:
     commit = git(copy, "rev-parse", "HEAD")
     problems = []
     for _ in range(3):
-        inputs = {"request": request, "task_id": task_id, "commit": commit,
-                  "problems": problems}
+        inputs = {"request": request, "task_id": task_id, "commit": commit, "problems": problems}
         if spec:
             inputs["spec"] = list(spec)
         answer = role("analyst", inputs)
         try:
             found = an.parse(answer.data.get("analysis") or "")
             if (found.task, found.commit) != (task_id, commit):
-                raise an.AnalysisError(f"the header must say task: {task_id} and "
-                                       f"commit: {commit}")
+                raise an.AnalysisError(f"the header must say task: {task_id} and commit: {commit}")
         except an.AnalysisError as err:
             problems = [str(err)]
             log.add("analysis_invalid", problems=problems, cost_usd=answer.cost_usd)
             continue
         missing = an.verify(found, copy, spec)
-        log.add("analysis_written", text=an.render(found), not_found=missing,
-                cost_usd=answer.cost_usd)
+        log.add(
+            "analysis_written", text=an.render(found), not_found=missing, cost_usd=answer.cost_usd
+        )
         return
     raise Parked("the analysis could not be read: " + "; ".join(problems))
 
@@ -100,14 +99,24 @@ def analyze(role, log, copy: str, request: str, task_id: str, spec=()) -> None:
 def with_answers(findings: list, answers: list) -> list:
     """Each finding with the builder's answer to it, {action, evidence}, from the answers
     that point to it by number; {} when the builder did not answer it."""
-    by = {a["finding"]: {k: a[k] for k in ("action", "evidence") if k in a}
-          for a in answers if isinstance(a, dict) and isinstance(a.get("finding"), int)}
+    by = {
+        a["finding"]: {k: a[k] for k in ("action", "evidence") if k in a}
+        for a in answers
+        if isinstance(a, dict) and isinstance(a.get("finding"), int)
+    }
     return [dict(f, answer=by.get(i, {})) for i, f in enumerate(findings)]
 
 
 class Task:
-    def __init__(self, project: str, task_id: str, request: str, store=None, driver_args=None,
-                 runner: str | None = None):
+    def __init__(
+        self,
+        project: str,
+        task_id: str,
+        request: str,
+        store=None,
+        driver_args=None,
+        runner: str | None = None,
+    ):
         if not pl.ID.match(task_id):
             raise pl.PlanError(f"not a valid task id: {task_id!r}")
         self.project = os.path.abspath(project)
@@ -120,17 +129,29 @@ class Task:
         self.logs = state.path(self.project, "logs")
         self.log_path = str(self.logs / f"task-{task_id}.jsonl")
         self.ai_decisions = 0
-        self.runner = runner    # None: the setting `runner` decides
+        self.runner = runner  # None: the setting `runner` decides
         self.caller = None
 
     def call(self, name, inputs, lens=None, command=None, content="") -> session.Call:
         s = self.settings
-        command = command or (s["ai"]["reviewer"] if name in ("reviewer", "analyst")
-                              else s["ai"]["builder"])
+        command = command or (
+            s["ai"]["reviewer"] if name in ("reviewer", "analyst") else s["ai"]["builder"]
+        )
         # The builder writes the plan here, so it may write plans and tickets.
         policy = "planner" if name == "builder" else name
-        return session.Call(name, inputs, lens, command, policy, self.copy, self.project,
-                            f"task-{self.id}", "", self.id, content)
+        return session.Call(
+            name,
+            inputs,
+            lens,
+            command,
+            policy,
+            self.copy,
+            self.project,
+            f"task-{self.id}",
+            "",
+            self.id,
+            content,
+        )
 
     def role(self, name, inputs, lens=None, command=None, content=""):
         return self.caller(self.call(name, inputs, lens, command, content))
@@ -140,8 +161,7 @@ class Task:
         once in session mode, one after another in the background. Each element is the
         Answer or the RoleError it raised."""
         if isinstance(self.caller, session.Session):
-            return self.caller.many([self.call(name, inputs, lens)
-                                     for name, inputs, lens in asked])
+            return self.caller.many([self.call(name, inputs, lens) for name, inputs, lens in asked])
         found = []
         for name, inputs, lens in asked:
             try:
@@ -161,6 +181,7 @@ class Task:
         if not locked:
             return self.read_copy(path)
         from gate.gitio import show_bytes
+
         data = show_bytes(self.copy, locked[-1]["commit"], path)
         return data.decode() if data is not None else None
 
@@ -175,32 +196,52 @@ class Task:
             return [str(err)]
         if plan.id != self.id:
             return [f"the plan names {plan.id}, not {self.id}"]
-        used = [t for t in plan.tickets
-                if state.path(self.project, "locks", f"{t}.json").exists()
-                and not Path(self.logs, f"{t}.jsonl").exists()]
-        problems = [f"ticket id {t} is already used by an earlier lock; pick a new id"
-                    for t in used]
-        return (problems + self.required_files(plan) + self.kept_tickets(plan, amend)
-                + self.brief_questions(plan) + pl.check_tickets(plan, self.read_copy))
+        used = [
+            t
+            for t in plan.tickets
+            if state.path(self.project, "locks", f"{t}.json").exists()
+            and not Path(self.logs, f"{t}.jsonl").exists()
+        ]
+        problems = [
+            f"ticket id {t} is already used by an earlier lock; pick a new id" for t in used
+        ]
+        return (
+            problems
+            + self.required_files(plan)
+            + self.kept_tickets(plan, amend)
+            + self.brief_questions(plan)
+            + pl.check_tickets(plan, self.read_copy)
+        )
 
     def required_files(self, plan) -> list:
         """A file that a check of the project requires, and that the plan leaves missing.
         Today, one: the README that the writing check fails without."""
-        has_check = (Path(self.copy, WRITING_CHECK).exists()
-                     or (Path(self.copy, OWN_WRITING_CHECK).exists()
-                         and Path(self.copy, "setup", "tollgate_checks.py").exists()))
-        if (has_check and not Path(self.copy, "README.md").exists()
-                and plan.files.get("README.md") != "create"):
-            return [("README.md is missing, and the project's writing check fails without it: "
-                     "add 'create README.md' to Files, and a checklist item that covers it")]
+        has_check = Path(self.copy, WRITING_CHECK).exists() or (
+            Path(self.copy, OWN_WRITING_CHECK).exists()
+            and Path(self.copy, "setup", "tollgate_checks.py").exists()
+        )
+        if (
+            has_check
+            and not Path(self.copy, "README.md").exists()
+            and plan.files.get("README.md") != "create"
+        ):
+            return [
+                (
+                    "README.md is missing, and the project's writing check fails without it: "
+                    "add 'create README.md' to Files, and a checklist item that covers it"
+                )
+            ]
         return []
 
     def brief_questions(self, plan) -> list:
         """A task from a brief asks each open question of the brief under Assumptions."""
         if not self.brief:
             return []
-        return [f"the plan's Assumptions must ask the brief's open question, word for word: "
-                f"{q}" for q in self.brief.open_questions if q not in plan.assumptions]
+        return [
+            f"the plan's Assumptions must ask the brief's open question, word for word: {q}"
+            for q in self.brief.open_questions
+            if q not in plan.assumptions
+        ]
 
     def plan_inputs(self, **inputs) -> dict:
         """The builder's inputs for a plan. From a brief, they add its open questions, and
@@ -215,10 +256,11 @@ class Task:
         so the inputs of a plan that no one decided on stay as they were. A hint can settle
         a fact, such as an owner's confirmation, so the roles that write and review the
         plan read it as a source."""
-        found = [{"by": e.get("by", ""), "decision": e.get("decision", ""),
-                  "hint": e.get("hint", "")}
-                 for e in read(self.log_path) if e["event"] == "advisor_decided"
-                 and "checkpoint" not in e]
+        found = [
+            {"by": e.get("by", ""), "decision": e.get("decision", ""), "hint": e.get("hint", "")}
+            for e in read(self.log_path)
+            if e["event"] == "advisor_decided" and "checkpoint" not in e
+        ]
         return {"decisions": found} if found else {}
 
     def kept_tickets(self, plan, amend: str = "") -> list:
@@ -228,6 +270,7 @@ class Task:
         if not path.exists():
             return []
         from gate.gitio import fingerprint
+
         problems = []
         for name, digest in json.loads(path.read_text())["files"].items():
             if not (name.startswith(".tollgate/tickets/") and name.endswith("/ticket.md")):
@@ -237,8 +280,10 @@ class Task:
             if tid == amend and tid in plan.tickets and text is not None:
                 continue
             if tid not in plan.tickets or text is None or fingerprint(text.encode()) != digest:
-                problems.append(f"ticket {tid} is locked by the approved plan; keep it, unchanged, "
-                                "and add new tickets for the fix")
+                problems.append(
+                    f"ticket {tid} is locked by the approved plan; keep it, unchanged, "
+                    "and add new tickets for the fix"
+                )
         return problems
 
     def analysis_text(self) -> str:
@@ -252,23 +297,39 @@ class Task:
         analyze(self.role, self.log, self.copy, self.request, self.id, self.settings["spec"])
 
     def write_plan(self, problems=None, hint=""):
-        answer = self.role("builder", self.plan_inputs(
-            mode="plan", task_id=self.id, request=self.request, analysis=self.analysis_text(),
-            problems=problems or [], hint=hint))
+        answer = self.role(
+            "builder",
+            self.plan_inputs(
+                mode="plan",
+                task_id=self.id,
+                request=self.request,
+                analysis=self.analysis_text(),
+                problems=problems or [],
+                hint=hint,
+            ),
+        )
         self.log.add("plan_written", cost_usd=answer.cost_usd)
         for _ in range(2):
             problems = self.check_plan()
             if not problems:
                 return
             self.log.add("plan_invalid", problems=problems)
-            answer = self.role("builder", self.plan_inputs(
-                mode="plan", task_id=self.id, request=self.request,
-                analysis=self.analysis_text(), problems=problems))
+            answer = self.role(
+                "builder",
+                self.plan_inputs(
+                    mode="plan",
+                    task_id=self.id,
+                    request=self.request,
+                    analysis=self.analysis_text(),
+                    problems=problems,
+                ),
+            )
             self.log.add("plan_written", cost_usd=answer.cost_usd)
         problems = self.check_plan()
         if problems:
-            raise Parked("the planner could not write a plan that passes the checks: "
-                         + "; ".join(problems))
+            raise Parked(
+                "the planner could not write a plan that passes the checks: " + "; ".join(problems)
+            )
 
     def review_plan(self, fix: str = "") -> list:
         """Up to 4 rounds. Return the findings still open, or [] after a clean round.
@@ -292,7 +353,7 @@ class Task:
         last round still has open findings, they are returned after a line that names the
         cap."""
         minors_answered = False
-        earlier = None   # the last answer step: what it answered, and the plan it started from
+        earlier = None  # the last answer step: what it answered, and the plan it started from
         for round_no in range(1, MAX_ROUNDS + 1):
             problems = self.check_plan()
             if problems:
@@ -307,12 +368,37 @@ class Task:
             later = earlier is not None
             diff = self.plan_diff(earlier, text, tickets) if later else ""
             findings, minors, demoted = [], [], []
-            asked = [("reviewer", {**({"plan": text} if lens == "fresh_reader" else {
-                "plan": text, "tickets": tickets, "request": self.request,
-                "analysis": self.analysis_text(), **({"fix": fix} if fix else {}),
-                **self.decision_inputs()}),
-                **({"earlier_findings": [f for f in earlier["findings"] if f.get("lens") == lens],
-                    "diff": diff} if later else {})}, lens) for lens in PLAN_LENSES]
+            asked = [
+                (
+                    "reviewer",
+                    {
+                        **(
+                            {"plan": text}
+                            if lens == "fresh_reader"
+                            else {
+                                "plan": text,
+                                "tickets": tickets,
+                                "request": self.request,
+                                "analysis": self.analysis_text(),
+                                **({"fix": fix} if fix else {}),
+                                **self.decision_inputs(),
+                            }
+                        ),
+                        **(
+                            {
+                                "earlier_findings": [
+                                    f for f in earlier["findings"] if f.get("lens") == lens
+                                ],
+                                "diff": diff,
+                            }
+                            if later
+                            else {}
+                        ),
+                    },
+                    lens,
+                )
+                for lens in PLAN_LENSES
+            ]
             # The lenses read the same plan and not one another: in session mode they run
             # at once, and the round goes on once each has answered.
             answers = self.roles_at_once(asked)
@@ -321,8 +407,13 @@ class Task:
                     try:  # one retry, then the round does not count as clean
                         data = self.role("reviewer", inputs, lens=lens)
                     except roles.RoleError as err:
-                        findings.append({"lens": lens, "level": "major",
-                                         "text": f"the reviewer did not answer: {err}"})
+                        findings.append(
+                            {
+                                "lens": lens,
+                                "level": "major",
+                                "text": f"the reviewer did not answer: {err}",
+                            }
+                        )
                         continue
                 self.log.add("plan_reviewed", lens=lens, round=round_no, cost_usd=data.cost_usd)
                 for f in data.data.get("findings", []):
@@ -330,8 +421,9 @@ class Task:
                         continue
                     f = dict(f, lens=lens)
                     level = f.get("level")
-                    if level == "blocking" or (level == "major" and (
-                            not later or f.get("about") in ("earlier", "change"))):
+                    if level == "blocking" or (
+                        level == "major" and (not later or f.get("about") in ("earlier", "change"))
+                    ):
                         findings.append(f)
                     elif level == "major":
                         demoted.append(dict(f, level="minor", was="major"))
@@ -345,26 +437,44 @@ class Task:
                     minors_answered = True
                     answered = self.answer_minors(round_no, minors, text, tickets)
                     if answered is not None:
-                        earlier = {"findings": with_answers(minors, answered),
-                                   "plan": text, "tickets": tickets}
+                        earlier = {
+                            "findings": with_answers(minors, answered),
+                            "plan": text,
+                            "tickets": tickets,
+                        }
                         continue
-                self.log.add("plan_review_clean", round=round_no,
-                             **({"minor": minors} if minors else {}))
+                self.log.add(
+                    "plan_review_clean", round=round_no, **({"minor": minors} if minors else {})
+                )
                 return []
             # The minor findings come after the open ones, so an open finding keeps its
             # number, and only an open finding can be escalated.
-            answer = self.role("builder", {"mode": "answer", "findings": findings + minors,
-                                           **self.locked_inputs()})
+            answer = self.role(
+                "builder", {"mode": "answer", "findings": findings + minors, **self.locked_inputs()}
+            )
             self.keep_locked_tickets(round_no)
             answers = answer.data.get("answers", [])
-            escalated = [findings[a["finding"]] for a in answers if a.get("action") == "escalate"
-                         and isinstance(a.get("finding"), int) and a["finding"] < len(findings)]
-            self.log.add("plan_answered", round=round_no, cost_usd=answer.cost_usd,
-                         answers=answers, escalated=len(escalated))
+            escalated = [
+                findings[a["finding"]]
+                for a in answers
+                if a.get("action") == "escalate"
+                and isinstance(a.get("finding"), int)
+                and a["finding"] < len(findings)
+            ]
+            self.log.add(
+                "plan_answered",
+                round=round_no,
+                cost_usd=answer.cost_usd,
+                answers=answers,
+                escalated=len(escalated),
+            )
             if escalated:
                 return escalated
-            earlier = {"findings": with_answers(findings + minors, answers),
-                       "plan": text, "tickets": tickets}
+            earlier = {
+                "findings": with_answers(findings + minors, answers),
+                "plan": text,
+                "tickets": tickets,
+            }
             problems = self.check_plan()
             if problems:
                 self.log.add("plan_invalid", problems=problems)
@@ -375,34 +485,49 @@ class Task:
         """The unified diff of the plan and its tickets, from the plan that the last answer
         step started from to the one the copy holds now. "" when nothing changed."""
         import difflib
-        old = {pl.plan_path(self.id): earlier["plan"],
-               **{f".tollgate/tickets/{t}/ticket.md": v for t, v in earlier["tickets"].items()}}
-        new = {pl.plan_path(self.id): text,
-               **{f".tollgate/tickets/{t}/ticket.md": v for t, v in tickets.items()}}
+
+        old = {
+            pl.plan_path(self.id): earlier["plan"],
+            **{f".tollgate/tickets/{t}/ticket.md": v for t, v in earlier["tickets"].items()},
+        }
+        new = {
+            pl.plan_path(self.id): text,
+            **{f".tollgate/tickets/{t}/ticket.md": v for t, v in tickets.items()},
+        }
         out = []
         for path in [*new, *(p for p in old if p not in new)]:
             a, b = old.get(path) or "", new.get(path) or ""
-            out += difflib.unified_diff(a.splitlines(keepends=True), b.splitlines(keepends=True),
-                                        f"a/{path}", f"b/{path}")
+            out += difflib.unified_diff(
+                a.splitlines(keepends=True), b.splitlines(keepends=True), f"a/{path}", f"b/{path}"
+            )
         return "".join(out)
 
     def answer_minors(self, round_no: int, minors: list, text: str, tickets: dict):
         """Give the minor findings of a clean round to the builder, who fixes or contests
         each one. Return the builder's answers when the answer changed the plan or a
         ticket, so the change needs a review round; None when it changed nothing."""
-        answer = self.role("builder", {"mode": "answer", "findings": minors,
-                                       **self.locked_inputs()})
+        answer = self.role(
+            "builder", {"mode": "answer", "findings": minors, **self.locked_inputs()}
+        )
         self.keep_locked_tickets(round_no)
         answers = answer.data.get("answers", [])
-        self.log.add("plan_answered", round=round_no, cost_usd=answer.cost_usd,
-                     answers=answers, escalated=0, minor=len(minors))
+        self.log.add(
+            "plan_answered",
+            round=round_no,
+            cost_usd=answer.cost_usd,
+            answers=answers,
+            escalated=0,
+            minor=len(minors),
+        )
         now = self.read_copy(pl.plan_path(self.id))
         try:
             ids = pl.parse(now).tickets if now is not None else []
         except pl.PlanError:
             return answers
-        changed = now != text or {t: self.read_copy(f".tollgate/tickets/{t}/ticket.md")
-                                  for t in ids} != tickets
+        changed = (
+            now != text
+            or {t: self.read_copy(f".tollgate/tickets/{t}/ticket.md") for t in ids} != tickets
+        )
         return answers if changed else None
 
     def locked_ids(self) -> list:
@@ -455,26 +580,43 @@ class Task:
         if "plan" not in self.settings["checkpoints"] and not open_findings and not assumptions:
             self.log.add("plan_approved", by="no checkpoint")
             return {"decision": "approve", "hint": ""}
-        reason = ("The plan review is clean." if not open_findings
-                  else f"{len(open_findings)} findings are open after the review:\n\n"
-                  + "\n".join(f"- {f.get('level', '')}: {f.get('text', '')}"
-                              for f in open_findings))
+        reason = (
+            "The plan review is clean."
+            if not open_findings
+            else f"{len(open_findings)} findings are open after the review:\n\n"
+            + "\n".join(f"- {f.get('level', '')}: {f.get('text', '')}" for f in open_findings)
+        )
         if assumptions:
-            reason += ("\n\nThe plan lists these assumptions. Send it back with your answers, "
-                       "or approve it as it is:\n\n" + "\n".join(f"- {a}" for a in assumptions))
+            reason += (
+                "\n\nThe plan lists these assumptions. Send it back with your answers, "
+                "or approve it as it is:\n\n" + "\n".join(f"- {a}" for a in assumptions)
+            )
         for entry in self.settings["ai"]["advisor"]:
             if entry == "person":
-                return advisor.ask_person(self.store, self.log, self.log_path, f"plan {self.id}",
-                                          f"{reason}\n\nThe plan:\n\n{plan}",
-                                          ["approve", "send_back"])
+                return advisor.ask_person(
+                    self.store,
+                    self.log,
+                    self.log_path,
+                    f"plan {self.id}",
+                    f"{reason}\n\nThe plan:\n\n{plan}",
+                    ["approve", "send_back"],
+                )
             if self.ai_decisions >= 2:
                 continue
-            answer = self.role("advisor", {"plan": plan, "findings": open_findings,
-                                           "reason": reason}, command=entry)
+            answer = self.role(
+                "advisor",
+                {"plan": plan, "findings": open_findings, "reason": reason},
+                command=entry,
+            )
             self.ai_decisions += 1
             decision = answer.data.get("decision")
-            self.log.add("advisor_decided", by="ai", decision=decision, cost_usd=answer.cost_usd,
-                         hint=answer.data.get("hint", ""))
+            self.log.add(
+                "advisor_decided",
+                by="ai",
+                decision=decision,
+                cost_usd=answer.cost_usd,
+                hint=answer.data.get("hint", ""),
+            )
             if decision in ("approve", "send_back"):
                 return {"decision": decision, "hint": answer.data.get("hint", "")}
         raise Parked("no advisor decided on the plan")
@@ -490,17 +632,22 @@ class Task:
         for entry in self.settings["ai"]["advisor"]:
             if entry == "person":
                 try:
-                    decision = advisor.ask_person(self.store, self.log, self.log_path, subject,
-                                                  reason, ["continue", "stop"])
+                    decision = advisor.ask_person(
+                        self.store, self.log, self.log_path, subject, reason, ["continue", "stop"]
+                    )
                 except advisor.Waiting as waiting:
                     raise Parked(str(waiting)) from None
                 break
-            answer = self.role("advisor", {"checkpoint": name, "reason": reason, **inputs},
-                               command=entry)
-            decision = {"decision": answer.data.get("decision"),
-                        "hint": answer.data.get("hint", "")}
-            self.log.add("advisor_decided", by="ai", cost_usd=answer.cost_usd, checkpoint=name,
-                         **decision)
+            answer = self.role(
+                "advisor", {"checkpoint": name, "reason": reason, **inputs}, command=entry
+            )
+            decision = {
+                "decision": answer.data.get("decision"),
+                "hint": answer.data.get("hint", ""),
+            }
+            self.log.add(
+                "advisor_decided", by="ai", cost_usd=answer.cost_usd, checkpoint=name, **decision
+            )
             if decision["decision"] in ("continue", "stop"):
                 break
             decision = None
@@ -513,17 +660,22 @@ class Task:
 
     def stopped_at(self, name: str, key: str = "") -> bool:
         """A stop holds: the task stays parked at that checkpoint when it starts again."""
-        return any(e["event"] == "checkpoint_stopped" and e.get("name") == name
-                   and e.get("key", "") == key for e in read(self.log_path))
+        return any(
+            e["event"] == "checkpoint_stopped" and e.get("name") == name and e.get("key", "") == key
+            for e in read(self.log_path)
+        )
 
     def passed_checkpoint(self, name: str, key: str = "") -> bool:
-        return any(e["event"] == "checkpoint_passed" and e.get("name") == name
-                   and e.get("key", "") == key for e in read(self.log_path))
+        return any(
+            e["event"] == "checkpoint_passed" and e.get("name") == name and e.get("key", "") == key
+            for e in read(self.log_path)
+        )
 
     def lock_plan(self, hint: str = ""):
         """Commit the plan and lock it. hint is what the advisor said with `approve`: the
         tickets of this lock are built with it (see approval_hint)."""
         from gate.gitio import show_bytes
+
         # The analysis goes on the plan branch as the driver checked it.
         path = Path(self.copy, an.analysis_path(self.id))
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -534,15 +686,30 @@ class Task:
             self.log.add("plan_tickets_dropped", tickets=dropped)
         # Only the plan, the tickets its header lists, and the analysis: a ticket the
         # builder wrote and then left out of the plan is no part of what was approved.
-        git(self.copy, "add", "-A", "--", pl.plan_path(self.id), an.analysis_path(self.id),
+        git(
+            self.copy,
+            "add",
+            "-A",
+            "--",
+            pl.plan_path(self.id),
+            an.analysis_path(self.id),
             *(f".tollgate/tickets/{t}" for t in plan.tickets),
-            *(f".tollgate/tickets/{t}/ticket.md" for t in dropped
-              if show_bytes(self.copy, "HEAD", f".tollgate/tickets/{t}/ticket.md") is not None))
+            *(
+                f".tollgate/tickets/{t}/ticket.md"
+                for t in dropped
+                if show_bytes(self.copy, "HEAD", f".tollgate/tickets/{t}/ticket.md") is not None
+            ),
+        )
         git(self.copy, "commit", "-q", "--allow-empty", "-m", f"docs({self.id}): the plan")
         fetch_branch(self.project, self.copy, f"tg-plan/{self.id}")
         path = self.store.lock_plan(self.id)
-        self.log.add("plan_locked", path=path, commit=git(self.copy, "rev-parse", "HEAD"),
-                     tickets=plan.tickets, **({"hint": hint.strip()} if hint.strip() else {}))
+        self.log.add(
+            "plan_locked",
+            path=path,
+            commit=git(self.copy, "rev-parse", "HEAD"),
+            tickets=plan.tickets,
+            **({"hint": hint.strip()} if hint.strip() else {}),
+        )
 
     def drop_stray_tickets(self, plan) -> list:
         """Drop from the copy each ticket of this plan that its header does not list: a
@@ -553,14 +720,25 @@ class Task:
         import shutil
 
         from gate.gitio import show_bytes
+
         folder = Path(self.copy, ".tollgate/tickets")
-        paths = [f".tollgate/tickets/{p.parent.name}/ticket.md"
-                 for p in sorted(folder.glob("*/ticket.md"))] if folder.exists() else []
+        paths = (
+            [
+                f".tollgate/tickets/{p.parent.name}/ticket.md"
+                for p in sorted(folder.glob("*/ticket.md"))
+            ]
+            if folder.exists()
+            else []
+        )
 
         def read(path):
             data = Path(self.copy, path).read_bytes()
-            return None if show_bytes(self.copy, self.base, path) == data else data.decode(
-                errors="replace")
+            return (
+                None
+                if show_bytes(self.copy, self.base, path) == data
+                else data.decode(errors="replace")
+            )
+
         dropped = pl.stray_tickets(plan, read, paths)
         for tid in dropped:
             shutil.rmtree(folder / tid)
@@ -581,7 +759,7 @@ class Task:
     def build_tickets(self) -> dict:
         plan = pl.parse(self.read_locked(pl.plan_path(self.id)))
         done = {e["ticket"]: e["code"] for e in read(self.log_path) if e["event"] == "ticket_done"}
-        start = None    # each ticket starts from the ready change before it
+        start = None  # each ticket starts from the ready change before it
         for tid in plan.tickets:
             if done.get(tid) == 0:
                 self.ticket_checkpoint(tid)
@@ -589,13 +767,25 @@ class Task:
                 continue
             text = self.read_locked(f".tollgate/tickets/{tid}/ticket.md")
             try:
-                code = Driver(self.project, tid, self.store, ticket_text=text,
-                              runner=self.runner, base=start, hold=True,
-                              approval_hint=self.approval_hint(tid), **self.driver_args).run()
+                code = Driver(
+                    self.project,
+                    tid,
+                    self.store,
+                    ticket_text=text,
+                    runner=self.runner,
+                    base=start,
+                    hold=True,
+                    approval_hint=self.approval_hint(tid),
+                    **self.driver_args,
+                ).run()
             except Busy:
                 code = 4
-            except (roles.RoleError, tk.TicketError, StoreError,
-                    subprocess.CalledProcessError) as err:
+            except (
+                roles.RoleError,
+                tk.TicketError,
+                StoreError,
+                subprocess.CalledProcessError,
+            ) as err:
                 self.log.add("ticket_error", ticket=tid, error=str(err)[-500:])
                 code = 1
             if code == 5:
@@ -633,8 +823,11 @@ class Task:
         fingerprints of the ticket and the reason; the ticket log gets ticket_amended, so
         its driver takes the new ticket. Locked tests stay as they are: only the plan and
         the ticket change here."""
-        done = sum(1 for e in read(self.log_path)
-                   if e["event"] == "plan_amended" and e.get("ticket") == tid)
+        done = sum(
+            1
+            for e in read(self.log_path)
+            if e["event"] == "plan_amended" and e.get("ticket") == tid
+        )
         if done >= MAX_AMENDS:
             raise Parked(f"ticket {tid} was amended {done} times; fix it by hand")
         lock = [e for e in read(self.log_path) if e["event"] in LOCKS][-1]
@@ -644,31 +837,45 @@ class Task:
         # The ticket as the lock holds it: in session mode the planner's step replays, and
         # its edits are already in the copy.
         from gate.gitio import fingerprint, show_bytes
+
         old = show_bytes(self.copy, lock["commit"], path).decode()
         # The plan as the lock holds it too: an edit the planner made to the plan in the
         # copy would change the inputs, so the step would not replay and would ask again.
         plan = show_bytes(self.copy, lock["commit"], pl.plan_path(self.id)).decode()
-        answer = self.role("builder", {
-            "mode": "amend", "task_id": self.id, "ticket_id": tid, "ticket": old,
-            "plan": plan, "change": wanted.get("change", ""),
-            "reason": wanted.get("reason", "")})
+        answer = self.role(
+            "builder",
+            {
+                "mode": "amend",
+                "task_id": self.id,
+                "ticket_id": tid,
+                "ticket": old,
+                "plan": plan,
+                "change": wanted.get("change", ""),
+                "reason": wanted.get("reason", ""),
+            },
+        )
         problems = self.check_plan(amend=tid)
         if self.read_copy(path) == old:
             problems.append(f"the planner did not change ticket {tid}")
         # Only .tollgate: in a fix round the copy's work tree shows the built change.
-        changed = git(self.copy, "ls-files", "-m", "-o", "-d", "--exclude-standard", "--",
-                      ".tollgate").splitlines()
+        changed = git(
+            self.copy, "ls-files", "-m", "-o", "-d", "--exclude-standard", "--", ".tollgate"
+        ).splitlines()
         allowed = (pl.plan_path(self.id), path)
-        problems += [f"an amend changes only ticket {tid} and the plan, not {name}"
-                     for name in sorted(set(changed)) if name not in allowed]
+        problems += [
+            f"an amend changes only ticket {tid} and the plan, not {name}"
+            for name in sorted(set(changed))
+            if name not in allowed
+        ]
         try:
             if tid not in pl.parse(self.read_copy(pl.plan_path(self.id))).tickets:
                 problems.append(f"the amended plan must keep ticket {tid}")
         except (pl.PlanError, TypeError):
-            pass    # check_plan names it
+            pass  # check_plan names it
         if problems:
-            self.log.add("plan_amend_refused", ticket=tid, problems=problems,
-                         cost_usd=answer.cost_usd)
+            self.log.add(
+                "plan_amend_refused", ticket=tid, problems=problems, cost_usd=answer.cost_usd
+            )
             git(self.copy, "checkout", "-q", "-f", lock["commit"], "--", ".tollgate")
             git(self.copy, "clean", "-q", "-fd", "--", ".tollgate")
             raise Parked(f"the amend of ticket {tid} was refused: " + "; ".join(problems))
@@ -678,21 +885,34 @@ class Task:
         record = self.store.lock_plan(self.id, amend=tid)
         new = self.read_copy(path)
         hashes = {"old": fingerprint(old.encode()), "new": fingerprint(new.encode())}
-        self.log.add("plan_amended", ticket=tid, path=record,
-                     commit=git(self.copy, "rev-parse", "HEAD"), old_commit=lock["commit"],
-                     tickets=lock.get("tickets", []), reason=wanted.get("reason", ""),
-                     change=wanted.get("change", ""), cost_usd=answer.cost_usd, **hashes)
+        self.log.add(
+            "plan_amended",
+            ticket=tid,
+            path=record,
+            commit=git(self.copy, "rev-parse", "HEAD"),
+            old_commit=lock["commit"],
+            tickets=lock.get("tickets", []),
+            reason=wanted.get("reason", ""),
+            change=wanted.get("change", ""),
+            cost_usd=answer.cost_usd,
+            **hashes,
+        )
         with Log(str(Path(self.logs, f"{tid}.jsonl")), ticket=tid, task=self.id) as log:
             log.add("ticket_amended", change=wanted.get("change", ""), **hashes)
 
     def ready_commit(self, tid: str) -> str:
         from driver import history
+
         return history.replay(read(str(Path(self.logs, f"{tid}.jsonl")))).ready
 
     def ticket_checkpoint(self, tid: str) -> None:
         if "ticket" in self.settings["checkpoints"] and not self.passed_checkpoint("ticket", tid):
-            self.checkpoint("ticket", f"Ticket {tid} is a ready change. Go on to the next one?",
-                            {"ticket": self.read_locked(f".tollgate/tickets/{tid}/ticket.md")}, tid)
+            self.checkpoint(
+                "ticket",
+                f"Ticket {tid} is a ready change. Go on to the next one?",
+                {"ticket": self.read_locked(f".tollgate/tickets/{tid}/ticket.md")},
+                tid,
+            )
 
     def fix_rounds(self) -> int:
         return sum(1 for e in read(self.log_path) if e["event"] == "fix_round")
@@ -703,8 +923,11 @@ class Task:
         starts the fix round instead, and returns False. After it, such a finding parks
         the task with no merge. A clean review still meets the task checkpoint."""
         round_no = self.fix_rounds()
-        found = [e for e in read(self.log_path)
-                 if e["event"] == "task_reviewed" and e.get("round", 0) == round_no]
+        found = [
+            e
+            for e in read(self.log_path)
+            if e["event"] == "task_reviewed" and e.get("round", 0) == round_no
+        ]
         if found:
             passed, text = found[-1]["passed"], found[-1]["text"]
             findings = found[-1].get("findings", [])
@@ -712,17 +935,22 @@ class Task:
             plan = pl.parse(self.read_locked(pl.plan_path(self.id)))
             parts, reviewed, trees = [], [], []
             for tid in plan.tickets:
-                ready = [e for e in read(str(Path(self.logs, f"{tid}.jsonl")))
-                         if e["event"] == "ready"]
+                ready = [
+                    e for e in read(str(Path(self.logs, f"{tid}.jsonl"))) if e["event"] == "ready"
+                ]
                 lock = state.path(self.project, "locks", f"{tid}.json")
                 if ready and lock.exists():
                     # From the commit the ticket started on, so a merged ticket still counts.
                     start = json.loads(lock.read_text())["base_commit"]
                     parts.append(reviewlib.diff(self.project, start, ready[-1]["commit"]))
                     reviewed.append(tid)
-                    trees.append([git(self.project, "rev-parse", f"{c}^{{tree}}")
-                                  for c in (start, ready[-1]["commit"])])
-            change = "\n".join(parts)[:reviewlib.DIFF_LIMIT]
+                    trees.append(
+                        [
+                            git(self.project, "rev-parse", f"{c}^{{tree}}")
+                            for c in (start, ready[-1]["commit"])
+                        ]
+                    )
+            change = "\n".join(parts)[: reviewlib.DIFF_LIMIT]
             cost = []
 
             def run_role(lens, inputs):
@@ -732,19 +960,32 @@ class Task:
                 return answer.data
 
             passed, findings, text = reviewlib.review(
-                TASK_TIER, self.read_locked(pl.plan_path(self.id)), change, run_role,
-                lenses=("review",))
-            self.log.add("task_reviewed", round=round_no, passed=passed, findings=findings,
-                         text=text, tickets=reviewed, cost_usd=roles.add_cost(*cost))
+                TASK_TIER,
+                self.read_locked(pl.plan_path(self.id)),
+                change,
+                run_role,
+                lenses=("review",),
+            )
+            self.log.add(
+                "task_reviewed",
+                round=round_no,
+                passed=passed,
+                findings=findings,
+                text=text,
+                tickets=reviewed,
+                cost_usd=roles.add_cost(*cost),
+            )
         open_findings = [f for f in findings if f.get("level") in OPEN_LEVELS]
         if not passed or open_findings:
             if round_no < FIX_ROUNDS:
                 self.amend_plan(open_findings or findings)
                 return False
             # The merges are held until the review passes: no advisor lets them through.
-            raise Parked("the review of the whole task still finds problems after the fix "
-                         "round, so nothing merges. Read the report, then fix it by hand or "
-                         "start a new task")
+            raise Parked(
+                "the review of the whole task still finds problems after the fix "
+                "round, so nothing merges. Read the report, then fix it by hand or "
+                "start a new task"
+            )
         if "task" in self.settings["checkpoints"] and not self.passed_checkpoint("task"):
             self.checkpoint("task", f"The review of the whole task:\n\n{text}", {"review": text})
         return True
@@ -759,8 +1000,15 @@ class Task:
         if not ready:
             return
         git(self.copy, "fetch", "-q", self.project, "+refs/heads/tg/*:refs/tollgate/tickets/*")
-        git(self.copy, "restore", f"--source={ready[-1]}", "--worktree", "--", ".",
-            ":(exclude).tollgate")
+        git(
+            self.copy,
+            "restore",
+            f"--source={ready[-1]}",
+            "--worktree",
+            "--",
+            ".",
+            ":(exclude).tollgate",
+        )
 
     def amend_plan(self, findings: list) -> None:
         """The fix round: the builder changes the plan, with the findings of the review of
@@ -769,11 +1017,15 @@ class Task:
         so a task that starts again goes on where it stopped."""
         events = read(self.log_path)
         kinds = {e["event"] for e in events}
-        hint = ("The review of the whole task found these problems. Keep every ticket of the "
-                "plan as it is, and add the tickets that fix them, each with a locked test:\n"
-                + "\n".join(f"- {f.get('level')}: {f.get('text', '')}"
-                            + (f" ({f['file']}:{f.get('line', '')})" if f.get("file") else "")
-                            for f in findings))
+        hint = (
+            "The review of the whole task found these problems. Keep every ticket of the "
+            "plan as it is, and add the tickets that fix them, each with a locked test:\n"
+            + "\n".join(
+                f"- {f.get('level')}: {f.get('text', '')}"
+                + (f" ({f['file']}:{f.get('line', '')})" if f.get("file") else "")
+                for f in findings
+            )
+        )
         if "fix_plan_reviewed" not in kinds:
             if "fix_plan_written" not in kinds:
                 self.show_built()
@@ -806,6 +1058,7 @@ class Task:
             if any(e["event"] == "merged" for e in events):
                 continue
             from driver import history
+
             t = history.replay(events)
             if not t.ready:
                 return merged
@@ -815,8 +1068,13 @@ class Task:
                 try:
                     merge = self.store.merge(t.ready)
                 except StoreError as err:
-                    log.add("waiting_for_merge", branch=f"tg/{tid}", commit=t.ready, tier=t.tier,
-                            reason=f"the store did not merge: {err}")
+                    log.add(
+                        "waiting_for_merge",
+                        branch=f"tg/{tid}",
+                        commit=t.ready,
+                        tier=t.tier,
+                        reason=f"the store did not merge: {err}",
+                    )
                     return merged
                 log.add("merged", commit=t.ready, merge=merge)
             roles.remove_copy(self.project, tid)
@@ -835,8 +1093,11 @@ class Task:
             session.clear_step(self.project)
             events = read(self.log_path)
             kinds = {e["event"] for e in events}
-            self.ai_decisions = sum(1 for e in events if e["event"] == "advisor_decided"
-                                    and e.get("by") == "ai" and "checkpoint" not in e)
+            self.ai_decisions = sum(
+                1
+                for e in events
+                if e["event"] == "advisor_decided" and e.get("by") == "ai" and "checkpoint" not in e
+            )
             with Log(self.log_path, task=self.id) as self.log:
                 self.copy = roles.make_copy(self.project, f"task-{self.id}")
                 self.settings = st.load_from_ref(self.copy, self.base)
@@ -857,12 +1118,21 @@ class Task:
                         # the plan that each saved review read, so the review's rounds
                         # count up to MAX_ROUNDS. Without it each run would start the
                         # review at round 1 with the newest plan, and never reach the cap.
-                        writes = [e["event"] for e in events
-                                  if e["event"] in ("plan_written", "plan_invalid")]
+                        writes = [
+                            e["event"]
+                            for e in events
+                            if e["event"] in ("plan_written", "plan_invalid")
+                        ]
                         if not writes or writes[-1] == "plan_invalid" or in_session:
                             if "analysis_written" not in kinds:
-                                git(self.copy, "checkout", "-q", "-B", f"tg-plan/{self.id}",
-                                    self.base)
+                                git(
+                                    self.copy,
+                                    "checkout",
+                                    "-q",
+                                    "-B",
+                                    f"tg-plan/{self.id}",
+                                    self.base,
+                                )
                                 self.analyze()
                             self.write_plan()
                         open_findings = self.review_plan()
@@ -875,8 +1145,9 @@ class Task:
                         open_findings = self.review_plan()
                         self.log.add("plan_review_done", open=open_findings)
                     else:
-                        open_findings = [e for e in events
-                                         if e["event"] == "plan_review_done"][-1]["open"]
+                        open_findings = [e for e in events if e["event"] == "plan_review_done"][-1][
+                            "open"
+                        ]
                     try:
                         decision = self.approve(open_findings)
                     except advisor.Waiting as waiting:
@@ -920,15 +1191,20 @@ def _brief(request: str, task_id: str):
     except bf.BriefError as err:
         raise pl.PlanError(f"the request is a brief, but it is not valid: {err}") from None
     if found.size == "roadmap":
-        raise pl.PlanError(f"brief {found.id} says the idea is too big for one task: it needs a "
-                           f"roadmap. Write .tollgate/roadmaps/{task_id}.md as step 3 of "
-                           "/tollgate:task says, with the brief as its request")
+        raise pl.PlanError(
+            f"brief {found.id} says the idea is too big for one task: it needs a "
+            f"roadmap. Write .tollgate/roadmaps/{task_id}.md as step 3 of "
+            "/tollgate:task says, with the brief as its request"
+        )
     return found
 
 
 def main(argv=None, store=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate task", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate task",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".")
     parser.add_argument("--task", required=True)
     parser.add_argument("--request", help="the request, in your own words")
@@ -951,8 +1227,14 @@ def main(argv=None, store=None) -> int:
     except Busy as err:
         print(err, file=sys.stderr)
         return 4
-    except (roles.RoleError, pl.PlanError, st.SettingsError, StoreError, OSError,
-            subprocess.CalledProcessError) as err:
+    except (
+        roles.RoleError,
+        pl.PlanError,
+        st.SettingsError,
+        StoreError,
+        OSError,
+        subprocess.CalledProcessError,
+    ) as err:
         print(f"tollgate task: {err}", file=sys.stderr)
         return 1
 

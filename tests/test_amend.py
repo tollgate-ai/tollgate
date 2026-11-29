@@ -12,8 +12,11 @@ from gate import settings as st
 from gate import state
 from tests.test_task_steps import TaskCase
 
-CLAIM = {"what": "C1 tests app.loud_name, which is not in seams:",
-         "evidence": "undefined: loud_name", "change": "add the seam app.loud_name"}
+CLAIM = {
+    "what": "C1 tests app.loud_name, which is not in seams:",
+    "evidence": "undefined: loud_name",
+    "change": "add the seam app.loud_name",
+}
 SEAMS = "seams: app.shout\n"
 AMENDED = "seams: app.shout, app.loud_name\n"
 
@@ -29,17 +32,21 @@ class Roles:
     def __call__(self, call):
         self.calls.append((call.role, call.inputs))
         if call.role == "test_writer":
-            data = {"tests": [{"item": "C1", "file": "tests/test_t1.py",
-                               "name": "test_c1_shout"}]}
+            data = {"tests": [{"item": "C1", "file": "tests/test_t1.py", "name": "test_c1_shout"}]}
             if self.claim:
                 data["ticket_wrong"] = self.claim
             return roles.Answer(data, 0, 0)
         if call.role == "reviewer":
-            return roles.Answer({"verdict": "fail", "findings": [
-                {"level": "blocking", "text": "C1 has no direct test"}]}, 0, 0)
+            return roles.Answer(
+                {
+                    "verdict": "fail",
+                    "findings": [{"level": "blocking", "text": "C1 has no direct test"}],
+                },
+                0,
+                0,
+            )
         if call.role == "advisor":
-            return roles.Answer({"decision": self.decision, "hint": self.hint,
-                                 "reason": "x"}, 0, 0)
+            return roles.Answer({"decision": self.decision, "hint": self.hint, "reason": "x"}, 0, 0)
         raise AssertionError(f"unexpected role {call.role}")
 
     def of(self, role):
@@ -55,9 +62,13 @@ class AmendCase(TaskCase):
         self.ticket = Path(self.task.copy, ".tollgate/tickets/demo-1/ticket.md")
 
     def driver(self, caller, text=None):
-        return Driver(str(self.s.project), "demo-1", self.store, caller=caller,
-                      ticket_text=text or self.task.read_locked(
-                          ".tollgate/tickets/demo-1/ticket.md"))
+        return Driver(
+            str(self.s.project),
+            "demo-1",
+            self.store,
+            caller=caller,
+            ticket_text=text or self.task.read_locked(".tollgate/tickets/demo-1/ticket.md"),
+        )
 
     def ticket_events(self, name=None):
         found = self.s.log("demo-1")
@@ -72,6 +83,7 @@ class AmendCase(TaskCase):
             assert (name, inputs["mode"]) == ("builder", "amend"), (name, inputs)
             edit()
             return roles.Answer({"ticket": str(self.ticket)}, 0, 0)
+
         return role
 
 
@@ -123,7 +135,8 @@ class AmendTest(AmendCase):
         wanted = self.request()
         before = self.plan_record()
         self.task.role = self.amend_role(
-            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED)))
+            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED))
+        )
         self.task.amend_ticket("demo-1", wanted)
         self.assertEqual(self.planner_inputs["change"], "add the seam app.loud_name")
         self.assertIn("app.loud_name", self.planner_inputs["reason"])
@@ -142,8 +155,9 @@ class AmendTest(AmendCase):
         self.assertIn(AMENDED, text)
         self.assertIsNone(self.task.amend_wanted("demo-1"))
         t = history.replay(self.s.log("demo-1"))
-        self.assertEqual((t.amending, t.rejections, t.hint),
-                         (True, 0, "add the seam app.loud_name"))
+        self.assertEqual(
+            (t.amending, t.rejections, t.hint), (True, 0, "add the seam app.loud_name")
+        )
         caller = Roles(decision="park")
         self.driver(caller, text).run()
         first = caller.of("test_writer")[0]
@@ -161,7 +175,8 @@ class AmendTest(AmendCase):
         locked = plan.read_text()
         plan.write_text(locked + "\nAn edit of the plan from the first pass.\n")
         self.task.role = self.amend_role(
-            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED)))
+            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED))
+        )
         self.task.amend_ticket("demo-1", wanted)
         self.assertEqual(self.planner_inputs["plan"], locked)
 
@@ -174,6 +189,7 @@ class AmendTest(AmendCase):
         def edit():
             self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED))
             other.write_text(locked.replace("There is no whisper.", "Changed."))
+
         self.task.role = self.amend_role(edit)
         with self.assertRaisesRegex(Parked, "changes only ticket demo-1 and the plan"):
             self.task.amend_ticket("demo-1", wanted)
@@ -189,8 +205,10 @@ class AmendTest(AmendCase):
             log.add("frozen", commit="a" * 40)
             log.add("ticket_amended", change="add the seam app.loud_name", old="x", new="y")
         t = history.replay(read(log_path))
-        self.assertEqual((t.frozen, t.relock_from, t.tests_done, t.relocks, t.amending),
-                         ("", "a" * 40, True, 1, True))
+        self.assertEqual(
+            (t.frozen, t.relock_from, t.tests_done, t.relocks, t.amending),
+            ("", "a" * 40, True, 1, True),
+        )
 
 
 class QuestionTest(AmendCase):
@@ -212,8 +230,7 @@ class QuestionTest(AmendCase):
         self.store.answer(n, "tollgate decide amend add the seam app.loud_name")
         with self.assertRaisesRegex(Parked, "the planner changes the ticket"):
             d.ask_advisor(st_, "the tests were rejected 3 times", person_only=True)
-        self.assertEqual(self.task.amend_wanted("demo-1")["change"],
-                         "add the seam app.loud_name")
+        self.assertEqual(self.task.amend_wanted("demo-1")["change"], "add the seam app.loud_name")
 
     def test_a_ticket_waits_for_its_amend_and_asks_no_new_question(self):
         # Amend was chosen, and the task has not changed the ticket yet. A second run of
@@ -228,13 +245,19 @@ class QuestionTest(AmendCase):
         log = str(Path(d.log_path))
         before = [e["event"] for e in read(log)]
         self.assertEqual(self.driver(Roles()).run(), 3)
-        self.assertEqual([e["event"] for e in read(log)][len(before):].count("waiting_for_advisor"), 0)
+        self.assertEqual(
+            [e["event"] for e in read(log)][len(before) :].count("waiting_for_advisor"), 0
+        )
         self.assertEqual(self.store.open_questions(), {})
         self.assertTrue(history.replay(read(log)).amend_wanted)
 
     def test_a_ticket_with_no_plan_has_no_amend_option(self):
-        d = self.driver(Roles(), text=self.task.read_locked(
-            ".tollgate/tickets/demo-1/ticket.md").replace("plan: demo\n", ""))
+        d = self.driver(
+            Roles(),
+            text=self.task.read_locked(".tollgate/tickets/demo-1/ticket.md").replace(
+                "plan: demo\n", ""
+            ),
+        )
         self.assertNotIn("amend", d.options())
 
     def test_amend_with_no_change_parks_with_no_request(self):

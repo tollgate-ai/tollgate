@@ -27,36 +27,63 @@ import zipfile
 from functools import cache
 from pathlib import Path
 
-CACHE = Path(os.environ.get("TOLLGATE_AWS_ICONS", Path.home() / ".cache" / "tollgate" / "aws-icons"))
+CACHE = Path(
+    os.environ.get("TOLLGATE_AWS_ICONS", Path.home() / ".cache" / "tollgate" / "aws-icons")
+)
 
 # Short names people type, to words in the official file names.
 ALIASES = {
-    "s3": "simple storage service", "ec2": "ec2", "lambda": "lambda", "rds": "rds",
-    "dynamodb": "dynamodb", "sqs": "simple queue service", "sns": "simple notification service",
-    "cloudfront": "cloudfront", "route53": "route 53", "api gateway": "api gateway",
-    "apigw": "api gateway", "ecs": "elastic container service", "eks": "elastic kubernetes service",
-    "ecr": "elastic container registry", "iam": "identity and access management",
-    "kms": "key management service", "secrets manager": "secrets manager",
-    "cloudwatch": "cloudwatch", "elb": "elastic load balancing", "alb": "elastic load balancing",
-    "vpc": "virtual private cloud", "efs": "efs", "step functions": "step functions",
-    "eventbridge": "eventbridge", "cognito": "cognito", "waf": "waf", "bedrock": "bedrock",
+    "s3": "simple storage service",
+    "ec2": "ec2",
+    "lambda": "lambda",
+    "rds": "rds",
+    "dynamodb": "dynamodb",
+    "sqs": "simple queue service",
+    "sns": "simple notification service",
+    "cloudfront": "cloudfront",
+    "route53": "route 53",
+    "api gateway": "api gateway",
+    "apigw": "api gateway",
+    "ecs": "elastic container service",
+    "eks": "elastic kubernetes service",
+    "ecr": "elastic container registry",
+    "iam": "identity and access management",
+    "kms": "key management service",
+    "secrets manager": "secrets manager",
+    "cloudwatch": "cloudwatch",
+    "elb": "elastic load balancing",
+    "alb": "elastic load balancing",
+    "vpc": "virtual private cloud",
+    "efs": "efs",
+    "step functions": "step functions",
+    "eventbridge": "eventbridge",
+    "cognito": "cognito",
+    "waf": "waf",
+    "bedrock": "bedrock",
 }
 
 # The groups and how AWS draws their border. The color comes from the group's
 # own icon in the package; only the line style is set here.
 GROUPS = {
-    "cloud": ("cloud logo", False), "account": ("account", False),
-    "region": ("region", True), "az": ("availability zone", True),
-    "vpc": ("virtual private cloud vpc", False), "public subnet": ("public subnet", False),
-    "private subnet": ("private subnet", False), "security group": ("security group", True),
-    "auto scaling": ("auto scaling group", True), "data center": ("corporate data center", False),
+    "cloud": ("cloud logo", False),
+    "account": ("account", False),
+    "region": ("region", True),
+    "az": ("availability zone", True),
+    "vpc": ("virtual private cloud vpc", False),
+    "public subnet": ("public subnet", False),
+    "private subnet": ("private subnet", False),
+    "security group": ("security group", True),
+    "auto scaling": ("auto scaling group", True),
+    "data center": ("corporate data center", False),
 }
 
 
 # The newest package on https://aws.amazon.com/architecture/icons/ (AWS releases
 # one each quarter). Update this link when AWS releases a new one.
-URL = ("https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/"
-       "architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip")
+URL = (
+    "https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/"
+    "architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip"
+)
 
 
 class Missing(LookupError):
@@ -80,7 +107,12 @@ def unpack(data: bytes, target: Path, depth: int = 0) -> int:
             raise ValueError("the AWS package is larger than expected")
         for info in infos:
             name = Path(info.filename)
-            if info.is_dir() or name.is_absolute() or ".." in name.parts or name.name.startswith("."):
+            if (
+                info.is_dir()
+                or name.is_absolute()
+                or ".." in name.parts
+                or name.name.startswith(".")
+            ):
                 continue
             if name.suffix == ".zip":
                 unpack(z.read(info), target / name.stem, depth + 1)
@@ -126,16 +158,77 @@ def fetch(url: str = URL, target: Path | None = None) -> int:
 # The SVG parts an icon may use. Anything else is dropped when an icon is copied
 # into a diagram, so a broken or tampered icon cannot bring a script, an event
 # handler, or an outside file into a committed picture.
-SAFE_TAGS = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
-             "defs", "lineargradient", "radialgradient", "stop", "clippath", "mask", "title",
-             "desc", "use", "symbol", "text", "tspan"}
-SAFE_ATTRS = {"id", "d", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width",
-              "height", "points", "viewbox", "fill", "fill-rule", "fill-opacity", "stroke",
-              "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit",
-              "stroke-opacity", "stroke-dasharray", "opacity", "transform", "offset",
-              "stop-color", "stop-opacity", "gradientunits", "gradienttransform", "clip-path",
-              "clip-rule", "mask", "href", "preserveaspectratio", "class", "style",
-              "font-size", "font-family", "font-weight", "text-anchor", "version"}
+SAFE_TAGS = {
+    "svg",
+    "g",
+    "path",
+    "rect",
+    "circle",
+    "ellipse",
+    "line",
+    "polyline",
+    "polygon",
+    "defs",
+    "lineargradient",
+    "radialgradient",
+    "stop",
+    "clippath",
+    "mask",
+    "title",
+    "desc",
+    "use",
+    "symbol",
+    "text",
+    "tspan",
+}
+SAFE_ATTRS = {
+    "id",
+    "d",
+    "x",
+    "y",
+    "x1",
+    "y1",
+    "x2",
+    "y2",
+    "cx",
+    "cy",
+    "r",
+    "rx",
+    "ry",
+    "width",
+    "height",
+    "points",
+    "viewbox",
+    "fill",
+    "fill-rule",
+    "fill-opacity",
+    "stroke",
+    "stroke-width",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-opacity",
+    "stroke-dasharray",
+    "opacity",
+    "transform",
+    "offset",
+    "stop-color",
+    "stop-opacity",
+    "gradientunits",
+    "gradienttransform",
+    "clip-path",
+    "clip-rule",
+    "mask",
+    "href",
+    "preserveaspectratio",
+    "class",
+    "style",
+    "font-size",
+    "font-family",
+    "font-weight",
+    "text-anchor",
+    "version",
+}
 
 
 def clean(svg: str) -> str:
@@ -159,10 +252,18 @@ def clean(svg: str) -> str:
             name, value = local(key), el.attrib[key]
             urls = re.findall(r"url\(\s*['\"]?([^)'\"\s]*)", value)
             unsafe_url = any(not u.startswith("#") for u in urls)
-            if (name not in SAFE_ATTRS or name.startswith("on") or unsafe_url
-                    or (name == "href" and not value.startswith("#"))
-                    or (name == "style" and re.search(r"url\(\s*['\"]?[^#'\"\s]|@import|expression",
-                                                      value, re.IGNORECASE))):
+            if (
+                name not in SAFE_ATTRS
+                or name.startswith("on")
+                or unsafe_url
+                or (name == "href" and not value.startswith("#"))
+                or (
+                    name == "style"
+                    and re.search(
+                        r"url\(\s*['\"]?[^#'\"\s]|@import|expression", value, re.IGNORECASE
+                    )
+                )
+            ):
                 del el.attrib[key]
 
     if local(root.tag) != "svg":
@@ -181,13 +282,19 @@ def _words(name: str) -> str:
 def index(root: str) -> dict:
     """Every SVG of the package by kind ('service', 'resource', 'group') and words."""
     base = Path(root)
-    if not base.exists() and root == str(CACHE) and os.environ.get("TOLLGATE_AWS_ICONS_FETCH") != "0":
+    if (
+        not base.exists()
+        and root == str(CACHE)
+        and os.environ.get("TOLLGATE_AWS_ICONS_FETCH") != "0"
+    ):
         try:
             fetch()
         except (OSError, ValueError, zipfile.BadZipFile) as err:
-            raise Missing(f"Could not download the AWS icons ({err}). Download the package from "
-                          f"https://aws.amazon.com/architecture/icons/ and run: "
-                          f"python3 -m setup.aws_icons --zip <file>") from err
+            raise Missing(
+                f"Could not download the AWS icons ({err}). Download the package from "
+                f"https://aws.amazon.com/architecture/icons/ and run: "
+                f"python3 -m setup.aws_icons --zip <file>"
+            ) from err
     if not base.exists():
         raise Missing(f"No AWS icons at {base}. Run: python3 -m setup.aws_icons")
     out = {"service": {}, "resource": {}, "group": {}}
@@ -195,8 +302,13 @@ def index(root: str) -> dict:
         text = str(path).lower()
         if "dark" in path.stem.lower():
             continue
-        kind = ("group" if "group" in text else "service" if "/arch_" in text or "service" in text
-                else "resource")
+        kind = (
+            "group"
+            if "group" in text
+            else "service"
+            if "/arch_" in text or "service" in text
+            else "resource"
+        )
         size = re.search(r"_(16|32|48|64)\.svg$", path.name)
         best = {"service": "48", "resource": "48", "group": "32"}[kind]
         key = _words(path.name)

@@ -80,9 +80,18 @@ def check_guarded(ticket, settings: dict, paths: list | None = None) -> None:
             raise mf.FreezeError(f"{path} is harness or a tier 3 or 4 path, so it cannot be locked")
 
 
-def record(repo, ticket_id: str, commit: str, base_commit: str, settings: dict, tests: dict,
-           number: int, tests_failed: bool = False, output: str = "",
-           start_tests: dict | None = None) -> dict:
+def record(
+    repo,
+    ticket_id: str,
+    commit: str,
+    base_commit: str,
+    settings: dict,
+    tests: dict,
+    number: int,
+    tests_failed: bool = False,
+    output: str = "",
+    start_tests: dict | None = None,
+) -> dict:
     """Return the lock record of a ticket at a commit, without its time.
 
     tests maps a test id to {"status", "file"}, from one run of the tests at
@@ -99,11 +108,24 @@ def record(repo, ticket_id: str, commit: str, base_commit: str, settings: dict, 
     ticket = ticket_at(repo, commit, ticket_id)
     check_guarded(ticket, settings, mf.test_files(ticket, mf.read_map(repo, commit, ticket_id)))
     found = {i: junit.TestResult(i, r["status"], r.get("file", "")) for i, r in tests.items()}
-    then = None if start_tests is None else {
-        i: junit.TestResult(i, r["status"], r.get("file", "")) for i, r in start_tests.items()}
+    then = (
+        None
+        if start_tests is None
+        else {
+            i: junit.TestResult(i, r["status"], r.get("file", "")) for i, r in start_tests.items()
+        }
+    )
     built = mf.build(repo, commit, ticket, found, base_commit, tests_failed, output, then)
-    keys = ("files", "tests", "keeps_behavior", "items", "failed_at_setup", "not_built",
-            "kept_at_start", "adapted")
+    keys = (
+        "files",
+        "tests",
+        "keeps_behavior",
+        "items",
+        "failed_at_setup",
+        "not_built",
+        "kept_at_start",
+        "adapted",
+    )
     return {
         "ticket": ticket_id,
         "base_commit": base_commit,

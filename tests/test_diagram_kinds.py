@@ -25,6 +25,7 @@ class RegistryTest(unittest.TestCase):
 
     def test_every_kind_draws_from_its_own_module(self):
         import diagram
+
         for kind in diagram.KINDS:
             with self.subTest(kind=kind):
                 try:
@@ -36,6 +37,7 @@ class RegistryTest(unittest.TestCase):
 
     def test_an_unknown_type_names_every_kind(self):
         import diagram
+
         with self.assertRaises(ValueError) as err:
             draw({"type": "pie"}, "light")
         for kind in diagram.KINDS:
@@ -44,6 +46,7 @@ class RegistryTest(unittest.TestCase):
     def test_the_driver_knows_every_kind_and_the_guide_has_its_format(self):
         import diagram
         from driver.driver import DIAGRAM_TYPES, diagram_guide
+
         self.assertEqual(DIAGRAM_TYPES, tuple(diagram.KINDS))
         guide = diagram_guide("a diagram")
         for kind, (_, label) in diagram.KINDS.items():
@@ -55,10 +58,13 @@ class RegistryTest(unittest.TestCase):
 
 class ShapesTest(unittest.TestCase):
     def test_every_shape_draws_with_its_text(self):
-        nodes = [{"id": s, "text": f"{s} title\nline", "col": i % 4, "row": i // 4, "shape": s}
-                 for i, s in enumerate(flow.SHAPES)]
-        svg = draw({"title": "Shapes", "desc": "Every shape.", "nodes": nodes, "edges": []},
-                   "light")
+        nodes = [
+            {"id": s, "text": f"{s} title\nline", "col": i % 4, "row": i // 4, "shape": s}
+            for i, s in enumerate(flow.SHAPES)
+        ]
+        svg = draw(
+            {"title": "Shapes", "desc": "Every shape.", "nodes": nodes, "edges": []}, "light"
+        )
         for s in flow.SHAPES:
             self.assertIn(f"{s} title", words(svg))
         root = ET.fromstring(svg)
@@ -66,10 +72,21 @@ class ShapesTest(unittest.TestCase):
         self.assertTrue(root.findall(f".//{NS}ellipse") or "A" in svg)
 
     def test_a_diamond_keeps_its_height_and_a_pill_its_own(self):
-        spec = {"title": "t", "desc": "d", "edges": [],
-                "nodes": [{"id": "a", "text": "Start\nhere", "col": 0, "row": 0, "shape": "start"},
-                          {"id": "q", "text": "Pass?\nthe tests\non the server", "col": 1,
-                           "row": 0, "shape": "decision"}]}
+        spec = {
+            "title": "t",
+            "desc": "d",
+            "edges": [],
+            "nodes": [
+                {"id": "a", "text": "Start\nhere", "col": 0, "row": 0, "shape": "start"},
+                {
+                    "id": "q",
+                    "text": "Pass?\nthe tests\non the server",
+                    "col": 1,
+                    "row": 0,
+                    "shape": "decision",
+                },
+            ],
+        }
         boxes = flow.layout(spec)
         pill = boxes["a"]["b"] - boxes["a"]["t"]
         diamond = boxes["q"]["b"] - boxes["q"]["t"]
@@ -79,19 +96,32 @@ class ShapesTest(unittest.TestCase):
 
 class SceneTest(unittest.TestCase):
     def test_every_object_draws_from_a_spec(self):
-        objects = [{"type": t, "at": [i * 60 - 300, 0]} for i, t in enumerate(scene.OBJECTS)
-                   if t not in ("zone", "aws")]
+        objects = [
+            {"type": t, "at": [i * 60 - 300, 0]}
+            for i, t in enumerate(scene.OBJECTS)
+            if t not in ("zone", "aws")
+        ]
         for o in objects:
             if o["type"] == "gate":
                 o["arm_to"] = o["at"][0] - 40
             if o["type"] == "wall":
                 o["to"] = [o["at"][0] + 10, 60]
-        spec = {"type": "scene", "title": "Every object", "desc": "d",
-                "zones": [{"at": [-320, -60, 320, 60]}], "objects": objects,
-                "lanes": [{"path": [[-300, 80], [300, 80]], "label": "a lane"}],
-                "labels": [{"at": [0, 0, 100], "head": "Hello", "sub": ["one", "two"]}],
-                "ticket": {"legs": [{"path": [[-300, 80], [0, 80]], "wait": 0.5},
-                                    {"path": [[0, 80], [300, 80]], "tone": "pass"}], "lift": 1}}
+        spec = {
+            "type": "scene",
+            "title": "Every object",
+            "desc": "d",
+            "zones": [{"at": [-320, -60, 320, 60]}],
+            "objects": objects,
+            "lanes": [{"path": [[-300, 80], [300, 80]], "label": "a lane"}],
+            "labels": [{"at": [0, 0, 100], "head": "Hello", "sub": ["one", "two"]}],
+            "ticket": {
+                "legs": [
+                    {"path": [[-300, 80], [0, 80]], "wait": 0.5},
+                    {"path": [[0, 80], [300, 80]], "tone": "pass"},
+                ],
+                "lift": 1,
+            },
+        }
         for theme in ("light", "dark"):
             svg = draw(spec, theme)
             root = ET.fromstring(svg)
@@ -100,8 +130,12 @@ class SceneTest(unittest.TestCase):
             self.assertIn("prefers-reduced-motion", svg)
 
     def test_an_unknown_object_says_which_ones_exist(self):
-        spec = {"type": "scene", "title": "t", "desc": "d", "objects": [{"type": "rocket",
-                                                                          "at": [0, 0]}]}
+        spec = {
+            "type": "scene",
+            "title": "t",
+            "desc": "d",
+            "objects": [{"type": "rocket", "at": [0, 0]}],
+        }
         with self.assertRaises(ValueError) as err:
             draw(spec, "light")
         self.assertIn("room", str(err.exception))
@@ -109,8 +143,12 @@ class SceneTest(unittest.TestCase):
     def test_a_person_stands_in_the_color_of_its_kind(self):
         for theme in ("light", "dark"):
             for kind in ("you", "check"):
-                spec = {"type": "scene", "title": "t", "desc": "d",
-                        "objects": [{"type": "person", "at": [0, 0], "kind": kind}]}
+                spec = {
+                    "type": "scene",
+                    "title": "t",
+                    "desc": "d",
+                    "objects": [{"type": "person", "at": [0, 0], "kind": kind}],
+                }
                 with self.subTest(theme=theme, kind=kind):
                     svg = draw(spec, theme)
                     self.assertIn(flow.THEMES[theme]["kinds"][kind][0], svg)
@@ -118,8 +156,12 @@ class SceneTest(unittest.TestCase):
     def test_an_external_system_is_gray_whatever_its_kind(self):
         for theme in ("light", "dark"):
             kinds = flow.THEMES[theme]["kinds"]
-            spec = {"type": "scene", "title": "t", "desc": "d",
-                    "objects": [{"type": "external", "at": [0, 0], "kind": "you"}]}
+            spec = {
+                "type": "scene",
+                "title": "t",
+                "desc": "d",
+                "objects": [{"type": "external", "at": [0, 0], "kind": "you"}],
+            }
             with self.subTest(theme=theme):
                 svg = draw(spec, theme)
                 self.assertIn(kinds["neutral"][0], svg)
@@ -128,8 +170,12 @@ class SceneTest(unittest.TestCase):
     def assert_in_kind_color(self, obj):
         for theme in ("light", "dark"):
             for kind in ("you", "check"):
-                spec = {"type": "scene", "title": "t", "desc": "d",
-                        "objects": [dict(obj, at=[0, 0], kind=kind)]}
+                spec = {
+                    "type": "scene",
+                    "title": "t",
+                    "desc": "d",
+                    "objects": [dict(obj, at=[0, 0], kind=kind)],
+                }
                 with self.subTest(theme=theme, kind=kind):
                     svg = draw(spec, theme)
                     self.assertIn(flow.THEMES[theme]["kinds"][kind][0], svg)
@@ -151,33 +197,50 @@ class SceneTest(unittest.TestCase):
 
     def top_of(self, spec):
         """The highest page point of any polygon: the top of what is drawn."""
-        ys = [float(v) for p in ET.fromstring(draw(spec, "light")).iter(f"{NS}polygon")
-              for v in p.get("points").replace(",", " ").split()[1::2]]
+        ys = [
+            float(v)
+            for p in ET.fromstring(draw(spec, "light")).iter(f"{NS}polygon")
+            for v in p.get("points").replace(",", " ").split()[1::2]
+        ]
         return min(ys)
 
     def test_a_platform_stands_on_another_and_an_object_on_it(self):
-        base = {"type": "scene", "title": "t", "desc": "d", "size": [600, 400],
-                "origin": [300, 200], "scale": 0.5, "grid": 0}
+        base = {
+            "type": "scene",
+            "title": "t",
+            "desc": "d",
+            "size": [600, 400],
+            "origin": [300, 200],
+            "scale": 0.5,
+            "grid": 0,
+        }
         flat = self.top_of(dict(base, zones=[{"at": [-100, -100, 100, 100]}]))
-        raised = self.top_of(dict(base, zones=[{"at": [-100, -100, 100, 100], "z": 40,
-                                                "height": 12}]))
+        raised = self.top_of(
+            dict(base, zones=[{"at": [-100, -100, 100, 100], "z": 40, "height": 12}])
+        )
         self.assertAlmostEqual(flat - raised, (40 + 12 - 8) * 0.5, delta=0.2)
         low = self.top_of(dict(base, objects=[{"type": "container", "at": [0, 0]}]))
         high = self.top_of(dict(base, objects=[{"type": "container", "at": [0, 0], "z": 30}]))
         self.assertAlmostEqual(low - high, 30 * 0.5, delta=0.2)
 
     def test_a_lane_label_may_take_two_lines(self):
-        spec = {"type": "scene", "title": "t", "desc": "d",
-                "lanes": [{"path": [[0, 0], [200, 0]], "label": "Sends it\n[HTTPS]"}]}
+        spec = {
+            "type": "scene",
+            "title": "t",
+            "desc": "d",
+            "lanes": [{"path": [[0, 0], [200, 0]], "label": "Sends it\n[HTTPS]"}],
+        }
         found = [e.text for e in ET.fromstring(draw(spec, "light")).iter(f"{NS}text")]
         self.assertIn("Sends it", found)
         self.assertIn("[HTTPS]", found)
 
     def test_a_bad_person_or_external_field_says_how_to_fix_it(self):
-        cases = [({"type": "person", "at": [0, 0], "kind": "boss"}, "kind must be one of"),
-                 ({"type": "person"}, "needs 'at'"),
-                 ({"type": "external", "at": [0]}, "needs 'at'"),
-                 ({"type": "external", "at": [0, 0], "size": "big"}, "size must be a number")]
+        cases = [
+            ({"type": "person", "at": [0, 0], "kind": "boss"}, "kind must be one of"),
+            ({"type": "person"}, "needs 'at'"),
+            ({"type": "external", "at": [0]}, "needs 'at'"),
+            ({"type": "external", "at": [0, 0], "size": "big"}, "size must be a number"),
+        ]
         for o, message in cases:
             spec = {"type": "scene", "title": "t", "desc": "d", "objects": [o]}
             with self.subTest(o=o), self.assertRaises(ValueError) as err:
@@ -186,18 +249,41 @@ class SceneTest(unittest.TestCase):
 
 
 def callout_spec(callouts, size=(600, 400)):
-    return {"type": "scene", "title": "t", "desc": "d", "size": list(size),
-            "origin": [300, 200], "scale": 0.6, "callouts": callouts}
+    return {
+        "type": "scene",
+        "title": "t",
+        "desc": "d",
+        "size": list(size),
+        "origin": [300, 200],
+        "scale": 0.6,
+        "callouts": callouts,
+    }
 
 
-LEFT = [{"n": 1, "head": "Low", "line": "The lowest point.", "to": [0, 200, 0], "side": "left"},
-        {"n": 2, "head": "Mid", "line": "A point in the middle of the scene.",
-         "to": [0, 0, 0], "side": "left", "kind": "ai"},
-        {"n": 3, "head": "High", "line": "The highest point.", "to": [0, -200, 0], "side": "left"}]
-RIGHT = [{"n": 4, "head": "Top", "line": "Near the top.", "to": [200, -100, 0], "side": "right"},
-         {"n": 5, "head": "Close", "line": "Close to the one above it.", "to": [200, -90, 0],
-          "side": "right", "kind": "check"},
-         {"n": 6, "head": "Down", "line": "Far down.", "to": [200, 150, 0], "side": "right"}]
+LEFT = [
+    {"n": 1, "head": "Low", "line": "The lowest point.", "to": [0, 200, 0], "side": "left"},
+    {
+        "n": 2,
+        "head": "Mid",
+        "line": "A point in the middle of the scene.",
+        "to": [0, 0, 0],
+        "side": "left",
+        "kind": "ai",
+    },
+    {"n": 3, "head": "High", "line": "The highest point.", "to": [0, -200, 0], "side": "left"},
+]
+RIGHT = [
+    {"n": 4, "head": "Top", "line": "Near the top.", "to": [200, -100, 0], "side": "right"},
+    {
+        "n": 5,
+        "head": "Close",
+        "line": "Close to the one above it.",
+        "to": [200, -90, 0],
+        "side": "right",
+        "kind": "check",
+    },
+    {"n": 6, "head": "Down", "line": "Far down.", "to": [200, 150, 0], "side": "right"},
+]
 UNDER = [{"n": 7, "head": "Always", "line": "Under the scene.", "side": "bottom"}]
 
 
@@ -214,10 +300,12 @@ def places(callouts, size=(600, 400)):
 
 class CalloutTest(unittest.TestCase):
     def test_the_page_widens_for_each_column_and_the_bottom_row(self):
-        for callouts, grow_w, grow_h in ((LEFT, scene.COLUMN, 0),
-                                         (LEFT + RIGHT, 2 * scene.COLUMN, 0),
-                                         (LEFT + RIGHT + UNDER, 2 * scene.COLUMN, scene.BOTTOM),
-                                         ([], 0, 0)):
+        for callouts, grow_w, grow_h in (
+            (LEFT, scene.COLUMN, 0),
+            (LEFT + RIGHT, 2 * scene.COLUMN, 0),
+            (LEFT + RIGHT + UNDER, 2 * scene.COLUMN, scene.BOTTOM),
+            ([], 0, 0),
+        ):
             root = ET.fromstring(draw(callout_spec(callouts), "light"))
             self.assertEqual(root.get("viewBox"), f"0 0 {600 + grow_w} {400 + grow_h}")
 
@@ -237,8 +325,9 @@ class CalloutTest(unittest.TestCase):
     def test_labels_in_a_column_never_overlap(self):
         out, _ = places(LEFT + RIGHT)
         for side in ("left", "right"):
-            column = sorted((c for c in LEFT + RIGHT if c["side"] == side),
-                            key=lambda c: out[c["n"]][1])
+            column = sorted(
+                (c for c in LEFT + RIGHT if c["side"] == side), key=lambda c: out[c["n"]][1]
+            )
             for a, b in pairwise(column):
                 bottom_of_a = out[a["n"]][1] + scene.callout_height(a)
                 self.assertLessEqual(bottom_of_a + scene.BADGE, out[b["n"]][1])
@@ -246,10 +335,10 @@ class CalloutTest(unittest.TestCase):
     def test_leaders_in_a_column_never_cross(self):
         # 5 is numbered above 6 but its point is lower: the labels move apart until
         # the two leaders clear each other.
-        tricky = [{"n": 1, "head": "A", "line": "a far point", "to": [-150, -150, 0],
-                   "side": "right"},
-                  {"n": 2, "head": "B", "line": "a near point", "to": [300, 0, 0],
-                   "side": "right"}]
+        tricky = [
+            {"n": 1, "head": "A", "line": "a far point", "to": [-150, -150, 0], "side": "right"},
+            {"n": 2, "head": "B", "line": "a near point", "to": [300, 0, 0], "side": "right"},
+        ]
         out, _ = places(tricky)
         (xa, ya, pa), (xb, yb, pb) = out[1], out[2]
         self.assertLess(ya, yb)
@@ -295,6 +384,7 @@ class CalloutTest(unittest.TestCase):
     def test_the_how_it_works_picture_numbers_every_rule(self):
         """One picture holds the process and the rules: numbers 1 to 8, each once."""
         import re
+
         root = Path(__file__).resolve().parent.parent / "docs" / "diagrams"
         for name in ("how-it-works.svg", "how-it-works-dark.svg"):
             svg = (root / name).read_text()
@@ -303,8 +393,16 @@ class CalloutTest(unittest.TestCase):
 
 
 def pin_spec(label, **extra):
-    return {"type": "scene", "title": "t", "desc": "d", "size": [600, 400],
-            "origin": [300, 200], "scale": 0.6, "labels": [label], **extra}
+    return {
+        "type": "scene",
+        "title": "t",
+        "desc": "d",
+        "size": [600, 400],
+        "origin": [300, 200],
+        "scale": 0.6,
+        "labels": [label],
+        **extra,
+    }
 
 
 class PinTest(unittest.TestCase):
@@ -314,8 +412,19 @@ class PinTest(unittest.TestCase):
 
     def test_a_straight_stem_stops_at_the_edge_of_its_number(self):
         for drop in (60, -60):
-            svg = draw(pin_spec({"n": 3, "head": "Build", "sub": "x", "pin": [0, 0, 0],
-                                 "drop": drop, "kind": "ai"}), "light")
+            svg = draw(
+                pin_spec(
+                    {
+                        "n": 3,
+                        "head": "Build",
+                        "sub": "x",
+                        "pin": [0, 0, 0],
+                        "drop": drop,
+                        "kind": "ai",
+                    }
+                ),
+                "light",
+            )
             group, d = self.stem(svg)
             number = group.find(f"{NS}circle[@r='{scene.BADGE}']")
             cx, cy = float(number.get("cx")), float(number.get("cy"))
@@ -324,8 +433,20 @@ class PinTest(unittest.TestCase):
                 self.assertEqual(abs(d[-1] - cy), scene.BADGE + 2, "the stem stops at its edge")
 
     def test_a_number_close_to_the_stem_moves_onto_it(self):
-        svg = draw(pin_spec({"n": 6, "head": "Main", "sub": "x", "pin": [0, 0, 0],
-                             "at": [10, -10, -60], "anchor": "start", "kind": "you"}), "light")
+        svg = draw(
+            pin_spec(
+                {
+                    "n": 6,
+                    "head": "Main",
+                    "sub": "x",
+                    "pin": [0, 0, 0],
+                    "at": [10, -10, -60],
+                    "anchor": "start",
+                    "kind": "you",
+                }
+            ),
+            "light",
+        )
         group, d = self.stem(svg)
         number = group.find(f"{NS}circle[@r='{scene.BADGE}']")
         self.assertEqual(float(number.get("cx")), d[0])
@@ -333,9 +454,21 @@ class PinTest(unittest.TestCase):
         self.assertEqual(float(words.get("x")) - d[0], scene.PIN_GAP)
 
     def test_a_level_route_leaves_the_pin_sideways_first(self):
-        svg = draw(pin_spec({"n": 2, "head": "Gate", "sub": "x", "pin": [0, 0, 0],
-                             "at": [200, -200, 120], "anchor": "start", "kind": "check",
-                             "route": "level"}), "light")
+        svg = draw(
+            pin_spec(
+                {
+                    "n": 2,
+                    "head": "Gate",
+                    "sub": "x",
+                    "pin": [0, 0, 0],
+                    "at": [200, -200, 120],
+                    "anchor": "start",
+                    "kind": "check",
+                    "route": "level",
+                }
+            ),
+            "light",
+        )
         _, d = self.stem(svg)
         x0, y0, x1, y1 = d[0], d[1], d[2], d[3]
         self.assertEqual(y1, y0, "the first leg is level")
@@ -351,8 +484,14 @@ class PinTest(unittest.TestCase):
             draw(pin_spec({"head": "Lost", "pin": [0, 0, 0]}), "light")
 
     def test_the_note_has_its_number(self):
-        svg = draw(pin_spec({"head": "x", "at": [0, 0, 0]}, caption=["A", "b"],
-                            note={"n": 8, "head": "Always", "line": "every rule"}), "light")
+        svg = draw(
+            pin_spec(
+                {"head": "x", "at": [0, 0, 0]},
+                caption=["A", "b"],
+                note={"n": 8, "head": "Always", "line": "every rule"},
+            ),
+            "light",
+        )
         self.assertIn('class="pin" data-n="8"', svg)
         self.assertIn("ALWAYS", svg)
 
@@ -362,8 +501,12 @@ class BuildTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             src = Path(d, "src")
             src.mkdir()
-            spec = {"title": "One step", "desc": "d",
-                    "nodes": [{"id": "a", "text": "A step", "col": 0, "row": 0}], "edges": []}
+            spec = {
+                "title": "One step",
+                "desc": "d",
+                "nodes": [{"id": "a", "text": "A step", "col": 0, "row": 0}],
+                "edges": [],
+            }
             (src / "one.json").write_text(json.dumps(spec))
             self.assertEqual(sorted(build(d)), ["one-dark.svg", "one.svg"])
             self.assertEqual(build(d, check=True), [])
@@ -375,12 +518,17 @@ class BuildTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             src = Path(d, "src")
             src.mkdir()
-            base = {"type": "c4", "level": "context", "title": "A shop", "desc": "d",
-                    "elements": [{"id": "a", "type": "person", "name": "Buyer", "col": 0,
-                                  "row": 0}]}
+            base = {
+                "type": "c4",
+                "level": "context",
+                "title": "A shop",
+                "desc": "d",
+                "elements": [{"id": "a", "type": "person", "name": "Buyer", "col": 0, "row": 0}],
+            }
             (src / "shop.json").write_text(json.dumps(base))
-            (src / "shop-isometric.json").write_text(json.dumps(
-                {"from": "shop.json", "style": "isometric"}))
+            (src / "shop-isometric.json").write_text(
+                json.dumps({"from": "shop.json", "style": "isometric"})
+            )
             build(d)
             drawn = Path(d, "shop-isometric.svg").read_text()
             self.assertIn("<polygon", drawn, "drawn as a scene")
@@ -410,20 +558,25 @@ class AwsFetchTest(unittest.TestCase):
 
             def fake_fetch(url=aws.URL, target=None):
                 import shutil
+
                 shutil.copytree(pack, cache)
                 return 1
 
-            with mock.patch.object(aws, "CACHE", cache), \
-                    mock.patch.object(aws, "fetch", side_effect=fake_fetch) as fetched:
+            with (
+                mock.patch.object(aws, "CACHE", cache),
+                mock.patch.object(aws, "fetch", side_effect=fake_fetch) as fetched,
+            ):
                 aws.service("s3")
                 aws.service("lambda")
             self.assertEqual(fetched.call_count, 1)
 
     def test_no_fetch_when_turned_off(self):
-        with tempfile.TemporaryDirectory() as d, \
-                mock.patch.object(aws, "CACHE", Path(d, "icons")), \
-                mock.patch.dict("os.environ", {"TOLLGATE_AWS_ICONS_FETCH": "0"}), \
-                mock.patch.object(aws, "fetch") as fetched:
+        with (
+            tempfile.TemporaryDirectory() as d,
+            mock.patch.object(aws, "CACHE", Path(d, "icons")),
+            mock.patch.dict("os.environ", {"TOLLGATE_AWS_ICONS_FETCH": "0"}),
+            mock.patch.object(aws, "fetch") as fetched,
+        ):
             with self.assertRaises(aws.Missing):
                 aws.service("s3")
             fetched.assert_not_called()
@@ -441,32 +594,52 @@ class MeaningTest(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         (tmp / "src").mkdir()
         for n, objects in enumerate(scenes):
-            spec = {"type": "scene", "title": f"Scene {n}", "desc": "A scene.",
-                    "objects": objects}
+            spec = {"type": "scene", "title": f"Scene {n}", "desc": "A scene.", "objects": objects}
             (tmp / "src" / f"s{n}.json").write_text(json.dumps(spec))
         return str(tmp)
 
     def test_one_object_with_two_meanings_is_refused(self):
-        folder = self.folder([{"type": "gate", "at": [0, 0], "arm_to": 40, "means": "the gate"}],
-                             [{"type": "gate", "at": [0, 0], "arm_to": 40, "means": "pre-commit"}])
+        folder = self.folder(
+            [{"type": "gate", "at": [0, 0], "arm_to": 40, "means": "the gate"}],
+            [{"type": "gate", "at": [0, 0], "arm_to": 40, "means": "pre-commit"}],
+        )
         with self.assertRaisesRegex(ValueError, "the gate.*pre-commit|pre-commit.*the gate"):
             build(folder, check=True)
 
     def test_one_meaning_drawn_two_ways_is_refused(self):
-        folder = self.folder([{"type": "vault", "at": [0, 0], "means": "the signed records"}],
-                             [{"type": "database", "at": [0, 0], "means": "the signed records"}])
+        folder = self.folder(
+            [{"type": "vault", "at": [0, 0], "means": "the signed records"}],
+            [{"type": "database", "at": [0, 0], "means": "the signed records"}],
+        )
         with self.assertRaisesRegex(ValueError, "the signed records"):
             build(folder, check=True)
 
     def test_the_kind_and_the_icon_make_a_different_object(self):
         folder = self.folder(
-            [{"type": "pedestal", "at": [0, 0], "kind": "check", "icon": "check",
-              "means": "the plan review"}],
-            [{"type": "pedestal", "at": [0, 0], "kind": "check", "icon": "firewall",
-              "means": "pre-commit"}])
+            [
+                {
+                    "type": "pedestal",
+                    "at": [0, 0],
+                    "kind": "check",
+                    "icon": "check",
+                    "means": "the plan review",
+                }
+            ],
+            [
+                {
+                    "type": "pedestal",
+                    "at": [0, 0],
+                    "kind": "check",
+                    "icon": "firewall",
+                    "means": "pre-commit",
+                }
+            ],
+        )
         build(folder)
 
     def test_an_object_with_no_meaning_is_not_checked(self):
-        folder = self.folder([{"type": "gate", "at": [0, 0], "arm_to": 40, "means": "the gate"}],
-                             [{"type": "gate", "at": [0, 0], "arm_to": 40}])
+        folder = self.folder(
+            [{"type": "gate", "at": [0, 0], "arm_to": 40, "means": "the gate"}],
+            [{"type": "gate", "at": [0, 0], "arm_to": 40}],
+        )
         build(folder)

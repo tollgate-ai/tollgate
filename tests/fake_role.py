@@ -55,11 +55,13 @@ from pathlib import Path
 
 GREET = 'def greet(name):\n    return f"hello {name}"\n'
 SHOUT_OK = '\n\ndef shout(name):\n    """Return the greeting in capitals."""\n    return greet(name).upper()\n'
-SHOUT_BAD = '\n\ndef shout(name):\n    """Return the greeting in capitals."""\n    return greet(name)\n'
+SHOUT_BAD = (
+    '\n\ndef shout(name):\n    """Return the greeting in capitals."""\n    return greet(name)\n'
+)
 WHISPER = '\n\ndef whisper(name):\n    """Return the greeting in small letters."""\n    return greet(name).lower()\n'
 WHISPER_BAD = '\n\ndef whisper(name):\n    """Return the greeting in small letters."""\n    return greet(name)\n'
 GREET_BROKEN = 'def greet(name):\n    return f"hi {name}"\n'
-TESTS = '''import unittest
+TESTS = """import unittest
 
 import app
 
@@ -70,10 +72,10 @@ class T(unittest.TestCase):
 
     def test_c2_greet_kept(self):
         self.assertEqual(app.greet("ann"), "hello ann")
-'''
+"""
 
 
-TESTS_T3 = '''import unittest
+TESTS_T3 = """import unittest
 
 import app
 
@@ -84,14 +86,16 @@ class T(unittest.TestCase):
 
     def test_c2_greet_kept(self):
         self.assertEqual(app.greet("ann"), "hello ann")
-'''
+"""
 
 LOUD = '\n\ndef loud(name):\n    """Return the greeting with a mark."""\n    return greet(name) + "!"\n'
-LOUD_BAD = '\n\ndef loud(name):\n    """Return the greeting with a mark."""\n    return greet(name)\n'
+LOUD_BAD = (
+    '\n\ndef loud(name):\n    """Return the greeting with a mark."""\n    return greet(name)\n'
+)
 FIX_HINT = "review of the whole task"
 
 
-TESTS_T2 = '''import unittest
+TESTS_T2 = """import unittest
 
 import app
 
@@ -102,7 +106,7 @@ class T(unittest.TestCase):
 
     def test_c2_greet_kept(self):
         self.assertEqual(app.greet("ann"), "hello ann")
-'''
+"""
 
 PLAN = """---
 id: {task}
@@ -298,8 +302,11 @@ def inputs(prompt: str) -> dict:
 
 
 def answer(data: dict, cost: float) -> None:
-    print(json.dumps({"result": "Done.\n\n```json\n" + json.dumps(data) + "\n```",
-                      "total_cost_usd": cost}))
+    print(
+        json.dumps(
+            {"result": "Done.\n\n```json\n" + json.dumps(data) + "\n```", "total_cost_usd": cost}
+        )
+    )
 
 
 def main() -> int:
@@ -321,15 +328,27 @@ def main() -> int:
         Path("tests").mkdir(exist_ok=True)
         if data.get("ticket_id", "").endswith("-3"):
             Path("tests/test_t3.py").write_text(TESTS_T3)
-            answer({"tests": [{"item": "C1", "file": "tests/test_t3.py", "name": "test_c1_loud"},
-                              {"item": "C2", "file": "tests/test_t3.py",
-                               "name": "test_c2_greet_kept"}]}, cost)
+            answer(
+                {
+                    "tests": [
+                        {"item": "C1", "file": "tests/test_t3.py", "name": "test_c1_loud"},
+                        {"item": "C2", "file": "tests/test_t3.py", "name": "test_c2_greet_kept"},
+                    ]
+                },
+                cost,
+            )
             return 0
         if data.get("ticket_id", "").endswith("-2"):
             Path("tests/test_t2.py").write_text(TESTS_T2)
-            answer({"tests": [{"item": "C1", "file": "tests/test_t2.py", "name": "test_c1_whisper"},
-                              {"item": "C2", "file": "tests/test_t2.py",
-                               "name": "test_c2_greet_kept"}]}, cost)
+            answer(
+                {
+                    "tests": [
+                        {"item": "C1", "file": "tests/test_t2.py", "name": "test_c1_whisper"},
+                        {"item": "C2", "file": "tests/test_t2.py", "name": "test_c2_greet_kept"},
+                    ]
+                },
+                cost,
+            )
             return 0
         bad = opts.get("tw_bad") == "1" and not data.get("rejected")
         if opts.get("tw_bad", "").isdigit() and opts.get("tw_count"):
@@ -347,16 +366,25 @@ def main() -> int:
         Path("tests/test_t1.py").write_text(text + ("# BADSTYLE\n" if bad else ""))
         greet = Path("tests/test_greet.py")
         if opts.get("tw_map") == "weaken" and not data.get("rejected"):
-            greet.write_text(greet.read_text().replace(
-                "self.assertEqual(app.greet('ann'), 'hello ann')", "self.assertTrue(app.greet)"))
+            greet.write_text(
+                greet.read_text().replace(
+                    "self.assertEqual(app.greet('ann'), 'hello ann')", "self.assertTrue(app.greet)"
+                )
+            )
         if opts.get("tw_map") == "next" and "test_c4_" not in greet.read_text():
-            greet.write_text(greet.read_text() + "\n    def test_c4_greet_has_a_docstring(self):"
-                             "\n        self.assertTrue(app.shout.__doc__)\n")
-        kept = ({"item": "C2", "file": "tests/test_greet.py", "name": "test_greet"}
-                if opts.get("tw_map") else
-                {"item": "C2", "file": "tests/test_t1.py", "name": "test_c2_greet_kept"})
-        answer({"tests": [{"item": "C1", "file": "tests/test_t1.py", "name": "test_c1_shout"},
-                          kept]}, cost)
+            greet.write_text(
+                greet.read_text() + "\n    def test_c4_greet_has_a_docstring(self):"
+                "\n        self.assertTrue(app.shout.__doc__)\n"
+            )
+        kept = (
+            {"item": "C2", "file": "tests/test_greet.py", "name": "test_greet"}
+            if opts.get("tw_map")
+            else {"item": "C2", "file": "tests/test_t1.py", "name": "test_c2_greet_kept"}
+        )
+        answer(
+            {"tests": [{"item": "C1", "file": "tests/test_t1.py", "name": "test_c1_shout"}, kept]},
+            cost,
+        )
     elif first == "# Role: builder" and data.get("mode") == "idea":
         if opts.get("idea_to"):
             with open(opts["idea_to"], "a") as f:
@@ -370,19 +398,24 @@ def main() -> int:
     elif first == "# Role: builder" and data.get("mode") == "brief":
         lines = []
         for f in data.get("findings", []):
-            if f["text"] not in lines:     # the brief merges the lenses: no repeats
+            if f["text"] not in lines:  # the brief merges the lenses: no repeats
                 lines.append(f["text"])
-        alternatives = [f"- {a['alternative']}: dropped because {a['trade_off']}"
-                        for a in data.get("alternatives", [])]
+        alternatives = [
+            f"- {a['alternative']}: dropped because {a['trade_off']}"
+            for a in data.get("alternatives", [])
+        ]
         alternatives = alternatives or ["- Nothing: dropped because the user asked for it."]
-        text = BRIEF.format(id=data["id"], size=opts.get("size", "task"),
-                            statement=data["statement"],
-                            analysis="\n".join(f"- {x}" for x in lines) or "- nothing found.",
-                            alternatives="\n".join(alternatives),
-                            questions="\n".join(f"- {q}" for q in data["open_questions"])
-                            or "none")
-        if opts.get("brief") == "never" or (opts.get("brief") == "bad"
-                                             and not data.get("problems")):
+        text = BRIEF.format(
+            id=data["id"],
+            size=opts.get("size", "task"),
+            statement=data["statement"],
+            analysis="\n".join(f"- {x}" for x in lines) or "- nothing found.",
+            alternatives="\n".join(alternatives),
+            questions="\n".join(f"- {q}" for q in data["open_questions"]) or "none",
+        )
+        if opts.get("brief") == "never" or (
+            opts.get("brief") == "bad" and not data.get("problems")
+        ):
             text = text.replace("## Goals", "## Aims")
         answer({"brief": text}, cost)
     elif first == "# Role: builder" and data.get("mode") == "plan":
@@ -390,23 +423,34 @@ def main() -> int:
         if opts.get("plan_sees"):
             # What the planner's copy holds: app.py, with each function built so far.
             with open(opts["plan_sees"], "a") as f:
-                f.write(json.dumps({"hint": data.get("hint", ""),
-                                    "app": Path("app.py").read_text()}) + "\n")
+                f.write(
+                    json.dumps({"hint": data.get("hint", ""), "app": Path("app.py").read_text()})
+                    + "\n"
+                )
         Path(".tollgate/plans").mkdir(parents=True, exist_ok=True)
         plan = PLAN.format(task=task, request=data["request"])
         if data.get("open_questions") and not opts.get("drop_questions"):
-            plan = plan.replace("## Assumptions\nnone", "## Assumptions\n" + "\n".join(
-                f"- {q}" for q in data["open_questions"]))
+            plan = plan.replace(
+                "## Assumptions\nnone",
+                "## Assumptions\n" + "\n".join(f"- {q}" for q in data["open_questions"]),
+            )
         if opts.get("ask") and not data.get("hint"):
-            plan = plan.replace("## Assumptions\nnone", "## Assumptions\n- Should whisper keep accents?")
+            plan = plan.replace(
+                "## Assumptions\nnone", "## Assumptions\n- Should whisper keep accents?"
+            )
         if opts.get("bad_plan"):
-            plan = plan.replace("## Assumptions\nnone",
-                                "## Assumptions\n- Is this the newest? Nobody looked it up.")
+            plan = plan.replace(
+                "## Assumptions\nnone", "## Assumptions\n- Is this the newest? Nobody looked it up."
+            )
         if any("README.md" in problem for problem in data.get("problems", [])):
-            plan = plan.replace("## Files\nmodify app.py", "## Files\nmodify app.py\ncreate README.md")
+            plan = plan.replace(
+                "## Files\nmodify app.py", "## Files\nmodify app.py\ncreate README.md"
+            )
         written = [(f"{task}-1", TICKET_T1), (f"{task}-2", TICKET_T2)]
         if FIX_HINT in data.get("hint", ""):
-            plan = plan.replace(f"tickets: {task}-1, {task}-2", f"tickets: {task}-1, {task}-2, {task}-3")
+            plan = plan.replace(
+                f"tickets: {task}-1, {task}-2", f"tickets: {task}-1, {task}-2, {task}-3"
+            )
             plan = plan.rstrip("\n") + f"\n- {task}-3: loud returns the greeting with a mark.\n"
             written.append((f"{task}-3", TICKET_T3))
         Path(f".tollgate/plans/{task}.md").write_text(plan)
@@ -414,26 +458,35 @@ def main() -> int:
             Path(f".tollgate/tickets/{tid}").mkdir(parents=True, exist_ok=True)
             body = text.format(task=task)
             if opts.get("bad_ticket") and not data.get("problems") and tid.endswith("-1"):
-                body = body.replace("## Checklist", "## Items")   # a section the checker needs
+                body = body.replace("## Checklist", "## Items")  # a section the checker needs
             Path(f".tollgate/tickets/{tid}/ticket.md").write_text(body)
-        answer({"plan": f".tollgate/plans/{task}.md", "tickets": [f"{task}-1", f"{task}-2"]},
-               cost)
+        answer({"plan": f".tollgate/plans/{task}.md", "tickets": [f"{task}-1", f"{task}-2"]}, cost)
     elif first == "# Role: builder" and data.get("mode") == "answer":
         if opts.get("revise"):
             # Each answer changes the plan, as a real fix does, so the next round's
             # reviewers get new inputs.
             for plan_file in Path(".tollgate/plans").glob("*.md"):
                 text = plan_file.read_text()
-                plan_file.write_text(text.replace("## Design\n", "## Design\nRevised once more.\n", 1))
+                plan_file.write_text(
+                    text.replace("## Design\n", "## Design\nRevised once more.\n", 1)
+                )
         if opts.get("bad_answer"):
             # The revised plan breaks a rule: an assumption of two sentences.
             for plan_file in Path(".tollgate/plans").glob("*.md"):
                 text = plan_file.read_text().replace(
                     "## Assumptions\nnone",
-                    "## Assumptions\n- Is this the newest? Nobody looked it up.")
+                    "## Assumptions\n- Is this the newest? Nobody looked it up.",
+                )
                 plan_file.write_text(text)
-        answer({"answers": [{"finding": i, "action": opts.get("answer", "fix"), "evidence": "x"}
-                            for i, _ in enumerate(data.get("findings", []))]}, cost)
+        answer(
+            {
+                "answers": [
+                    {"finding": i, "action": opts.get("answer", "fix"), "evidence": "x"}
+                    for i, _ in enumerate(data.get("findings", []))
+                ]
+            },
+            cost,
+        )
     elif first == "# Role: builder":
         n = data["attempt"]
         if opts.get("inputs_to"):
@@ -446,8 +499,7 @@ def main() -> int:
             time.sleep(5)
         if mode == "slow":
             time.sleep(30)
-        good = (mode == "pass2" and n >= 2) or mode == "pass1" or (mode == "pass1only"
-                                                                    and n == 1)
+        good = (mode == "pass2" and n >= 2) or mode == "pass1" or (mode == "pass1only" and n == 1)
         if "seams: app.loud" in data.get("ticket", ""):
             kept = Path("app.py").read_text().split("\n\ndef loud(")[0]
             Path("app.py").write_text(kept + (LOUD if good else LOUD_BAD))
@@ -463,7 +515,8 @@ def main() -> int:
             Path("tests/test_more.py").write_text(
                 "import unittest\n\nimport app\n\n\nclass M(unittest.TestCase):\n"
                 "    def test_c3_has_a_docstring(self):\n"
-                "        self.assertTrue(app.shout.__doc__)\n")
+                "        self.assertTrue(app.shout.__doc__)\n"
+            )
         if mode == "github":
             Path(".github/workflows").mkdir(parents=True, exist_ok=True)
             Path(".github/workflows/evil.yml").write_text("on: push\n")
@@ -471,18 +524,35 @@ def main() -> int:
         if opts.get("diagram"):
             # A diagram spec; the driver draws the SVG files. "bad" cannot be drawn.
             Path("docs/diagrams/src").mkdir(parents=True, exist_ok=True)
-            spec = {"type": "flow", "title": "Shout", "desc": "One step.",
-                    "nodes": [{"id": "a", "text": "Shout\nIn capitals", "col": 0, "row": 0}],
-                    "edges": []}
+            spec = {
+                "type": "flow",
+                "title": "Shout",
+                "desc": "One step.",
+                "nodes": [{"id": "a", "text": "Shout\nIn capitals", "col": 0, "row": 0}],
+                "edges": [],
+            }
             if opts["diagram"] == "bad":
                 spec["nodes"][0].pop("col")
             Path("docs/diagrams/src/shout.json").write_text(json.dumps(spec))
             Path("docs/diagrams/shout.svg").write_text("<svg>drawn by hand</svg>")
             Path("docs/diagrams/notes.txt").write_text(json.dumps(sorted(data)))
-        wrong = ("tests/test_t1.py::test_c1_shout: the ticket asks for HELLO ANN, the test is "
-                 "right only if greet is unchanged") if opts.get("wrong") else None
-        answer({"changed": ["app.py"], "locked_test_wrong": wrong,
-                "decisions": ["shout reuses greet"], "concerns": []}, cost)
+        wrong = (
+            (
+                "tests/test_t1.py::test_c1_shout: the ticket asks for HELLO ANN, the test is "
+                "right only if greet is unchanged"
+            )
+            if opts.get("wrong")
+            else None
+        )
+        answer(
+            {
+                "changed": ["app.py"],
+                "locked_test_wrong": wrong,
+                "decisions": ["shout reuses greet"],
+                "concerns": [],
+            },
+            cost,
+        )
     elif first == "# Role: reviewer" and "# Lens: test fit" in prompt:
         if opts.get("fit_to"):
             with open(opts["fit_to"], "a") as f:
@@ -493,15 +563,19 @@ def main() -> int:
             with open(opts["review_to"], "a") as f:
                 f.write(json.dumps(data) + "\n")
         lines = Path("app.py").read_text().splitlines()
-        line = 999 if "badline" in sys.argv else next(
-            i for i, text in enumerate(lines, 1) if '"""' in text)
+        line = (
+            999
+            if "badline" in sys.argv
+            else next(i for i, text in enumerate(lines, 1) if '"""' in text)
+        )
         item = {"item": "C3", "passed": True, "file": "app.py", "line": line}
         if "c3fail" in sys.argv:
             item = {"item": "C3", "passed": False, "why": "shout has no docstring"}
         items = [] if "C3" in data.get("tested", []) else [item]
         answer({"verdict": "pass", "findings": [], "items": items}, cost)
-    elif first == "# Role: reviewer" and any(f"# Lens: {k}" in prompt for k in
-                                             ("simplicity", "fresh reader", "readiness")):
+    elif first == "# Role: reviewer" and any(
+        f"# Lens: {k}" in prompt for k in ("simplicity", "fresh reader", "readiness")
+    ):
         rounds = int(opts.get("planfind", 0))
         lens = prompt.split("# Lens: ", 1)[1].splitlines()[0]
         found = lens == "simplicity" and count_marker(".fake-planfind") <= rounds
@@ -514,52 +588,96 @@ def main() -> int:
             text += f" (revision {data.get('plan', '').count('Revised once more.')})"
         finding = {"level": "major", "text": text}
         if opts.get("revise") and "diff" in data:
-            finding["about"] = "change"   # from round 2 on, it is about the revision
+            finding["about"] = "change"  # from round 2 on, it is about the revision
         answer({"verdict": "pass", "findings": [finding] if found else [], "items": []}, cost)
-    elif first == "# Role: reviewer" and any(f"# Lens: {k}\n" in prompt for k in
-                                             ("need", "user", "risk", "shape")):
+    elif first == "# Role: reviewer" and any(
+        f"# Lens: {k}\n" in prompt for k in ("need", "user", "risk", "shape")
+    ):
         lens = prompt.split("# Lens: ", 1)[1].splitlines()[0]
         if opts.get("idea_review_to"):
             with open(opts["idea_review_to"], "a") as f:
                 f.write(json.dumps({"lens": lens, "inputs": data}) + "\n")
-        text = {"need": "greet already builds the greeting [app.py::greet].",
-                "user": "an empty name gives no clear error.",
-                "risk": "greet already builds the greeting [app.py::greet].",
-                "shape": "a second function to keep in step with greet."}[lens]
-        items = ([{"alternative": "A loud flag on greet",
-                   "trade_off": "it changes a function that other code calls."}]
-                 if lens == "shape" else [])
-        answer({"verdict": "pass", "findings": [{"level": "major", "text": text}],
-                "items": items}, cost)
-    elif first == "# Role: reviewer" and ("# Lens: review" in prompt or "# Lens: security" in prompt):
+        text = {
+            "need": "greet already builds the greeting [app.py::greet].",
+            "user": "an empty name gives no clear error.",
+            "risk": "greet already builds the greeting [app.py::greet].",
+            "shape": "a second function to keep in step with greet.",
+        }[lens]
+        items = (
+            [
+                {
+                    "alternative": "A loud flag on greet",
+                    "trade_off": "it changes a function that other code calls.",
+                }
+            ]
+            if lens == "shape"
+            else []
+        )
+        answer(
+            {"verdict": "pass", "findings": [{"level": "major", "text": text}], "items": items},
+            cost,
+        )
+    elif first == "# Role: reviewer" and (
+        "# Lens: review" in prompt or "# Lens: security" in prompt
+    ):
         lens = "security" if "# Lens: security" in prompt else "review"
         block = opts.get("block") == lens
         whole_task = "\ntickets: " in data.get("ticket", "")
-        if whole_task and lens == "review" and opts.get("taskmajor") and \
-                count_marker(".fake-taskreview") <= int(opts["taskmajor"]):
+        if (
+            whole_task
+            and lens == "review"
+            and opts.get("taskmajor")
+            and count_marker(".fake-taskreview") <= int(opts["taskmajor"])
+        ):
             path, line = first_changed_line(data.get("diff", ""))
-            answer({"verdict": "pass", "findings": [{"level": "major", "file": path, "line": line,
-                                                     "text": "loud is missing"}]}, cost)
+            answer(
+                {
+                    "verdict": "pass",
+                    "findings": [
+                        {"level": "major", "file": path, "line": line, "text": "loud is missing"}
+                    ],
+                },
+                cost,
+            )
             return 0
         if not whole_task and opts.get("major") == lens:
             # A major finding inside the change, on each review of a ticket's try.
             path, line = first_changed_line(data.get("diff", ""))
-            answer({"verdict": "pass", "findings": [{"level": "major", "file": path,
-                                                     "line": line,
-                                                     "text": "an error branch has no test"}]},
-                   cost)
+            answer(
+                {
+                    "verdict": "pass",
+                    "findings": [
+                        {
+                            "level": "major",
+                            "file": path,
+                            "line": line,
+                            "text": "an error branch has no test",
+                        }
+                    ],
+                },
+                cost,
+            )
             return 0
-        answer({"verdict": "fail" if block else "pass", "findings": [
-            {"level": "blocking", "file": "app.py", "line": 1, "text": f"{lens} problem"}]
-            if block else []}, cost)
+        answer(
+            {
+                "verdict": "fail" if block else "pass",
+                "findings": [
+                    {"level": "blocking", "file": "app.py", "line": 1, "text": f"{lens} problem"}
+                ]
+                if block
+                else [],
+            },
+            cost,
+        )
     elif first == "# Role: advisor":
         hint = "try harder"
         if data.get("brainstorm") == "question":
             decision = "skip" if opts.get("idea") == "skip" else "answer"
             hint = "" if decision == "skip" else "Ann, who greets her friends."
         elif data.get("brainstorm") == "statement":
-            add = opts.get("statement") == "always" or (opts.get("statement") == "add"
-                                                         and not data.get("additions"))
+            add = opts.get("statement") == "always" or (
+                opts.get("statement") == "add" and not data.get("additions")
+            )
             decision = "add" if add else "confirm"
             hint = "It must work for an empty name." if add else ""
         elif "checkpoint" in data:

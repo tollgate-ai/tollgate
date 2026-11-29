@@ -14,10 +14,6 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from driver import roles
 
 NAME = "env-check"
 # What a git call or a copy step can raise.
@@ -25,12 +21,18 @@ STEP_ERRORS = (OSError, subprocess.SubprocessError, RuntimeError)
 
 
 def git(cwd, *args) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
-                          text=True).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def run(project: str) -> str | None:
     """Make, check, remove, and check the copy. Return the failed step, or None."""
+    # Run as a script, the project root is not on the path yet.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from driver import roles
+
     try:
         path = roles.make_copy(project, NAME)
     except STEP_ERRORS as exc:
@@ -64,8 +66,18 @@ def main() -> int:
         try:
             Path(project).mkdir()
             git(project, "init", "-q", "-b", "main")
-            git(project, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q",
-                "--allow-empty", "-m", "init")
+            git(
+                project,
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "init",
+            )
         except STEP_ERRORS as exc:
             print(f"base env failed: make repo: {exc}", file=sys.stderr)
             return 1

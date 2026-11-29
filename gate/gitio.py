@@ -19,16 +19,21 @@ class GitError(RuntimeError):
 
 def git(repo, *args) -> str:
     # The store merges with this too, so the project's own hooks still run here.
-    proc = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
-                          check=False, env=safe_env())
+    proc = subprocess.run(
+        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False, env=safe_env()
+    )
     if proc.returncode != 0:
         raise GitError(f"git {' '.join(args)}: {proc.stderr.strip()}")
     return proc.stdout
 
 
 def show_bytes(repo, ref, path) -> bytes | None:
-    proc = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"],
-                          capture_output=True, check=False, env=safe_env())
+    proc = subprocess.run(
+        ["git", "-C", str(repo), "show", f"{ref}:{path}"],
+        capture_output=True,
+        check=False,
+        env=safe_env(),
+    )
     return proc.stdout if proc.returncode == 0 else None
 
 
@@ -51,8 +56,13 @@ def changed_files(repo, base, head) -> dict:
 
 def commit_of(repo, ref) -> str | None:
     """The full commit id that ref names, or None when ref names no commit."""
-    proc = subprocess.run(["git", "-C", str(repo), "rev-parse", "-q", "--verify", f"{ref}^{{commit}}"],
-                          capture_output=True, text=True, check=False, env=safe_env())
+    proc = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "-q", "--verify", f"{ref}^{{commit}}"],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=safe_env(),
+    )
     return proc.stdout.strip() if proc.returncode == 0 else None
 
 
@@ -61,7 +71,7 @@ def worktree_of(repo, branch: str) -> str | None:
     folder = None
     for line in git(repo, "worktree", "list", "--porcelain").splitlines():
         if line.startswith("worktree "):
-            folder = line[len("worktree "):]
+            folder = line[len("worktree ") :]
         elif line == f"branch refs/heads/{branch}":
             return folder
     return None

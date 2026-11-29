@@ -39,8 +39,9 @@ def migrate(path: Path) -> bool:
 def own_project(project: str) -> bool:
     """True for Tollgate's own project: it holds the checks as source, in setup/. This is the
     rule of setup.precommit.is_tollgate, kept here so the script runs on its own."""
-    return all(Path(project, "setup", name).is_file()
-               for name in ("precommit.py", "tollgate_checks.py"))
+    return all(
+        Path(project, "setup", name).is_file() for name in ("precommit.py", "tollgate_checks.py")
+    )
 
 
 def install(project: str = ".") -> list:
@@ -71,8 +72,11 @@ def install(project: str = ".") -> list:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="install_writing_check", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="install_writing_check",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".")
     args = parser.parse_args(argv)
     try:

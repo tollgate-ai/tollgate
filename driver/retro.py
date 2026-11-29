@@ -40,10 +40,12 @@ def numbers(project: str, task: str) -> dict:
 
     return {
         "tickets": n,
-        "reached_advisor_pct": share(lambda r, ev: any(e["event"] in (
-            "waiting_for_advisor", "advisor_decided") for e in ev)),
-        "first_attempt_pass_pct": share(lambda r, ev: any(
-            e["event"] == "try_passed" and e.get("attempt") == 1 for e in ev)),
+        "reached_advisor_pct": share(
+            lambda r, ev: any(e["event"] in ("waiting_for_advisor", "advisor_decided") for e in ev)
+        ),
+        "first_attempt_pass_pct": share(
+            lambda r, ev: any(e["event"] == "try_passed" and e.get("attempt") == 1 for e in ev)
+        ),
         "parked": sum(1 for r, _ in tickets if r["state"] == "parked"),
         "mean_attempts": round(sum(r["attempts"] for r, _ in tickets) / n, 2) if n else 0,
         "cost_per_ticket_usd": _per_ticket([r["cost_usd"] for r, _ in tickets]),
@@ -59,12 +61,27 @@ def candidates(tickets: list) -> list:
         rejected = sum(1 for e in events if e["event"] == "tests_rejected")
         if not stops and not rejected and row["attempts"] <= 1:
             continue
-        kind = ("check" if any("same way" in s for s in stops) else
-                "lens" if rejected else "test" if row["attempts"] > 1 else "rule")
-        scored.append(((len(stops), rejected, row["attempts"]), {
-            "ticket": row["ticket"], "kind": kind,
-            "evidence": stops[-1] if stops else f"{rejected} rejected tests, "
-                                                f"{row['attempts']} tries"}))
+        kind = (
+            "check"
+            if any("same way" in s for s in stops)
+            else "lens"
+            if rejected
+            else "test"
+            if row["attempts"] > 1
+            else "rule"
+        )
+        scored.append(
+            (
+                (len(stops), rejected, row["attempts"]),
+                {
+                    "ticket": row["ticket"],
+                    "kind": kind,
+                    "evidence": stops[-1]
+                    if stops
+                    else f"{rejected} rejected tests, {row['attempts']} tries",
+                },
+            )
+        )
     scored.sort(key=lambda x: x[0], reverse=True)
     return [c for _, c in scored[:MAX_LESSONS]]
 
@@ -76,15 +93,19 @@ def write(project: str, task: str) -> str:
     lines += [f"| {k.replace('_', ' ')} | {v} |" for k, v in nums.items()]
     lines += ["", f"## Candidates for lessons (at most {MAX_LESSONS})", ""]
     lines += [f"- {c['ticket']}: a {c['kind']}. Evidence: {c['evidence']}" for c in cands] or [
-        "- None. No ticket stopped, had a test rejected, or needed a second try."]
+        "- None. No ticket stopped, had a test rejected, or needed a second try."
+    ]
     path = state.path(project, "lessons", f"{task}.md")
     path.write_text("\n".join(lines) + "\n")
     return str(path)
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate retro", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate retro",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".")
     parser.add_argument("--task", required=True)
     args = parser.parse_args(argv)

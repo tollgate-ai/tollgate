@@ -33,15 +33,36 @@ def rect_of(e):
 
 
 CONTEXT = {
-    "type": "c4", "level": "context", "title": "A shop",
+    "type": "c4",
+    "level": "context",
+    "title": "A shop",
     "desc": "A buyer uses the shop, which takes payment through a bank.",
     "elements": [
-        {"id": "buyer", "type": "person", "name": "Buyer",
-         "description": "Someone who buys", "col": 0, "row": 0},
-        {"id": "shop", "type": "system", "name": "The shop",
-         "description": "Sells things online", "col": 1, "row": 0},
-        {"id": "bank", "type": "system", "external": True, "name": "The bank",
-         "description": "Moves the money", "col": 2, "row": 0},
+        {
+            "id": "buyer",
+            "type": "person",
+            "name": "Buyer",
+            "description": "Someone who buys",
+            "col": 0,
+            "row": 0,
+        },
+        {
+            "id": "shop",
+            "type": "system",
+            "name": "The shop",
+            "description": "Sells things online",
+            "col": 1,
+            "row": 0,
+        },
+        {
+            "id": "bank",
+            "type": "system",
+            "external": True,
+            "name": "The bank",
+            "description": "Moves the money",
+            "col": 2,
+            "row": 0,
+        },
     ],
     "relations": [
         {"from": "buyer", "to": "shop", "label": "Buys from", "tech": "the web"},
@@ -50,20 +71,45 @@ CONTEXT = {
 }
 
 CONTAINER = {
-    "type": "c4", "level": "container", "title": "The shop",
+    "type": "c4",
+    "level": "container",
+    "title": "The shop",
     "desc": "Inside the shop: a web app, its database, and a queue of orders.",
     "names": {"server": "The shop"},
     "boundaries": [{"id": "shop", "name": "The shop", "type": "Software System"}],
     "elements": [
         {"id": "buyer", "type": "person", "name": "Buyer", "col": 0, "row": 0},
-        {"id": "web", "type": "container", "name": "Web app", "tech": "Python",
-         "description": "Shows the goods", "col": 1, "row": 0, "parent": "shop"},
-        {"id": "db", "type": "database", "name": "Orders", "tech": "SQLite",
-         "description": "Every order", "col": 1, "row": 1, "parent": "shop"},
-        {"id": "q", "type": "queue", "name": "To ship", "tech": "Files",
-         "description": "Orders to send", "col": 2, "row": 1, "parent": "shop"},
-        {"id": "bank", "type": "system", "external": True, "name": "The bank",
-         "col": 3, "row": 0},
+        {
+            "id": "web",
+            "type": "container",
+            "name": "Web app",
+            "tech": "Python",
+            "description": "Shows the goods",
+            "col": 1,
+            "row": 0,
+            "parent": "shop",
+        },
+        {
+            "id": "db",
+            "type": "database",
+            "name": "Orders",
+            "tech": "SQLite",
+            "description": "Every order",
+            "col": 1,
+            "row": 1,
+            "parent": "shop",
+        },
+        {
+            "id": "q",
+            "type": "queue",
+            "name": "To ship",
+            "tech": "Files",
+            "description": "Orders to send",
+            "col": 2,
+            "row": 1,
+            "parent": "shop",
+        },
+        {"id": "bank", "type": "system", "external": True, "name": "The bank", "col": 3, "row": 0},
     ],
     "relations": [
         {"from": "buyer", "to": "web", "label": "Buys from", "tech": "HTTPS"},
@@ -74,7 +120,9 @@ CONTAINER = {
 }
 
 DYNAMIC = {
-    "type": "c4", "level": "dynamic", "title": "One order",
+    "type": "c4",
+    "level": "dynamic",
+    "title": "One order",
     "desc": "A buyer orders, the web app saves it, then asks the bank.",
     "boundaries": CONTAINER["boundaries"],
     "elements": CONTAINER["elements"][:3] + [CONTAINER["elements"][4]],
@@ -86,20 +134,43 @@ DYNAMIC = {
 }
 
 DEPLOYMENT = {
-    "type": "c4", "level": "deployment", "title": "The shop",
+    "type": "c4",
+    "level": "deployment",
+    "title": "The shop",
     "desc": "The web app runs in a container on a server, the bank on its own.",
     "boundaries": [
         {"id": "server", "name": "A server", "type": "device"},
-        {"id": "docker", "name": "Docker", "type": "execution environment",
-         "parent": "server"},
+        {"id": "docker", "name": "Docker", "type": "execution environment", "parent": "server"},
     ],
     "elements": [
-        {"id": "web", "type": "container", "name": "Web app", "tech": "Python",
-         "col": 0, "row": 0, "parent": "docker", "kind": "ai"},
-        {"id": "db", "type": "database", "name": "Orders", "tech": "SQLite",
-         "col": 0, "row": 1, "parent": "server"},
-        {"id": "bank", "type": "node", "name": "The bank", "stereotype": "device",
-         "external": True, "col": 1, "row": 0},
+        {
+            "id": "web",
+            "type": "container",
+            "name": "Web app",
+            "tech": "Python",
+            "col": 0,
+            "row": 0,
+            "parent": "docker",
+            "kind": "ai",
+        },
+        {
+            "id": "db",
+            "type": "database",
+            "name": "Orders",
+            "tech": "SQLite",
+            "col": 0,
+            "row": 1,
+            "parent": "server",
+        },
+        {
+            "id": "bank",
+            "type": "node",
+            "name": "The bank",
+            "stereotype": "device",
+            "external": True,
+            "col": 1,
+            "row": 0,
+        },
     ],
     "relations": [
         {"from": "web", "to": "db", "label": "Writes", "tech": "SQL"},
@@ -119,17 +190,27 @@ def spec(base, **change):
 class C4Test(unittest.TestCase):
     def test_each_element_shows_its_name_its_type_and_its_description(self):
         svg = draw(CONTEXT, "light")
-        for text in ("Buyer", "[Person]", "Someone who buys", "The shop", "[Software System]",
-                     "Sells things online", "The bank", "[External System]"):
+        for text in (
+            "Buyer",
+            "[Person]",
+            "Someone who buys",
+            "The shop",
+            "[Software System]",
+            "Sells things online",
+            "The bank",
+            "[External System]",
+        ):
             self.assertIn(text, words(svg))
         root = ET.fromstring(svg)
         self.assertEqual(root.get("role"), "img")
         self.assertEqual(root.find(f"{NS}title").text, "System Context diagram for A shop")
 
     def test_the_level_names_the_diagram(self):
-        for base, title in ((CONTAINER, "Container diagram for The shop"),
-                            (DYNAMIC, "Dynamic diagram for One order"),
-                            (DEPLOYMENT, "Deployment diagram for The shop")):
+        for base, title in (
+            (CONTAINER, "Container diagram for The shop"),
+            (DYNAMIC, "Dynamic diagram for One order"),
+            (DEPLOYMENT, "Deployment diagram for The shop"),
+        ):
             svg = draw(base, "light")
             with self.subTest(title=title):
                 self.assertIn(title, words(svg), "the title is drawn")
@@ -168,19 +249,20 @@ class C4Test(unittest.TestCase):
         svg = draw(CONTAINER, "light")
         root = ET.fromstring(svg)
         (border,) = root.findall(f".//{NS}g[@class='boundary']")
-        l, t, r, b = rect_of(border.find(f"{NS}rect"))
+        lft, t, r, b = rect_of(border.find(f"{NS}rect"))
         self.assertTrue(border.find(f"{NS}rect").get("stroke-dasharray"), "it is dashed")
         for inside in ("Web app", "Orders", "To ship"):
             x, y = where(svg, inside)
-            self.assertTrue(l < x < r and t < y < b, inside)
+            self.assertTrue(lft < x < r and t < y < b, inside)
         for outside in ("Buyer", "The bank"):
             x, y = where(svg, outside)
-            self.assertFalse(l < x < r and t < y < b, outside)
+            self.assertFalse(lft < x < r and t < y < b, outside)
         (label,) = root.findall(f".//{NS}g[@class='boundary-label']")
-        self.assertEqual([e.text for e in label.iter(f"{NS}text")],
-                         ["The shop", "[Software System]"])
+        self.assertEqual(
+            [e.text for e in label.iter(f"{NS}text")], ["The shop", "[Software System]"]
+        )
         x, y = where(svg, "The shop")
-        self.assertTrue(l < x < r and t < y < b, "the name sits in the box, at its top")
+        self.assertTrue(lft < x < r and t < y < b, "the name sits in the box, at its top")
 
     def test_a_dynamic_diagram_numbers_its_arrows_in_order(self):
         found = words(draw(DYNAMIC, "light"))
@@ -205,17 +287,24 @@ class C4Test(unittest.TestCase):
             return found
 
         outer, inner = named("A server"), named("Docker")
-        self.assertTrue(outer[0] < inner[0] and inner[2] < outer[2] and outer[1] < inner[1]
-                        and inner[3] < outer[3], "the execution environment sits in the device")
+        self.assertTrue(
+            outer[0] < inner[0]
+            and inner[2] < outer[2]
+            and outer[1] < inner[1]
+            and inner[3] < outer[3],
+            "the execution environment sits in the device",
+        )
         x, y = where(svg, "Web app")
         self.assertTrue(inner[0] < x < inner[2] and inner[1] < y < inner[3])
 
     def test_every_box_is_colored_but_what_is_outside(self):
         neutral = THEMES["light"]["kinds"]["neutral"][0]
         for base in (CONTAINER, DEPLOYMENT):
-            no_external = spec(base, elements=[e for e in base["elements"]
-                                               if not e.get("external")],
-                               relations=[r for r in base["relations"] if r["to"] != "bank"])
+            no_external = spec(
+                base,
+                elements=[e for e in base["elements"] if not e.get("external")],
+                relations=[r for r in base["relations"] if r["to"] != "bank"],
+            )
             root = ET.fromstring(draw(no_external, "light"))
             for g in root.iter(f"{NS}g"):
                 if g.get("class") in ("boundary", "node"):
@@ -237,26 +326,50 @@ class C4Test(unittest.TestCase):
         els = CONTAINER["elements"]
         cases = [
             (spec(CONTAINER, level="code"), "level must be one of"),
-            (spec(CONTEXT, elements=[*CONTEXT["elements"],
-                                     {"id": "c", "type": "container", "name": "App",
-                                      "col": 0, "row": 1}]),
-             "a context diagram cannot hold a container"),
-            (spec(DEPLOYMENT, elements=[*DEPLOYMENT["elements"],
-                                        {"id": "p", "type": "person", "name": "You",
-                                         "col": 2, "row": 0}]),
-             "a deployment diagram cannot hold a person"),
-            (spec(CONTAINER, elements=[*els[:1], dict(els[1], type="robot"), *els[2:]]),
-             "type must be one of"),
-            (spec(CONTAINER, elements=[*els[:1], dict(els[1], parent="mall"), *els[2:]]),
-             "'mall', which is not a boundary"),
-            (spec(CONTAINER, relations=[{"from": "buyer", "to": "nobody", "label": "x"}]),
-             "nobody"),
+            (
+                spec(
+                    CONTEXT,
+                    elements=[
+                        *CONTEXT["elements"],
+                        {"id": "c", "type": "container", "name": "App", "col": 0, "row": 1},
+                    ],
+                ),
+                "a context diagram cannot hold a container",
+            ),
+            (
+                spec(
+                    DEPLOYMENT,
+                    elements=[
+                        *DEPLOYMENT["elements"],
+                        {"id": "p", "type": "person", "name": "You", "col": 2, "row": 0},
+                    ],
+                ),
+                "a deployment diagram cannot hold a person",
+            ),
+            (
+                spec(CONTAINER, elements=[*els[:1], dict(els[1], type="robot"), *els[2:]]),
+                "type must be one of",
+            ),
+            (
+                spec(CONTAINER, elements=[*els[:1], dict(els[1], parent="mall"), *els[2:]]),
+                "'mall', which is not a boundary",
+            ),
+            (
+                spec(CONTAINER, relations=[{"from": "buyer", "to": "nobody", "label": "x"}]),
+                "nobody",
+            ),
             (spec(CONTAINER, elements=[*els[:1], dict(els[1], name=""), *els[2:]]), "name"),
-            (spec(CONTEXT, elements=[*CONTEXT["elements"][:2],
-                                     dict(CONTEXT["elements"][2], kind="ai")]),
-             "external"),
-            (spec(CONTAINER, elements=[*els[:4], dict(els[4], col=2)]),
-             "'bank' sits in the box of boundary 'shop'"),
+            (
+                spec(
+                    CONTEXT,
+                    elements=[*CONTEXT["elements"][:2], dict(CONTEXT["elements"][2], kind="ai")],
+                ),
+                "external",
+            ),
+            (
+                spec(CONTAINER, elements=[*els[:4], dict(els[4], col=2)]),
+                "'bank' sits in the box of boundary 'shop'",
+            ),
             (spec(CONTAINER, title=""), "title"),
         ]
         for bad, says in cases:
@@ -284,8 +397,15 @@ class C4Test(unittest.TestCase):
                 draw(bad, "light")
 
     def test_no_words_overlap_and_nothing_is_clipped(self):
-        found = [(n, s) for n, s in (("context", CONTEXT), ("container", CONTAINER),
-                                     ("dynamic", DYNAMIC), ("deployment", DEPLOYMENT))]
+        found = [
+            (n, s)
+            for n, s in (
+                ("context", CONTEXT),
+                ("container", CONTAINER),
+                ("dynamic", DYNAMIC),
+                ("deployment", DEPLOYMENT),
+            )
+        ]
         found += [(name, json.loads((SRC / f"{name}.json").read_text())) for name in EXAMPLES]
         for name, s in found:
             for theme in ("light", "dark"):
@@ -293,11 +413,13 @@ class C4Test(unittest.TestCase):
                     assert_clean(self, draw(s, theme))
 
     def test_the_examples_draw_tollgate(self):
-        expect = {"c4-context": ("Tollgate", "You", "GitHub"),
-                  "c4-container": ("The driver", "The gate", "The store", "The state folder"),
-                  "c4-component": ("Component diagram for The driver", "Asking the advisor"),
-                  "c4-dynamic": ("1. Types the task", "8. Merges the change"),
-                  "c4-deployment": ("Your machine", "«execution environment»")}
+        expect = {
+            "c4-context": ("Tollgate", "You", "GitHub"),
+            "c4-container": ("The driver", "The gate", "The store", "The state folder"),
+            "c4-component": ("Component diagram for The driver", "Asking the advisor"),
+            "c4-dynamic": ("1. Types the task", "8. Merges the change"),
+            "c4-deployment": ("Your machine", "«execution environment»"),
+        }
         for name, texts in expect.items():
             with self.subTest(diagram=name):
                 found = words(draw(json.loads((SRC / f"{name}.json").read_text()), "light"))
@@ -318,22 +440,27 @@ def assert_clean(test, svg):
         left = x - width / 2 if e.get("text-anchor") == "middle" else x
         boxes.append((left, y - size * 0.8, left + width, y + size * 0.25, e.text))
     for a in range(len(boxes)):
-        l, t, r, b, text = boxes[a]
-        test.assertTrue(x0 <= l and r <= x0 + w and y0 <= t and b <= y0 + h, f"clipped: {text}")
-        for l2, t2, r2, b2, other in boxes[a + 1:]:
-            test.assertFalse(l < r2 and l2 < r and t < b2 and t2 < b, (text, other))
+        lft, t, r, b, text = boxes[a]
+        test.assertTrue(x0 <= lft and r <= x0 + w and y0 <= t and b <= y0 + h, f"clipped: {text}")
+        for l2, t2, r2, b2, other in boxes[a + 1 :]:
+            test.assertFalse(lft < r2 and l2 < r and t < b2 and t2 < b, (text, other))
     for p in root.iter(f"{NS}path"):
         if p.get("class") in ("main", "side", "line"):
             nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", p.get("d"))]
             for x, y in zip(nums[::2], nums[1::2], strict=True):
                 test.assertTrue(x0 <= x <= x0 + w and y0 <= y <= y0 + h, "an arrow is cut off")
     frames = [rect_of(r) for r in root.iter(f"{NS}rect") if r.get("class") == "label"]
-    shapes = [rect_of(g.find(f"{NS}rect")) for g in root.iter(f"{NS}g")
-              if g.get("class") in ("step", "person", "box") and g.find(f"{NS}rect") is not None]
+    shapes = [
+        rect_of(g.find(f"{NS}rect"))
+        for g in root.iter(f"{NS}g")
+        if g.get("class") in ("step", "person", "box") and g.find(f"{NS}rect") is not None
+    ]
     for i, f in enumerate(frames):
-        for other in frames[i + 1:] + shapes:
-            test.assertFalse(f[0] < other[2] and other[0] < f[2] and f[1] < other[3]
-                             and other[1] < f[3], "a label on a box")
+        for other in frames[i + 1 :] + shapes:
+            test.assertFalse(
+                f[0] < other[2] and other[0] < f[2] and f[1] < other[3] and other[1] < f[3],
+                "a label on a box",
+            )
 
 
 if __name__ == "__main__":

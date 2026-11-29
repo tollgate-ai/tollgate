@@ -40,14 +40,20 @@ class AwsIconsTest(unittest.TestCase):
         self.assertIn("setup.aws_icons", str(err.exception))
 
     def test_a_diagram_with_aws_groups_and_icons(self):
-        spec = {"title": "A web app", "desc": "An API in front of a function and a table.",
-                "nodes": [{"id": "api", "text": "API Gateway", "col": 0, "row": 0, "aws": "apigw"},
-                          {"id": "fn", "text": "Lambda\nthe handler", "col": 1, "row": 0,
-                           "aws": "lambda"},
-                          {"id": "db", "text": "DynamoDB", "col": 2, "row": 0, "aws": "dynamodb"}],
-                "edges": [{"from": "api", "to": "fn"}, {"from": "fn", "to": "db"}],
-                "groups": [{"label": "AWS Cloud", "nodes": ["api", "fn", "db"], "aws": "cloud"},
-                           {"label": "us-east-1", "nodes": ["fn", "db"], "aws": "region"}]}
+        spec = {
+            "title": "A web app",
+            "desc": "An API in front of a function and a table.",
+            "nodes": [
+                {"id": "api", "text": "API Gateway", "col": 0, "row": 0, "aws": "apigw"},
+                {"id": "fn", "text": "Lambda\nthe handler", "col": 1, "row": 0, "aws": "lambda"},
+                {"id": "db", "text": "DynamoDB", "col": 2, "row": 0, "aws": "dynamodb"},
+            ],
+            "edges": [{"from": "api", "to": "fn"}, {"from": "fn", "to": "db"}],
+            "groups": [
+                {"label": "AWS Cloud", "nodes": ["api", "fn", "db"], "aws": "cloud"},
+                {"label": "us-east-1", "nodes": ["fn", "db"], "aws": "region"},
+            ],
+        }
         old = aws.CACHE
         aws.CACHE = Path(PACK)
         try:

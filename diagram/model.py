@@ -105,10 +105,10 @@ from diagram.icons import FOR_KIND, ICONS, icon
 
 GAP_X, GAP_Y = 72, 64
 MIN_W = 150
-PITCH, ROW = 17, 20                  # a field or method line; a table's row
-TAG_W, TAG_H, TAG = 21, 14, 9        # a PK or FK tag, and its font size
-END_GAP = 6                          # from a box's side to the words by an end
-SELF, SELF_HALF = 44, 30             # a relation to its own box: how far out, half its width
+PITCH, ROW = 17, 20  # a field or method line; a table's row
+TAG_W, TAG_H, TAG = 21, 14, 9  # a PK or FK tag, and its font size
+END_GAP = 6  # from a box's side to the words by an end
+SELF, SELF_HALF = 44, 30  # a relation to its own box: how far out, half its width
 
 
 # The ends of a line, shared by both kinds: name -> (length along the line,
@@ -117,24 +117,69 @@ SELF, SELF_HALF = 44, 30             # a relation to its own box: how far out, h
 # drawing, {ink} is the line's color and {page} the page, which hides the line
 # under a hollow shape.
 ENDS = {
-    "triangle": (16, 14, ('<path d="M1,1 L15,7 L1,13 Z" fill="{page}" stroke="{ink}" '
-                          'stroke-width="1.4" stroke-linejoin="round"/>')),
-    "arrow": (14, 14, ('<path d="M2,2 L13,7 L2,12" fill="none" stroke="{ink}" stroke-width="1.6" '
-                       'stroke-linecap="round" stroke-linejoin="round"/>')),
-    "diamond": (22, 12, ('<path d="M1,6 L11,1 L21,6 L11,11 Z" fill="{ink}" stroke="{ink}" '
-                         'stroke-width="1.4" stroke-linejoin="round"/>')),
-    "open diamond": (22, 12, ('<path d="M1,6 L11,1 L21,6 L11,11 Z" fill="{page}" stroke="{ink}" '
-                              'stroke-width="1.4" stroke-linejoin="round"/>')),
-    "exactly one": (26, 18, ('<path d="M14,2 V16 M19,2 V16" fill="none" stroke="{ink}" '
-                             'stroke-width="1.5"/>')),
-    "zero or one": (26, 18, ('<circle cx="9" cy="9" r="4" fill="{page}" stroke="{ink}" '
-                             'stroke-width="1.5"/><path d="M19,2 V16" fill="none" stroke="{ink}" '
-                             'stroke-width="1.5"/>')),
-    "one or many": (26, 18, ('<path d="M8,2 V16 M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" '
-                             'stroke="{ink}" stroke-width="1.5"/>')),
-    "zero or many": (26, 18, ('<circle cx="6" cy="9" r="4" fill="{page}" stroke="{ink}" '
-                              'stroke-width="1.5"/><path d="M13,9 L26,2 M13,9 L26,16 M13,9 H26" '
-                              'fill="none" stroke="{ink}" stroke-width="1.5"/>')),
+    "triangle": (
+        16,
+        14,
+        (
+            '<path d="M1,1 L15,7 L1,13 Z" fill="{page}" stroke="{ink}" '
+            'stroke-width="1.4" stroke-linejoin="round"/>'
+        ),
+    ),
+    "arrow": (
+        14,
+        14,
+        (
+            '<path d="M2,2 L13,7 L2,12" fill="none" stroke="{ink}" stroke-width="1.6" '
+            'stroke-linecap="round" stroke-linejoin="round"/>'
+        ),
+    ),
+    "diamond": (
+        22,
+        12,
+        (
+            '<path d="M1,6 L11,1 L21,6 L11,11 Z" fill="{ink}" stroke="{ink}" '
+            'stroke-width="1.4" stroke-linejoin="round"/>'
+        ),
+    ),
+    "open diamond": (
+        22,
+        12,
+        (
+            '<path d="M1,6 L11,1 L21,6 L11,11 Z" fill="{page}" stroke="{ink}" '
+            'stroke-width="1.4" stroke-linejoin="round"/>'
+        ),
+    ),
+    "exactly one": (
+        26,
+        18,
+        ('<path d="M14,2 V16 M19,2 V16" fill="none" stroke="{ink}" stroke-width="1.5"/>'),
+    ),
+    "zero or one": (
+        26,
+        18,
+        (
+            '<circle cx="9" cy="9" r="4" fill="{page}" stroke="{ink}" '
+            'stroke-width="1.5"/><path d="M19,2 V16" fill="none" stroke="{ink}" '
+            'stroke-width="1.5"/>'
+        ),
+    ),
+    "one or many": (
+        26,
+        18,
+        (
+            '<path d="M8,2 V16 M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" '
+            'stroke="{ink}" stroke-width="1.5"/>'
+        ),
+    ),
+    "zero or many": (
+        26,
+        18,
+        (
+            '<circle cx="6" cy="9" r="4" fill="{page}" stroke="{ink}" '
+            'stroke-width="1.5"/><path d="M13,9 L26,2 M13,9 L26,16 M13,9 H26" '
+            'fill="none" stroke="{ink}" stroke-width="1.5"/>'
+        ),
+    ),
 }
 CROWS_FEET = ("exactly one", "zero or one", "one or many", "zero or many")
 SHORT = {"one": "exactly one", "many": "zero or many"}
@@ -160,11 +205,13 @@ def marker_id(name):
 def markers(t):
     out = []
     for name, (length, height, art) in ENDS.items():
-        out.append(f'<marker id="{marker_id(name)}" data-end="{name}" '
-                   f'viewBox="0 0 {length} {height}" refX="{length}" refY="{height / 2:g}" '
-                   f'markerWidth="{length}" markerHeight="{height}" markerUnits="userSpaceOnUse" '
-                   f'orient="auto-start-reverse">'
-                   f'{art.format(ink=t["edge"], page=t["page"])}</marker>')
+        out.append(
+            f'<marker id="{marker_id(name)}" data-end="{name}" '
+            f'viewBox="0 0 {length} {height}" refX="{length}" refY="{height / 2:g}" '
+            f'markerWidth="{length}" markerHeight="{height}" markerUnits="userSpaceOnUse" '
+            f'orient="auto-start-reverse">'
+            f"{art.format(ink=t['edge'], page=t['page'])}</marker>"
+        )
     return out
 
 
@@ -189,6 +236,7 @@ def end_words(spec, rel):
 
 
 # The boxes.
+
 
 def boxes_of(spec):
     return spec["classes"] if spec["type"] == "class" else spec["tables"]
@@ -330,19 +378,28 @@ def route(rel, tr, boxes, lane):
     d, x, y = SELF_HALF, a["x"] + sf, a["y"] + sf
     lw, lh = state.label_size(rel["label"]) if rel.get("label") else (0, 0)
     if side == "above":
-        return ([(x - d, a["t"]), (x - d, a["t"] - SELF), (x + d, a["t"] - SELF), (x + d, a["t"])],
-                (x, a["t"] - SELF - 4 - lh / 2))
+        return (
+            [(x - d, a["t"]), (x - d, a["t"] - SELF), (x + d, a["t"] - SELF), (x + d, a["t"])],
+            (x, a["t"] - SELF - 4 - lh / 2),
+        )
     if side == "below":
-        return ([(x + d, a["b"]), (x + d, a["b"] + SELF), (x - d, a["b"] + SELF), (x - d, a["b"])],
-                (x, a["b"] + SELF + 4 + lh / 2))
+        return (
+            [(x + d, a["b"]), (x + d, a["b"] + SELF), (x - d, a["b"] + SELF), (x - d, a["b"])],
+            (x, a["b"] + SELF + 4 + lh / 2),
+        )
     if side == "left":
-        return ([(a["l"], y + d), (a["l"] - SELF, y + d), (a["l"] - SELF, y - d), (a["l"], y - d)],
-                (a["l"] - SELF - 6 - lw / 2, y))
-    return ([(a["r"], y - d), (a["r"] + SELF, y - d), (a["r"] + SELF, y + d), (a["r"], y + d)],
-            (a["r"] + SELF + 6 + lw / 2, y))
+        return (
+            [(a["l"], y + d), (a["l"] - SELF, y + d), (a["l"] - SELF, y - d), (a["l"], y - d)],
+            (a["l"] - SELF - 6 - lw / 2, y),
+        )
+    return (
+        [(a["r"], y - d), (a["r"] + SELF, y - d), (a["r"] + SELF, y + d), (a["r"], y + d)],
+        (a["r"] + SELF + 6 + lw / 2, y),
+    )
 
 
 # Drawing.
+
 
 def draw_head(spec, b, bx, t, names, accent):
     x, y = bx["l"] + PAD_X, bx["t"] + PAD_Y
@@ -352,40 +409,54 @@ def draw_head(spec, b, bx, t, names, accent):
         out.append(icon(name, x, y, ICON, accent))
         brow = eyebrow(b, names)
         if brow:
-            out.append(f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
-                       f'font-weight="700" letter-spacing="1.2" fill="{accent}">'
-                       f'{escape(brow)}</text>')
+            out.append(
+                f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
+                f'font-weight="700" letter-spacing="1.2" fill="{accent}">'
+                f"{escape(brow)}</text>"
+            )
         y += ICON + 8
     if stereotype(b):
-        out.append(f'<text x="{x:.1f}" y="{y + 12:.1f}" font-size="{SUB}" fill="{accent}">'
-                   f'{escape(stereotype(b))}</text>')
+        out.append(
+            f'<text x="{x:.1f}" y="{y + 12:.1f}" font-size="{SUB}" fill="{accent}">'
+            f"{escape(stereotype(b))}</text>"
+        )
         y += PITCH
     italic = ' font-style="italic"' if b.get("abstract") else ""
-    out.append(f'<text x="{x:.1f}" y="{y + 14:.1f}" font-size="{TITLE}" font-weight="700"'
-               f'{italic} fill="{t["text"]}">{escape(b["name"])}</text>')
+    out.append(
+        f'<text x="{x:.1f}" y="{y + 14:.1f}" font-size="{TITLE}" font-weight="700"'
+        f'{italic} fill="{t["text"]}">{escape(b["name"])}</text>'
+    )
     return out, y + 18 + PAD_Y
 
 
 def divider(bx, y, accent):
-    return (f'<line x1="{bx["l"]:.1f}" y1="{y:.1f}" x2="{bx["r"]:.1f}" y2="{y:.1f}" '
-            f'stroke="{accent}" stroke-width="1" stroke-opacity="0.6"/>')
+    return (
+        f'<line x1="{bx["l"]:.1f}" y1="{y:.1f}" x2="{bx["r"]:.1f}" y2="{y:.1f}" '
+        f'stroke="{accent}" stroke-width="1" stroke-opacity="0.6"/>'
+    )
 
 
 def draw_box(spec, b, bx, t, names):
     accent, tint = t["kinds"][b.get("kind", "neutral")]
-    l, top, r, bot = bx["l"], bx["t"], bx["r"], bx["b"]
-    out = [f'<g class="{spec["type"]}-box" data-box="{escape(b["id"])}">',
-           (f'<rect x="{l:.1f}" y="{top:.1f}" width="{r - l:.1f}" height="{bot - top:.1f}" '
-            f'rx="4" fill="{tint}" stroke="{accent}" stroke-width="1.3"/>')]
+    lft, top, r, bot = bx["l"], bx["t"], bx["r"], bx["b"]
+    out = [
+        f'<g class="{spec["type"]}-box" data-box="{escape(b["id"])}">',
+        (
+            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{bot - top:.1f}" '
+            f'rx="4" fill="{tint}" stroke="{accent}" stroke-width="1.3"/>'
+        ),
+    ]
     head, y = draw_head(spec, b, bx, t, names, accent)
     out += head
-    x = l + PAD_X
+    x = lft + PAD_X
     if spec["type"] == "class":
         for lines in compartments(b):
             out.append(divider(bx, y, accent))
             for j, line in enumerate(lines):
-                out.append(f'<text x="{x:.1f}" y="{y + 8 + 11 + PITCH * j:.1f}" '
-                           f'font-size="{SUB}" fill="{t["text"]}">{escape(line)}</text>')
+                out.append(
+                    f'<text x="{x:.1f}" y="{y + 8 + 11 + PITCH * j:.1f}" '
+                    f'font-size="{SUB}" fill="{t["text"]}">{escape(line)}</text>'
+                )
             y += 8 + PITCH * len(lines) + 6
     else:
         out.append(divider(bx, y, accent))
@@ -394,19 +465,27 @@ def draw_box(spec, b, bx, t, names):
         for col in b["columns"]:
             for k, tag in enumerate(tags(col)):
                 tx = x + k * (TAG_W + 4)
-                out.append(f'<rect class="tag" x="{tx:.1f}" y="{y + 3:.1f}" width="{TAG_W}" '
-                           f'height="{TAG_H}" rx="2" fill="none" stroke="{accent}" '
-                           f'stroke-width="1"/>')
-                out.append(f'<text x="{tx + (TAG_W - text_width(tag, TAG, 0.5)) / 2:.1f}" '
-                           f'y="{y + 13.2:.1f}" font-size="{TAG}" font-weight="700" '
-                           f'letter-spacing="0.5" fill="{accent}">{tag}</text>')
-            out.append(f'<text x="{x + room:.1f}" y="{y + 14:.1f}" font-size="{SUB}" '
-                       f'fill="{t["text"]}">{escape(col["name"])}</text>')
+                out.append(
+                    f'<rect class="tag" x="{tx:.1f}" y="{y + 3:.1f}" width="{TAG_W}" '
+                    f'height="{TAG_H}" rx="2" fill="none" stroke="{accent}" '
+                    f'stroke-width="1"/>'
+                )
+                out.append(
+                    f'<text x="{tx + (TAG_W - text_width(tag, TAG, 0.5)) / 2:.1f}" '
+                    f'y="{y + 13.2:.1f}" font-size="{TAG}" font-weight="700" '
+                    f'letter-spacing="0.5" fill="{accent}">{tag}</text>'
+                )
+            out.append(
+                f'<text x="{x + room:.1f}" y="{y + 14:.1f}" font-size="{SUB}" '
+                f'fill="{t["text"]}">{escape(col["name"])}</text>'
+            )
             kind = col.get("type", "")
             if kind:
-                out.append(f'<text x="{r - PAD_X - text_width(kind, SUB):.1f}" '
-                           f'y="{y + 14:.1f}" font-size="{SUB}" fill="{t["sub"]}">'
-                           f'{escape(kind)}</text>')
+                out.append(
+                    f'<text x="{r - PAD_X - text_width(kind, SUB):.1f}" '
+                    f'y="{y + 14:.1f}" font-size="{SUB}" fill="{t["sub"]}">'
+                    f"{escape(kind)}</text>"
+                )
             y += ROW
     return [*out, "</g>"]
 
@@ -416,14 +495,15 @@ def end_place(pts, which, words):
     (x, y) of the words' start and baseline."""
     (px, py), (qx, qy) = (pts[0], pts[1]) if which == "from" else (pts[-1], pts[-2])
     w = text_width(words, LABEL)
-    if py == qy:   # a level end: the words above the line
+    if py == qy:  # a level end: the words above the line
         x = px - END_GAP - w if qx < px else px + END_GAP
         return x, py - 11
-    x = px + 11    # an upright end: the words to the right of the line
+    x = px + 11  # an upright end: the words to the right of the line
     return x, (py + 15 if qy > py else py - 7)
 
 
 # Checks.
+
 
 def whole(v):
     return isinstance(v, int) and not isinstance(v, bool)
@@ -443,8 +523,9 @@ def check_types(spec):
             raise ValueError(f"the diagram's '{key}' must be text")  # noqa: TRY004
     names = spec.get("names", {})
     if not isinstance(names, dict) or not all(isinstance(v, str) for v in names.values()):
-        raise ValueError("'names' must be an object of kind: label, such as "
-                         '{"server": "Your machine"}')
+        raise ValueError(
+            '\'names\' must be an object of kind: label, such as {"server": "Your machine"}'
+        )
     what = "classes" if spec["type"] == "class" else "tables"
     items = spec.get(what, [])
     if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
@@ -484,8 +565,10 @@ def check_types(spec):
         if "arrow" in rel and not isinstance(rel["arrow"], bool):
             raise ValueError("a relation's 'arrow' must be true or false")
         shift = rel.get("shift", 0)
-        if not (state.number(shift) or (isinstance(shift, list) and len(shift) == 2
-                                        and all(state.number(v) for v in shift))):
+        if not (
+            state.number(shift)
+            or (isinstance(shift, list) and len(shift) == 2 and all(state.number(v) for v in shift))
+        ):
             raise ValueError("a relation's shift is a number, or a pair [from, to]")
 
 
@@ -526,8 +609,9 @@ def check(spec):
                 if not c.get("name"):
                     raise ValueError(f"table '{bid}': every column needs a 'name'")
                 if c.get("key") not in (None, "", "pk", "fk", "pk fk"):
-                    raise ValueError(f"table '{bid}', column '{c['name']}': key must be "
-                                     "'pk', 'fk', or 'pk fk'")
+                    raise ValueError(
+                        f"table '{bid}', column '{c['name']}': key must be 'pk', 'fk', or 'pk fk'"
+                    )
     for rel in spec.get("relations", []):
         for end in ("from", "to"):
             if rel.get(end) not in seen:
@@ -538,16 +622,17 @@ def check(spec):
             raise ValueError(f"a relation's route must be one of {', '.join(state.ROUTES)}")
         if noun == "class":
             if rel.get("type", "association") not in RELATIONS:
-                raise ValueError(f"no relation '{rel['type']}'; use one of "
-                                 f"{', '.join(RELATIONS)}")
+                raise ValueError(f"no relation '{rel['type']}'; use one of {', '.join(RELATIONS)}")
             if rel.get("type") in PARENTS and rel["from"] == rel["to"]:
                 raise ValueError(f"class '{rel['from']}' {rel['type']} itself")
         else:
             ends = rel.get("ends")
             known = (*CROWS_FEET, *SHORT)
             if not ends or any(e not in known for e in ends):
-                raise ValueError(f"an ER relation {rel['from']} -> {rel['to']} needs 'ends', a "
-                                 f"pair of: {', '.join(known)}")
+                raise ValueError(
+                    f"an ER relation {rel['from']} -> {rel['to']} needs 'ends', a "
+                    f"pair of: {', '.join(known)}"
+                )
     if noun == "class":
         check_parents(spec.get("relations", []))
 
@@ -573,9 +658,8 @@ def check_parents(rels):
                 stack.pop()
                 path.pop()
             elif kid in path:
-                ring = [*path[path.index(kid):], kid]
-                raise ValueError("inherits and implements go in a circle: "
-                                 + " -> ".join(ring))
+                ring = [*path[path.index(kid) :], kid]
+                raise ValueError("inherits and implements go in a circle: " + " -> ".join(ring))
             elif kid not in done:
                 path.append(kid)
                 stack.append((kid, iter(up.get(kid, []))))
@@ -600,28 +684,36 @@ def draw(spec, theme):
         pts, mid = route(rel, fake["transitions"][i], boxes, lanes.get(i))
         seen += pts
         dashed, start, end = line_style(spec, rel)
-        attrs = (' stroke-dasharray="6 4"' if dashed else "")
+        attrs = ' stroke-dasharray="6 4"' if dashed else ""
         attrs += f' marker-start="url(#{marker_id(start)})"' if start else ""
         attrs += f' marker-end="url(#{marker_id(end)})"' if end else ""
-        lines.append(f'<path class="relation" data-from="{escape(rel["from"])}" '
-                     f'data-to="{escape(rel["to"])}" d="{rounded(pts)}" fill="none" '
-                     f'stroke="{t["edge"]}" stroke-width="1.5" stroke-linejoin="round"{attrs}/>')
+        lines.append(
+            f'<path class="relation" data-from="{escape(rel["from"])}" '
+            f'data-to="{escape(rel["to"])}" d="{rounded(pts)}" fill="none" '
+            f'stroke="{t["edge"]}" stroke-width="1.5" stroke-linejoin="round"{attrs}/>'
+        )
         for which, text in zip(("from", "to"), end_words(spec, rel), strict=True):
             if not text:
                 continue
             x, y = end_place(pts, which, text)
             seen += [(x, y - LABEL * 0.8), (x + text_width(text, LABEL), y + LABEL * 0.25)]
-            words.append(f'<text class="end" x="{x:.1f}" y="{y:.1f}" font-size="{LABEL}" '
-                         f'fill="{t["sub"]}">{escape(text)}</text>')
+            words.append(
+                f'<text class="end" x="{x:.1f}" y="{y:.1f}" font-size="{LABEL}" '
+                f'fill="{t["sub"]}">{escape(text)}</text>'
+            )
         label = rel.get("label")
         if label:
             w, h = state.label_size(label)
             seen += [(mid[0] - w / 2, mid[1] - h / 2), (mid[0] + w / 2, mid[1] + h / 2)]
-            words.append(f'<rect class="label" x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
-                         f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
-                         f'stroke="{t["border"]}" stroke-width="1"/>')
-            words.append(f'<text x="{mid[0]:.1f}" y="{mid[1] + 3.8:.1f}" text-anchor="middle" '
-                         f'font-size="{LABEL}" fill="{t["sub"]}">{escape(label)}</text>')
+            words.append(
+                f'<rect class="label" x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
+                f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
+                f'stroke="{t["border"]}" stroke-width="1"/>'
+            )
+            words.append(
+                f'<text x="{mid[0]:.1f}" y="{mid[1] + 3.8:.1f}" text-anchor="middle" '
+                f'font-size="{LABEL}" fill="{t["sub"]}">{escape(label)}</text>'
+            )
     body = [part for b in boxes_of(spec) for part in draw_box(spec, b, boxes[b["id"]], t, names)]
 
     x0 = min(p[0] for p in seen) - MARGIN
@@ -629,16 +721,20 @@ def draw(spec, theme):
     x1 = max(p[0] for p in seen) + MARGIN
     y1 = max(p[1] for p in seen) + MARGIN
     w, h = x1 - x0, y1 - y0
-    grid_ = (f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
-             f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
-             f'stroke="{t["grid"]}" stroke-width="1"/></pattern>')
+    grid_ = (
+        f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
+        f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
+        f'stroke="{t["grid"]}" stroke-width="1"/></pattern>'
+    )
     head = [
-        (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
-         f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
-         f'font-family="{MONO}">'),
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
+            f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
+            f'font-family="{MONO}">'
+        ),
         f'<title id="title">{escape(spec["title"])}</title>',
         f'<desc id="desc">{escape(spec["desc"])}</desc>',
-        f'<defs>{"".join(markers(t))}{grid_}</defs>',
+        f"<defs>{''.join(markers(t))}{grid_}</defs>",
         # A full square: no corner is see-through, whatever the page behind it.
         f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="{t["page"]}"/>',
         f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="url(#grid)"/>',

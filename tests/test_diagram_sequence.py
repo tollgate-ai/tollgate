@@ -14,24 +14,35 @@ NS = "{http://www.w3.org/2000/svg}"
 
 def spec(**extra):
     base = {
-        "type": "sequence", "title": "A call", "desc": "The driver asks the gate.",
+        "type": "sequence",
+        "title": "A call",
+        "desc": "The driver asks the gate.",
         "names": {"server": "Your machine"},
         "participants": [
             {"id": "d", "text": "The driver", "kind": "server", "icon": "workflow"},
             {"id": "b", "text": "Builder", "kind": "ai"},
-            {"id": "g", "text": "The gate", "kind": "check", "icon": "gate"}],
+            {"id": "g", "text": "The gate", "kind": "check", "icon": "gate"},
+        ],
         "messages": [
             {"from": "d", "to": "b", "text": "build it"},
             {"from": "b", "to": "d", "text": "the try", "reply": True},
             {"from": "d", "to": "d", "text": "run the checks", "note": "on your machine"},
             {"from": "d", "to": "g", "text": "judge it"},
             {"from": "g", "to": "d", "text": "it passes", "reply": True, "tone": "pass"},
-            {"from": "g", "to": "d", "text": "it fails", "reply": True, "tone": "fail"}],
+            {"from": "g", "to": "d", "text": "it fails", "reply": True, "tone": "fail"},
+        ],
         "activations": [{"on": "d", "from": 0, "to": 5}, {"on": "g", "from": 3, "to": 5}],
-        "frames": [{"kind": "loop", "from": 0, "to": 5, "label": "each try"},
-                   {"kind": "alt", "from": 4, "to": 5,
-                    "guards": [{"at": 4, "text": "tests pass"}, {"at": 5, "text": "else"}]}],
-        "ticket": True}
+        "frames": [
+            {"kind": "loop", "from": 0, "to": 5, "label": "each try"},
+            {
+                "kind": "alt",
+                "from": 4,
+                "to": 5,
+                "guards": [{"at": 4, "text": "tests pass"}, {"at": 5, "text": "else"}],
+            },
+        ],
+        "ticket": True,
+    }
     base.update(extra)
     return base
 
@@ -72,9 +83,26 @@ class SequenceTest(unittest.TestCase):
     def test_every_element_draws_with_its_words(self):
         r = root(spec())
         found = " ".join(words(r))
-        for s in ("The driver", "Builder", "The gate", "YOUR MACHINE", "AI", "CHECK",
-                  "build it", "the try", "run the checks", "on your machine", "judge it",
-                  "it passes", "it fails", "loop", "each try", "alt", "[tests pass]", "[else]"):
+        for s in (
+            "The driver",
+            "Builder",
+            "The gate",
+            "YOUR MACHINE",
+            "AI",
+            "CHECK",
+            "build it",
+            "the try",
+            "run the checks",
+            "on your machine",
+            "judge it",
+            "it passes",
+            "it fails",
+            "loop",
+            "each try",
+            "alt",
+            "[tests pass]",
+            "[else]",
+        ):
             self.assertIn(s, found)
         self.assertEqual(len(r.findall(f".//{NS}line[@class='lifeline']")), 3)
         self.assertEqual(r.get("role"), "img")
@@ -114,8 +142,11 @@ class SequenceTest(unittest.TestCase):
         ys = [p[1] for n in (3, 4, 5) for p in coords(message(r, n).get("d"))]
         self.assertLess(top, min(ys))
         self.assertGreater(bottom, max(ys))
-        self.assertGreater(top, max(p[1] for p in coords(message(r, 1).get("d"))),
-                           "the bar starts after the messages before it")
+        self.assertGreater(
+            top,
+            max(p[1] for p in coords(message(r, 1).get("d"))),
+            "the bar starts after the messages before it",
+        )
 
     def test_frames_hold_their_messages_and_show_label_and_guards(self):
         r = root(spec())
@@ -123,13 +154,13 @@ class SequenceTest(unittest.TestCase):
         self.assertEqual(set(frames), {"loop", "alt"})
         for kind, rows in (("loop", range(6)), ("alt", (4, 5))):
             rect = frames[kind].find(f"{NS}rect")
-            l, t = float(rect.get("x")), float(rect.get("y"))
-            rr, b = l + float(rect.get("width")), t + float(rect.get("height"))
+            lft, t = float(rect.get("x")), float(rect.get("y"))
+            rr, b = lft + float(rect.get("width")), t + float(rect.get("height"))
             for n in rows:
                 for x, y in coords(message(r, n).get("d")):
-                    self.assertTrue(l < x < rr and t < y < b, (kind, n))
+                    self.assertTrue(lft < x < rr and t < y < b, (kind, n))
                 x0, y0, x1, y1 = label_box(r, n)
-                self.assertTrue(l < x0 and x1 < rr and t < y0 and y1 < b, (kind, n))
+                self.assertTrue(lft < x0 and x1 < rr and t < y0 and y1 < b, (kind, n))
         loop = frames["loop"].find(f"{NS}rect")
         alt = frames["alt"].find(f"{NS}rect")
         self.assertLess(float(loop.get("x")), float(alt.get("x")), "the loop holds the alt")
@@ -142,11 +173,15 @@ class SequenceTest(unittest.TestCase):
         self.assertLess(y, label_box(r, 5)[1], "the divider is above the else part")
 
     def test_labels_never_overlap(self):
-        long = spec(messages=[
-            {"from": "d", "to": "b", "text": "a very long label that needs a lot of room"},
-            {"from": "b", "to": "b", "text": "another long label beside its loop"},
-            {"from": "b", "to": "g", "text": "and one more long label to the gate"}],
-            activations=[], frames=[])
+        long = spec(
+            messages=[
+                {"from": "d", "to": "b", "text": "a very long label that needs a lot of room"},
+                {"from": "b", "to": "b", "text": "another long label beside its loop"},
+                {"from": "b", "to": "g", "text": "and one more long label to the gate"},
+            ],
+            activations=[],
+            frames=[],
+        )
         r = root(long)
         boxes = [label_box(r, n) for n in range(3)]
         lines = [lifeline_x(r, w) for w in ("d", "b", "g")]
@@ -165,8 +200,11 @@ class SequenceTest(unittest.TestCase):
         at = 0
         for n in range(6):
             start = coords(message(r, n).get("d"))[0]
-            found = [i for i, p in enumerate(path) if i >= at and abs(p[0] - start[0]) < 1
-                     and abs(p[1] - start[1]) < 1]
+            found = [
+                i
+                for i, p in enumerate(path)
+                if i >= at and abs(p[0] - start[0]) < 1 and abs(p[1] - start[1]) < 1
+            ]
             self.assertTrue(found, f"message {n} is on the path, after the one before")
             at = found[0]
         times = [float(v) for v in motion.get("keyTimes").split(";")]
@@ -191,11 +229,24 @@ class SequenceTest(unittest.TestCase):
             ({"participants": [dict(good["participants"][0], icon="rocket")]}, "no icon named"),
             ({"frames": [{"kind": "loop", "from": 2, "to": 9}]}, "numbered 0 to 5"),
             ({"frames": [{"kind": "par", "from": 0, "to": 1}]}, "kind must be one of"),
-            ({"frames": [{"kind": "loop", "from": 0, "to": 3},
-                         {"kind": "opt", "from": 2, "to": 5}]}, "cross"),
+            (
+                {
+                    "frames": [
+                        {"kind": "loop", "from": 0, "to": 3},
+                        {"kind": "opt", "from": 2, "to": 5},
+                    ]
+                },
+                "cross",
+            ),
             ({"activations": [{"on": "x", "from": 0, "to": 1}]}, "not a participant"),
-            ({"messages": [{"from": "d", "to": "b", "text": "hi", "tone": "ok"}],
-              "activations": [], "frames": []}, "tone"),
+            (
+                {
+                    "messages": [{"from": "d", "to": "b", "text": "hi", "tone": "ok"}],
+                    "activations": [],
+                    "frames": [],
+                },
+                "tone",
+            ),
         ]
         for bad, says in cases:
             with self.subTest(says=says), self.assertRaises(ValueError) as err:
@@ -214,10 +265,14 @@ class SequenceTest(unittest.TestCase):
             ({"messages": ["d to b"]}, "message 0 must be an object"),
             ({"activations": [{"on": "d", "from": "0", "to": 1}]}, "a whole number"),
             ({"frames": [{"kind": "loop", "from": 0, "to": 1, "label": 3}]}, "'label' must be"),
-            ({"frames": [{"kind": "opt", "from": 0, "to": 1, "guards": ["ok"]}]},
-             "guard 0 must be an object"),
-            ({"frames": [{"kind": "opt", "from": 0, "to": 1,
-                          "guards": [{"at": 0, "text": 1}]}]}, "'text' must be words"),
+            (
+                {"frames": [{"kind": "opt", "from": 0, "to": 1, "guards": ["ok"]}]},
+                "guard 0 must be an object",
+            ),
+            (
+                {"frames": [{"kind": "opt", "from": 0, "to": 1, "guards": [{"at": 0, "text": 1}]}]},
+                "'text' must be words",
+            ),
             ({"frames": [{"kind": "loop", "from": 0.5, "to": 1}]}, "a whole number"),
             ({"ticket": "yes"}, "'ticket' must be true or false"),
         ]
@@ -231,9 +286,11 @@ class SequenceTest(unittest.TestCase):
         example = json.loads(path.read_text())
         for theme in ("light", "dark"):
             r = root(example, theme)
-            self.assertEqual(len(r.findall(f".//{NS}path[@class='message call']"))
-                             + len(r.findall(f".//{NS}path[@class='message reply']")),
-                             len(example["messages"]))
+            self.assertEqual(
+                len(r.findall(f".//{NS}path[@class='message call']"))
+                + len(r.findall(f".//{NS}path[@class='message reply']")),
+                len(example["messages"]),
+            )
             self.assertIn("The gate", words(r))
 
 

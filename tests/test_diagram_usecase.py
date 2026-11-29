@@ -15,12 +15,20 @@ EXAMPLE = Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src" /
 NS = "{http://www.w3.org/2000/svg}"
 
 SPEC = {
-    "type": "usecase", "title": "A library", "desc": "A reader borrows a book; a clerk adds books.",
+    "type": "usecase",
+    "title": "A library",
+    "desc": "A reader borrows a book; a clerk adds books.",
     "system": "The library",
     "actors": [
         {"id": "reader", "name": "Reader", "col": 0, "row": 0},
-        {"id": "clerk", "name": "Clerk", "description": "Works at the desk", "col": 0, "row": 1,
-         "kind": "advisor"},
+        {
+            "id": "clerk",
+            "name": "Clerk",
+            "description": "Works at the desk",
+            "col": 0,
+            "row": 1,
+            "kind": "advisor",
+        },
     ],
     "cases": [
         {"id": "borrow", "name": "Borrow a book", "col": 1, "row": 0},
@@ -46,8 +54,16 @@ def spec(**change):
 class UseCaseTest(unittest.TestCase):
     def test_actors_and_cases_draw_with_their_words(self):
         svg = draw(SPEC, "light")
-        for text in ("Reader", "Clerk", "Works at the desk", "Borrow a book", "Show a card",
-                     "Pay a fine", "Add a book", "The library"):
+        for text in (
+            "Reader",
+            "Clerk",
+            "Works at the desk",
+            "Borrow a book",
+            "Show a card",
+            "Pay a fine",
+            "Add a book",
+            "The library",
+        ):
             self.assertIn(text, words(svg))
         root = ET.fromstring(svg)
         self.assertEqual(root.find(f"{NS}title").text, "A library")
@@ -59,13 +75,13 @@ class UseCaseTest(unittest.TestCase):
     def test_the_cases_sit_in_the_system_and_the_actors_outside(self):
         svg = draw(SPEC, "dark")
         (border,) = ET.fromstring(svg).findall(f".//{NS}g[@class='system']")
-        l, t, r, b = rect_of(border.find(f"{NS}rect"))
+        lft, t, r, b = rect_of(border.find(f"{NS}rect"))
         for case in ("Borrow a book", "Show a card", "Pay a fine", "Add a book"):
             x, y = where(svg, case)
-            self.assertTrue(l < x < r and t < y < b, case)
+            self.assertTrue(lft < x < r and t < y < b, case)
         for actor in ("Reader", "Clerk"):
             x, _ = where(svg, actor)
-            self.assertLess(x, l, actor)
+            self.assertLess(x, lft, actor)
 
     def test_a_link_is_a_plain_line_and_include_and_extend_are_dashed_arrows(self):
         svg = draw(SPEC, "light")
@@ -96,21 +112,32 @@ class UseCaseTest(unittest.TestCase):
     def test_a_bad_spec_says_what_is_wrong(self):
         cases = [
             (spec(links=[{"from": "reader", "to": "nobody"}]), "nobody"),
-            (spec(links=[{"from": "reader", "to": "borrow", "type": "uses"}]),
-             "type must be one of"),
-            (spec(links=[{"from": "reader", "to": "borrow", "type": "include"}]),
-             "joins two use cases"),
+            (
+                spec(links=[{"from": "reader", "to": "borrow", "type": "uses"}]),
+                "type must be one of",
+            ),
+            (
+                spec(links=[{"from": "reader", "to": "borrow", "type": "include"}]),
+                "joins two use cases",
+            ),
             (spec(links=[{"from": "borrow", "to": "add"}]), "joins an actor and a use case"),
             (spec(cases=[]), "no use cases"),
             (spec(system=""), "system"),
             (spec(actors=[dict(SPEC["actors"][0], kind="robot"), SPEC["actors"][1]]), "kind"),
             (spec(title=""), "title"),
-            (spec(actors=[*SPEC["actors"], {"id": "guest", "name": "Guest", "col": 2,
-                                            "row": 2}],
-                  cases=[*SPEC["cases"], {"id": "read", "name": "Read", "col": 1, "row": 3}]),
-             "actor 'guest' sits in the box of the system"),
-            (spec(actors=[*SPEC["actors"], {"id": "guest", "name": "Guest", "col": 1,
-                                            "row": 1}]), "actor 'guest' sits in the box of the system"),
+            (
+                spec(
+                    actors=[*SPEC["actors"], {"id": "guest", "name": "Guest", "col": 2, "row": 2}],
+                    cases=[*SPEC["cases"], {"id": "read", "name": "Read", "col": 1, "row": 3}],
+                ),
+                "actor 'guest' sits in the box of the system",
+            ),
+            (
+                spec(
+                    actors=[*SPEC["actors"], {"id": "guest", "name": "Guest", "col": 1, "row": 1}]
+                ),
+                "actor 'guest' sits in the box of the system",
+            ),
         ]
         for bad, says in cases:
             with self.subTest(says=says), self.assertRaises(ValueError) as err:

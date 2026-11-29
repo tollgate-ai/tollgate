@@ -63,7 +63,7 @@ def parse(text: str) -> Roadmap:
         if not ID.match(header.get(key, "")):
             raise RoadmapError(f"the roadmap header needs a valid {key}")
     sections, current = {}, None
-    for line in lines[end + 1:]:
+    for line in lines[end + 1 :]:
         if line.startswith("## "):
             current = line[3:].strip()
             sections[current] = []
@@ -90,5 +90,4 @@ def parse(text: str) -> Roadmap:
         raise RoadmapError("the roadmap lists no tasks")
     if header["checklist"] in seen:
         raise RoadmapError("the checklist ticket cannot also be a task")
-    return Roadmap(header["id"], header["checklist"], "\n".join(sections["Request"]).strip(),
-                   tasks)
+    return Roadmap(header["id"], header["checklist"], "\n".join(sections["Request"]).strip(), tasks)

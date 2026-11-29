@@ -11,7 +11,9 @@ from pathlib import Path
 from diagram import draw
 from diagram.flow import text_width
 
-EXAMPLE = Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src" / "task-lifecycle.json"
+EXAMPLE = (
+    Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src" / "task-lifecycle.json"
+)
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -33,20 +35,36 @@ def state_box(svg, sid):
 
 
 def arrows(svg):
-    return [numbers(p.get("d")) for p in ET.fromstring(svg).iter(f"{NS}path")
-            if p.get("class") == "transition"]
+    return [
+        numbers(p.get("d"))
+        for p in ET.fromstring(svg).iter(f"{NS}path")
+        if p.get("class") == "transition"
+    ]
 
 
 SPEC = {
-    "type": "state", "title": "A door", "desc": "A door opens and shuts, and locks.",
+    "type": "state",
+    "title": "A door",
+    "desc": "A door opens and shuts, and locks.",
     "names": {"server": "The house"},
     "states": [
         {"id": "start", "initial": True, "col": 0, "row": 0},
         {"id": "shut", "text": "Shut\nNobody walks through", "col": 1, "row": 0, "kind": "you"},
-        {"id": "open", "text": "Open\nPeople walk through", "col": 2, "row": 0, "kind": "ai",
-         "icon": "home"},
-        {"id": "locked", "text": "Locked\nOnly a key opens it", "col": 1, "row": 1,
-         "kind": "server"},
+        {
+            "id": "open",
+            "text": "Open\nPeople walk through",
+            "col": 2,
+            "row": 0,
+            "kind": "ai",
+            "icon": "home",
+        },
+        {
+            "id": "locked",
+            "text": "Locked\nOnly a key opens it",
+            "col": 1,
+            "row": 1,
+            "kind": "server",
+        },
         {"id": "gone", "final": True, "col": 3, "row": 0},
     ],
     "transitions": [
@@ -60,14 +78,22 @@ SPEC = {
 }
 
 NESTED = {
-    "type": "state", "title": "Nested", "desc": "A state with two states inside it.",
+    "type": "state",
+    "title": "Nested",
+    "desc": "A state with two states inside it.",
     "states": [
         {"id": "start", "initial": True, "col": 0, "row": 0},
         {"id": "work", "text": "Working\nTwo steps inside", "col": 1, "row": 0, "kind": "ai"},
         {"id": "inner_start", "initial": True, "col": 0, "row": 0, "parent": "work"},
         {"id": "first", "text": "First step", "col": 1, "row": 0, "kind": "ai", "parent": "work"},
-        {"id": "second", "text": "Second step", "col": 2, "row": 0, "kind": "check",
-         "parent": "work"},
+        {
+            "id": "second",
+            "text": "Second step",
+            "col": 2,
+            "row": 0,
+            "kind": "check",
+            "parent": "work",
+        },
         {"id": "after", "text": "After\nOutside the box", "col": 1, "row": 1, "kind": "you"},
         {"id": "end", "final": True, "col": 2, "row": 1},
     ],
@@ -91,8 +117,17 @@ def spec(**change):
 class StateTest(unittest.TestCase):
     def test_every_state_draws_with_its_words(self):
         svg = draw(SPEC, "light")
-        for text in ("Shut", "Nobody walks through", "Open", "People walk through", "Locked",
-                     "Only a key opens it", "YOU", "AI", "THE HOUSE"):
+        for text in (
+            "Shut",
+            "Nobody walks through",
+            "Open",
+            "People walk through",
+            "Locked",
+            "Only a key opens it",
+            "YOU",
+            "AI",
+            "THE HOUSE",
+        ):
             self.assertIn(text, words(svg))
         root = ET.fromstring(svg)
         self.assertEqual(root.get("role"), "img")
@@ -129,18 +164,26 @@ class StateTest(unittest.TestCase):
         svg = draw(NESTED, "dark")
         outer = state_box(svg, "work")
         for child in ("first", "second"):
-            l, t, r, b = state_box(svg, child)
-            self.assertTrue(outer[0] < l and r < outer[2] and outer[1] < t and b < outer[3], child)
+            lft, t, r, b = state_box(svg, child)
+            self.assertTrue(
+                outer[0] < lft and r < outer[2] and outer[1] < t and b < outer[3], child
+            )
         after = state_box(svg, "after")
         self.assertGreater(after[1], outer[3], "the state outside is below the box")
         ends = [d[-2:] for d in arrows(svg)]
         self.assertTrue(any(y == after[1] for _, y in ends), "an arrow reaches the outside state")
         second = state_box(svg, "second")
-        leaving = [d for d in arrows(svg) if second[0] <= d[0] <= second[2] and d[1] == second[3]
-                   and d[-1] == after[1]]
+        leaving = [
+            d
+            for d in arrows(svg)
+            if second[0] <= d[0] <= second[2] and d[1] == second[3] and d[-1] == after[1]
+        ]
         self.assertEqual(len(leaving), 1, "a child's transition crosses the parent's border")
-        self.assertEqual(len(ET.fromstring(svg).findall(f".//{NS}g[@class='initial']")), 2,
-                         "the parent has its own initial dot")
+        self.assertEqual(
+            len(ET.fromstring(svg).findall(f".//{NS}g[@class='initial']")),
+            2,
+            "the parent has its own initial dot",
+        )
 
     def test_the_dot_follows_the_path_and_stops_on_request(self):
         svg = draw(SPEC, "light")
@@ -150,8 +193,14 @@ class StateTest(unittest.TestCase):
         self.assertIn(shut[0], path, "it reaches the first state")
         self.assertIn(opened[0], path, "then the second")
         self.assertRegex(svg, r"prefers-reduced-motion:reduce\)\{.*\.ticket\{display:none")
-        self.assertIn(ET.fromstring(svg).find(f".//{NS}g[@class='ticket']//{NS}animate")
-                      .get("values").split(";")[1], svg, "it takes the arrow's tone")
+        self.assertIn(
+            ET.fromstring(svg)
+            .find(f".//{NS}g[@class='ticket']//{NS}animate")
+            .get("values")
+            .split(";")[1],
+            svg,
+            "it takes the arrow's tone",
+        )
 
     def test_light_and_dark_both_draw(self):
         light, dark = draw(SPEC, "light"), draw(SPEC, "dark")
@@ -165,12 +214,20 @@ class StateTest(unittest.TestCase):
             (spec(transitions=[{"from": "shut", "to": "nowhere"}]), "nowhere"),
             (spec(states=[*states[:1], dict(states[1], kind="robot"), *states[2:]]), "kind"),
             (spec(states=[*states[:1], dict(states[1], icon="rocket"), *states[2:]]), "rocket"),
-            (spec(states=[*states, {"id": "again", "initial": True, "col": 0, "row": 1}]),
-             "two initial states"),
-            (spec(states=[*states, {"id": "deep", "text": "Deep", "col": 0, "row": 0,
-                                    "parent": "nested"},
-                          {"id": "nested", "text": "Nested", "col": 0, "row": 0,
-                           "parent": "locked"}]), "one level"),
+            (
+                spec(states=[*states, {"id": "again", "initial": True, "col": 0, "row": 1}]),
+                "two initial states",
+            ),
+            (
+                spec(
+                    states=[
+                        *states,
+                        {"id": "deep", "text": "Deep", "col": 0, "row": 0, "parent": "nested"},
+                        {"id": "nested", "text": "Nested", "col": 0, "row": 0, "parent": "locked"},
+                    ]
+                ),
+                "one level",
+            ),
             (spec(ticket={"path": [["shut", "gone"]]}), "not drawn"),
             (spec(title=""), "title"),
         ]
@@ -207,8 +264,11 @@ class StateTest(unittest.TestCase):
         self.assertFalse([p for p in root.iter(f"{NS}path") if p.get("class") in ("main", "side")])
 
     def test_no_words_overlap_and_nothing_is_clipped(self):
-        for name, found in (("door", SPEC), ("nested", NESTED),
-                            ("task", json.loads(EXAMPLE.read_text()))):
+        for name, found in (
+            ("door", SPEC),
+            ("nested", NESTED),
+            ("task", json.loads(EXAMPLE.read_text())),
+        ):
             for theme in ("light", "dark"):
                 with self.subTest(diagram=name, theme=theme):
                     self.assert_clean(draw(found, theme))
@@ -224,10 +284,10 @@ class StateTest(unittest.TestCase):
             left = x - width / 2 if e.get("text-anchor") == "middle" else x
             boxes.append((left, y - size * 0.8, left + width, y + size * 0.25, e.text))
         for a in range(len(boxes)):
-            l, t, r, b, text = boxes[a]
-            self.assertTrue(x0 <= l and r <= x0 + w and y0 <= t and b <= y0 + h, text)
-            for l2, t2, r2, b2, other in boxes[a + 1:]:
-                self.assertFalse(l < r2 and l2 < r and t < b2 and t2 < b, (text, other))
+            lft, t, r, b, text = boxes[a]
+            self.assertTrue(x0 <= lft and r <= x0 + w and y0 <= t and b <= y0 + h, text)
+            for l2, t2, r2, b2, other in boxes[a + 1 :]:
+                self.assertFalse(lft < r2 and l2 < r and t < b2 and t2 < b, (text, other))
         # Labels sit apart from each other and from the states.
         frames = [r for r in root.iter(f"{NS}rect") if r.get("rx") == "3"]
         states = [r for r in root.iter(f"{NS}rect") if r.get("rx") == "12"]
@@ -237,10 +297,10 @@ class StateTest(unittest.TestCase):
             return x, y, x + float(r.get("width")), y + float(r.get("height"))
 
         for i, f in enumerate(frames):
-            l, t, r, b = edges(f)
-            for other in frames[i + 1:] + states:
+            lft, t, r, b = edges(f)
+            for other in frames[i + 1 :] + states:
                 l2, t2, r2, b2 = edges(other)
-                self.assertFalse(l < r2 and l2 < r and t < b2 and t2 < b, "a label on a box")
+                self.assertFalse(lft < r2 and l2 < r and t < b2 and t2 < b, "a label on a box")
         for d in arrows(svg):
             for x, y in zip(d[::2], d[1::2], strict=True):
                 self.assertTrue(x0 <= x <= x0 + w and y0 <= y <= y0 + h, "an arrow is cut off")

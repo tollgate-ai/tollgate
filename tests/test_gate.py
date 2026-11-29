@@ -21,7 +21,9 @@ TICKET_FILE = ticket_path("T-1")
 
 
 def passing_results():
-    return Results([CheckResult("tests", True)], {t: {"status": "passed", "file": ""} for t in TESTS})
+    return Results(
+        [CheckResult("tests", True)], {t: {"status": "passed", "file": ""} for t in TESTS}
+    )
 
 
 class GateCase(unittest.TestCase):
@@ -32,8 +34,9 @@ class GateCase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"TOLLGATE_STATE": f"{tmp.name}/state",
-                                           "TOLLGATE_KEYS": f"{tmp.name}/keys"})
+        env = mock.patch.dict(
+            os.environ, {"TOLLGATE_STATE": f"{tmp.name}/state", "TOLLGATE_KEYS": f"{tmp.name}/keys"}
+        )
         env.start()
         self.addCleanup(env.stop)
         self.repo = Repo()
@@ -46,15 +49,25 @@ class GateCase(unittest.TestCase):
         r.write(TICKET_FILE, TICKET)
         r.write("tests/test_t1.py", "# locked tests\n")
         self.lock_commit = r.commit("lock T-1")
-        self.lock = {"ticket": "T-1", "base_commit": self.base, "commit": self.lock_commit,
-                     "manifest": {"files": self.prints(self.lock_commit, TICKET_FILE,
-                                                       "tests/test_t1.py"),
-                                  "tests": TESTS, "keeps_behavior": []},
-                     "number": 1, "at": "2026-11-22T10:00:00Z"}
+        self.lock = {
+            "ticket": "T-1",
+            "base_commit": self.base,
+            "commit": self.lock_commit,
+            "manifest": {
+                "files": self.prints(self.lock_commit, TICKET_FILE, "tests/test_t1.py"),
+                "tests": TESTS,
+                "keeps_behavior": [],
+            },
+            "number": 1,
+            "at": "2026-11-22T10:00:00Z",
+        }
         self.write_lock(self.lock)
-        self.plan = {"task": "retries", "commit": self.lock_commit,
-                     "files": self.prints(self.lock_commit, TICKET_FILE),
-                     "at": "2026-11-22T09:00:00Z"}
+        self.plan = {
+            "task": "retries",
+            "commit": self.lock_commit,
+            "files": self.prints(self.lock_commit, TICKET_FILE),
+            "at": "2026-11-22T09:00:00Z",
+        }
         self.write_plan(self.plan)
         self.build("def retry():\n    return True\n")
 
@@ -77,8 +90,9 @@ class GateCase(unittest.TestCase):
         self.repo.commit("try")
 
     def facts(self, results=None, review=None):
-        return gate.collect(self.project, self.project, "main", "HEAD", "T-1",
-                            results or passing_results(), review)
+        return gate.collect(
+            self.project, self.project, "main", "HEAD", "T-1", results or passing_results(), review
+        )
 
     def failed(self, facts=None):
         return sorted({f["check"] for f in gate.evaluate(facts or self.facts())})
@@ -156,8 +170,10 @@ class LockedFilesTest(GateCase):
     def test_a_weakened_locked_test_fails_and_the_builder_can_fix_it(self):
         self.build("# weakened\n", "tests/test_t1.py")
         findings = gate.evaluate(self.facts())
-        self.assertEqual([(f["check"], f["file"], f["fixable"]) for f in findings],
-                         [("locked_files", "tests/test_t1.py", True)])
+        self.assertEqual(
+            [(f["check"], f["file"], f["fixable"]) for f in findings],
+            [("locked_files", "tests/test_t1.py", True)],
+        )
 
 
 class ChainTest(GateCase):
@@ -170,20 +186,33 @@ class ChainTest(GateCase):
         r.write(".tollgate/tickets/T-2/ticket.md", TICKET.replace("id: T-1", "id: T-2"))
         r.write("tests/test_t2.py", "# locked tests of T-2\n")
         commit = r.commit("lock T-2")
-        state.write_record(state.path(self.project, "locks", "T-2.json"), {"ticket": "T-2", "base_commit": start, "commit": commit,
-                    "manifest": {"files": self.prints(commit, ".tollgate/tickets/T-2/ticket.md",
-                                                      "tests/test_t2.py"),
-                                 "tests": [], "keeps_behavior": []},
-                    "number": 1, "at": "2026-11-22T10:00:00Z"})
+        state.write_record(
+            state.path(self.project, "locks", "T-2.json"),
+            {
+                "ticket": "T-2",
+                "base_commit": start,
+                "commit": commit,
+                "manifest": {
+                    "files": self.prints(
+                        commit, ".tollgate/tickets/T-2/ticket.md", "tests/test_t2.py"
+                    ),
+                    "tests": [],
+                    "keeps_behavior": [],
+                },
+                "number": 1,
+                "at": "2026-11-22T10:00:00Z",
+            },
+        )
         self.build("# weakened\n", "tests/test_t1.py")
-        facts = gate.collect(self.project, self.project, "main", "HEAD", "T-2",
-                             passing_results(), None, start=start)
+        facts = gate.collect(
+            self.project, self.project, "main", "HEAD", "T-2", passing_results(), None, start=start
+        )
         changed = [(f["check"], f["file"]) for f in gate.evaluate(facts)]
         self.assertIn(("locked_files", "tests/test_t1.py"), changed)
 
-
-    T1_TESTS = ("def test_c1_retries():\n    assert True\n\n\n"
-                "def test_c2_sent_once():\n    assert 1 == 1\n")
+    T1_TESTS = (
+        "def test_c1_retries():\n    assert True\n\n\ndef test_c2_sent_once():\n    assert 1 == 1\n"
+    )
 
     def shared_file_chain(self, t2_file):
         """T-1 locked tests/test_t1.py; T-2 adds its own test to the same file and locks it."""
@@ -191,21 +220,41 @@ class ChainTest(GateCase):
         r.git("checkout", "-q", "tg/T-1")
         r.write("tests/test_t1.py", self.T1_TESTS)
         first = r.commit("lock T-1 again")
-        self.write_lock(dict(self.lock, commit=first, manifest=dict(
-            self.lock["manifest"], files=self.prints(first, TICKET_FILE, "tests/test_t1.py"))))
+        self.write_lock(
+            dict(
+                self.lock,
+                commit=first,
+                manifest=dict(
+                    self.lock["manifest"], files=self.prints(first, TICKET_FILE, "tests/test_t1.py")
+                ),
+            )
+        )
         start = r.git("rev-parse", "HEAD").strip()
         r.git("checkout", "-q", "-b", "tg/T-2")
         r.write(".tollgate/tickets/T-2/ticket.md", TICKET.replace("id: T-1", "id: T-2"))
         r.write("tests/test_t1.py", t2_file)
         commit = r.commit("lock T-2")
-        state.write_record(state.path(self.project, "locks", "T-2.json"), {"ticket": "T-2", "base_commit": start, "commit": commit,
-                    "manifest": {"files": self.prints(commit, ".tollgate/tickets/T-2/ticket.md",
-                                                      "tests/test_t1.py"),
-                                 "tests": [], "keeps_behavior": []},
-                    "number": 1, "at": "2026-11-22T10:00:00Z"})
+        state.write_record(
+            state.path(self.project, "locks", "T-2.json"),
+            {
+                "ticket": "T-2",
+                "base_commit": start,
+                "commit": commit,
+                "manifest": {
+                    "files": self.prints(
+                        commit, ".tollgate/tickets/T-2/ticket.md", "tests/test_t1.py"
+                    ),
+                    "tests": [],
+                    "keeps_behavior": [],
+                },
+                "number": 1,
+                "at": "2026-11-22T10:00:00Z",
+            },
+        )
         self.build("def retry():\n    return 2\n")
-        facts = gate.collect(self.project, self.project, "main", "HEAD", "T-2",
-                             passing_results(), None, start=start)
+        facts = gate.collect(
+            self.project, self.project, "main", "HEAD", "T-2", passing_results(), None, start=start
+        )
         return [(f["check"], f["file"]) for f in gate.evaluate(facts)]
 
     def test_a_later_ticket_may_add_a_test_to_a_file_an_earlier_ticket_locked(self):
@@ -257,8 +306,10 @@ class TestsTest(GateCase):
         self.lock["manifest"]["tests"] = [*TESTS, method]
         self.lock["manifest"]["not_built"] = [method]
         self.write_lock(self.lock)
-        runs = ["example.com/app/internal/store::TestFake/TestC1Saves",
-                "example.com/app/internal/store::TestPgx/TestC1Saves"]
+        runs = [
+            "example.com/app/internal/store::TestFake/TestC1Saves",
+            "example.com/app/internal/store::TestPgx/TestC1Saves",
+        ]
         r = passing_results()
         r.tests.update({t: {"status": "passed", "file": ""} for t in runs})
         self.assertNotIn("tests", self.failed(self.facts(r)))
@@ -277,8 +328,7 @@ class ReviewTest(GateCase):
     def setUp(self):
         super().setUp()
         self.repo.git("checkout", "-q", "main")
-        self.repo.write(".tollgate/settings.json",
-                        self.settings(tiers={"3": ["src/auth/**"]}))
+        self.repo.write(".tollgate/settings.json", self.settings(tiers={"3": ["src/auth/**"]}))
         self.repo.commit("tier 3 rule")
         self.repo.git("checkout", "-q", "tg/T-1")
         self.build("x = 1\n", "src/auth/login.py")
@@ -289,8 +339,9 @@ class ReviewTest(GateCase):
     def test_tier_3_fails_without_a_passed_review(self):
         for verdict in (None, False):
             findings = gate.evaluate(self.facts(review=verdict))
-            self.assertEqual([(f["check"], f["fixable"]) for f in findings],
-                             [("review", False)], verdict)
+            self.assertEqual(
+                [(f["check"], f["fixable"]) for f in findings], [("review", False)], verdict
+            )
 
 
 class Tier2ReviewTest(GateCase):
@@ -299,8 +350,9 @@ class Tier2ReviewTest(GateCase):
     def setUp(self):
         super().setUp()
         self.repo.git("checkout", "-q", "main")
-        self.repo.write(".tollgate/settings.json",
-                        self.settings(tier1={"max_files": 0, "max_lines": 0}))
+        self.repo.write(
+            ".tollgate/settings.json", self.settings(tier1={"max_files": 0, "max_lines": 0})
+        )
         self.repo.commit("every change is tier 2")
         self.repo.git("checkout", "-q", "tg/T-1")
         self.build("x = 1\n", "src/app.py")
@@ -316,14 +368,17 @@ class PassRecordTest(GateCase):
     def test_a_passed_try_gets_a_record_in_the_contract_format(self):
         f = self.facts()
         record = gate.pass_record(f, 85, at="2026-11-22T11:00:00Z")
-        self.assertEqual(sorted(record), ["at", "base_commit", "checks", "commit", "lock_sha256",
-                                          "score", "ticket", "tier"])
+        self.assertEqual(
+            sorted(record),
+            ["at", "base_commit", "checks", "commit", "lock_sha256", "score", "ticket", "tier"],
+        )
         self.assertEqual(record["base_commit"], self.base)
         self.assertEqual(record["commit"], f.head_sha)
         self.assertEqual((record["ticket"], record["tier"], record["score"]), ("T-1", 1, 85))
         self.assertEqual(record["checks"], {name: True for name in gate.CHECKS})
         lock_bytes = state.path(self.project, "locks", "T-1.json").read_bytes()
         import hashlib
+
         self.assertEqual(record["lock_sha256"], hashlib.sha256(lock_bytes).hexdigest())
 
     def test_a_failed_try_or_a_low_score_gets_no_record(self):
@@ -346,8 +401,16 @@ class CommandLineTest(GateCase):
         with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
             f.write(passing_results().to_json())
             f.flush()
-            argv = ["--project", self.project, "--repo", self.project, "--ticket", "T-1",
-                    "--results", f.name]
+            argv = [
+                "--project",
+                self.project,
+                "--repo",
+                self.project,
+                "--ticket",
+                "T-1",
+                "--results",
+                f.name,
+            ]
             with mock.patch("sys.stdout"):
                 self.assertEqual(gate.main(argv), 0)
 
@@ -382,23 +445,31 @@ class FailedAtSetupTest(GateCase):
     def test_a_report_with_no_test_of_the_locked_files_fails_and_the_builder_can_fix_it(self):
         findings = gate.evaluate(self.facts(Results([CheckResult("tests", False)], {})))
         tests = [f for f in findings if f["check"] == "tests"]
-        self.assertTrue(any("could not start before the build" in f["message"] and
-                            "no test from the ticket's test files" in f["message"]
-                            for f in tests), findings)
+        self.assertTrue(
+            any(
+                "could not start before the build" in f["message"]
+                and "no test from the ticket's test files" in f["message"]
+                for f in tests
+            ),
+            findings,
+        )
         self.assertTrue(all(f["fixable"] for f in tests))
 
     def test_a_failed_or_skipped_locked_test_fails(self):
         for status in ("failed", "skipped"):
             with self.subTest(status=status):
                 findings = gate.evaluate(self.facts(self.results(test_c1_retries=status)))
-                self.assertIn(f"locked test {'was skipped' if status == 'skipped' else 'failed'}:"
-                              f" tests.test_t1::test_c1_retries",
-                              [f["message"] for f in findings])
+                self.assertIn(
+                    f"locked test {'was skipped' if status == 'skipped' else 'failed'}:"
+                    f" tests.test_t1::test_c1_retries",
+                    [f["message"] for f in findings],
+                )
 
     def test_a_must_have_item_with_no_test_in_the_report_fails(self):
         findings = gate.evaluate(self.facts(self.results(test_c2_sent_once=None)))
-        self.assertTrue(any("must-have items with no test: C2" in f["message"]
-                            for f in findings), findings)
+        self.assertTrue(
+            any("must-have items with no test: C2" in f["message"] for f in findings), findings
+        )
 
 
 if __name__ == "__main__":

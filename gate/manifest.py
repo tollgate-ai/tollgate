@@ -63,15 +63,17 @@ def read_map(repo, commit: str, ticket_id: str) -> list:
     except (UnicodeDecodeError, json.JSONDecodeError) as err:
         raise FreezeError(f"{map_path(ticket_id)} is not JSON: {err}") from None
     if not isinstance(found, list) or not all(
-            isinstance(e, dict) and all(isinstance(e.get(k), str) and e.get(k)
-                                        for k in ("item", "file", "name")) for e in found):
-        raise FreezeError(f"{map_path(ticket_id)} must be a list of "
-                          '{"item", "file", "name"}')
+        isinstance(e, dict)
+        and all(isinstance(e.get(k), str) and e.get(k) for k in ("item", "file", "name"))
+        for e in found
+    ):
+        raise FreezeError(f'{map_path(ticket_id)} must be a list of {{"item", "file", "name"}}')
     for e in found:
         parts = PurePosixPath(e["file"]).parts
         if e["file"].startswith("/") or ".." in parts or parts[:1] == (".tollgate",):
-            raise FreezeError(f"{map_path(ticket_id)} names a file outside the project's "
-                              f"tests: {e['file']}")
+            raise FreezeError(
+                f"{map_path(ticket_id)} names a file outside the project's tests: {e['file']}"
+            )
     return found
 
 
@@ -90,8 +92,11 @@ def python_tests(data: bytes | None) -> dict:
         tree = ast.parse(data.decode())
     except (SyntaxError, UnicodeDecodeError, ValueError):
         return {}
-    return {n.name: ast.dump(n) for n in ast.walk(tree)
-            if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef) and n.name.startswith("test")}
+    return {
+        n.name: ast.dump(n)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef) and n.name.startswith("test")
+    }
 
 
 # A Go test function: Test, Fuzz, or Example, then a name that does not start in lower
@@ -99,8 +104,11 @@ def python_tests(data: bytes | None) -> dict:
 # `func (s *storeSuite) TestC1Saves(`. A top-level test of the package runs the suite, and
 # the report names the method under it: `TestStore/TestC1Saves`. TestMain runs the tests
 # of a package and is no test of its own.
-GO_TEST = re.compile(r"^func\s+(?:\([^)]*\)\s*(?=Test(?![a-z])))?"
-                     r"((?:Test|Fuzz|Example)(?![a-z])\w*)\s*\(", re.MULTILINE)
+GO_TEST = re.compile(
+    r"^func\s+(?:\([^)]*\)\s*(?=Test(?![a-z])))?"
+    r"((?:Test|Fuzz|Example)(?![a-z])\w*)\s*\(",
+    re.MULTILINE,
+)
 
 
 def go_tests(data: bytes | None) -> set:
@@ -135,8 +143,8 @@ def defined_tests(repo, commit: str | None, path: str) -> set:
     return go_tests(data) if path.endswith(".go") else set(python_tests(data))
 
 
-GO_BUILD_LINE = re.compile(rb"^//go:build\s", re.M)
-GO_PACKAGE_LINE = re.compile(rb"^package\s", re.M)
+GO_BUILD_LINE = re.compile(rb"^//go:build\s", re.MULTILINE)
+GO_PACKAGE_LINE = re.compile(rb"^package\s", re.MULTILINE)
 
 
 def go_build_constrained(data: bytes | None) -> bool:
@@ -157,8 +165,9 @@ def go_defined(repo, commit: str, paths: list) -> dict:
 BUILD_FAILED = re.compile(r"^FAIL\s+(\S+) \[build failed\]", re.MULTILINE)
 
 
-def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
-              output: str) -> dict:
+def not_built(
+    repo, commit: str, ticket, test_results: dict, start: str | None, output: str
+) -> dict:
     """{test id: a failed junit.TestResult} for each test of the ticket in a Go test file
     whose package did not compile before the build, only because a new test calls a seam
     the builder adds. The id is `<import path>::<name>`, as the report names it after
@@ -189,10 +198,10 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
     for path in test_files(ticket, mapped):
         if not path.endswith("_test.go"):
             continue
-        failed_main = {t for t, r in test_results.items() if t.endswith("::TestMain")
-                       and r.status == "failed"}
-        builds = {t.split("::")[0] for t in failed_main
-                  if junit.in_package(t.split("::")[0], path)}
+        failed_main = {
+            t for t, r in test_results.items() if t.endswith("::TestMain") and r.status == "failed"
+        }
+        builds = {t.split("::")[0] for t in failed_main if junit.in_package(t.split("::")[0], path)}
         builds |= {p for p in BUILD_FAILED.findall(output or "") if junit.in_package(p, path)}
         if len(builds) != 1:
             continue
@@ -201,21 +210,29 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
         # A test of this file that ran means its package built with it. Another test of
         # the package may have run in another check, such as a unit check that leaves out
         # the files of a build tag: that says nothing of this file.
-        ran = [(t, r) for t, r in test_results.items()
-               if t not in failed_main and t.split("::")[0] == package]
+        ran = [
+            (t, r)
+            for t, r in test_results.items()
+            if t not in failed_main and t.split("::")[0] == package
+        ]
         # A passed TestMain means the package built, but only with the files of that
         # build: a file with a build constraint, such as `//go:build integration`, may
         # have been left out of it.
         data = show_bytes(repo, commit, path)
         tagged = go_build_constrained(data)
-        if any((t.endswith("::TestMain") and not tagged)
-               or (r.file == path if r.file else ran_from_go_file(t, data)) for t, r in ran):
+        if any(
+            (t.endswith("::TestMain") and not tagged)
+            or (r.file == path if r.file else ran_from_go_file(t, data))
+            for t, r in ran
+        ):
             continue
         named = sorted(n for n in now - before if ticket.item(item_of_test(n) or ""))
         # A suite method may be mapped as `Parent/TestX`: the file defines TestX.
-        names = [n for n in dict.fromkeys([*(e["name"] for e in mapped if e["file"] == path),
-                                           *named])
-                 if n.split("/")[-1] not in before or ticket.adapted(path, n)]
+        names = [
+            n
+            for n in dict.fromkeys([*(e["name"] for e in mapped if e["file"] == path), *named])
+            if n.split("/")[-1] not in before or ticket.adapted(path, n)
+        ]
         if not names or any(n.split("/")[-1] not in now for n in names):
             continue
         folder = str(PurePosixPath(path).parent) + "/"
@@ -229,13 +246,14 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
 
 def changed_error(path: str, name: str) -> FreezeError:
     """The refusal of a test that was there at the start and changed."""
-    return FreezeError(f"{path}::{name} was there at the start, and it changed. Leave "
-                       "existing tests as they are, or list it under adapts: in the ticket "
-                       "if the signature change needs it")
+    return FreezeError(
+        f"{path}::{name} was there at the start, and it changed. Leave "
+        "existing tests as they are, or list it under adapts: in the ticket "
+        "if the signature change needs it"
+    )
 
 
-def check_kept(repo, commit: str, start: str, paths: list, mapped: list,
-               adapts: list = ()) -> None:
+def check_kept(repo, commit: str, start: str, paths: list, mapped: list, adapts: list = ()) -> None:
     """Refuse a change to a test that was there at the start, and a mapped test that is
     neither there at the start nor named for its item. A file whose language has an entry
     in TEST_SOURCES is read test by test: new tests may go next to the old ones. A file
@@ -247,25 +265,34 @@ def check_kept(repo, commit: str, start: str, paths: list, mapped: list,
         sources = TEST_SOURCES.get(PurePosixPath(path).suffix)
         if sources is None:
             if old_bytes is not None and show_bytes(repo, commit, path) != old_bytes:
-                raise FreezeError(f"{path} was there at the start, and it changed. Tollgate "
-                                  "cannot read its tests one by one, so leave the file as it "
-                                  "is, and put new tests in a new file")
+                raise FreezeError(
+                    f"{path} was there at the start, and it changed. Tollgate "
+                    "cannot read its tests one by one, so leave the file as it "
+                    "is, and put new tests in a new file"
+                )
             continue
         before = sources(old_bytes)
         now = sources(show_bytes(repo, commit, path))
         before_all[path] = before
         for name, source in sorted(before.items()):
             if name not in now:
-                raise FreezeError(f"{path}::{name} was there at the start, and it was removed "
-                                  "or renamed. Leave existing tests as they are")
+                raise FreezeError(
+                    f"{path}::{name} was there at the start, and it was removed "
+                    "or renamed. Leave existing tests as they are"
+                )
             if now[name] != source and f"{path}::{name}" not in adapts:
                 raise changed_error(path, name)
     for entry in mapped:
-        if entry["file"].endswith(".py") and entry["name"] not in before_all.get(entry["file"], {}) \
-                and item_of_test(entry["name"]) != entry["item"]:
-            raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, "
-                              f"but it was not there at the start, so it must be a new test "
-                              f"named for its item, such as test_{entry['item'].lower()}_")
+        if (
+            entry["file"].endswith(".py")
+            and entry["name"] not in before_all.get(entry["file"], {})
+            and item_of_test(entry["name"]) != entry["item"]
+        ):
+            raise FreezeError(
+                f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, "
+                f"but it was not there at the start, so it must be a new test "
+                f"named for its item, such as test_{entry['item'].lower()}_"
+            )
 
 
 class KeptNotRunError(FreezeError):
@@ -288,7 +315,7 @@ def go_test_sources(data: bytes | None) -> dict:
     found = {}
     for match in GO_TEST.finditer(text):
         end = GO_TOP.search(text, match.end())
-        lines = text[match.start():end.start() if end else len(text)].splitlines()
+        lines = text[match.start() : end.start() if end else len(text)].splitlines()
         while lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("//")):
             lines.pop()
         found[match.group(1)] = "\n".join(lines)
@@ -305,11 +332,14 @@ TEST_SOURCES = {".py": python_tests, ".go": go_test_sources}
 def only_added(before: bytes, now: bytes | None) -> bool:
     """True when now holds every line of before, in order: lines were only added."""
     import difflib
+
     if now is None:
         return False
     a, b = before.decode(errors="replace").splitlines(), now.decode(errors="replace").splitlines()
-    return all(op in ("equal", "insert")
-               for op, *_ in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes())
+    return all(
+        op in ("equal", "insert")
+        for op, *_ in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+    )
 
 
 def test_text(data: bytes | None, path: str, name: str) -> str | None:
@@ -327,7 +357,7 @@ def test_text(data: bytes | None, path: str, name: str) -> str | None:
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == name:
             first = min([node.lineno, *(d.lineno for d in node.decorator_list)])
-            return "\n".join(lines[first - 1:node.end_lineno])
+            return "\n".join(lines[first - 1 : node.end_lineno])
     return None
 
 
@@ -344,15 +374,21 @@ def without_tests(data: bytes, path: str, names: list) -> bytes:
 def adapted_diff(repo, start: str, path: str, name: str, now: bytes | None) -> str:
     """The unified diff of one test, from its text at the start to its text in now."""
     import difflib
+
     old = test_text(show_bytes(repo, start, path), path, name) or ""
     new = test_text(now, path, name) or ""
-    return "\n".join(difflib.unified_diff(old.splitlines(), new.splitlines(),
-                                          f"a/{path}::{name}", f"b/{path}::{name}",
-                                          lineterm=""))
+    return "\n".join(
+        difflib.unified_diff(
+            old.splitlines(),
+            new.splitlines(),
+            f"a/{path}::{name}",
+            f"b/{path}::{name}",
+            lineterm="",
+        )
+    )
 
 
-def unchanged_test(repo, start: str, commit: str, path: str, name: str,
-                   adapts: list = ()) -> bool:
+def unchanged_test(repo, start: str, commit: str, path: str, name: str, adapts: list = ()) -> bool:
     """True when the test `name` of a file has the same source at the start and at the
     commit, and the rest of the file only gained lines: a helper, a fixture, or a TestMain
     of the file can change what the test checks. The tests of the file under adapts are
@@ -377,11 +413,11 @@ def is_mapped(test_id: str, entry: dict, defined: dict) -> bool:
     the method. A suite may run under more than one parent, and each such id counts."""
     name = test_id.split("::")[-1]
     return name == entry["name"] or (
-        name.split("/")[-1] == entry["name"] and entry["name"] in defined.get(entry["file"], ()))
+        name.split("/")[-1] == entry["name"] and entry["name"] in defined.get(entry["file"], ())
+    )
 
 
-def check_old_not_run(repo, start: str, commit: str, entry: dict, item,
-                      adapts: list = ()) -> None:
+def check_old_not_run(repo, start: str, commit: str, entry: dict, item, adapts: list = ()) -> None:
     """Refuse a mapped test that did not run, was there at the start, and either changed
     or is mapped to an item that does not keep behavior. A new test that calls a seam can
     stop such a test from building, so "it did not run" would hide the real cause. A suite
@@ -391,18 +427,28 @@ def check_old_not_run(repo, start: str, commit: str, entry: dict, item,
     if own not in defined_tests(repo, start, path) or f"{path}::{name}" in adapts:
         return
     if own not in defined_tests(repo, commit, path):
-        raise FreezeError(f"{path}::{name} was there at the start, and it was removed or "
-                          "renamed. Leave existing tests as they are")
+        raise FreezeError(
+            f"{path}::{name} was there at the start, and it was removed or "
+            "renamed. Leave existing tests as they are"
+        )
     if not unchanged_test(repo, start, commit, path, own, adapts):
         raise changed_error(path, name)
     if not item.keeps_behavior:
-        raise FreezeError(f"{path}::{name} is mapped to {entry['item']}, but it did not run. "
-                          "It was there at the start, so it can only be mapped to a "
-                          "`keeps behavior` item")
+        raise FreezeError(
+            f"{path}::{name} is mapped to {entry['item']}, but it did not run. "
+            "It was there at the start, so it can only be mapped to a "
+            "`keeps behavior` item"
+        )
 
 
-def claim(repo, commit: str, ticket, test_results: dict, start: str | None = None,
-          start_results: dict | None = None) -> dict:
+def claim(
+    repo,
+    commit: str,
+    ticket,
+    test_results: dict,
+    start: str | None = None,
+    start_results: dict | None = None,
+) -> dict:
     """{test id: item id} for each test of the report that the ticket claims: a test of
     the ticket's test files that maps to a checklist item by its name or by the map. A map
     entry may name a Go suite method by its own name (see is_mapped).
@@ -424,8 +470,7 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
     for entry in ticket.adapts:
         path, _, name = entry.partition("::")
         if not any(e["file"] == path and e["name"] == name for e in mapped):
-            raise FreezeError(f"{entry} is under adapts:, so the test map must map it to "
-                              "an item")
+            raise FreezeError(f"{entry} is under adapts:, so the test map must map it to an item")
     paths = test_files(ticket, mapped)
     defined = go_defined(repo, commit, paths)
     mine = {tid: r for tid, r in test_results.items() if junit.in_files(r, paths, defined)}
@@ -433,40 +478,56 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
         raise FreezeError("the test report has no test from the ticket's test files")
     items, at_start = {}, {}
     for entry in mapped:
-        found = [t for t, r in mine.items() if is_mapped(t, entry, defined)
-                 and junit.in_files(r, [entry["file"]], defined)]
+        found = [
+            t
+            for t, r in mine.items()
+            if is_mapped(t, entry, defined) and junit.in_files(r, [entry["file"]], defined)
+        ]
         item = ticket.item(entry["item"])
         adapted = ticket.adapted(entry["file"], entry["name"])
         if not found and start and item is not None:
             check_old_not_run(repo, start, commit, entry, item, ticket.adapts)
         if not found and item is not None and item.keeps_behavior and start and not adapted:
             if start_results is None:
-                raise KeptNotRunError(f"{entry['file']}::{entry['name']} is mapped to "
-                                      f"{entry['item']}, but it did not run")
+                raise KeptNotRunError(
+                    f"{entry['file']}::{entry['name']} is mapped to "
+                    f"{entry['item']}, but it did not run"
+                )
             then = go_defined(repo, start, [entry["file"]])
-            found = [t for t, r in start_results.items() if is_mapped(t, entry, then)
-                     and junit.in_files(r, [entry["file"]], then)]
-            if found and not unchanged_test(repo, start, commit, entry["file"],
-                                            entry["name"].split("/")[-1], ticket.adapts):
+            found = [
+                t
+                for t, r in start_results.items()
+                if is_mapped(t, entry, then) and junit.in_files(r, [entry["file"]], then)
+            ]
+            if found and not unchanged_test(
+                repo, start, commit, entry["file"], entry["name"].split("/")[-1], ticket.adapts
+            ):
                 raise changed_error(entry["file"], entry["name"])
             at_start.update({t: start_results[t] for t in found})
             if not found:
-                raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to "
-                                  f"{entry['item']}, but it did not run, with the new tests "
-                                  "or at the start")
+                raise FreezeError(
+                    f"{entry['file']}::{entry['name']} is mapped to "
+                    f"{entry['item']}, but it did not run, with the new tests "
+                    "or at the start"
+                )
         if not found:
-            raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, "
-                              "but it did not run")
+            raise FreezeError(
+                f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, but it did not run"
+            )
         if ticket.item(entry["item"]) is None:
-            raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, "
-                              "which is not a checklist item")
+            raise FreezeError(
+                f"{entry['file']}::{entry['name']} is mapped to {entry['item']}, "
+                "which is not a checklist item"
+            )
         # The manifest maps each test to one item, so a second item would take the place
         # of the first one, and the first would look as if it had no test.
         twice = sorted(t for t in found if items.get(t, entry["item"]) != entry["item"])
         if twice:
-            raise FreezeError(f"{entry['file']}::{entry['name']} is mapped to "
-                              f"{items[twice[0]]} and to {entry['item']}. Map each test to "
-                              "one item: give the other item a test of its own")
+            raise FreezeError(
+                f"{entry['file']}::{entry['name']} is mapped to "
+                f"{items[twice[0]]} and to {entry['item']}. Map each test to "
+                "one item: give the other item a test of its own"
+            )
         items.update(dict.fromkeys(found, entry["item"]))
     if start:
         check_kept(repo, commit, start, paths, mapped, ticket.adapts)
@@ -474,16 +535,19 @@ def claim(repo, commit: str, ticket, test_results: dict, start: str | None = Non
     # only through the map: only a new test maps by its name.
     old = {path: defined_tests(repo, start, path) for path in paths}
     for test_id, result in mine.items():
-        was_there = any(test_id.split("::")[-1] in names
-                        and junit.in_files(result, [path], defined)
-                        for path, names in old.items())
+        was_there = any(
+            test_id.split("::")[-1] in names and junit.in_files(result, [path], defined)
+            for path, names in old.items()
+        )
         if test_id not in items and not was_there and ticket.item(item_of_test(test_id) or ""):
             items[test_id] = item_of_test(test_id)
     for path in paths:
         in_file = [t for t, r in mine.items() if junit.in_files(r, [path], defined)]
         if in_file and not any(t in items for t in in_file):
-            raise FreezeError(f"{in_file[0]} names no checklist item, such as c1_ in its name,"
-                              f" and no test of {path} is in the test map")
+            raise FreezeError(
+                f"{in_file[0]} names no checklist item, such as c1_ in its name,"
+                f" and no test of {path} is in the test map"
+            )
     return {t: items[t] for t in sorted({*mine, *at_start}) if t in items}
 
 
@@ -493,8 +557,9 @@ def missing_items(ticket, items: dict) -> list:
     return [i.id for i in ticket.items if i.must and i.id not in covered]
 
 
-def failed_at_setup(repo, ticket, paths: list, test_results: dict, start: str | None,
-                    tests_failed: bool) -> bool:
+def failed_at_setup(
+    repo, ticket, paths: list, test_results: dict, start: str | None, tests_failed: bool
+) -> bool:
     """True when the tests could not start before the build, and that still counts as the
     locked tests failing: every locked test file is new, so no test of it was there to run,
     the report lists no test at all, and the test command ended with an error. In a new
@@ -508,8 +573,16 @@ def failed_at_setup(repo, ticket, paths: list, test_results: dict, start: str | 
     return not any(i.keeps_behavior for i in ticket.items if i.must)
 
 
-def build(repo, commit: str, ticket, test_results: dict, start: str | None = None,
-          tests_failed: bool = False, output: str = "", start_results: dict | None = None) -> dict:
+def build(
+    repo,
+    commit: str,
+    ticket,
+    test_results: dict,
+    start: str | None = None,
+    tests_failed: bool = False,
+    output: str = "",
+    start_results: dict | None = None,
+) -> dict:
     """Return the manifest for a ticket at a commit.
 
     test_results maps a test id to a junit.TestResult from a run of the tests
@@ -543,8 +616,15 @@ def build(repo, commit: str, ticket, test_results: dict, start: str | None = Non
             raise FreezeError(f"{path} is not in commit {commit}")
         files[path] = fingerprint(data)
     if failed_at_setup(repo, ticket, paths, test_results, start, tests_failed):
-        return {"ticket": ticket.id, "commit": commit, "files": files, "tests": [],
-                "keeps_behavior": [], "items": {}, "failed_at_setup": True}
+        return {
+            "ticket": ticket.id,
+            "commit": commit,
+            "files": files,
+            "tests": [],
+            "keeps_behavior": [],
+            "items": {},
+            "failed_at_setup": True,
+        }
     late = not_built(repo, commit, ticket, test_results, start, output)
     test_results = {**test_results, **late}
     items = claim(repo, commit, ticket, test_results, start, start_results)
@@ -557,7 +637,7 @@ def build(repo, commit: str, ticket, test_results: dict, start: str | None = Non
         if result.status == "skipped":
             raise FreezeError(f"{test_id} was skipped")
         if test_id in adapted:
-            pass   # It may pass or fail before the build, and must pass after it.
+            pass  # It may pass or fail before the build, and must pass after it.
         elif item.keeps_behavior:
             if result.status != "passed":
                 raise FreezeError(f"{test_id} keeps behavior, so it must pass before the build")
@@ -585,15 +665,19 @@ def build(repo, commit: str, ticket, test_results: dict, start: str | None = Non
     return built
 
 
-def adapted_ids(repo, commit: str, ticket, paths: list, test_results: dict,
-                items: dict) -> list:
+def adapted_ids(repo, commit: str, ticket, paths: list, test_results: dict, items: dict) -> list:
     """The ids of the claimed tests that the ticket lists under adapts."""
     defined = go_defined(repo, commit, paths)
     found = set()
     for entry in ticket.adapts:
         path, _, name = entry.partition("::")
-        found |= {t for t in items if t in test_results and t.split("::")[-1] == name
-                  and junit.in_files(test_results[t], [path], defined)}
+        found |= {
+            t
+            for t in items
+            if t in test_results
+            and t.split("::")[-1] == name
+            and junit.in_files(test_results[t], [path], defined)
+        }
     return sorted(found)
 
 
@@ -616,4 +700,3 @@ def changed(manifest: dict, repo, ref: str) -> list:
         if data is None or fingerprint(data) != print_:
             out.append(path)
     return out
-

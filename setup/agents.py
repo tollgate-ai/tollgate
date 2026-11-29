@@ -28,25 +28,32 @@ DOES = {
 MAX_TURNS = {"builder": 150, "test_writer": 80, "analyst": 40, "reviewer": 30, "advisor": 15}
 # The turns a role keeps for its answer, out of MAX_TURNS.
 KEEP_TURNS = 5
-ONLY = ("Only when Tollgate's driver names this role in a task; never for other work, "
-        "and never on your own.")
-HEADER = ("Tollgate's driver starts you and gives you your inputs in the message that "
-          "starts you: a json block under Inputs, and for a review, the lens to read with. "
-          "Work only in the folder that message names, the copy: start each command with "
-          "a cd to it, and give each file its full path in it. "
-          "Do what the role below says, and end your answer the way it says. "
-          "You have at most {turns} turns. Read only what your step needs. When about "
-          "{keep} of them are left, stop and write your answer with what you have: an "
-          "answer that does not end with its json block is lost.")
+ONLY = (
+    "Only when Tollgate's driver names this role in a task; never for other work, "
+    "and never on your own."
+)
+HEADER = (
+    "Tollgate's driver starts you and gives you your inputs in the message that "
+    "starts you: a json block under Inputs, and for a review, the lens to read with. "
+    "Work only in the folder that message names, the copy: start each command with "
+    "a cd to it, and give each file its full path in it. "
+    "Do what the role below says, and end your answer the way it says. "
+    "You have at most {turns} turns. Read only what your step needs. When about "
+    "{keep} of them are left, stop and write your answer with what you have: an "
+    "answer that does not end with its json block is lost."
+)
 
 
 def render(role: str) -> str:
     from driver.roles import TOOLS  # after sys.path holds Tollgate's folder
+
     tools = ", ".join(TOOLS[role])
-    return (f"---\nname: {role}\ndescription: {DOES[role]} {ONLY}\ntools: {tools}\n"
-            f"model: inherit\nmaxTurns: {MAX_TURNS[role]}\n---\n\n"
-            f"{HEADER.format(turns=MAX_TURNS[role], keep=KEEP_TURNS)}\n\n"
-            + (ROOT / "roles" / f"{role}.md").read_text())
+    return (
+        f"---\nname: {role}\ndescription: {DOES[role]} {ONLY}\ntools: {tools}\n"
+        f"model: inherit\nmaxTurns: {MAX_TURNS[role]}\n---\n\n"
+        f"{HEADER.format(turns=MAX_TURNS[role], keep=KEEP_TURNS)}\n\n"
+        + (ROOT / "roles" / f"{role}.md").read_text()
+    )
 
 
 def build(check: bool = False) -> list:
@@ -71,8 +78,11 @@ def build(check: bool = False) -> list:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="python3 -m setup.agents", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="python3 -m setup.agents",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--check", action="store_true", help="change nothing; end with 1 if stale")
     args = parser.parse_args(argv)
     stale = build(args.check)

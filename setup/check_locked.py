@@ -63,7 +63,9 @@ def merge_allowed(root) -> bool:
     heads = cm.merge_heads(root)
     return bool(heads) and all(
         cm.git(root, "merge-base", "--is-ancestor", head, f"refs/heads/{cm.MAIN}")[0] == 0
-        or not cm.check_commit(root, head) for head in heads)
+        or not cm.check_commit(root, head)
+        for head in heads
+    )
 
 
 def check(root) -> list:

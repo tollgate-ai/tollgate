@@ -57,7 +57,7 @@ class Fact:
 class Analysis:
     task: str
     commit: str
-    sections: dict = field(default_factory=dict)   # section name -> [Fact]
+    sections: dict = field(default_factory=dict)  # section name -> [Fact]
 
 
 # A confirmed fact cites code as [path:line] or [path::name], or a folder; a specified fact
@@ -95,7 +95,7 @@ def parse(text: str) -> Analysis:
         if not header.get(key):
             raise AnalysisError(f"the analysis header needs a {key}")
     sections, current = {}, None
-    for line in lines[end + 1:]:
+    for line in lines[end + 1 :]:
         if line.startswith("## "):
             current = line[3:].strip()
             sections[current] = []
@@ -108,16 +108,19 @@ def parse(text: str) -> Analysis:
             raise AnalysisError(f"each fact starts with confirmed, specified, or assumed: {item}")
         status, claim = status.strip(), claim.strip()
         if status == "specified":
-            cites = [(m[1], None, m[2].strip() if m[2] else None)
-                     for m in SPEC_CITE.finditer(claim)]
+            cites = [
+                (m[1], None, m[2].strip() if m[2] else None) for m in SPEC_CITE.finditer(claim)
+            ]
             if not cites:
                 # As verify() does with a citation it cannot find: the fact stays, as an
                 # assumption, so one citation in the wrong form does not refuse the analysis.
                 status, claim = "assumed", f"{claim} {NO_CITATION}"
         else:
             # A folder citation, [docs/], is kept as the path with its slash, and no line or name.
-            cites = [(m[1] + "/" if m[4] else m[1], int(m[2]) if m[2] else None, m[3] or None)
-                     for m in CITE.finditer(claim)]
+            cites = [
+                (m[1] + "/" if m[4] else m[1], int(m[2]) if m[2] else None, m[3] or None)
+                for m in CITE.finditer(claim)
+            ]
             if status == "confirmed" and not cites:
                 status, claim, cites = "assumed", f"{claim} {NO_CITATION}", []
         sections[current].append(Fact(status, claim, cites))
@@ -126,7 +129,8 @@ def parse(text: str) -> Analysis:
         raise AnalysisError(
             f"the analysis has empty or missing sections: {', '.join(missing)}. The analysis "
             "field of the json block holds the whole analysis, the header and all six sections, "
-            "as one string. It is not a pointer to the block above")
+            "as one string. It is not a pointer to the block above"
+        )
     return Analysis(header["task"], header["commit"], {s: sections[s] for s in SECTIONS})
 
 
@@ -155,7 +159,7 @@ def _code_cite_exists(root: str, c) -> bool:
     path, line, name = c
     if line is not None:
         return line_exists(root, path, line)
-    if name is None:    # a folder citation: the path ends in a slash
+    if name is None:  # a folder citation: the path ends in a slash
         return folder_exists(root, path)
     return name_exists(root, path, name)
 
@@ -193,10 +197,15 @@ def main(argv=None) -> int:
     """Check an analysis read on standard input against the project; print it checked."""
     import argparse
     import sys
+
     parser = argparse.ArgumentParser(prog="python3 -m gate.analysis", description=main.__doc__)
     parser.add_argument("--root", default=".", help="the project folder")
-    parser.add_argument("--spec", action="append", default=[],
-                        help="a spec path, relative to the project folder; repeat for more")
+    parser.add_argument(
+        "--spec",
+        action="append",
+        default=[],
+        help="a spec path, relative to the project folder; repeat for more",
+    )
     args = parser.parse_args(argv)
     try:
         found = parse(sys.stdin.read())
@@ -205,8 +214,11 @@ def main(argv=None) -> int:
         return 1
     missing = verify(found, args.root, args.spec)
     print(render(found))
-    print("Every citation was found." if not missing
-          else f"Not found, so made assumptions: {', '.join(missing)}")
+    print(
+        "Every citation was found."
+        if not missing
+        else f"Not found, so made assumptions: {', '.join(missing)}"
+    )
     return 0
 
 

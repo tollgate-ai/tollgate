@@ -12,6 +12,7 @@ def hook_problems(root: Path) -> list:
     """What is wrong with the scripts that hooks/hooks.json names."""
     import os
     import re
+
     hooks = json.loads((root / "hooks" / "hooks.json").read_text())["hooks"]
     problems = []
     for groups in hooks.values():
@@ -58,6 +59,7 @@ class PluginManifestTest(unittest.TestCase):
 
     def test_one_description_in_the_manifest_the_catalog_and_the_package(self):
         import re
+
         text = load("plugin.json")["description"]
         self.assertEqual(load("marketplace.json")["plugins"][0]["description"], text)
         pyproject = (ROOT / "pyproject.toml").read_text()
@@ -70,19 +72,41 @@ class PluginManifestTest(unittest.TestCase):
 
     def test_a_missing_or_plain_script_is_a_problem(self):
         import tempfile
+
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "hooks").mkdir()
-            (root / "hooks" / "hooks.json").write_text(json.dumps({"hooks": {"PreToolUse": [
-                {"matcher": "Bash", "hooks": [
-                    {"type": "command", "command": 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/a.py"'},
-                    {"type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/hooks/b.py"}]}]}}))
+            (root / "hooks" / "hooks.json").write_text(
+                json.dumps(
+                    {
+                        "hooks": {
+                            "PreToolUse": [
+                                {
+                                    "matcher": "Bash",
+                                    "hooks": [
+                                        {
+                                            "type": "command",
+                                            "command": 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/a.py"',
+                                        },
+                                        {
+                                            "type": "command",
+                                            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/b.py",
+                                        },
+                                    ],
+                                }
+                            ]
+                        }
+                    }
+                )
+            )
             (root / "hooks" / "a.py").write_text("print()\n")
-            self.assertEqual(hook_problems(root), ["hooks/a.py is not executable",
-                                                   "hooks/b.py is missing"])
+            self.assertEqual(
+                hook_problems(root), ["hooks/a.py is not executable", "hooks/b.py is missing"]
+            )
 
     def test_no_skill_sends_the_user_to_github(self):
         import re
+
         bad = re.compile(r"github|\bgh\b|pull request|workflow|\bissues?\b", re.IGNORECASE)
         for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
             self.assertIsNone(bad.search(skill.read_text()), skill)

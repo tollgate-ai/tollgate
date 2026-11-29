@@ -16,8 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def git(cwd, *args) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
-                          check=False).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=cwd, capture_output=True, text=True, check=False
+    ).stdout.strip()
 
 
 class BaseEnvTest(unittest.TestCase):
@@ -29,8 +30,9 @@ class BaseEnvTest(unittest.TestCase):
         self.old_keys = str(Path(tmp.name) / "old-keys")
         Path(self.old_state).mkdir()
         Path(self.old_keys).mkdir()
-        patch = mock.patch.dict(os.environ, {"TOLLGATE_STATE": self.old_state,
-                                             "TOLLGATE_KEYS": self.old_keys})
+        patch = mock.patch.dict(
+            os.environ, {"TOLLGATE_STATE": self.old_state, "TOLLGATE_KEYS": self.old_keys}
+        )
         patch.start()
         self.addCleanup(patch.stop)
         self.calls = []
@@ -41,24 +43,36 @@ class BaseEnvTest(unittest.TestCase):
 
         def make(project, name):
             path = real_make(project, name)
-            self.calls.append(("make", project, name, path,
-                               os.environ.get("TOLLGATE_STATE"), os.environ.get("TOLLGATE_KEYS"),
-                               git(path, "remote"), git(path, "rev-parse", "HEAD"),
-                               git(project, "rev-parse", "HEAD")))
+            self.calls.append(
+                (
+                    "make",
+                    project,
+                    name,
+                    path,
+                    os.environ.get("TOLLGATE_STATE"),
+                    os.environ.get("TOLLGATE_KEYS"),
+                    git(path, "remote"),
+                    git(path, "rev-parse", "HEAD"),
+                    git(project, "rev-parse", "HEAD"),
+                )
+            )
             return path
 
         def remove(project, name):
             self.calls.append(("remove", project, name))
             return real_remove(project, name)
 
-        return (mock.patch.object(roles, "make_copy", side_effect=make),
-                mock.patch.object(roles, "remove_copy", side_effect=remove))
+        return (
+            mock.patch.object(roles, "make_copy", side_effect=make),
+            mock.patch.object(roles, "remove_copy", side_effect=remove),
+        )
 
     def run_main(self, make_patch=None, remove_patch=None) -> tuple:
         mk, rm = self.watch()
         err = io.StringIO()
-        with (make_patch or mk), (remove_patch or rm), redirect_stderr(err):
+        with make_patch or mk, remove_patch or rm, redirect_stderr(err):
             from setup import base_env
+
             code = base_env.main()
         return code, err.getvalue()
 
@@ -89,9 +103,14 @@ class BaseEnvTest(unittest.TestCase):
 
     def test_c4_runs_from_another_cwd(self):
         with tempfile.TemporaryDirectory() as other:
-            proc = subprocess.run([sys.executable, str(ROOT / "setup" / "base_env.py")],
-                                  cwd=other, capture_output=True, text=True, check=False,
-                                  timeout=120)
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "setup" / "base_env.py")],
+                cwd=other,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=120,
+            )
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
     def test_c5_temp_folders_removed_and_real_state_untouched(self):

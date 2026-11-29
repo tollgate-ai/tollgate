@@ -28,7 +28,7 @@ class CheckResult:
     name: str
     passed: bool
     timed_out: bool = False
-    output: str = ""   # the last lines, to show
+    output: str = ""  # the last lines, to show
     # All the check said. A reader that looks for a file or an error in the output reads
     # this: a long run, such as a compile error in many packages, scrolls past the tail.
     full: str = ""
@@ -47,7 +47,9 @@ class Results:
         return sorted(c.name for c in self.checks if not c.passed)
 
     def to_json(self) -> str:
-        return json.dumps({"checks": [asdict(c) for c in self.checks], "tests": self.tests}, indent=2)
+        return json.dumps(
+            {"checks": [asdict(c) for c in self.checks], "tests": self.tests}, indent=2
+        )
 
     @classmethod
     def from_json(cls, text: str) -> "Results":
@@ -66,8 +68,11 @@ def project_env(keep=()) -> dict:
     so Tollgate's modules cannot shadow the project's, and without any secret. keep names
     the variables a check's `env` lets through, such as the token of a test server that
     integration tests need: you set it, and only that check gets it."""
-    return {k: v for k, v in os.environ.items()
-            if k not in DROPPED and (k in keep or not k.upper().endswith(SECRET_ENDINGS))}
+    return {
+        k: v
+        for k, v in os.environ.items()
+        if k not in DROPPED and (k in keep or not k.upper().endswith(SECRET_ENDINGS))
+    }
 
 
 def _tail(text: str, lines: int = 40) -> str:
@@ -84,15 +89,24 @@ def command_of(check: dict, workdir) -> tuple:
     stage = pc.run_stage(text, check["hook"])
     if stage is None:
         return None, f"the hook {check['hook']} is not in {pc.CONFIG}"
-    return ["pre-commit", "run", check["hook"], "--all-files", "--hook-stage", stage,
-            "--color", "never"], ""
+    return [
+        "pre-commit",
+        "run",
+        check["hook"],
+        "--all-files",
+        "--hook-stage",
+        stage,
+        "--color",
+        "never",
+    ], ""
 
 
 def test_checks(settings: dict) -> list:
     """The checks that run tests: `tests`, and each check that writes a test report, such
     as an `integration` check for the tests a build tag or marker keeps out of `tests`."""
-    return [name for name, check in settings["checks"].items()
-            if name == "tests" or check.get("report")]
+    return [
+        name for name, check in settings["checks"].items() if name == "tests" or check.get("report")
+    ]
 
 
 def run(settings: dict, workdir, only=None) -> Results:
@@ -114,8 +128,13 @@ def run(settings: dict, workdir, only=None) -> Results:
         else:
             try:
                 proc = subprocess.run(
-                    command, shell=isinstance(command, str), cwd=workdir, capture_output=True,
-                    text=True, check=False, timeout=minutes * 60,
+                    command,
+                    shell=isinstance(command, str),
+                    cwd=workdir,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=minutes * 60,
                     env=project_env(check.get("env", ())),
                 )
                 said = proc.stdout + proc.stderr
@@ -138,35 +157,47 @@ def run(settings: dict, workdir, only=None) -> Results:
 # type arguments: `flow.Spec[testParams]` is `flow.Spec`. In a call such as `j.Notice`,
 # the qualifier may be a variable, so the pattern gives only the name, `Notice`. An error
 # that names no function, such as Go's `too many return values`, is not here.
-MISSING_NAME = [(re.compile(p), order) for p, order in (
-    (r"undefined: ([\w.]+)", (1,)),                                          # Go
-    (r"\S+ undefined \(type \*?([\w.]+)(?:\[.*\])? has no (?:field or )?method (\w+)", (1, 2)),
-    (r"unknown field '?(\w+)'? in struct literal of type \*?([\w.]+)", (2, 1)),
-    (r"assignment mismatch: .* but (?:[\w.]+\.)?(\w+) returns \d+ values?", (1,)),
-    (r"does not implement \*?([\w.]+)(?:\[.*?\])? \((?:wrong type for|missing) method (\w+)\)",
-     (1, 2)),
-    (r"(?:not enough|too many) arguments in call to (?:[\w.]+\.)?(\w+)", (1,)),
-    (r"Property '([\w$]+)' is missing in type '[^']*' but required in type '([\w$.]+)'",
-     (2, 1)),                                                                 # TypeScript
-    (r"has no exported member (?:named )?'([\w$]+)'", (1,)),
-    (r"Cannot find name '([\w$]+)'", (1,)),
-    (r"Property '([\w$]+)' does not exist on type", (1,)),
-    (r'Module "([\w.]+)" has no attribute "(\w+)"', (1, 2)),                  # mypy
-    (r'Name "(\w+)" is not defined', (1,)),
-    ((r'(?:Too (?:few|many) arguments|Unexpected keyword argument "\w+") for "(\w+)"'
-      r'(?: of "(\w+)")?'), (2, 1)),
-    (r'Missing positional arguments? .* in call to "(\w+)"(?: of "(\w+)")?', (2, 1)),
-    (r'"(\w+)" has no attribute "(\w+)"', (1, 2)),
-    (r'"(\w+)" is not a known attribute of module "([\w.]+)"', (2, 1)),       # pyright
-    (r'"(\w+)" is unknown import symbol', (1,)),
-    (r"cannot find \w+(?: or \w+)? `(\w+)` in (?:module|crate) `([\w:]+)`", (2, 1)),  # Rust
-    (r"cannot find \w+(?: or \w+)? `(\w+)`", (1,)),
-    (r"unresolved import `([\w:]+)`", (1,)),
-    (r"no method named `(\w+)` found", (1,)),
-    (r"no function or associated item named `(\w+)` found for \w+ `([\w:]+)`", (2, 1)),
-    (r"not all trait items implemented, missing: `(\w+)`", (1,)),
-    (r"method `(\w+)` is not a member of trait `([\w:]+)`", (2, 1)),
-)]
+MISSING_NAME = [
+    (re.compile(p), order)
+    for p, order in (
+        (r"undefined: ([\w.]+)", (1,)),  # Go
+        (r"\S+ undefined \(type \*?([\w.]+)(?:\[.*\])? has no (?:field or )?method (\w+)", (1, 2)),
+        (r"unknown field '?(\w+)'? in struct literal of type \*?([\w.]+)", (2, 1)),
+        (r"assignment mismatch: .* but (?:[\w.]+\.)?(\w+) returns \d+ values?", (1,)),
+        (
+            r"does not implement \*?([\w.]+)(?:\[.*?\])? \((?:wrong type for|missing) method (\w+)\)",
+            (1, 2),
+        ),
+        (r"(?:not enough|too many) arguments in call to (?:[\w.]+\.)?(\w+)", (1,)),
+        (
+            r"Property '([\w$]+)' is missing in type '[^']*' but required in type '([\w$.]+)'",
+            (2, 1),
+        ),  # TypeScript
+        (r"has no exported member (?:named )?'([\w$]+)'", (1,)),
+        (r"Cannot find name '([\w$]+)'", (1,)),
+        (r"Property '([\w$]+)' does not exist on type", (1,)),
+        (r'Module "([\w.]+)" has no attribute "(\w+)"', (1, 2)),  # mypy
+        (r'Name "(\w+)" is not defined', (1,)),
+        (
+            (
+                r'(?:Too (?:few|many) arguments|Unexpected keyword argument "\w+") for "(\w+)"'
+                r'(?: of "(\w+)")?'
+            ),
+            (2, 1),
+        ),
+        (r'Missing positional arguments? .* in call to "(\w+)"(?: of "(\w+)")?', (2, 1)),
+        (r'"(\w+)" has no attribute "(\w+)"', (1, 2)),
+        (r'"(\w+)" is not a known attribute of module "([\w.]+)"', (2, 1)),  # pyright
+        (r'"(\w+)" is unknown import symbol', (1,)),
+        (r"cannot find \w+(?: or \w+)? `(\w+)` in (?:module|crate) `([\w:]+)`", (2, 1)),  # Rust
+        (r"cannot find \w+(?: or \w+)? `(\w+)`", (1,)),
+        (r"unresolved import `([\w:]+)`", (1,)),
+        (r"no method named `(\w+)` found", (1,)),
+        (r"no function or associated item named `(\w+)` found for \w+ `([\w:]+)`", (2, 1)),
+        (r"not all trait items implemented, missing: `(\w+)`", (1,)),
+        (r"method `(\w+)` is not a member of trait `([\w:]+)`", (2, 1)),
+    )
+]
 NOT_A_NAME = {"crate", "self", "super"}
 # Lines that name a file but are no error of their own: the Go compiler stops after 10
 # errors with "too many errors", and golangci-lint heads a package that does not compile
@@ -235,8 +266,9 @@ def _in_seam_folder(file: str, seams: list) -> bool:
     `internal/api/gen/common`: a test inside that package names its members with no
     prefix, as in `undefined: Unauthorized`, and the builder adds them all."""
     folder = str(Path(file).parent) if file else ""
-    return bool(folder) and any("/" in s and "." not in s.rsplit("/", 1)[-1]
-                                and s.strip("/") == folder for s in seams)
+    return bool(folder) and any(
+        "/" in s and "." not in s.rsplit("/", 1)[-1] and s.strip("/") == folder for s in seams
+    )
 
 
 def _names_seam_or_owner(parts: list, seam: list) -> bool:
@@ -245,7 +277,7 @@ def _names_seam_or_owner(parts: list, seam: list) -> bool:
     Also true when a leading run of the parts ends the seam's parts: `flow.Spec.Do` names a
     member of the seam `internal/flow.Spec`, and the builder adds the members of a seam."""
     n = len(parts)
-    if any(seam[k - n:k] == parts for k in range(n, len(seam) + 1)):
+    if any(seam[k - n : k] == parts for k in range(n, len(seam) + 1)):
         return True
     return any(parts[:m] == seam[-m:] for m in range(1, min(n, len(seam) + 1)))
 

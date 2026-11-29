@@ -22,11 +22,12 @@ KEY = re.compile(r"^(?P<key>[A-Za-z_][\w-]*):(?:\s+(?P<value>.*))?$")
 @dataclass
 class Item:
     """One list item of the config: its lines are lines[start:end]."""
+
     start: int
     end: int
-    indent: int        # the column of the dash
-    column: int        # the column of the item's keys
-    keys: dict = field(default_factory=dict)   # key -> the value on the key's own line
+    indent: int  # the column of the dash
+    column: int  # the column of the item's keys
+    keys: dict = field(default_factory=dict)  # key -> the value on the key's own line
     lines: dict = field(default_factory=dict)  # key -> the index of the key's line
 
 
@@ -49,12 +50,12 @@ def scalar(value: str) -> str:
         while end > 0 and value[end - 1] == "\\":
             end = value.find('"', end + 1)
         try:
-            return json.loads(value[:end + 1]) if end > 0 else value
+            return json.loads(value[: end + 1]) if end > 0 else value
         except ValueError:
             return value[1:end]
     if value.startswith("'"):
         end = value.find("'", 1)
-        while end > 0 and value[end + 1:end + 2] == "'":
+        while end > 0 and value[end + 1 : end + 2] == "'":
             end = value.find("'", end + 2)
         return value[1:end].replace("''", "'") if end > 0 else value
     return re.split(r"\s+#", value, maxsplit=1)[0].strip()
@@ -65,7 +66,7 @@ def flow_list(value: str) -> list:
     value = value.strip()
     if not value.startswith("[") or "]" not in value:
         return [scalar(value)] if scalar(value) else []
-    return [scalar(part) for part in value[1:value.rfind("]")].split(",") if part.strip()]
+    return [scalar(part) for part in value[1 : value.rfind("]")].split(",") if part.strip()]
 
 
 def items(lines: list) -> list:
@@ -80,7 +81,7 @@ def items(lines: list) -> list:
         while end < len(lines) and not (_meaningful(lines[end]) and _indent(lines[end]) <= indent):
             end += 1
         while end > i + 1 and not _meaningful(lines[end - 1]):
-            end -= 1   # blank lines and comments after an item belong to what comes next
+            end -= 1  # blank lines and comments after an item belong to what comes next
         rest = text[1:]
         column = indent + 1 + (len(rest) - len(rest.lstrip(" ")))
         item = Item(i, end, indent, column)
@@ -134,8 +135,10 @@ def default_stages(text: str) -> list:
     for n, line in enumerate(lines):
         match = KEY.match(line) if _indent(line) == 0 else None
         if match and match["key"] == "default_stages":
-            return [OLD_STAGES.get(s, s) for s in
-                    _list_value(lines, n, match["value"] or "", 0, len(lines))]
+            return [
+                OLD_STAGES.get(s, s)
+                for s in _list_value(lines, n, match["value"] or "", 0, len(lines))
+            ]
     return []
 
 
@@ -146,8 +149,7 @@ def stages(text: str, hook_id: str) -> list | None:
         return None
     lines = text.splitlines()
     if "stages" in item.keys:
-        found = _list_value(lines, item.lines["stages"], item.keys["stages"], item.column,
-                            item.end)
+        found = _list_value(lines, item.lines["stages"], item.keys["stages"], item.column, item.end)
     else:
         found = default_stages(text)
     return [OLD_STAGES.get(s, s) for s in found]

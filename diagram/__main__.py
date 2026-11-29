@@ -29,10 +29,12 @@ def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
         if "from" in spec:
             base_file = base / "src" / spec["from"]
             if not base_file.is_file():
-                raise ValueError(f"{src.name} draws from {spec['from']}, which is not in "
-                                 f"{base / 'src'}")
-            spec = json.loads(base_file.read_text()) | {k: v for k, v in spec.items()
-                                                        if k != "from"}
+                raise ValueError(
+                    f"{src.name} draws from {spec['from']}, which is not in {base / 'src'}"
+                )
+            spec = json.loads(base_file.read_text()) | {
+                k: v for k, v in spec.items() if k != "from"
+            }
         if spec.get("type") == "scene":
             scenes[src.name] = spec
         makers[src.stem] = lambda theme, spec=spec: draw(spec, theme)
@@ -62,7 +64,7 @@ def check_meanings(scenes: dict) -> None:
     thing it stands for; one with no "means" is not checked. A reader who learns that
     the gate is the gate in one scene must not find it standing for pre-commit in the next.
     """
-    meaning, drawn = {}, {}   # object -> (meaning, file); meaning -> (object, file)
+    meaning, drawn = {}, {}  # object -> (meaning, file); meaning -> (object, file)
     for name, spec in scenes.items():
         for o in spec.get("objects", []):
             if "means" not in o:
@@ -71,12 +73,16 @@ def check_meanings(scenes: dict) -> None:
             label = " ".join(p for p in thing if p)
             said = o["means"]
             if thing in meaning and meaning[thing][0] != said:
-                raise ValueError(f"the {label} means '{meaning[thing][0]}' in {meaning[thing][1]}"
-                                 f" but '{said}' in {name}: give one object one meaning")
+                raise ValueError(
+                    f"the {label} means '{meaning[thing][0]}' in {meaning[thing][1]}"
+                    f" but '{said}' in {name}: give one object one meaning"
+                )
             if said in drawn and drawn[said][0] != thing:
                 other = " ".join(p for p in drawn[said][0] if p)
-                raise ValueError(f"'{said}' is the {other} in {drawn[said][1]} but the {label}"
-                                 f" in {name}: draw one thing one way")
+                raise ValueError(
+                    f"'{said}' is the {other} in {drawn[said][1]} but the {label}"
+                    f" in {name}: draw one thing one way"
+                )
             meaning.setdefault(thing, (said, name))
             drawn.setdefault(said, (thing, name))
 

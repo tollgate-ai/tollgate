@@ -48,31 +48,78 @@ def marker(svg, url):
 
 
 SPEC = {
-    "type": "class", "title": "Shapes", "desc": "Shapes on a canvas, drawn by a painter.",
+    "type": "class",
+    "title": "Shapes",
+    "desc": "Shapes on a canvas, drawn by a painter.",
     "names": {"server": "Storage"},
     "classes": [
-        {"id": "shape", "name": "Shape", "abstract": True, "col": 1, "row": 0, "kind": "ai",
-         "fields": ["name: str"], "methods": ["area() float"]},
-        {"id": "drawable", "name": "Drawable", "stereotype": "interface", "col": 2, "row": 0,
-         "kind": "check", "methods": ["draw(canvas)"]},
-        {"id": "circle", "name": "Circle", "col": 1, "row": 1, "kind": "ai",
-         "fields": ["radius: float"]},
-        {"id": "canvas", "name": "Canvas", "col": 0, "row": 0, "kind": "you",
-         "fields": ["width: int", "height: int"], "methods": ["clear()"]},
-        {"id": "layer", "name": "Layer", "col": 0, "row": 1, "kind": "server", "icon": "folder",
-         "fields": ["order: int"]},
-        {"id": "painter", "name": "Painter", "col": 2, "row": 1, "kind": "advisor",
-         "methods": ["paint(shape)"]},
+        {
+            "id": "shape",
+            "name": "Shape",
+            "abstract": True,
+            "col": 1,
+            "row": 0,
+            "kind": "ai",
+            "fields": ["name: str"],
+            "methods": ["area() float"],
+        },
+        {
+            "id": "drawable",
+            "name": "Drawable",
+            "stereotype": "interface",
+            "col": 2,
+            "row": 0,
+            "kind": "check",
+            "methods": ["draw(canvas)"],
+        },
+        {
+            "id": "circle",
+            "name": "Circle",
+            "col": 1,
+            "row": 1,
+            "kind": "ai",
+            "fields": ["radius: float"],
+        },
+        {
+            "id": "canvas",
+            "name": "Canvas",
+            "col": 0,
+            "row": 0,
+            "kind": "you",
+            "fields": ["width: int", "height: int"],
+            "methods": ["clear()"],
+        },
+        {
+            "id": "layer",
+            "name": "Layer",
+            "col": 0,
+            "row": 1,
+            "kind": "server",
+            "icon": "folder",
+            "fields": ["order: int"],
+        },
+        {
+            "id": "painter",
+            "name": "Painter",
+            "col": 2,
+            "row": 1,
+            "kind": "advisor",
+            "methods": ["paint(shape)"],
+        },
     ],
     "relations": [
         {"from": "circle", "to": "shape", "type": "inherits"},
         {"from": "shape", "to": "drawable", "type": "implements"},
-        {"from": "canvas", "to": "layer", "type": "owns", "ends": ["1", "1..*"],
-         "roles": ["", "layers"]},
+        {
+            "from": "canvas",
+            "to": "layer",
+            "type": "owns",
+            "ends": ["1", "1..*"],
+            "roles": ["", "layers"],
+        },
         {"from": "canvas", "to": "shape", "type": "has", "ends": ["1", "0..*"]},
         {"from": "painter", "to": "drawable", "type": "uses", "label": "calls"},
-        {"from": "layer", "to": "circle", "type": "association", "arrow": True,
-         "label": "shows"},
+        {"from": "layer", "to": "circle", "type": "association", "arrow": True, "label": "shows"},
     ],
 }
 
@@ -86,8 +133,20 @@ def spec(**change):
 class ClassTest(unittest.TestCase):
     def test_every_class_draws_its_name_fields_and_methods(self):
         svg = draw(SPEC, "light")
-        for text in ("Shape", "name: str", "area() float", "Circle", "radius: float",
-                     "Canvas", "clear()", "Painter", "paint(shape)", "AI", "YOU", "STORAGE"):
+        for text in (
+            "Shape",
+            "name: str",
+            "area() float",
+            "Circle",
+            "radius: float",
+            "Canvas",
+            "clear()",
+            "Painter",
+            "paint(shape)",
+            "AI",
+            "YOU",
+            "STORAGE",
+        ):
             self.assertIn(text, words(svg))
         self.assertIn("«interface»", words(svg), "a stereotype in guillemets")
         root = ET.fromstring(svg)
@@ -142,17 +201,19 @@ class ClassTest(unittest.TestCase):
     def test_the_markers_touch_the_class_they_belong_to(self):
         svg = draw(SPEC, "light")
         d = numbers(ends_of(svg, "circle", "shape").get("d"))
-        l, _, r, b = outline(svg, "shape")
-        self.assertTrue(l <= d[-2] <= r and d[-1] == b, "the triangle sits on the parent")
+        lft, _, r, b = outline(svg, "shape")
+        self.assertTrue(lft <= d[-2] <= r and d[-1] == b, "the triangle sits on the parent")
         d = numbers(ends_of(svg, "canvas", "layer").get("d"))
-        l, _, r, b = outline(svg, "canvas")
-        self.assertTrue(l <= d[0] <= r and d[1] == b, "the diamond sits on the whole")
+        lft, _, r, b = outline(svg, "canvas")
+        self.assertTrue(lft <= d[0] <= r and d[1] == b, "the diamond sits on the whole")
 
     def test_multiplicity_and_role_sit_by_their_end(self):
         svg = draw(SPEC, "light")
         d = numbers(ends_of(svg, "canvas", "layer").get("d"))
-        found = [(e.text, float(e.get("x")), float(e.get("y")))
-                 for e in ET.fromstring(svg).iter(f"{NS}text")]
+        found = [
+            (e.text, float(e.get("x")), float(e.get("y")))
+            for e in ET.fromstring(svg).iter(f"{NS}text")
+        ]
         for text, (px, py) in (("1", d[:2]), ("layers 1..*", d[-2:])):
             with self.subTest(text=text):
                 gap = min(abs(x - px) + abs(y - py) for s, x, y in found if s == text)
@@ -183,8 +244,10 @@ class ClassTest(unittest.TestCase):
         cases = [
             (spec(relations=[{"from": "shape", "to": "nowhere", "type": "uses"}]), "nowhere"),
             (spec(relations=[{"from": "shape", "to": "circle", "type": "likes"}]), "likes"),
-            (spec(relations=[{"from": "shape", "to": "circle", "type": "uses", "ends": ["1"]}]),
-             "ends"),
+            (
+                spec(relations=[{"from": "shape", "to": "circle", "type": "uses", "ends": ["1"]}]),
+                "ends",
+            ),
             (spec(classes=[dict(classes[0], kind="robot"), *classes[1:]]), "kind"),
             (spec(classes=[dict(classes[0], icon="rocket"), *classes[1:]]), "rocket"),
             (spec(classes=[*classes, dict(classes[0], id="again")]), "share col"),
@@ -201,14 +264,24 @@ class ClassTest(unittest.TestCase):
     def test_a_class_cannot_inherit_from_itself_or_in_a_circle(self):
         rels = SPEC["relations"]
         cases = [
-            (spec(relations=[*rels, {"from": "shape", "to": "shape", "type": "inherits"}]),
-             "itself"),
-            (spec(relations=[*rels, {"from": "drawable", "to": "drawable",
-                                     "type": "implements"}]), "itself"),
-            (spec(relations=[*rels, {"from": "shape", "to": "circle", "type": "inherits"}]),
-             "circle"),
-            (spec(relations=[*rels, {"from": "drawable", "to": "circle", "type": "implements"}]),
-             "circle"),
+            (
+                spec(relations=[*rels, {"from": "shape", "to": "shape", "type": "inherits"}]),
+                "itself",
+            ),
+            (
+                spec(
+                    relations=[*rels, {"from": "drawable", "to": "drawable", "type": "implements"}]
+                ),
+                "itself",
+            ),
+            (
+                spec(relations=[*rels, {"from": "shape", "to": "circle", "type": "inherits"}]),
+                "circle",
+            ),
+            (
+                spec(relations=[*rels, {"from": "drawable", "to": "circle", "type": "implements"}]),
+                "circle",
+            ),
         ]
         for bad, says in cases:
             with self.subTest(bad=bad["relations"][-1]), self.assertRaises(ValueError) as err:
@@ -218,8 +291,15 @@ class ClassTest(unittest.TestCase):
     def test_a_class_may_hold_or_know_itself(self):
         for kind in ("association", "owns"):
             with self.subTest(kind=kind):
-                draw(spec(relations=[*SPEC["relations"],
-                                     {"from": "layer", "to": "layer", "type": kind}]), "light")
+                draw(
+                    spec(
+                        relations=[
+                            *SPEC["relations"],
+                            {"from": "layer", "to": "layer", "type": kind},
+                        ]
+                    ),
+                    "light",
+                )
 
     def test_a_wrong_type_gives_a_plain_error(self):
         classes = SPEC["classes"]
@@ -253,19 +333,24 @@ class ClassTest(unittest.TestCase):
 
 def assert_lines_clear(test, svg):
     """No line passes over a box other than the two it joins."""
-    boxes = {g.get("data-box"): outline(svg, g.get("data-box"))
-             for g in ET.fromstring(svg).iter(f"{NS}g") if g.get("data-box")}
+    boxes = {
+        g.get("data-box"): outline(svg, g.get("data-box"))
+        for g in ET.fromstring(svg).iter(f"{NS}g")
+        if g.get("data-box")
+    }
     for line in lines(svg):
         d = numbers(line.get("d"))
         pts = list(zip(d[::2], d[1::2], strict=True))
-        for cid, (l, t, r, b) in boxes.items():
+        for cid, (lft, t, r, b) in boxes.items():
             if cid in (line.get("data-from"), line.get("data-to")):
                 continue
             for (x1, y1), (x2, y2) in pairwise(pts):
-                inside = (min(x1, x2) < r and max(x1, x2) > l
-                          and min(y1, y2) < b and max(y1, y2) > t)
-                test.assertFalse(inside, f"{line.get('data-from')} -> {line.get('data-to')} "
-                                 f"crosses {cid}")
+                inside = (
+                    min(x1, x2) < r and max(x1, x2) > lft and min(y1, y2) < b and max(y1, y2) > t
+                )
+                test.assertFalse(
+                    inside, f"{line.get('data-from')} -> {line.get('data-to')} crosses {cid}"
+                )
 
 
 def assert_clean(test, svg):
@@ -280,10 +365,10 @@ def assert_clean(test, svg):
         left = x - width / 2 if e.get("text-anchor") == "middle" else x
         boxes.append((left, y - size * 0.8, left + width, y + size * 0.25, e.text))
     for a in range(len(boxes)):
-        l, t, r, b, text = boxes[a]
-        test.assertTrue(x0 <= l and r <= x0 + w and y0 <= t and b <= y0 + h, text)
-        for l2, t2, r2, b2, other in boxes[a + 1:]:
-            test.assertFalse(l < r2 and l2 < r and t < b2 and t2 < b, (text, other))
+        lft, t, r, b, text = boxes[a]
+        test.assertTrue(x0 <= lft and r <= x0 + w and y0 <= t and b <= y0 + h, text)
+        for l2, t2, r2, b2, other in boxes[a + 1 :]:
+            test.assertFalse(lft < r2 and l2 < r and t < b2 and t2 < b, (text, other))
 
     def edges(r):
         x, y = float(r.get("x")), float(r.get("y"))
@@ -292,13 +377,12 @@ def assert_clean(test, svg):
     frames = [r for r in root.iter(f"{NS}rect") if r.get("class") == "label"]
     outer = [g.find(f"{NS}rect") for g in root.iter(f"{NS}g") if g.get("data-box")]
     for i, f in enumerate(frames):
-        l, t, r, b = edges(f)
-        for other in frames[i + 1:] + outer:
+        lft, t, r, b = edges(f)
+        for other in frames[i + 1 :] + outer:
             l2, t2, r2, b2 = edges(other)
-            test.assertFalse(l < r2 and l2 < r and t < b2 and t2 < b, "a label on a box")
+            test.assertFalse(lft < r2 and l2 < r and t < b2 and t2 < b, "a label on a box")
     # Words outside the boxes (end texts) stay off every box.
-    inside = {id(e) for g in root.iter(f"{NS}g") if g.get("data-box")
-              for e in g.iter(f"{NS}text")}
+    inside = {id(e) for g in root.iter(f"{NS}g") if g.get("data-box") for e in g.iter(f"{NS}text")}
     for e in root.iter(f"{NS}text"):
         if id(e) in inside or e.get("class") != "end":
             continue
@@ -307,8 +391,10 @@ def assert_clean(test, svg):
         r_ = x + text_width(e.text, size)
         for box in outer:
             l2, t2, r2, b2 = edges(box)
-            test.assertFalse(x < r2 and l2 < r_ and y - size * 0.8 < b2 and t2 < y + size * 0.25,
-                             f"{e.text} sits on a box")
+            test.assertFalse(
+                x < r2 and l2 < r_ and y - size * 0.8 < b2 and t2 < y + size * 0.25,
+                f"{e.text} sits on a box",
+            )
     for p in root.iter(f"{NS}path"):
         if p.get("class") == "relation":
             d = numbers(p.get("d"))

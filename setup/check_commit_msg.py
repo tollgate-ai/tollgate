@@ -20,15 +20,19 @@ from pathlib import Path
 
 TYPES = "feat|fix|docs|test|refactor|chore|build|ci|perf|style|revert"
 SUBJECT = re.compile(rf"^({TYPES})\([^()\s]+\)!?: \S")
-AI_CREDIT = re.compile(r"co-authored-by:.*\b(claude|anthropic|openai|chatgpt|copilot|gemini)\b"
-                       r"|generated (with|by) .*\b(claude|chatgpt|copilot|gemini|ai)\b"
-                       r"|\U0001F916", re.IGNORECASE)
+AI_CREDIT = re.compile(
+    r"co-authored-by:.*\b(claude|anthropic|openai|chatgpt|copilot|gemini)\b"
+    r"|generated (with|by) .*\b(claude|chatgpt|copilot|gemini|ai)\b"
+    r"|\U0001F916",
+    re.IGNORECASE,
+)
 SCISSORS = "# ------------------------ >8 ------------------------"
 
 
 def merging() -> bool:
-    proc = subprocess.run(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"],
-                          capture_output=True, check=False)
+    proc = subprocess.run(
+        ["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"], capture_output=True, check=False
+    )
     return proc.returncode == 0 or any(k.startswith("GITHEAD_") for k in os.environ)
 
 
@@ -43,12 +47,15 @@ def problems(message: str, in_merge: bool = False) -> list:
     subject = body[0].strip() if body else ""
     found = []
     if not (in_merge and subject.startswith("Merge ")) and not SUBJECT.match(subject):
-        found.append(f"subject '{subject[:60]}' is not 'type(scope): subject', with a type "
-                     f"from: {TYPES.replace('|', ', ')}.")
+        found.append(
+            f"subject '{subject[:60]}' is not 'type(scope): subject', with a type "
+            f"from: {TYPES.replace('|', ', ')}."
+        )
     for line in lines:
         if AI_CREDIT.search(line):
-            found.append(f"'{line.strip()[:60]}' credits an AI. The author is the owner of "
-                         "the repository.")
+            found.append(
+                f"'{line.strip()[:60]}' credits an AI. The author is the owner of the repository."
+            )
     return found
 
 

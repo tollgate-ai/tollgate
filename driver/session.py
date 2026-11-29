@@ -78,6 +78,7 @@ class NotReady(st.SettingsError):
 @dataclass
 class Call:
     """One role the driver needs. log names the log of the ticket or the task."""
+
     role: str
     inputs: dict
     lens: str | None
@@ -200,8 +201,9 @@ def _load(path: Path) -> dict | None:
         found = json.loads(path.read_text())
     except (OSError, ValueError):
         return None
-    if not isinstance(found, dict) or not all(isinstance(found.get(f), str) and found.get(f)
-                                              for f in STEP_FIELDS if f != "task"):
+    if not isinstance(found, dict) or not all(
+        isinstance(found.get(f), str) and found.get(f) for f in STEP_FIELDS if f != "task"
+    ):
         return None
     if not isinstance(found.get("task", ""), str) or not isinstance(found.get("copy", ""), str):
         return None
@@ -242,8 +244,11 @@ def find_step(project: str, found_key: str) -> list:
 
 
 def _write_step(project: str, step: dict) -> None:
-    path = Path(step["_path"]) if step.get("_path") else step_path(project, step["key"],
-                                                                     step.get("slot", ""))
+    path = (
+        Path(step["_path"])
+        if step.get("_path")
+        else step_path(project, step["key"], step.get("slot", ""))
+    )
     data = {k: v for k, v in step.items() if k != "_path"}
     tmp = path.with_name(f".{path.name}.{os.getpid()}")
     tmp.write_text(json.dumps(data, indent=1) + "\n")
@@ -251,7 +256,7 @@ def _write_step(project: str, step: dict) -> None:
     step["_path"] = str(path)
 
 
-MAX_REFUSED = 1   # the answers with no final json block a step may get before it is an error
+MAX_REFUSED = 1  # the answers with no final json block a step may get before it is an error
 
 
 def note_refused(project: str, step: dict) -> int:
@@ -307,14 +312,18 @@ def _mac(line: dict) -> str:
     """A code over a saved answer, made with the machine secret. A role
     cannot read the key folder, so it cannot make a saved answer that verifies."""
     import hmac
+
     secret = hashlib.sha256(b"tollgate-answers\0" + state.machine_secret()).digest()
-    data = json.dumps([line.get(k) for k in ("key", "role", "lens", "seconds", "work", "text")],
-                      separators=(",", ":"))
+    data = json.dumps(
+        [line.get(k) for k in ("key", "role", "lens", "seconds", "work", "text")],
+        separators=(",", ":"),
+    )
     return hmac.new(secret, data.encode(), hashlib.sha256).hexdigest()
 
 
 def _verifies(line: dict) -> bool:
     import hmac
+
     try:
         return isinstance(line.get("mac"), str) and hmac.compare_digest(line["mac"], _mac(line))
     except OSError:
@@ -324,14 +333,24 @@ def _verifies(line: dict) -> bool:
 def saved(project: str, log: str, found_key: str) -> dict | None:
     """The last saved answer with this key that verifies, or None."""
     from driver.log import read
-    found = [a for a in read(str(answers_path(project, log)))
-             if a.get("key") == found_key and _verifies(a)]
+
+    found = [
+        a
+        for a in read(str(answers_path(project, log)))
+        if a.get("key") == found_key and _verifies(a)
+    ]
     return found[-1] if found else None
 
 
 def _git(cwd: str, *args, env=None) -> str:
-    return subprocess.run(["git", *SAFE, *args], cwd=cwd, check=True, capture_output=True,
-                          text=True, env=safe_env(env)).stdout.strip()
+    return subprocess.run(
+        ["git", *SAFE, *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+        text=True,
+        env=safe_env(env),
+    ).stdout.strip()
 
 
 def work_ref(found_key: str) -> str:
@@ -353,8 +372,15 @@ def save_work(copy: str, found_key: str) -> str:
     """Save the copy's work tree as a commit on work_ref(key), with HEAD as its parent.
     HEAD, the index, and the work tree do not change. Return the commit."""
     tree = work_tree(copy)
-    commit = _git(copy, "commit-tree", tree, "-p", "HEAD", "-m",
-                  f"tollgate: the work of the answer {found_key[:12]}")
+    commit = _git(
+        copy,
+        "commit-tree",
+        tree,
+        "-p",
+        "HEAD",
+        "-m",
+        f"tollgate: the work of the answer {found_key[:12]}",
+    )
     _git(copy, "update-ref", work_ref(found_key), commit)
     return commit
 
@@ -364,9 +390,14 @@ def restore_work(copy: str, commit: str) -> bool:
     one the saved answer names, not the ref, which a role in the copy could move.
     False when the copy holds no such commit, for example a copy made again."""
     ref = commit
-    done = subprocess.run(["git", *SAFE, "rev-parse", "-q", "--verify", f"{ref}^{{tree}}"],
-                          cwd=copy, env=safe_env(),
-                          capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        ["git", *SAFE, "rev-parse", "-q", "--verify", f"{ref}^{{tree}}"],
+        cwd=copy,
+        env=safe_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if done.returncode:
         return False
     _git(copy, "read-tree", "--reset", "-u", ref)
@@ -405,8 +436,15 @@ def keep_waiting_work(project: str) -> None:
         if not Path(copy, ".git").exists():
             continue
         tree = work_tree(copy)
-        commit = _git(copy, "commit-tree", tree, "-p", "HEAD", "-m",
-                      f"tollgate: the work of the waiting step {step['key'][:12]}")
+        commit = _git(
+            copy,
+            "commit-tree",
+            tree,
+            "-p",
+            "HEAD",
+            "-m",
+            f"tollgate: the work of the waiting step {step['key'][:12]}",
+        )
         _git(copy, "update-ref", f"refs/tollgate/waiting/{step['key']}", commit)
         kept[step["key"]] = {"copy": copy, "work": commit}
     if kept:
@@ -426,9 +464,14 @@ def put_back_waiting_work(project: str, steps: list) -> None:
         if not isinstance(found, dict) or found.get("copy") != step.get("copy"):
             continue
         copy, commit = found["copy"], str(found.get("work") or "")
-        done = subprocess.run(["git", *SAFE, "rev-parse", "-q", "--verify",
-                               f"{commit}^{{tree}}"], cwd=copy, env=safe_env(),
-                              capture_output=True, text=True, check=False)
+        done = subprocess.run(
+            ["git", *SAFE, "rev-parse", "-q", "--verify", f"{commit}^{{tree}}"],
+            cwd=copy,
+            env=safe_env(),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         if not commit or done.returncode:
             continue
         # The index first holds each file of the copy, so a file the saved tree has not
@@ -450,11 +493,17 @@ def save_answer(project: str, step: dict, text: str) -> dict:
     work = ""
     if step["role"] in WRITERS and step.get("copy"):
         work = save_work(step["copy"], step["key"])
-    line = {"key": step["key"], "role": step["role"], "lens": step.get("lens"),
-            "seconds": round(max(0.0, time.time() - float(step.get("asked_at") or time.time())),
-                             1), "work": work, "text": text}
+    line = {
+        "key": step["key"],
+        "role": step["role"],
+        "lens": step.get("lens"),
+        "seconds": round(max(0.0, time.time() - float(step.get("asked_at") or time.time())), 1),
+        "work": work,
+        "text": text,
+    }
     line["mac"] = _mac(line)
     from driver.log import Log
+
     with Log(str(answers_path(project, step["log"]))) as log:
         log.add("answer", **line)
     remove_step(step)
@@ -469,9 +518,18 @@ class Background:
 
     def __call__(self, call: Call) -> roles.Answer:
         s = self.settings
-        return roles.run(call.command, call.role, call.inputs, call.copy,
-                         s["stop"]["attempt_minutes"], call.lens, s["isolation"],
-                         s["container_image"], call.project, call.policy)
+        return roles.run(
+            call.command,
+            call.role,
+            call.inputs,
+            call.copy,
+            s["stop"]["attempt_minutes"],
+            call.lens,
+            s["isolation"],
+            s["container_image"],
+            call.project,
+            call.policy,
+        )
 
 
 class Session:
@@ -492,18 +550,31 @@ class Session:
             found = saved(call.project, call.log, found_key)
             if found and (not found.get("work") or restore_work(call.copy, found["work"])):
                 if found_key == _replay_key(call.project):
-                    end_replay(call.project)    # the run is where the run before it paused
+                    end_replay(call.project)  # the run is where the run before it paused
                 text = found["text"]
-                answers.append(roles.Answer(roles.last_block(text), None,
-                                            float(found.get("seconds") or 0), text))
+                answers.append(
+                    roles.Answer(
+                        roles.last_block(text), None, float(found.get("seconds") or 0), text
+                    )
+                )
                 continue
-            waiting.append({
-                "agent": f"tollgate:{call.role}", "role": call.role, "policy": call.policy,
-                "lens": call.lens, "prompt": roles.prompt(call.role, call.inputs, call.lens),
-                "copy": os.path.realpath(call.copy) if call.copy else "", "key": found_key,
-                "log": call.log, "ticket": call.ticket, "task": call.task,
-                "slot": current_slot(), "n": len(answers) + len(waiting),
-                "asked_at": time.time()})
+            waiting.append(
+                {
+                    "agent": f"tollgate:{call.role}",
+                    "role": call.role,
+                    "policy": call.policy,
+                    "lens": call.lens,
+                    "prompt": roles.prompt(call.role, call.inputs, call.lens),
+                    "copy": os.path.realpath(call.copy) if call.copy else "",
+                    "key": found_key,
+                    "log": call.log,
+                    "ticket": call.ticket,
+                    "task": call.task,
+                    "slot": current_slot(),
+                    "n": len(answers) + len(waiting),
+                    "asked_at": time.time(),
+                }
+            )
         if waiting:
             project = calls[0].project
             for step in waiting:

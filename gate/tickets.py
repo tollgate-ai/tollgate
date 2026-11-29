@@ -30,14 +30,26 @@ SECTIONS = ("Current behavior", "Desired behavior", "Checklist", "Out of scope")
 HEADER_KEYS = {"id", "plan", "seams", "tests", "fixes", "adapts"}
 LIST_KEYS = {"seams", "tests", "adapts"}
 ITEM = re.compile(r"^- \[(C\d+)((?:,[ \t]*[a-z][a-z0-9 ]*)*)\]\s+(.+)$")
-KINDS = ("happy", "edge", "boundary", "error", "regression", "integration", "e2e", "security",
-         "performance", "concurrency")
+KINDS = (
+    "happy",
+    "edge",
+    "boundary",
+    "error",
+    "regression",
+    "integration",
+    "e2e",
+    "security",
+    "performance",
+    "concurrency",
+)
 MIN_ITEMS, MAX_ITEMS = 3, 10
 NUMBERED_KINDS = {"performance", "concurrency"}
 NOT_COVERED = "Not covered"
 NOT_COVERED_LINE = re.compile(r"^- ([a-z0-9]+):(.*)$")
-NO_KINDS = ("the ticket marks no kinds of test: mark items such as [C1, must, happy] and list"
-            " kinds that do not apply under ## Not covered")
+NO_KINDS = (
+    "the ticket marks no kinds of test: mark items such as [C1, must, happy] and list"
+    " kinds that do not apply under ## Not covered"
+)
 
 
 class TicketError(ValueError):
@@ -96,7 +108,9 @@ def parse(text: str) -> Ticket:
         if not sep or key not in HEADER_KEYS:
             raise TicketError(f"unknown header line: {line}")
         value = value.strip()
-        header[key] = [v.strip() for v in value.split(",") if v.strip()] if key in LIST_KEYS else value
+        header[key] = (
+            [v.strip() for v in value.split(",") if v.strip()] if key in LIST_KEYS else value
+        )
     for key in ("id", "tests"):
         if not header.get(key):
             raise TicketError(f"the header needs {key}")
@@ -131,8 +145,15 @@ def parse(text: str) -> Ticket:
         kinds = sorted(marks & set(KINDS))
         if len(kinds) > 1:
             raise TicketError(f"{item_id} has two kinds of test: {kinds[0]} and {kinds[1]}")
-        items.append(Item(item_id, match.group(3).strip(), "must" in marks,
-                          "keeps behavior" in marks, kinds[0] if kinds else None))
+        items.append(
+            Item(
+                item_id,
+                match.group(3).strip(),
+                "must" in marks,
+                "keeps behavior" in marks,
+                kinds[0] if kinds else None,
+            )
+        )
     ids = [i.id for i in items]
     if len(set(ids)) != len(ids):
         raise TicketError("two checklist items have the same id")
@@ -164,8 +185,10 @@ def check_kinds(items: list, lines: list, fixes: str) -> dict:
         raise TicketError(NO_KINDS)
     for item in items:
         if item.kind in NUMBERED_KINDS and not re.search(r"\d", item.text):
-            raise TicketError(f"{item.id} is a {item.kind} item, so its text needs a number,"
-                              " such as a time, a count, or a size")
+            raise TicketError(
+                f"{item.id} is a {item.kind} item, so its text needs a number,"
+                " such as a time, a count, or a size"
+            )
     not_covered = {}
     for line in lines:
         if not line.strip():
@@ -191,10 +214,13 @@ def check_kinds(items: list, lines: list, fixes: str) -> dict:
     for kind in required:
         if kind not in marked:
             article = "an" if kind[0] in "aeiou" else "a"
-            raise TicketError(f"the ticket needs {article} {kind} item: {kind} cannot be under"
-                              " Not covered")
+            raise TicketError(
+                f"the ticket needs {article} {kind} item: {kind} cannot be under Not covered"
+            )
     missing = [k for k in KINDS if k not in marked and k not in not_covered]
     if missing:
-        raise TicketError(f"the ticket does not cover {', '.join(missing)}: mark an item with each,"
-                          " or list it under ## Not covered with a reason")
+        raise TicketError(
+            f"the ticket does not cover {', '.join(missing)}: mark an item with each,"
+            " or list it under ## Not covered with a reason"
+        )
     return not_covered

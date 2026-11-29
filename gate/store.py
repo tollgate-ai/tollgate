@@ -104,24 +104,42 @@ class Store:
                 output = "\n".join(c.text for c in results.checks)
                 try:
                     try:
-                        lock = fz.record(d, ticket, commit, started, settings, results.tests,
-                                         number, failed, output)
+                        lock = fz.record(
+                            d,
+                            ticket,
+                            commit,
+                            started,
+                            settings,
+                            results.tests,
+                            number,
+                            failed,
+                            output,
+                        )
                     except mf.KeptNotRunError:
                         # A test that keeps behavior shares a compile unit with the new
                         # tests, which do not build yet. It must pass on the code before
                         # the new tests, so the tests run once more at the start.
                         with tempfile.TemporaryDirectory() as s:
                             then = self._run_tests(s, started, base, settings)
-                        lock = fz.record(d, ticket, commit, started, settings, results.tests,
-                                         number, failed, output, then.tests)
+                        lock = fz.record(
+                            d,
+                            ticket,
+                            commit,
+                            started,
+                            settings,
+                            results.tests,
+                            number,
+                            failed,
+                            output,
+                            then.tests,
+                        )
                 except mf.FreezeError as err:
                     said = [c.output for c in results.checks if c.output]
                     if results.tests or not said:
                         raise
                     # With no test in the report, the check's own output says why.
                     raise mf.FreezeError(f"{err}. The test check said:\n{said[0]}") from None
-        except (mf.FreezeError, pl.PlanError, st.SettingsError, GitError,
-                ValueError) as err:
+        except (mf.FreezeError, pl.PlanError, st.SettingsError, GitError, ValueError) as err:
             raise StoreError(f"the ticket cannot be frozen: {err}") from None
         lock["at"] = _now()
         path = fz.lock_path(self.project, ticket)
@@ -131,16 +149,24 @@ class Store:
         state.write_record(path, lock)
         return str(path)
 
-    def _run_tests(self, folder: str, commit: str, base: str, settings: dict,
-                   ticket_file: tuple = (None, None)) -> checks.Results:
+    def _run_tests(
+        self, folder: str, commit: str, base: str, settings: dict, ticket_file: tuple = (None, None)
+    ) -> checks.Results:
         """Clone the project into folder at commit, put back main's harness and the
         approved ticket file, run the setup commands, and run the test check."""
         git(folder, "clone", "-q", "--no-checkout", self.project, ".")
         git(folder, "checkout", "-q", "--detach", commit)
         prepare.restore(folder, base, *ticket_file)
         for command in settings["setup"]:
-            done = subprocess.run(command, shell=True, cwd=folder, capture_output=True,
-                                  text=True, check=False, env=checks.project_env())
+            done = subprocess.run(
+                command,
+                shell=True,
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                check=False,
+                env=checks.project_env(),
+            )
             if done.returncode:
                 raise mf.FreezeError(f"the setup command failed: {command}")
         # UNFINISHED: the tests run here, not in the builder's isolation.
@@ -156,16 +182,20 @@ class Store:
             raise mf.FreezeError(f"the project has no commit {start!r}")
         if full != self._main() and not self.passed(full):
             raise mf.FreezeError(f"the start {full[:12]} has no pass record")
-        if subprocess.run(["git", "-C", self.project, "merge-base", "--is-ancestor", full, commit],
-                          capture_output=True, check=False).returncode:
+        if subprocess.run(
+            ["git", "-C", self.project, "merge-base", "--is-ancestor", full, commit],
+            capture_output=True,
+            check=False,
+        ).returncode:
             raise mf.FreezeError(f"the ticket's commit does not build on {full[:12]}")
         return full
 
     def _older_record(self, full: str) -> bool:
         """True when the commit has a pass record of an older Tollgate: one
         with every key but the start."""
-        found = self._read(state.path(self.project, "passes", f"{full}.json"),
-                           PASS_KEYS - {"base_commit"}, full)
+        found = self._read(
+            state.path(self.project, "passes", f"{full}.json"), PASS_KEYS - {"base_commit"}, full
+        )
         return bool(found and found.get("ticket"))
 
     def _check_start(self, found: dict, full: str) -> None:
@@ -183,12 +213,16 @@ class Store:
             raise StoreError(f"the lock of {ticket} cannot be read: {err}") from None
         start = found.get("base_commit")
         if not start or lock.get("base_commit") != start:
-            raise StoreError(f"the pass record of {ticket} names no start, or not its lock's "
-                             "start")
-        if subprocess.run(["git", "-C", self.project, "merge-base", "--is-ancestor", start, MAIN],
-                          capture_output=True, check=False).returncode:
-            raise StoreError(f"{full[:12]} builds on {start[:12]}, which is not on {MAIN}; "
-                             "merge the ticket before it first")
+            raise StoreError(f"the pass record of {ticket} names no start, or not its lock's start")
+        if subprocess.run(
+            ["git", "-C", self.project, "merge-base", "--is-ancestor", start, MAIN],
+            capture_output=True,
+            check=False,
+        ).returncode:
+            raise StoreError(
+                f"{full[:12]} builds on {start[:12]}, which is not on {MAIN}; "
+                "merge the ticket before it first"
+            )
 
     def _approved_ticket(self, ticket: str, commit: str, base: str) -> tuple:
         """Return (commit, {"files": {path: fingerprint}}) of the approved ticket file, for
@@ -200,8 +234,11 @@ class Store:
             raise mf.FreezeError(f"{path} is not in commit {commit}")
         plan_id = tickets.parse(committed.decode()).plan
         source, approved = None, None
-        if plan_id and pl.ID.match(plan_id) and state.path(self.project, "plans",
-                                                          f"{plan_id}.json").exists():
+        if (
+            plan_id
+            and pl.ID.match(plan_id)
+            and state.path(self.project, "plans", f"{plan_id}.json").exists()
+        ):
             locked = state.read_record(state.path(self.project, "plans", f"{plan_id}.json"))
             if path in locked["files"]:
                 source, approved = locked["commit"], locked["files"][path]
@@ -248,9 +285,11 @@ class Store:
             raise StoreError(f"the plan cannot be locked: {err}") from None
         stray = self._stray_tickets(task, commit)
         if stray:
-            raise StoreError(f"the plan cannot be locked: the plan commit holds ticket "
-                             f"{', '.join(stray)}, which names plan {task} but is not in its "
-                             "header. Drop it from the plan commit, or list it in the header")
+            raise StoreError(
+                f"the plan cannot be locked: the plan commit holds ticket "
+                f"{', '.join(stray)}, which names plan {task} but is not in its "
+                "header. Drop it from the plan commit, or list it in the header"
+            )
         if old is not None:
             plan_file = pl.plan_path(task)
             for name, digest in old["files"].items():
@@ -260,14 +299,18 @@ class Store:
                 if ticket == amend and name in found["files"]:
                     continue
                 if found["files"].get(name) != digest:
-                    raise StoreError(f"the new plan changes ticket {ticket}, which the old "
-                                     "plan locked; a new version may only add tickets")
+                    raise StoreError(
+                        f"the new plan changes ticket {ticket}, which the old "
+                        "plan locked; a new version may only add tickets"
+                    )
             if amend and mf.ticket_path(amend) not in old["files"]:
                 raise StoreError(f"ticket {amend} is not in the locked plan of task {task}")
             if amend:
                 found["amended"] = amend
             found["version"] = old.get("version", 1) + 1
-            kept = state.path(self.project, "plans", "replaced", f"{task}.{old.get('version', 1)}.json")
+            kept = state.path(
+                self.project, "plans", "replaced", f"{task}.{old.get('version', 1)}.json"
+            )
             kept.parent.mkdir(parents=True, exist_ok=True)
             path.replace(kept)
         found["at"] = _now()
@@ -278,14 +321,16 @@ class Store:
         """The tickets of a plan commit that name the plan, are not in its header, and
         differ from main or are not on it."""
         plan = pl.parse(show_bytes(self.project, commit, pl.plan_path(task)).decode())
-        paths = git(self.project, "ls-tree", "-r", "--name-only", commit,
-                    "--", ".tollgate/tickets").splitlines()
+        paths = git(
+            self.project, "ls-tree", "-r", "--name-only", commit, "--", ".tollgate/tickets"
+        ).splitlines()
 
         def read(path):
             data = show_bytes(self.project, commit, path)
             if data is None or data == show_bytes(self.project, MAIN, path):
                 return None
             return data.decode(errors="replace")
+
         return pl.stray_tickets(plan, read, paths)
 
     # Questions for you.
@@ -298,11 +343,19 @@ class Store:
     def ask(self, title: str, body: str, options: list | None = None) -> int:
         """Write questions/<n>.json. Return n."""
         folder = state.path(self.project, "questions")
-        numbers = [int(p.name.split(".")[0]) for p in folder.glob("*.json")
-                   if p.name.split(".")[0].isdigit()]
+        numbers = [
+            int(p.name.split(".")[0])
+            for p in folder.glob("*.json")
+            if p.name.split(".")[0].isdigit()
+        ]
         n = max(numbers, default=0) + 1
-        record = {"n": n, "title": title, "body": body, "options": list(options or []),
-                  "answer": None}
+        record = {
+            "n": n,
+            "title": title,
+            "body": body,
+            "options": list(options or []),
+            "answer": None,
+        }
         while True:
             try:
                 fd = os.open(self._question_path(n), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -331,7 +384,7 @@ class Store:
         question = json.loads(path.read_text())
         first = (body or "").strip().splitlines()[:1]
         line = first[0].strip() if first else ""
-        line = line[len(DECIDE_PREFIX):].strip() if line.startswith(DECIDE_PREFIX) else line
+        line = line[len(DECIDE_PREFIX) :].strip() if line.startswith(DECIDE_PREFIX) else line
         decision, _, hint = line.partition(" ")
         if not decision:
             raise StoreError("the answer has no decision on its first line")
@@ -378,8 +431,9 @@ class Store:
         found = self.passed(commit)
         if not found or found["ticket"] != ticket:
             raise StoreError(f"{branch} at {commit[:12]} has no pass record for {ticket}")
-        state.write_record(path, {"branch": branch, "ticket": ticket, "commit": commit,
-                                  "at": _now()})
+        state.write_record(
+            path, {"branch": branch, "ticket": ticket, "commit": commit, "at": _now()}
+        )
 
     def record_pass(self, commit: str, record: dict) -> None:
         """Write passes/<commit>.json."""
@@ -397,14 +451,14 @@ class Store:
     def passed(self, commit: str) -> dict | None:
         """The pass record of a commit, or None."""
         self._commit_name(commit)
-        return self._read(state.path(self.project, "passes", f"{commit}.json"),
-                          PASS_KEYS, commit)
+        return self._read(state.path(self.project, "passes", f"{commit}.json"), PASS_KEYS, commit)
 
     def approvals(self, commit: str) -> list:
         """The approvals of a commit."""
         self._commit_name(commit)
-        found = self._read(state.path(self.project, "approvals", f"{commit}.json"),
-                           APPROVAL_KEYS, commit)
+        found = self._read(
+            state.path(self.project, "approvals", f"{commit}.json"), APPROVAL_KEYS, commit
+        )
         return [found] if found else []
 
     @staticmethod
@@ -421,8 +475,10 @@ class Store:
             data = show_bytes(folder, commit, path)
             (same if data == Path(folder, path).read_bytes() else differ).append(path)
         if differ:
-            raise StoreError(f"the {MAIN} worktree has untracked files that the change adds "
-                             f"with other content: {', '.join(sorted(differ))}")
+            raise StoreError(
+                f"the {MAIN} worktree has untracked files that the change adds "
+                f"with other content: {', '.join(sorted(differ))}"
+            )
         for path in same:
             Path(folder, path).unlink()
 
@@ -431,6 +487,7 @@ class Store:
         a pass record, and for tier 3 and 4 without an approval. Return the merge commit.
         One merge runs at a time in a project: two tasks that run at once wait in turn."""
         import fcntl
+
         with open(state.path(self.project, "run", "merge.lock"), "a") as held:
             fcntl.flock(held, fcntl.LOCK_EX)
             try:
@@ -444,22 +501,28 @@ class Store:
             raise StoreError(f"the project has no commit {commit!r}")
         found = self.passed(full)
         if not found and self._older_record(full):
-            raise StoreError(f"the pass record of {full[:12]} was made by an older Tollgate, "
-                             "with no start; the change must pass the gate again")
+            raise StoreError(
+                f"the pass record of {full[:12]} was made by an older Tollgate, "
+                "with no start; the change must pass the gate again"
+            )
         if not found:
             # A change made by hand has no ticket, so the gate cannot pass it. You
             # vouch for it with an approval instead. An AI ticket always needs a pass.
             mine = [a for a in self.approvals(full) if not a["ticket"]]
             if not mine:
-                raise StoreError(f"{full[:12]} has no pass record, and no approval "
-                                 "of a change made by hand")
+                raise StoreError(
+                    f"{full[:12]} has no pass record, and no approval of a change made by hand"
+                )
             found = {"ticket": "", "tier": 4, "lock_sha256": ""}
         tier = found["tier"]
         if tier in (3, 4) and not any(a["ticket"] == found["ticket"] for a in self.approvals(full)):
             raise StoreError(f"{full[:12]} is tier {tier}, so it needs your approval")
-        if found["ticket"] and found["lock_sha256"] != fz.lock_sha256(self.project, found["ticket"]):
-            raise StoreError(f"the pass record of {full[:12]} is not for the current lock of "
-                             f"{found['ticket']}")
+        if found["ticket"] and found["lock_sha256"] != fz.lock_sha256(
+            self.project, found["ticket"]
+        ):
+            raise StoreError(
+                f"the pass record of {full[:12]} is not for the current lock of {found['ticket']}"
+            )
         if found["ticket"]:
             self._check_start(found, full)
         folder = worktree_of(self.project, MAIN)
@@ -467,17 +530,32 @@ class Store:
             raise StoreError(f"no worktree of the project has {MAIN} checked out")
         if git(folder, "status", "--porcelain", "--untracked-files=no").strip():
             raise StoreError(f"the {MAIN} worktree has changes; commit or stash them first")
-        if subprocess.run(["git", "-C", folder, "merge-base", "--is-ancestor", full, MAIN],
-                          capture_output=True, check=False).returncode == 0:
+        if (
+            subprocess.run(
+                ["git", "-C", folder, "merge-base", "--is-ancestor", full, MAIN],
+                capture_output=True,
+                check=False,
+            ).returncode
+            == 0
+        ):
             raise StoreError(f"{full[:12]} is already in {MAIN}")
         self._clear_untracked(folder, full)
         name = found["ticket"] or "change"
         try:
-            git(folder, "merge", "-q", "--no-ff", "--no-edit", "-m",
-                f"chore({name}): merge {full[:12]}, which passed the gate at tier {tier}", full)
+            git(
+                folder,
+                "merge",
+                "-q",
+                "--no-ff",
+                "--no-edit",
+                "-m",
+                f"chore({name}): merge {full[:12]}, which passed the gate at tier {tier}",
+                full,
+            )
         except GitError as err:
-            subprocess.run(["git", "-C", folder, "merge", "--abort"], capture_output=True,
-                           check=False)
+            subprocess.run(
+                ["git", "-C", folder, "merge", "--abort"], capture_output=True, check=False
+            )
             raise StoreError(f"the merge failed: {err}") from None
         for path in state.path(self.project, "passes", "ready").glob("*.json"):
             if json.loads(path.read_text()).get("commit") == full:

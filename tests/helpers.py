@@ -47,8 +47,10 @@ JUNIT = """<?xml version="1.0"?>
 @contextlib.contextmanager
 def within(seconds: int):
     """Fail the test if the block runs longer than `seconds`. Needs SIGALRM."""
+
     def stop(*_):
         raise TimeoutError(f"took longer than {seconds} s")
+
     old = signal.signal(signal.SIGALRM, stop)
     signal.alarm(seconds)
     try:
@@ -108,6 +110,7 @@ def hook_checks(checks: dict) -> tuple:
     """(checks, config): the checks with each command under "run", other than the writing
     check's, moved into a local hook of a pre-commit config, as init moves it."""
     from setup import precommit
+
     moved, hooks = precommit.migrate_checks(checks)
     lines = ["repos:", "- repo: local", "  hooks:"]
     for hook in hooks:
@@ -127,7 +130,9 @@ def write_checks(root, settings: dict) -> dict:
 
 
 def settings_text(**extra) -> str:
-    base = {"checks": {"tests": {"hook": "check-tests", "report": "report.xml"}},
-            "require_plan": False}
+    base = {
+        "checks": {"tests": {"hook": "check-tests", "report": "report.xml"}},
+        "require_plan": False,
+    }
     base.update(extra)
     return json.dumps(base)

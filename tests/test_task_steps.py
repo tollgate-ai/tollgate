@@ -30,13 +30,22 @@ class Script:
         if name == "reviewer":
             n = self.rounds[lens] = self.rounds.get(lens, 0) + 1
             found = self.reviews.get(lens, [])
-            return roles.Answer({"verdict": "pass",
-                                 "findings": found[n - 1] if n <= len(found) else []}, 0, 0)
+            return roles.Answer(
+                {"verdict": "pass", "findings": found[n - 1] if n <= len(found) else []}, 0, 0
+            )
         if name == "builder" and inputs.get("mode") == "answer":
             if self.fix:
                 self.fix(inputs)
-            return roles.Answer({"answers": [{"finding": i, "action": "fix", "evidence": "x"}
-                                             for i, _ in enumerate(inputs["findings"])]}, 0, 0)
+            return roles.Answer(
+                {
+                    "answers": [
+                        {"finding": i, "action": "fix", "evidence": "x"}
+                        for i, _ in enumerate(inputs["findings"])
+                    ]
+                },
+                0,
+                0,
+            )
         if name == "builder" and inputs.get("mode") == "plan":
             return roles.Answer({"plan": ".tollgate/plans/demo.md"}, 0, 0)
         raise AssertionError(f"unexpected role {name}")
@@ -72,8 +81,11 @@ class TaskCase(unittest.TestCase):
         return [e for e in found if name is None or e["event"] == name]
 
     def fix_plan(self, inputs):
-        self.plan_file.write_text(self.plan_file.read_text().replace(
-            "## Design\n", "## Design\nThe code is in app.py.\n", 1))
+        self.plan_file.write_text(
+            self.plan_file.read_text().replace(
+                "## Design\n", "## Design\nThe code is in app.py.\n", 1
+            )
+        )
 
 
 class MinorFindingsTest(TaskCase):
@@ -127,8 +139,10 @@ class LaterRoundTest(TaskCase):
         self.assertNotIn("earlier_findings", first)
         self.assertIn("+The code is in app.py.", second["diff"])
         self.assertIn("b/.tollgate/plans/demo.md", second["diff"])
-        self.assertEqual(second["earlier_findings"], [dict(
-            MAJOR, lens="simplicity", answer={"action": "fix", "evidence": "x"})])
+        self.assertEqual(
+            second["earlier_findings"],
+            [dict(MAJOR, lens="simplicity", answer={"action": "fix", "evidence": "x"})],
+        )
         # Each lens gets its own earlier findings, and the fresh reader still no code.
         fresh = self.reviewer_inputs("fresh_reader")[1]
         self.assertEqual(fresh["earlier_findings"], [])
@@ -153,7 +167,7 @@ class LaterRoundTest(TaskCase):
         self.assertEqual(self.events("plan_findings_demoted"), [])
         third = self.reviewer_inputs("simplicity")[2]
         self.assertEqual(third["earlier_findings"][0]["text"], BLOCKING["text"])
-        self.assertEqual(third["diff"], "")   # the second answer changed nothing
+        self.assertEqual(third["diff"], "")  # the second answer changed nothing
 
     def test_a_major_about_an_earlier_finding_or_the_change_reopens_the_review(self):
         for about in ("earlier", "change"):
@@ -183,8 +197,10 @@ class LaterRoundTest(TaskCase):
         self.task.role = Script({"simplicity": [[MAJOR]] + [[about]] * 9}, fix=self.fix_plan)
         found = self.task.review_plan()
         self.assertEqual(self.rounds(), [r for r in (1, 2, 3, 4) for _ in range(3)])
-        self.assertEqual(found, [{"level": "major", "text": "4 rounds with findings"},
-                                 dict(about, lens="simplicity")])
+        self.assertEqual(
+            found,
+            [{"level": "major", "text": "4 rounds with findings"}, dict(about, lens="simplicity")],
+        )
 
 
 class ApprovalHintTest(TaskCase):
@@ -196,14 +212,22 @@ class ApprovalHintTest(TaskCase):
         self.assertEqual(self.task.approval_hint("demo-9"), "")
         # The ticket's driver gives it to the test writer and to the builder.
         from driver.driver import Driver
+
         seen = []
 
         def caller(call):
             seen.append((call.role, call.inputs))
             raise roles.RoleError("stop here")
+
         text = Path(self.task.copy, ".tollgate/tickets/demo-1/ticket.md").read_text()
-        d = Driver(str(self.s.project), "demo-1", self.store, ticket_text=text, caller=caller,
-                   approval_hint=self.task.approval_hint("demo-1"))
+        d = Driver(
+            str(self.s.project),
+            "demo-1",
+            self.store,
+            ticket_text=text,
+            caller=caller,
+            approval_hint=self.task.approval_hint("demo-1"),
+        )
         with self.assertRaises(roles.RoleError):
             d.run()
         self.assertEqual(seen[0][0], "test_writer")
@@ -213,6 +237,7 @@ class ApprovalHintTest(TaskCase):
         self.task.lock_plan()
         self.assertNotIn("hint", self.events("plan_locked")[0])
         from driver.driver import Driver
+
         text = Path(self.task.copy, ".tollgate/tickets/demo-1/ticket.md").read_text()
         d = Driver(str(self.s.project), "demo-1", self.store, ticket_text=text)
         self.assertEqual(d.approval, {})
@@ -226,6 +251,7 @@ class FixRoundAnswerTest(TaskCase):
 
         def edit_locked(inputs):
             ticket.write_text(locked.replace("There is no shout.", "Changed by an answer."))
+
         self.task.role = Script({"readiness": [[MINOR]]}, fix=edit_locked)
         self.assertEqual(self.task.review_plan(), [])
         self.assertEqual(self.task.role.answers()[0]["locked_tickets"], ["demo-1", "demo-2"])
@@ -242,10 +268,12 @@ class FixRoundAnswerTest(TaskCase):
 class DecisionsTest(TaskCase):
     def test_the_plan_s_reviewers_and_planner_read_the_earlier_decisions(self):
         hint = "the owner confirms the change to docs/design.md"
-        self.task.log.add("advisor_decided", by="person", question=1, decision="send_back",
-                          hint=hint)
-        self.task.log.add("advisor_decided", by="ai", checkpoint="ticket", decision="continue",
-                          hint="")
+        self.task.log.add(
+            "advisor_decided", by="person", question=1, decision="send_back", hint=hint
+        )
+        self.task.log.add(
+            "advisor_decided", by="ai", checkpoint="ticket", decision="continue", hint=""
+        )
         self.task.role = Script()
         self.task.write_plan(hint=hint)
         self.assertEqual(self.task.review_plan(), [])
@@ -253,7 +281,7 @@ class DecisionsTest(TaskCase):
         for name, lens, inputs in self.task.role.calls:
             with self.subTest(role=name, lens=lens):
                 if lens == "fresh_reader":
-                    self.assertNotIn("decisions", inputs)   # it reads the plan alone
+                    self.assertNotIn("decisions", inputs)  # it reads the plan alone
                 else:
                     self.assertEqual(inputs["decisions"], want)
 
@@ -266,15 +294,22 @@ class DecisionsTest(TaskCase):
 class PlanLockTest(TaskCase):
     def test_the_lock_commits_only_the_plan_and_the_tickets_it_lists(self):
         # demo-old was in the plan's first round, and the builder then dropped it.
-        self.write_ticket("demo-old", TICKET_T1.format(task="demo").replace(
-            "id: demo-1", "id: demo-old"))
+        self.write_ticket(
+            "demo-old", TICKET_T1.format(task="demo").replace("id: demo-1", "id: demo-old")
+        )
         # A ticket of another plan in the copy stays as it is, out of this commit.
         self.write_ticket("other-1", TICKET_T1.format(task="other"))
         self.task.lock_plan()
         files = sh(self.s.project, "git", "diff", "--name-only", "main", "tg-plan/demo").split()
-        self.assertEqual(sorted(files), [".tollgate/analysis/demo.md", ".tollgate/plans/demo.md",
-                                         ".tollgate/tickets/demo-1/ticket.md",
-                                         ".tollgate/tickets/demo-2/ticket.md"])
+        self.assertEqual(
+            sorted(files),
+            [
+                ".tollgate/analysis/demo.md",
+                ".tollgate/plans/demo.md",
+                ".tollgate/tickets/demo-1/ticket.md",
+                ".tollgate/tickets/demo-2/ticket.md",
+            ],
+        )
         self.assertEqual(self.events("plan_tickets_dropped")[0]["tickets"], ["demo-old"])
         self.assertFalse(Path(self.task.copy, ".tollgate/tickets/demo-old").exists())
         self.assertTrue(Path(self.task.copy, ".tollgate/tickets/other-1/ticket.md").exists())
@@ -289,16 +324,18 @@ class PlanLockTest(TaskCase):
         self.write_ticket("demo-0", on_main.replace("There is no shout.", "Edited."))
         Path(self.task.copy, ".tollgate/tickets/demo-0/notes.md").write_text("extra\n")
         self.task.lock_plan()
-        self.assertEqual(Path(self.task.copy, ".tollgate/tickets/demo-0/ticket.md").read_text(),
-                         on_main)
+        self.assertEqual(
+            Path(self.task.copy, ".tollgate/tickets/demo-0/ticket.md").read_text(), on_main
+        )
         files = sh(self.s.project, "git", "diff", "--name-only", "main", "tg-plan/demo").split()
         self.assertFalse([f for f in files if "demo-0" in f])
 
     def test_a_stray_ticket_an_earlier_lock_committed_is_dropped_too(self):
         # Before this fix, a lock committed every ticket file. The next version, in a fix
         # round, drops it, so the store does not refuse the new plan commit.
-        self.write_ticket("demo-old", TICKET_T1.format(task="demo").replace(
-            "id: demo-1", "id: demo-old"))
+        self.write_ticket(
+            "demo-old", TICKET_T1.format(task="demo").replace("id: demo-1", "id: demo-old")
+        )
         sh(self.task.copy, "git", "add", "-A", ".tollgate")
         sh(self.task.copy, "git", "commit", "-q", "-m", "an old lock")
         self.task.lock_plan()

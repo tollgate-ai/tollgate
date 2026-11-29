@@ -23,8 +23,18 @@ import os
 import sys
 from pathlib import Path
 
-KINDS = ("locks", "plans", "passes", "approvals", "questions", "builders", "logs", "reports",
-         "lessons", "run")
+KINDS = (
+    "locks",
+    "plans",
+    "passes",
+    "approvals",
+    "questions",
+    "builders",
+    "logs",
+    "reports",
+    "lessons",
+    "run",
+)
 
 
 def _root() -> Path:

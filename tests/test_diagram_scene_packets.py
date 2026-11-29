@@ -10,7 +10,11 @@ NS = "{http://www.w3.org/2000/svg}"
 
 def spec(**extra):
     base = {
-        "type": "scene", "title": "T", "desc": "D", "size": [900, 600], "origin": [450, 300],
+        "type": "scene",
+        "title": "T",
+        "desc": "D",
+        "size": [900, 600],
+        "origin": [450, 300],
         "lanes": [
             {"path": [[0, 0], [100, 0]], "kind": "you"},
             {"path": [[0, 50], [100, 50]], "kind": "advisor", "side": True},
@@ -46,7 +50,9 @@ class TestScenePackets(unittest.TestCase):
         self.assertGreater(svg.index('class="ticket"'), svg.rindex('class="packet"'))
 
     def test_packets_stop_for_readers_who_ask_for_less_motion(self):
-        self.assertIn(".ticket,.packet,.moving-arm{display:none}", draw(spec(packets=True), "light"))
+        self.assertIn(
+            ".ticket,.packet,.moving-arm{display:none}", draw(spec(packets=True), "light")
+        )
         self.assertNotIn(".packet", draw(spec(), "light"))
 
     def test_a_kind_colors_the_lane_and_its_arrowhead(self):

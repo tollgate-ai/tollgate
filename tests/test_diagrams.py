@@ -7,6 +7,8 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from diagram.flow import THEMES
+
 ROOT = Path(__file__).resolve().parent.parent
 DIAGRAMS = ROOT / "docs" / "diagrams"
 NS = "{http://www.w3.org/2000/svg}"
@@ -18,7 +20,7 @@ def files(pattern):
 
 
 def luminance(color):
-    rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    rgb = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     rgb = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
     return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
 
@@ -32,6 +34,7 @@ class TestDiagrams(unittest.TestCase):
     def test_each_object_in_a_scene_says_what_it_means(self):
         # The build keeps one meaning for each object only where objects say what they mean.
         import json
+
         for src in sorted((DIAGRAMS / "src").glob("*.json")):
             spec = json.loads(src.read_text())
             if spec.get("type") != "scene":
@@ -41,8 +44,11 @@ class TestDiagrams(unittest.TestCase):
                     self.assertTrue(o.get("means"), "give the object 'means'")
 
     def test_no_mermaid_in_markdown(self):
-        found = [str(p.relative_to(ROOT)) for p in files("*.md")
-                 if "```mermaid" in p.read_text(errors="ignore")]
+        found = [
+            str(p.relative_to(ROOT))
+            for p in files("*.md")
+            if "```mermaid" in p.read_text(errors="ignore")
+        ]
         self.assertEqual(found, [], "draw these as SVG with the diagram skill")
 
     def test_every_svg_is_accessible_and_safe(self):
@@ -78,14 +84,18 @@ class TestDiagrams(unittest.TestCase):
         for path in files("*.svg"):
             if "icons" in path.name:
                 continue
-            words = " ".join(e.text or "" for e in ET.fromstring(path.read_text()).iter()
-                             if e.tag in (f"{NS}text",))
+            words = " ".join(
+                e.text or ""
+                for e in ET.fromstring(path.read_text()).iter()
+                if e.tag in (f"{NS}text",)
+            )
             with self.subTest(path=path.name):
                 self.assertNotRegex(words, r"tg/|\b[0-9a-f]{12,}\b|\.py\b|\.ya?ml\b")
 
     def test_no_diagram_is_all_gray(self):
         """Gray is for what is outside the story. A diagram needs color that means something."""
         import json
+
         for spec in (DIAGRAMS / "src").glob("*.json"):
             data = json.loads(spec.read_text())
             if data.get("type") == "scene" or "nodes" not in data:
@@ -96,22 +106,24 @@ class TestDiagrams(unittest.TestCase):
 
     def test_light_and_dark_twins(self):
         for path in DIAGRAMS.glob("*.svg"):
-            twin = (path.with_name(path.stem[:-5] + ".svg") if path.stem.endswith("-dark")
-                    else path.with_name(path.stem + "-dark.svg"))
+            twin = (
+                path.with_name(path.stem[:-5] + ".svg")
+                if path.stem.endswith("-dark")
+                else path.with_name(path.stem + "-dark.svg")
+            )
             self.assertTrue(twin.exists(), f"{path.name} has no twin {twin.name}")
 
     def test_generator_output_is_current(self):
-        result = subprocess.run([sys.executable, str(DIAGRAMS / "build.py"), "--check"],
-                                capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            [sys.executable, str(DIAGRAMS / "build.py"), "--check"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_theme_colors_meet_contrast(self):
-        sys.path.insert(0, str(DIAGRAMS))
-        try:
-            import build
-        finally:
-            sys.path.pop(0)
-        for name, t in build.THEMES.items():
+        for name, t in THEMES.items():
             fills = [t["box"]] + [tint for _, tint in t["kinds"].values()]
             for fill in fills:
                 with self.subTest(theme=name, fill=fill):

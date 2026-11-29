@@ -49,7 +49,9 @@ class StateCase(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.p = os.path.join(self.tmp.name, "project")
         os.mkdir(self.p)
-        patch = mock.patch.dict(os.environ, {"TOLLGATE_STATE": os.path.join(self.tmp.name, "state")})
+        patch = mock.patch.dict(
+            os.environ, {"TOLLGATE_STATE": os.path.join(self.tmp.name, "state")}
+        )
         patch.start()
         self.addCleanup(patch.stop)
         self.logs = report.logs_dir(self.p)
@@ -64,9 +66,13 @@ class ProgressTest(StateCase):
             log.add("plan_locked", path="plans/shop.json")
         self.ticket("shop-1", [("merged", {"commit": "c" * 40})], ready=True, tier=1)
         self.ticket("shop-2", [("waiting_for_merge", {"commit": "d" * 40})], ready=True, tier=4)
-        self.ticket("shop-3", [("stopped", {"reason": "the same checks failed"}),
-                               ("waiting_for_advisor", {"question": 12,
-                                                        "reason": "the same checks failed"})])
+        self.ticket(
+            "shop-3",
+            [
+                ("stopped", {"reason": "the same checks failed"}),
+                ("waiting_for_advisor", {"question": 12, "reason": "the same checks failed"}),
+            ],
+        )
         self.ticket("shop-4", [("try_started", {"attempt": 2})])
 
     def ticket(self, tid, events, ready=False, tier=None):
@@ -80,11 +86,15 @@ class ProgressTest(StateCase):
     def test_each_state_reads_as_one_sentence(self):
         done, todo = report.progress(self.p, "shop")
         self.assertEqual(done, ["Plan for shop: approved and locked.", "shop-1: merged."])
-        self.assertEqual(todo, [
-            "shop-2: built, branch tg/shop-2 waits to merge. It needs your approval: tier 4.",
-            "shop-3: waits for your decision in question 12. The same checks failed.",
-            "shop-4: being built, try 2.",
-            "shop-5: not started."])
+        self.assertEqual(
+            todo,
+            [
+                "shop-2: built, branch tg/shop-2 waits to merge. It needs your approval: tier 4.",
+                "shop-3: waits for your decision in question 12. The same checks failed.",
+                "shop-4: being built, try 2.",
+                "shop-5: not started.",
+            ],
+        )
 
     def test_brief_has_two_short_lists(self):
         text = report.brief(self.p)
@@ -107,8 +117,9 @@ class ProgressTest(StateCase):
             log.add("started")
             log.add("still_waiting", question=1)
             log.add("task_waiting", reason="question 1 waits for a decision")
-        self.assertIn("The task waits: question 1 waits for a decision",
-                      report.render(self.p, "blog"))
+        self.assertIn(
+            "The task waits: question 1 waits for a decision", report.render(self.p, "blog")
+        )
         with Log(path, task="blog") as log:
             log.add("started")
             log.add("advisor_decided", by="person", question=1, decision="approve", hint="")
@@ -128,6 +139,7 @@ class ProgressTest(StateCase):
 
     def test_the_task_report_has_a_picture(self):
         import xml.etree.ElementTree as ET
+
         report.write(self.p, "shop")
         folder = Path(report.write(self.p, "shop")).parent
         self.assertFalse(Path(self.p, ".tollgate", "reports").exists())
@@ -141,11 +153,11 @@ class ProgressTest(StateCase):
             self.assertIn("MERGED", words)
 
 
-
 class RoadmapReportTest(StateCase):
     def log(self, rid, events):
         Path(self.logs, f"roadmap-{rid}.jsonl").write_text(
-            "".join(json.dumps(e) + "\n" for e in events))
+            "".join(json.dumps(e) + "\n" for e in events)
+        )
 
     def roadmap(self, rid, tasks):
         Path(self.p, ".tollgate/roadmaps").mkdir(parents=True, exist_ok=True)
@@ -153,34 +165,53 @@ class RoadmapReportTest(StateCase):
         Path(self.p, f".tollgate/roadmaps/{rid}.md").write_text(
             f"---\nid: {rid}\nchecklist: {rid}-done\n---\n## Request\nAll of it.\n\n"
             f"## Base\n- {tasks[0]}: the base.\n\n## Skeleton\n\n## Features\n{lines}\n"
-            f"## Not yet specified\nMore.\n")
+            f"## Not yet specified\nMore.\n"
+        )
 
     def test_a_running_roadmap_shows_its_count_and_the_next_task(self):
         self.roadmap("orders", ["orders-base", "orders-create", "orders-list"])
-        self.log("orders", [{"event": "checklist_frozen"},
-                            {"event": "task_done", "stage": "Base", "task": "orders-base", "code": 0},
-                            {"event": "base_passed"}])
+        self.log(
+            "orders",
+            [
+                {"event": "checklist_frozen"},
+                {"event": "task_done", "stage": "Base", "task": "orders-base", "code": 0},
+                {"event": "base_passed"},
+            ],
+        )
         text = report.brief(self.p)
         self.assertIn("Roadmap orders: the base passes all five checks.", text)
         self.assertIn("Roadmap orders: 1 of 3 tasks done. Now: orders-create (features).", text)
 
     def test_a_stopped_roadmap_says_why_and_a_finished_one_says_done(self):
-        self.log("a", [{"event": "checklist_frozen"},
-                       {"event": "roadmap_waiting", "reason": "the base is not ready: one_log_line"}])
-        self.log("b", [{"event": "task_done", "stage": "Base", "task": "b-1", "code": 0},
-                       {"event": "roadmap_done"}])
+        self.log(
+            "a",
+            [
+                {"event": "checklist_frozen"},
+                {"event": "roadmap_waiting", "reason": "the base is not ready: one_log_line"},
+            ],
+        )
+        self.log(
+            "b",
+            [
+                {"event": "task_done", "stage": "Base", "task": "b-1", "code": 0},
+                {"event": "roadmap_done"},
+            ],
+        )
         text = report.brief(self.p)
         self.assertIn("Roadmap a: stopped, 0 tasks done so far. The base is not ready", text)
-        self.assertIn("Roadmap b: done. Its task and the checklist for the whole request pass.",
-                      text)
+        self.assertIn(
+            "Roadmap b: done. Its task and the checklist for the whole request pass.", text
+        )
 
 
 class UnknownCostTest(unittest.TestCase):
     def test_a_cost_that_is_not_known_shows_as_unknown(self):
         known = [{"event": "started", "ticket": "T-1"}, {"event": "tests_written", "cost_usd": 0.5}]
         self.assertEqual(report.ticket_row(known)["cost_usd"], 0.5)
-        session = [{"event": "started", "ticket": "T-1"}, {"event": "tests_written",
-                                                           "cost_usd": None}]
+        session = [
+            {"event": "started", "ticket": "T-1"},
+            {"event": "tests_written", "cost_usd": None},
+        ]
         self.assertIsNone(report.ticket_row(session)["cost_usd"])
         self.assertEqual(report.usd(None), "unknown")
         self.assertEqual(report.usd(0.5), "0.5")

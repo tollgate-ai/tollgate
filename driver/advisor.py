@@ -69,8 +69,9 @@ def ask_person(store, log, log_path: str, subject: str, reason: str, options: li
             return decision
         log.add("still_waiting", question=n)
         raise Waiting(f"question {n} waits for a decision")
-    body = (f"{reason}\n\nAnswer with one of:\n\n"
-            + "\n".join(f"    tollgate decide {o} [hint]" for o in options))
+    body = f"{reason}\n\nAnswer with one of:\n\n" + "\n".join(
+        f"    tollgate decide {o} [hint]" for o in options
+    )
     n = store.ask(f"tollgate: {subject} waits for a decision", body, options)
     log.add("waiting_for_advisor", by="person", question=n, reason=reason, options=options)
     raise Waiting(f"asked in question {n}")

@@ -51,21 +51,35 @@ DOCS = (".md", ".markdown", ".txt", ".rst")
 # commit subjects. Nobody edits it by hand, so a finding there cannot be fixed.
 # The same holds for the files under .tollgate: roles write the analysis, the plan,
 # and the tickets, lenses review them, and no builder may edit them.
-NOT_PROSE = re.compile(r"(^|/)((requirements|constraints)[\w.-]*\.txt|CHANGELOG\.md)$"
-                       r"|^\.tollgate/")
+NOT_PROSE = re.compile(
+    r"(^|/)((requirements|constraints)[\w.-]*\.txt|CHANGELOG\.md)$"
+    r"|^\.tollgate/"
+)
 SLASH_COMMENTS = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs")
 SOURCES = (".py",) + SLASH_COMMENTS
 WORD_LIST = "CONTEXT.md"
 LONG_DASH = "—"
 # Filler and the plain word to say instead. An empty word means: cut the sentence.
-FILLER = {"leverage": "use", "leverages": "uses", "leveraging": "using", "utilize": "use",
-          "utilizes": "uses", "utilizing": "using", "delve": "look", "delves": "looks",
-          "it's worth noting": "", "it is worth noting": ""}
+FILLER = {
+    "leverage": "use",
+    "leverages": "uses",
+    "leveraging": "using",
+    "utilize": "use",
+    "utilizes": "uses",
+    "utilizing": "using",
+    "delve": "look",
+    "delves": "looks",
+    "it's worth noting": "",
+    "it is worth noting": "",
+}
 TYPES = "feat|fix|docs|test|refactor|chore|build|ci|perf|style|revert"
 SUBJECT = re.compile(rf"^({TYPES})\([^()\s]+\)!?: \S")
-AI_CREDIT = re.compile(r"co-authored-by:.*\b(claude|anthropic|openai|chatgpt|copilot|gemini)\b"
-                       r"|generated (with|by) .*\b(claude|chatgpt|copilot|gemini|ai)\b"
-                       r"|\U0001F916", re.IGNORECASE)
+AI_CREDIT = re.compile(
+    r"co-authored-by:.*\b(claude|anthropic|openai|chatgpt|copilot|gemini)\b"
+    r"|generated (with|by) .*\b(claude|chatgpt|copilot|gemini|ai)\b"
+    r"|\U0001F916",
+    re.IGNORECASE,
+)
 # The four questions, each with words a heading or the opening may use for it.
 QUESTIONS = {
     "why it exists": r"why|gain|benefit|problem|what you get",
@@ -126,8 +140,16 @@ def diff_lines(root: Path, base: str, staged: bool) -> dict:
     span = ["--cached"] if staged else [f"{base}...HEAD"]
     # The prefixes are explicit: a user setting such as diff.mnemonicPrefix changes
     # them, and the parser below reads "+++ b/".
-    code, out = git("diff", "--unified=0", "--no-color", "--src-prefix=a/", "--dst-prefix=b/",
-                    *span, "--", cwd=root)
+    code, out = git(
+        "diff",
+        "--unified=0",
+        "--no-color",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        *span,
+        "--",
+        cwd=root,
+    )
     if code != 0:
         return {}
     files, path, number = {}, None, 0
@@ -149,8 +171,11 @@ def is_doc(name: str) -> bool:
 
 def added_lines(root: Path, base: str, staged: bool = False) -> dict:
     """{file: [(line number, text)]} for each line the change adds to a document."""
-    files = {name: lines for name, lines in diff_lines(root, base, staged).items()
-             if is_doc(name) and name != WORD_LIST}
+    files = {
+        name: lines
+        for name, lines in diff_lines(root, base, staged).items()
+        if is_doc(name) and name != WORD_LIST
+    }
     # Lines inside a fenced code block are code. Read each file to know where they are.
     for name, lines in files.items():
         fenced, inside = set(), False
@@ -182,8 +207,12 @@ def python_comments(text: str) -> dict:
         if not isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         body = node.body
-        if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) \
-                and isinstance(body[0].value.value, str):
+        if (
+            body
+            and isinstance(body[0], ast.Expr)
+            and isinstance(body[0].value, ast.Constant)
+            and isinstance(body[0].value.value, str)
+        ):
             for n in range(body[0].lineno, body[0].end_lineno + 1):
                 # Without the quotes that open and close it: words in quotes are not checked.
                 line = lines[n - 1].replace('"""', " ").replace("'''", " ")
@@ -196,7 +225,7 @@ def slash_comments(text: str) -> dict:
     Strings are skipped, roughly: a quote starts a string that ends at the same quote."""
     out, n, i, state, quote = {}, 1, 0, "code", ""
     while i < len(text):
-        c, pair = text[i], text[i:i + 2]
+        c, pair = text[i], text[i : i + 2]
         if c == "\n":
             n += 1
             if state == "line":
@@ -237,8 +266,26 @@ def added_comments(root: Path, base: str, staged: bool = False) -> dict:
 
 # The keys of a diagram spec that hold words a person reads in the picture. Ids,
 # references, settings, and the field names of a class diagram are not words.
-DRAWN = ("title", "desc", "text", "name", "label", "description", "tech", "sub", "head",
-         "caption", "event", "guard", "note", "tag", "stereotype", "line", "system", "roles")
+DRAWN = (
+    "title",
+    "desc",
+    "text",
+    "name",
+    "label",
+    "description",
+    "tech",
+    "sub",
+    "head",
+    "caption",
+    "event",
+    "guard",
+    "note",
+    "tag",
+    "stereotype",
+    "line",
+    "system",
+    "roles",
+)
 _STR = r'"(?:[^"\\]|\\.)*"'
 # "key": "words", or "key": ["words", "words"]; an array of objects is read key by key.
 DRAWN_VALUE = re.compile(rf'"(\w+)"\s*:\s*({_STR}|\[\s*{_STR}(?:\s*,\s*{_STR})*\s*\])')
@@ -253,8 +300,12 @@ def is_diagram_spec(name: str, text: str) -> bool:
         spec = json.loads(text)
     except json.JSONDecodeError:
         return False
-    return (isinstance(spec, dict) and "title" in spec and "desc" in spec
-            and ("type" in spec or "nodes" in spec))
+    return (
+        isinstance(spec, dict)
+        and "title" in spec
+        and "desc" in spec
+        and ("type" in spec or "nodes" in spec)
+    )
 
 
 def drawn_words(line: str, inside_names: bool) -> str:
@@ -266,8 +317,9 @@ def drawn_words(line: str, inside_names: bool) -> str:
                 parsed = json.loads(value)
             except json.JSONDecodeError:
                 continue
-            words += [parsed] if isinstance(parsed, str) else [v for v in parsed
-                                                                if isinstance(v, str)]
+            words += (
+                [parsed] if isinstance(parsed, str) else [v for v in parsed if isinstance(v, str)]
+            )
     return " ".join(words)
 
 
@@ -303,8 +355,10 @@ def check_lines(root: Path, base: str, staged: bool = False) -> list:
     words = avoid_words(root)
     # A word written with a capital in the list, such as Action, is a name: only
     # that spelling is matched. Any other word is matched in any case.
-    rules = [(re.compile(rf"\b{re.escape(w)}\b", 0 if w != w.lower() else re.IGNORECASE), t)
-             for w, t in sorted(words.items(), key=lambda x: -len(x[0]))]
+    rules = [
+        (re.compile(rf"\b{re.escape(w)}\b", 0 if w != w.lower() else re.IGNORECASE), t)
+        for w, t in sorted(words.items(), key=lambda x: -len(x[0]))
+    ]
     found = []
 
     def listed(name, n, words_only):
@@ -336,32 +390,52 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 TICKED = re.compile(r"`([^`\s]+)`")
 NOT_A_PATH = ("<", "*", "~", "$", "{", "://", "@")
 # The same patterns as gate/paths.py: tests/test_analysis.py keeps them the same.
-DEFINES = (r"^\s*(?:async\s+def|def|class|func|fn|function|const|let|var)\s+{0}\b"
-           r"|^\s*{0}\s*=")
+DEFINES = (
+    r"^\s*(?:async\s+def|def|class|func|fn|function|const|let|var)\s+{0}\b"
+    r"|^\s*{0}\s*="
+)
 # The patterns of one language, by the file's suffix, tried as well as DEFINES. Each
 # has {0} where the name goes. A language plugs in with one entry here, and the same
 # entry in gate/paths.py.
 LANGUAGE_DEFINES = {
-    ".go": (r"^[ \t]*type[ \t]+{0}\b",                    # type Name struct, or an alias
-            r"^[ \t]+{0}[ \t]+(?:struct|interface)\b",     # a type in a type ( ... ) block
-            r"^func[ \t]*\([^)]*\)[ \t]*{0}[ \t]*[\[(]",    # a method: func (r *T) Name(
-            r"^[ \t]+{0}[ \t]*\([^)]*\)[ \t]*[\w(*\[]",    # an interface method with a result
-            r"^[ \t]+{0}(?:[ \t]*,[ \t]*\w+)*[ \t]+[\w.*\[\]]+[ \t]*="),  # a const or var in a block
-    ".rs": ((r"^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?(?:async[ \t]+)?(?:unsafe[ \t]+)?"
-            r"(?:fn|struct|enum|trait|type|mod|const|static|union)[ \t]+{0}\b"),),
-    ".ts": ((r"^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:abstract[ \t]+)?"
-            r"(?:interface|type|enum|class|function|const|let|var)[ \t]+{0}\b"),),
-    ".tsx": ((r"^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?"
-             r"(?:interface|type|enum|class|function|const)[ \t]+{0}\b"),),
-    ".js": ((r"^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?"
-            r"(?:class|function|const|let|var)[ \t]+{0}\b"),),
+    ".go": (
+        r"^[ \t]*type[ \t]+{0}\b",  # type Name struct, or an alias
+        r"^[ \t]+{0}[ \t]+(?:struct|interface)\b",  # a type in a type ( ... ) block
+        r"^func[ \t]*\([^)]*\)[ \t]*{0}[ \t]*[\[(]",  # a method: func (r *T) Name(
+        r"^[ \t]+{0}[ \t]*\([^)]*\)[ \t]*[\w(*\[]",  # an interface method with a result
+        r"^[ \t]+{0}(?:[ \t]*,[ \t]*\w+)*[ \t]+[\w.*\[\]]+[ \t]*=",
+    ),  # a const or var in a block
+    ".rs": (
+        (
+            r"^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?(?:async[ \t]+)?(?:unsafe[ \t]+)?"
+            r"(?:fn|struct|enum|trait|type|mod|const|static|union)[ \t]+{0}\b"
+        ),
+    ),
+    ".ts": (
+        (
+            r"^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:abstract[ \t]+)?"
+            r"(?:interface|type|enum|class|function|const|let|var)[ \t]+{0}\b"
+        ),
+    ),
+    ".tsx": (
+        (
+            r"^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?"
+            r"(?:interface|type|enum|class|function|const)[ \t]+{0}\b"
+        ),
+    ),
+    ".js": (
+        (
+            r"^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?"
+            r"(?:class|function|const|let|var)[ \t]+{0}\b"
+        ),
+    ),
 }
 
 
 def defines(text: str, name: str, path: str = "") -> bool:
     """True when text, the file at path, defines `name`: the last part after a dot."""
     last = re.escape(name.rsplit(".", 1)[-1])
-    suffix = path[path.rfind("."):] if "." in path.rsplit("/", 1)[-1] else ""
+    suffix = path[path.rfind(".") :] if "." in path.rsplit("/", 1)[-1] else ""
     patterns = (DEFINES, *LANGUAGE_DEFINES.get(suffix, ()))
     return any(re.search(p.format(last), text, re.MULTILINE) for p in patterns)
 
@@ -408,8 +482,12 @@ def _refs(doc: str, text: str):
             path = re.sub(r":\d+$", "", path)
             if "/" not in path and "." not in path:
                 continue
-            yield n, "names", [os.path.normpath(path), os.path.normpath(os.path.join(here, path))], \
-                name or None
+            yield (
+                n,
+                "names",
+                [os.path.normpath(path), os.path.normpath(os.path.join(here, path))],
+                name or None,
+            )
 
 
 def check_docs(root: Path, base: str, staged: bool = False) -> list:
@@ -438,13 +516,24 @@ def check_docs(root: Path, base: str, staged: bool = False) -> list:
             label = (paths[0] if not was else was[0]) + (f"::{name}" if name else "")
             if (n, label) in seen:
                 continue
-            if was and not any(p in new for p in was) or was and name and _defines(_text(root, old_rev, was[0]), name, was[0]) \
-                    and not _defines(_text(root, new_rev, was[0]), name, was[0]):
+            if (
+                was
+                and not any(p in new for p in was)
+                or was
+                and name
+                and _defines(_text(root, old_rev, was[0]), name, was[0])
+                and not _defines(_text(root, new_rev, was[0]), name, was[0])
+            ):
                 seen.add((n, label))
-                found.append(f"{doc}:{n}: {kind} {label}, which this change removes. "
-                             "Update the doc.")
-            elif (not was and kind == "links to" and not any(p in new for p in paths)
-                  and n in added.get(doc, ())):
+                found.append(
+                    f"{doc}:{n}: {kind} {label}, which this change removes. Update the doc."
+                )
+            elif (
+                not was
+                and kind == "links to"
+                and not any(p in new for p in paths)
+                and n in added.get(doc, ())
+            ):
                 seen.add((n, label))
                 found.append(f"{doc}:{n}: {kind} {label}, which does not exist.")
     return found
@@ -455,17 +544,24 @@ def check_mermaid(root: Path, base: str, staged: bool = False) -> list:
     found = []
     for name, lines in diff_lines(root, base, staged).items():
         if is_doc(name):
-            found += [f"{name}:{n}: a Mermaid block. Draw the diagram with the diagram skill: "
-                      "a spec in a src folder, drawn as SVG."
-                      for n, text in lines if text.strip().startswith(("```mermaid", "~~~mermaid"))]
+            found += [
+                f"{name}:{n}: a Mermaid block. Draw the diagram with the diagram skill: "
+                "a spec in a src folder, drawn as SVG."
+                for n, text in lines
+                if text.strip().startswith(("```mermaid", "~~~mermaid"))
+            ]
     return found
 
 
 def check_readme(root: Path) -> list:
     path = root / "README.md"
     if not path.exists():
-        return [("README.md: missing. It answers what the project is, why it exists, how to "
-                "start, and when to use it.")]
+        return [
+            (
+                "README.md: missing. It answers what the project is, why it exists, how to "
+                "start, and when to use it."
+            )
+        ]
     text = path.read_text()
     lines = [x for x in text.splitlines() if x.strip()]
     opening = next((x for x in lines if not x.startswith(("#", "<", "!", "[", ">"))), "")
@@ -489,12 +585,16 @@ def check_commits(root: Path, base: str) -> list:
         sha, _, body = entry.partition("\x00")
         subject = body.strip().splitlines()[0] if body.strip() else ""
         if not SUBJECT.match(subject):
-            found.append(f"commit {sha}: subject '{subject[:60]}' is not 'type(scope): subject', "
-                         f"with a type from: {TYPES.replace('|', ', ')}.")
+            found.append(
+                f"commit {sha}: subject '{subject[:60]}' is not 'type(scope): subject', "
+                f"with a type from: {TYPES.replace('|', ', ')}."
+            )
         for line in body.splitlines():
             if AI_CREDIT.search(line):
-                found.append(f"commit {sha}: '{line.strip()[:60]}' credits an AI. The author "
-                             f"is the owner of the repository.")
+                found.append(
+                    f"commit {sha}: '{line.strip()[:60]}' credits an AI. The author "
+                    f"is the owner of the repository."
+                )
     return found
 
 
@@ -502,16 +602,23 @@ def main(repo=".", base="main", staged=False) -> int:
     root = Path(repo).resolve()
     if staged:
         names = diff_lines(root, base, True)
-        found = (check_lines(root, base, True) + check_docs(root, base, True)
-                 + check_mermaid(root, base, True)
-                 + (check_readme(root) if "README.md" in names else []))
+        found = (
+            check_lines(root, base, True)
+            + check_docs(root, base, True)
+            + check_mermaid(root, base, True)
+            + (check_readme(root) if "README.md" in names else [])
+        )
     elif git("rev-parse", "--verify", "-q", base, cwd=root)[0] != 0:
         print(f"check_writing: there is no {base} to compare with, so only the README is checked.")
         found = check_readme(root)
     else:
-        found = (check_lines(root, base) + check_docs(root, base) + check_mermaid(root, base)
-                 + check_readme(root)
-                 + check_commits(root, base))
+        found = (
+            check_lines(root, base)
+            + check_docs(root, base)
+            + check_mermaid(root, base)
+            + check_readme(root)
+            + check_commits(root, base)
+        )
     for line in found:
         print(line)
     return 1 if found else 0

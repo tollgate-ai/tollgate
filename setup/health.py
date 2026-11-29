@@ -28,8 +28,13 @@ FIX = "Run /tollgate:init."
 
 
 def hooks_dir(root: Path) -> Path:
-    proc = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-path", "hooks"],
-                          cwd=root, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-path", "hooks"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return Path(proc.stdout.strip()) if proc.returncode == 0 else root / ".git" / "hooks"
 
 
@@ -47,12 +52,16 @@ def check_hooks(root: Path) -> list:
         if not isinstance(check, dict):
             continue
         if "hook" in check and check["hook"] not in have:
-            found.append(f"the check {name} names the hook {check['hook']}, which is not in "
-                         f"{precommit.CONFIG}, so the gate cannot run it. Add the hook, or "
-                         f"name another in {precommit.SETTINGS}.")
+            found.append(
+                f"the check {name} names the hook {check['hook']}, which is not in "
+                f"{precommit.CONFIG}, so the gate cannot run it. Add the hook, or "
+                f"name another in {precommit.SETTINGS}."
+            )
         elif "run" in check and name != precommit.OWN_CHECK:
-            found.append(f"the check {name} keeps its command in {precommit.SETTINGS}. {FIX} "
-                         f"It moves the command into a hook of {precommit.CONFIG}.")
+            found.append(
+                f"the check {name} keeps its command in {precommit.SETTINGS}. {FIX} "
+                f"It moves the command into a hook of {precommit.CONFIG}."
+            )
     return found
 
 
@@ -60,11 +69,15 @@ def warnings(project: str = ".", which=shutil.which, plugin: Path = PLUGIN) -> l
     root = Path(project).resolve()
     found = []
     if not which("uv"):
-        found.append("uv is not installed, so the Tollgate checks cannot run before a commit. "
-                     "Install it: brew install uv, or see https://docs.astral.sh/uv/")
+        found.append(
+            "uv is not installed, so the Tollgate checks cannot run before a commit. "
+            "Install it: brew install uv, or see https://docs.astral.sh/uv/"
+        )
     if not which("pre-commit"):
-        found.append("pre-commit is not installed, so no check runs before a commit. "
-                     "Install it: uv tool install pre-commit")
+        found.append(
+            "pre-commit is not installed, so no check runs before a commit. "
+            "Install it: uv tool install pre-commit"
+        )
     config = root / precommit.CONFIG
     if not config.exists():
         found.append(f"{precommit.CONFIG} is missing. {FIX}")
@@ -86,14 +99,17 @@ def warnings(project: str = ".", which=shutil.which, plugin: Path = PLUGIN) -> l
         elif copy.read_bytes() != (precommit.HERE / name).read_bytes():
             found.append(f"{precommit.CHECKS_DIR}/{name} differs from the plugin's copy. {FIX}")
     if not (plugin / "hooks" / "hooks.json").exists():
-        found.append("the plugin has no Claude Code hooks, so no rule stops a role before it "
-                     "acts. Update the plugin.")
+        found.append(
+            "the plugin has no Claude Code hooks, so no rule stops a role before it "
+            "acts. Update the plugin."
+        )
     return found
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="health", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="health", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--project", default=".")
     args = parser.parse_args(argv)
     found = warnings(args.project)

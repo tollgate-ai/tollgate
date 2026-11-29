@@ -59,8 +59,12 @@ def needs_approval(record: dict) -> bool:
 
 def describe(project: str, commit: str, record: dict, store) -> list:
     branches = git(project, "branch", "--format=%(refname:short)", "--points-at", commit)[1]
-    lines = [(f"{commit[:12]}  ticket {record.get('ticket', '?')}  tier {record.get('tier', '?')}"
-              f"  score {record.get('score', '?')}  branch {branches.replace(chr(10), ', ') or '-'}")]
+    lines = [
+        (
+            f"{commit[:12]}  ticket {record.get('ticket', '?')}  tier {record.get('tier', '?')}"
+            f"  score {record.get('score', '?')}  branch {branches.replace(chr(10), ', ') or '-'}"
+        )
+    ]
     if needs_approval(record):
         lines.append("  approved" if store.approvals(commit) else "  needs your approval")
     return lines
@@ -72,8 +76,10 @@ def show(project: str, commit: str, store) -> list:
     if record:
         lines = describe(project, commit, record, store)
     else:
-        lines = [f"{commit[:12]}  a change made by hand: no pass record",
-                 "  approved" if store.approvals(commit) else "  needs your approval"]
+        lines = [
+            f"{commit[:12]}  a change made by hand: no pass record",
+            "  approved" if store.approvals(commit) else "  needs your approval",
+        ]
         record = {}
     for name, passed in sorted(record.get("checks", {}).items()):
         lines.append(f"  {'pass' if passed else 'FAIL'}  {name}")
@@ -90,16 +96,19 @@ def approve(project: str, commit: str, store, approver: str = "") -> Path:
         # A change made by hand has no ticket, so the gate cannot pass it. Your approval
         # vouches for it. An AI ticket always needs the gate's pass.
         if git(project, "branch", "--contains", commit, "--list", "tg/*")[1]:
-            raise MergeError(f"{commit[:12]} is on a ticket branch and has no pass record. "
-                             "Only the gate passes a ticket.")
+            raise MergeError(
+                f"{commit[:12]} is on a ticket branch and has no pass record. "
+                "Only the gate passes a ticket."
+            )
         record = {"ticket": "", "tier": 4}
     elif not needs_approval(record):
         raise MergeError(f"{commit[:12]} is tier {record.get('tier')}: it needs no approval")
     approver = approver or git(project, "config", "user.email")[1] or "you"
     at = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     path = state.path(project, "approvals", f"{commit}.json")
-    state.write_record(path, {"commit": commit, "ticket": record.get("ticket", ""),
-                              "approver": approver, "at": at})
+    state.write_record(
+        path, {"commit": commit, "ticket": record.get("ticket", ""), "approver": approver, "at": at}
+    )
     return path
 
 
@@ -119,16 +128,19 @@ def merge(project: str, commit: str, store) -> str:
     if not record:
         # A change made by hand, such as the rules a home syncs, merges on your approval.
         if not any(not a["ticket"] for a in store.approvals(commit)):
-            raise MergeError(f"{commit[:12]} has no pass record and no approval. "
-                             "A change made by hand needs your approval first.")
+            raise MergeError(
+                f"{commit[:12]} has no pass record and no approval. "
+                "A change made by hand needs your approval first."
+            )
     elif needs_approval(record) and not store.approvals(commit):
         raise MergeError(f"{commit[:12]} is tier {record.get('tier')}: approve it first")
     return store.merge(commit)
 
 
 def main(argv=None, store=None) -> int:
-    parser = argparse.ArgumentParser(prog="merge", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="merge", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--project", default=".")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list")

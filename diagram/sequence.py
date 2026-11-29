@@ -73,8 +73,8 @@ from diagram.icons import ICONS
 
 FRAME_KINDS = ("alt", "loop", "opt")
 NOTE = 10.5
-BAR, NEST = 10, 5           # an activation bar's width; how far a bar inside another moves right
-LOOP, SELF_H = 30, 26       # how far a self-message goes out, and how far down it comes back
+BAR, NEST = 10, 5  # an activation bar's width; how far a bar inside another moves right
+LOOP, SELF_H = 30, 26  # how far a self-message goes out, and how far down it comes back
 MIN_W, GAP, MARGIN = 150, 28, 24
 LABEL_H, TAG_H = 20, 20
 ROW_GAP, FRAME_STEP = 12, 12
@@ -97,8 +97,7 @@ def _is_int(v):
 # The type of each field: (fields that must be there, fields that may be there).
 FIELDS = {
     "participant": ({"id": str, "text": str}, {"kind": str, "icon": str, "tag": str}),
-    "message": ({"from": str, "to": str, "text": str},
-                {"reply": bool, "tone": str, "note": str}),
+    "message": ({"from": str, "to": str, "text": str}, {"reply": bool, "tone": str, "note": str}),
     "activation": ({"on": str, "from": _is_int, "to": _is_int}, {}),
     "frame": ({"kind": str, "from": _is_int, "to": _is_int}, {"label": str, "guards": list}),
     "guard": ({"at": _is_int, "text": str}, {}),
@@ -121,10 +120,13 @@ def check_types(spec):
         if key in spec and not isinstance(spec[key], str):
             raise ValueError(f"'{key}' must be words")
     names = spec.get("names")
-    if names is not None and not (isinstance(names, dict) and all(
-            isinstance(k, str) and isinstance(v, str) for k, v in names.items())):
-        raise ValueError("'names' must be an object of kind to label, such as "
-                         "{\"server\": \"Your machine\"}")
+    if names is not None and not (
+        isinstance(names, dict)
+        and all(isinstance(k, str) and isinstance(v, str) for k, v in names.items())
+    ):
+        raise ValueError(
+            '\'names\' must be an object of kind to label, such as {"server": "Your machine"}'
+        )
     if "ticket" in spec and not isinstance(spec["ticket"], bool):
         raise ValueError("'ticket' must be true or false")
 
@@ -168,8 +170,9 @@ def check(spec):
         if not p["id"] or not p["text"]:
             raise ValueError("each participant needs an 'id' and a 'text'")
         if p.get("kind", "neutral") not in kinds:
-            raise ValueError(f"participant '{p['id']}': kind must be one of "
-                             f"{', '.join(sorted(kinds))}")
+            raise ValueError(
+                f"participant '{p['id']}': kind must be one of {', '.join(sorted(kinds))}"
+            )
         if p.get("icon") and p["icon"] not in ICONS:
             raise ValueError(f"participant '{p['id']}': no icon named '{p['icon']}'")
         ids.append(p["id"])
@@ -182,8 +185,9 @@ def check(spec):
     for i, m in enumerate(messages):
         for end in ("from", "to"):
             if m.get(end) not in ids:
-                raise ValueError(f"message {i} goes {end} '{m.get(end)}', which is not a "
-                                 "participant")
+                raise ValueError(
+                    f"message {i} goes {end} '{m.get(end)}', which is not a participant"
+                )
         if not m.get("text"):
             raise ValueError(f"message {i} has no text")
         if m.get("tone") not in (None, "pass", "fail"):
@@ -192,8 +196,10 @@ def check(spec):
 
     def rows(what, a, b):
         if not (isinstance(a, int) and isinstance(b, int)) or not 0 <= a <= b < count:
-            raise ValueError(f"{what} runs from message {a} to message {b}, but the messages "
-                             f"are numbered 0 to {count - 1}")
+            raise ValueError(
+                f"{what} runs from message {a} to message {b}, but the messages "
+                f"are numbered 0 to {count - 1}"
+            )
 
     for a in spec.get("activations") or []:
         if a.get("on") not in ids:
@@ -211,13 +217,16 @@ def check(spec):
         if len(ats) != len(set(ats)):
             raise ValueError(f"frame {i} has two guards at one message")
         if f["kind"] != "alt" and any(at != f["from"] for at in ats):
-            raise ValueError(f"frame {i}: only an alt has more than one part; a {f['kind']} "
-                             "has one guard, at its first message")
+            raise ValueError(
+                f"frame {i}: only an alt has more than one part; a {f['kind']} "
+                "has one guard, at its first message"
+            )
     for i, f in enumerate(frames):
-        for j, g in enumerate(frames[i + 1:], i + 1):
+        for j, g in enumerate(frames[i + 1 :], i + 1):
             apart = f["to"] < g["from"] or g["to"] < f["from"]
-            inside = (f["from"] <= g["from"] and g["to"] <= f["to"]) or \
-                     (g["from"] <= f["from"] and f["to"] <= g["to"])
+            inside = (f["from"] <= g["from"] and g["to"] <= f["to"]) or (
+                g["from"] <= f["from"] and f["to"] <= g["to"]
+            )
             if not (apart or inside):
                 raise ValueError(f"frames {i} and {j} cross; a frame must hold another whole")
     if spec.get("ticket") and not messages:
@@ -260,7 +269,7 @@ def layout(spec):
     box_h = max(h for _, h in sizes)
     need = [box_w + GAP] * max(n - 1, 0)
     right_room = BAR / 2 + NEST + 12  # room right of the last lifeline
-    side = BAR + 2 * NEST + 28        # a label's room from the two lifelines beside it
+    side = BAR + 2 * NEST + 28  # a label's room from the two lifelines beside it
 
     def room(c, width):
         nonlocal right_room
@@ -275,25 +284,26 @@ def layout(spec):
         if a == b:
             room(a, BAR / 2 + NEST + LOOP + 10 + w + 14 + BAR / 2)
         else:
-            need[min(a, b) if a < b else a - 1] = max(need[min(a, b) if a < b else a - 1],
-                                                      w + side)
+            need[min(a, b) if a < b else a - 1] = max(need[min(a, b) if a < b else a - 1], w + side)
 
     # Frames: the lifelines each one spans, and its room left and right of them.
     spans, pad_l, pad_r = {}, {}, {}
     for k in inner_first(frames):
         f = frames[k]
-        used = {col[m[e]] for m in messages[f["from"]:f["to"] + 1] for e in ("from", "to")}
+        used = {col[m[e]] for m in messages[f["from"] : f["to"] + 1] for e in ("from", "to")}
         inner = [j for j in range(len(frames)) if holds(f, frames[j]) and j != k]
         for j in inner:
             used |= set(range(spans[j][0], spans[j][1] + 1))
         lo, hi = min(used), max(used)
         spans[k] = (lo, hi)
-        pad_l[k] = max([tag_w(f) + 8 + BAR / 2 + NEST]
-                       + [pad_l[j] + FRAME_STEP for j in inner if spans[j][0] == lo])
+        pad_l[k] = max(
+            [tag_w(f) + 8 + BAR / 2 + NEST]
+            + [pad_l[j] + FRAME_STEP for j in inner if spans[j][0] == lo]
+        )
         texts = [head_text(f)] + [bracket(g["text"]) for g in later_guards(f)]
         words = BAR / 2 + NEST + 10 + max(text_width(s, LABEL) for s in texts) + 12
         right = [BAR / 2 + NEST + 12] + [pad_r[j] + FRAME_STEP for j in inner if spans[j][1] == hi]
-        for m in messages[f["from"]:f["to"] + 1]:
+        for m in messages[f["from"] : f["to"] + 1]:
             if m["from"] == m["to"] and col[m["from"]] == hi:
                 w = max(label_w(m["text"]), text_width(m.get("note", ""), NOTE))
                 right.append(BAR / 2 + NEST + LOOP + 10 + w + 12)
@@ -315,8 +325,10 @@ def layout(spec):
     y = box_h + 24
     frame_top, frame_bottom, dividers = {}, {}, []
     for i, m in enumerate(messages):
-        starting = sorted((k for k, f in enumerate(frames) if f["from"] == i),
-                          key=lambda k: (frames[k]["from"] - frames[k]["to"], k))
+        starting = sorted(
+            (k for k, f in enumerate(frames) if f["from"] == i),
+            key=lambda k: (frames[k]["from"] - frames[k]["to"], k),
+        )
         for k in starting:
             frame_top[k] = y
             y += TAG_H + 8
@@ -338,8 +350,10 @@ def layout(spec):
             bottom = line + (20 if m.get("note") else 8)
         rows.append({"top": top, "y": line, "y2": back, "bottom": bottom})
         y = bottom
-        ending = sorted((k for k, f in enumerate(frames) if f["to"] == i),
-                        key=lambda k: (frames[k]["to"] - frames[k]["from"], -k))
+        ending = sorted(
+            (k for k, f in enumerate(frames) if f["to"] == i),
+            key=lambda k: (frames[k]["to"] - frames[k]["from"], -k),
+        )
         for k in ending:
             y += 8
             frame_bottom[k] = y
@@ -348,24 +362,50 @@ def layout(spec):
     # Activation bars, each a little right of any bar it sits in.
     bars = []
     for a in spec.get("activations") or []:
-        depth = sum(1 for b in bars if b["on"] == a["on"]
-                    and b["from"] <= a["from"] and a["to"] <= b["to"])
+        depth = sum(
+            1 for b in bars if b["on"] == a["on"] and b["from"] <= a["from"] and a["to"] <= b["to"]
+        )
         cx = xs[col[a["on"]]] + depth * NEST
-        bars.append({"on": a["on"], "from": a["from"], "to": a["to"], "x": cx,
-                     "top": rows[a["from"]]["y"] - 6, "bottom": rows[a["to"]]["y2"] + 6})
+        bars.append(
+            {
+                "on": a["on"],
+                "from": a["from"],
+                "to": a["to"],
+                "x": cx,
+                "top": rows[a["from"]]["y"] - 6,
+                "bottom": rows[a["to"]]["y2"] + 6,
+            }
+        )
 
     boxes = []
     for i in range(n):
         left = xs[i] - box_w / 2
-        boxes.append({"l": left, "r": left + box_w, "t": 0.0, "b": box_h,
-                      "x": xs[i], "y": box_h / 2})
+        boxes.append(
+            {"l": left, "r": left + box_w, "t": 0.0, "b": box_h, "x": xs[i], "y": box_h / 2}
+        )
     out_frames = []
     for k, f in enumerate(frames):
         lo, hi = spans[k]
-        out_frames.append({"l": xs[lo] - pad_l[k], "r": xs[hi] + pad_r[k], "lo": lo,
-                           "t": frame_top[k], "b": frame_bottom[k]})
-    return {"xs": xs, "col": col, "rows": rows, "bars": bars, "boxes": boxes,
-            "frames": out_frames, "dividers": dividers, "end": y + 8, "right_room": right_room}
+        out_frames.append(
+            {
+                "l": xs[lo] - pad_l[k],
+                "r": xs[hi] + pad_r[k],
+                "lo": lo,
+                "t": frame_top[k],
+                "b": frame_bottom[k],
+            }
+        )
+    return {
+        "xs": xs,
+        "col": col,
+        "rows": rows,
+        "bars": bars,
+        "boxes": boxes,
+        "frames": out_frames,
+        "dividers": dividers,
+        "end": y + 8,
+        "right_room": right_room,
+    }
 
 
 def edge(lay, who, i, y, toward):
@@ -390,8 +430,10 @@ def points(lay, m, i):
         out = max(sx, ex) + LOOP
         return [(sx, r["y"]), (out, r["y"]), (out, r["y2"]), (ex, r["y2"])]
     way = 1 if col[m["to"]] > col[m["from"]] else -1
-    return [(edge(lay, m["from"], i, r["y"], way), r["y"]),
-            (edge(lay, m["to"], i, r["y"], -way), r["y"])]
+    return [
+        (edge(lay, m["from"], i, r["y"], way), r["y"]),
+        (edge(lay, m["to"], i, r["y"], -way), r["y"]),
+    ]
 
 
 def travel(spec, lay, t):
@@ -426,34 +468,53 @@ def travel(spec, lay, t):
     key_points = ";".join(f"{d / total:.4f}" for _, d in marks)
     path = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     shared = f'dur="{dur:.2f}s" repeatCount="indefinite"'
-    fill = (f'<animate attributeName="fill" values="{";".join(c for _, c in colors)}" '
-            f'keyTimes="{";".join(f"{a / dur:.4f}" for a, _ in colors)}" calcMode="discrete" '
-            f'{shared}/>')
-    return ['<g class="ticket">',
-            f'<circle r="13" fill="{base}" opacity="0.2">{fill}</circle>',
-            f'<circle r="6.5" fill="{base}" stroke="{t["page"]}" stroke-width="2">{fill}</circle>',
-            (f'<animateMotion path="{path}" keyPoints="{key_points}" keyTimes="{key_times}" '
-             f'calcMode="linear" {shared}/>'),
-            "</g>"]
+    fill = (
+        f'<animate attributeName="fill" values="{";".join(c for _, c in colors)}" '
+        f'keyTimes="{";".join(f"{a / dur:.4f}" for a, _ in colors)}" calcMode="discrete" '
+        f"{shared}/>"
+    )
+    return [
+        '<g class="ticket">',
+        f'<circle r="13" fill="{base}" opacity="0.2">{fill}</circle>',
+        f'<circle r="6.5" fill="{base}" stroke="{t["page"]}" stroke-width="2">{fill}</circle>',
+        (
+            f'<animateMotion path="{path}" keyPoints="{key_points}" keyTimes="{key_times}" '
+            f'calcMode="linear" {shared}/>'
+        ),
+        "</g>",
+    ]
 
 
 def framed_label(x, y, text, ink, frame, t, n, anchor="middle"):
     """A small framed label; x is its center, or its left with anchor start."""
     w = label_w(text)
     left = x - w / 2 if anchor == "middle" else x
-    rect = (f'<rect x="{left:.1f}" y="{y:.1f}" width="{w:.1f}" height="{LABEL_H}" rx="3" '
-            f'fill="{t["page"]}" stroke="{frame}" stroke-width="1"/>')
-    words = (f'<text x="{left + w / 2:.1f}" y="{y + LABEL_H / 2 + 3.8:.1f}" text-anchor="middle" '
-             f'font-size="{LABEL}" fill="{ink}">{escape(text)}</text>')
-    return [f'<g class="label" data-n="{n}">', rect, words, "</g>"], (left, y, left + w, y + LABEL_H)
+    rect = (
+        f'<rect x="{left:.1f}" y="{y:.1f}" width="{w:.1f}" height="{LABEL_H}" rx="3" '
+        f'fill="{t["page"]}" stroke="{frame}" stroke-width="1"/>'
+    )
+    words = (
+        f'<text x="{left + w / 2:.1f}" y="{y + LABEL_H / 2 + 3.8:.1f}" text-anchor="middle" '
+        f'font-size="{LABEL}" fill="{ink}">{escape(text)}</text>'
+    )
+    return [f'<g class="label" data-n="{n}">', rect, words, "</g>"], (
+        left,
+        y,
+        left + w,
+        y + LABEL_H,
+    )
 
 
 def draw(spec, theme):
     check(spec)
     t = THEMES[theme]
     names = {k: v.upper() for k, v in (spec.get("names") or {}).items()}
-    people = [dict(p, shape="step", kind_name=names[p["kind"]]) if p.get("kind") in names
-              else dict(p, shape="step") for p in spec["participants"]]
+    people = [
+        dict(p, shape="step", kind_name=names[p["kind"]])
+        if p.get("kind") in names
+        else dict(p, shape="step")
+        for p in spec["participants"]
+    ]
     messages = spec.get("messages") or []
     lay = layout(spec)
     xs, rows = lay["xs"], lay["rows"]
@@ -462,43 +523,59 @@ def draw(spec, theme):
 
     frames = []
     for k, (f, box) in enumerate(zip(spec.get("frames") or [], lay["frames"], strict=True)):
-        l, r, top, b = box["l"], box["r"], box["t"], box["b"]
-        seen += [(l, top), (r, b)]
+        lft, r, top, b = box["l"], box["r"], box["t"], box["b"]
+        seen += [(lft, top), (r, b)]
         w = tag_w(f)
         frames.append(f'<g class="frame" data-kind="{f["kind"]}" data-n="{k}">')
-        frames.append(f'<rect x="{l:.1f}" y="{top:.1f}" width="{r - l:.1f}" height="{b - top:.1f}" '
-                      f'rx="2" fill="none" stroke="{t["edge"]}" stroke-width="1.3"/>')
-        frames.append(f'<polygon points="{l:.1f},{top:.1f} {l + w:.1f},{top:.1f} '
-                      f'{l + w:.1f},{top + TAG_H - 6:.1f} {l + w - 6:.1f},{top + TAG_H:.1f} '
-                      f'{l:.1f},{top + TAG_H:.1f}" fill="{t["kinds"]["neutral"][1]}" '
-                      f'stroke="{t["edge"]}" stroke-width="1.3" stroke-linejoin="round"/>')
-        frames.append(f'<text x="{l + 7:.1f}" y="{top + 14:.1f}" font-size="{LABEL}" '
-                      f'font-weight="700" fill="{t["text"]}">{escape(f["kind"])}</text>')
+        frames.append(
+            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{b - top:.1f}" '
+            f'rx="2" fill="none" stroke="{t["edge"]}" stroke-width="1.3"/>'
+        )
+        frames.append(
+            f'<polygon points="{lft:.1f},{top:.1f} {lft + w:.1f},{top:.1f} '
+            f"{lft + w:.1f},{top + TAG_H - 6:.1f} {lft + w - 6:.1f},{top + TAG_H:.1f} "
+            f'{lft:.1f},{top + TAG_H:.1f}" fill="{t["kinds"]["neutral"][1]}" '
+            f'stroke="{t["edge"]}" stroke-width="1.3" stroke-linejoin="round"/>'
+        )
+        frames.append(
+            f'<text x="{lft + 7:.1f}" y="{top + 14:.1f}" font-size="{LABEL}" '
+            f'font-weight="700" fill="{t["text"]}">{escape(f["kind"])}</text>'
+        )
         words = head_text(f)
         x = xs[box["lo"]] + BAR / 2 + NEST + 10
         if words:
-            frames.append(f'<text x="{x:.1f}" y="{top + 14:.1f}" font-size="{LABEL}" '
-                          f'fill="{t["sub"]}">{escape(words)}</text>')
+            frames.append(
+                f'<text x="{x:.1f}" y="{top + 14:.1f}" font-size="{LABEL}" '
+                f'fill="{t["sub"]}">{escape(words)}</text>'
+            )
         for j, y, text in lay["dividers"]:
             if j == k:
-                frames.append(f'<path class="divider" d="M{l:.1f},{y:.1f} H{r:.1f}" '
-                              f'stroke="{t["edge"]}" stroke-width="1.2" stroke-dasharray="6 4"/>')
-                frames.append(f'<text x="{x:.1f}" y="{y + 16:.1f}" font-size="{LABEL}" '
-                              f'fill="{t["sub"]}">{escape(text)}</text>')
+                frames.append(
+                    f'<path class="divider" d="M{lft:.1f},{y:.1f} H{r:.1f}" '
+                    f'stroke="{t["edge"]}" stroke-width="1.2" stroke-dasharray="6 4"/>'
+                )
+                frames.append(
+                    f'<text x="{x:.1f}" y="{y + 16:.1f}" font-size="{LABEL}" '
+                    f'fill="{t["sub"]}">{escape(text)}</text>'
+                )
         frames.append("</g>")
 
     lines = []
     for p, x in zip(people, xs, strict=True):
-        lines.append(f'<line class="lifeline" data-of="{escape(p["id"])}" x1="{x:.1f}" '
-                     f'y1="{lay["boxes"][0]["b"]:.1f}" x2="{x:.1f}" y2="{lay["end"]:.1f}" '
-                     f'stroke="{t["edge"]}" stroke-width="1.2" stroke-dasharray="4 4"/>')
+        lines.append(
+            f'<line class="lifeline" data-of="{escape(p["id"])}" x1="{x:.1f}" '
+            f'y1="{lay["boxes"][0]["b"]:.1f}" x2="{x:.1f}" y2="{lay["end"]:.1f}" '
+            f'stroke="{t["edge"]}" stroke-width="1.2" stroke-dasharray="4 4"/>'
+        )
     kinds = {p["id"]: p.get("kind", "neutral") for p in people}
     for b in lay["bars"]:
         accent, tint = t["kinds"][kinds[b["on"]]]
-        lines.append(f'<rect class="activation" data-on="{escape(b["on"])}" '
-                     f'x="{b["x"] - BAR / 2:.1f}" y="{b["top"]:.1f}" width="{BAR}" '
-                     f'height="{b["bottom"] - b["top"]:.1f}" fill="{tint}" stroke="{accent}" '
-                     f'stroke-width="1.3"/>')
+        lines.append(
+            f'<rect class="activation" data-on="{escape(b["on"])}" '
+            f'x="{b["x"] - BAR / 2:.1f}" y="{b["top"]:.1f}" width="{BAR}" '
+            f'height="{b["bottom"] - b["top"]:.1f}" fill="{tint}" stroke="{accent}" '
+            f'stroke-width="1.3"/>'
+        )
 
     arrows, labels = [], []
     for i, m in enumerate(messages):
@@ -508,11 +585,13 @@ def draw(spec, theme):
         color = t["tones"].get(tone, t["edge"])
         reply = bool(m.get("reply"))
         dash = ' stroke-dasharray="6 4"' if reply else ""
-        head = f'{"open" if reply else "arrow"}-{tone or "plain"}'
-        arrows.append(f'<path class="message {"reply" if reply else "call"}" data-n="{i}" '
-                      f'data-from="{escape(m["from"])}" data-to="{escape(m["to"])}" '
-                      f'd="{rounded(pts, 6)}" fill="none" stroke="{color}" stroke-width="1.6" '
-                      f'stroke-linejoin="round"{dash} marker-end="url(#{head})"/>')
+        head = f"{'open' if reply else 'arrow'}-{tone or 'plain'}"
+        arrows.append(
+            f'<path class="message {"reply" if reply else "call"}" data-n="{i}" '
+            f'data-from="{escape(m["from"])}" data-to="{escape(m["to"])}" '
+            f'd="{rounded(pts, 6)}" fill="none" stroke="{color}" stroke-width="1.6" '
+            f'stroke-linejoin="round"{dash} marker-end="url(#{head})"/>'
+        )
         if spec.get("packets"):
             arrows.append(packet(rounded(pts, 6), pts, color, t["page"], i, side=reply))
         seen += pts
@@ -532,9 +611,11 @@ def draw(spec, theme):
         labels += out
         seen += [area[:2], area[2:]]
         if m.get("note"):
-            labels.append(f'<text class="note" x="{note_x:.1f}" y="{note_y:.1f}" '
-                          f'text-anchor="{anchor}" font-size="{NOTE}" fill="{t["sub"]}">'
-                          f'{escape(m["note"])}</text>')
+            labels.append(
+                f'<text class="note" x="{note_x:.1f}" y="{note_y:.1f}" '
+                f'text-anchor="{anchor}" font-size="{NOTE}" fill="{t["sub"]}">'
+                f"{escape(m['note'])}</text>"
+            )
             nw = text_width(m["note"], NOTE)
             left = note_x - nw / 2 if anchor == "middle" else note_x
             seen += [(left, note_y - 10), (left + nw, note_y + 3)]
@@ -553,25 +634,33 @@ def draw(spec, theme):
     w, h = x1 - x0, y1 - y0
     markers = []
     for name, color in [("plain", t["edge"])] + list(t["tones"].items()):
-        markers.append(f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-                       f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
-                       f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" '
-                       f'fill="{color}"/></marker>')
-        markers.append(f'<marker id="open-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-                       f'markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" '
-                       f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" '
-                       f'stroke="{color}" stroke-width="1.5" stroke-linecap="round" '
-                       f'stroke-linejoin="round"/></marker>')
-    grid = (f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
-            f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
-            f'stroke="{t["grid"]}" stroke-width="1"/></pattern>')
+        markers.append(
+            f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
+            f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
+            f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" '
+            f'fill="{color}"/></marker>'
+        )
+        markers.append(
+            f'<marker id="open-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
+            f'markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" '
+            f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" '
+            f'stroke="{color}" stroke-width="1.5" stroke-linecap="round" '
+            f'stroke-linejoin="round"/></marker>'
+        )
+    grid = (
+        f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
+        f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
+        f'stroke="{t["grid"]}" stroke-width="1"/></pattern>'
+    )
     head = [
-        (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
-         f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
-         f'font-family="{MONO}">'),
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
+            f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
+            f'font-family="{MONO}">'
+        ),
         f'<title id="title">{escape(spec["title"])}</title>',
         f'<desc id="desc">{escape(spec["desc"])}</desc>',
-        f'<defs>{"".join(markers)}{grid}</defs>',
+        f"<defs>{''.join(markers)}{grid}</defs>",
         f"<style>{motion(spec.get('packets'))}</style>",
         # A full square: no corner is see-through, whatever the page behind it.
         f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="{t["page"]}"/>',

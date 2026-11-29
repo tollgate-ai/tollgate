@@ -28,8 +28,10 @@ if str(TG) not in sys.path:
     sys.path.insert(0, str(TG))
 
 TASK = "e2e-divide"
-REQUEST = ("Add divide(a, b) to calc.py. It returns a divided by b, and raises "
-           "ValueError with the message \"cannot divide by zero\" when b is 0.\n")
+REQUEST = (
+    "Add divide(a, b) to calc.py. It returns a divided by b, and raises "
+    'ValueError with the message "cannot divide by zero" when b is 0.\n'
+)
 CALC = '''"""Small sums."""
 
 
@@ -40,7 +42,7 @@ def add(a, b):
 def subtract(a, b):
     return a - b
 '''
-TESTS = '''from calc import add, subtract
+TESTS = """from calc import add, subtract
 
 
 def test_add():
@@ -49,9 +51,11 @@ def test_add():
 
 def test_subtract():
     assert subtract(5, 3) == 2
-'''
-GITCONFIG = ("[user]\n\tname = Tollgate e2e\n\temail = e2e@example.com\n"
-             "[commit]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n")
+"""
+GITCONFIG = (
+    "[user]\n\tname = Tollgate e2e\n\temail = e2e@example.com\n"
+    "[commit]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n"
+)
 
 
 def _git(cwd, *args):
@@ -64,13 +68,22 @@ def make(root, which=shutil.which, install=True) -> dict:
     root = Path(root).resolve()
     if root.exists() and any(root.iterdir()):
         raise SystemExit(f"make_project: {root} is not empty; give a new folder")
-    paths = {"root": root, "project": root / "project", "state": root / "state",
-             "keys": root / "keys", "gitconfig": root / "gitconfig"}
+    paths = {
+        "root": root,
+        "project": root / "project",
+        "state": root / "state",
+        "keys": root / "keys",
+        "gitconfig": root / "gitconfig",
+    }
     for name in ("project", "state", "keys"):
         paths[name].mkdir(parents=True)
     paths["gitconfig"].write_text(GITCONFIG)
-    env = {"TOLLGATE_STATE": str(paths["state"]), "TOLLGATE_KEYS": str(paths["keys"]),
-           "GIT_CONFIG_GLOBAL": str(paths["gitconfig"]), "GIT_CONFIG_NOSYSTEM": "1"}
+    env = {
+        "TOLLGATE_STATE": str(paths["state"]),
+        "TOLLGATE_KEYS": str(paths["keys"]),
+        "GIT_CONFIG_GLOBAL": str(paths["gitconfig"]),
+        "GIT_CONFIG_NOSYSTEM": "1",
+    }
     os.environ.update(env)
     paths["env"] = env
 
@@ -84,6 +97,7 @@ def make(root, which=shutil.which, install=True) -> dict:
     _git(p, "commit", "-q", "-m", "feat(calc): add and subtract")
 
     from setup import init
+
     paths["init"] = init.init(str(p), which=which, install=install)
     request = p / ".tollgate" / "requests" / f"{TASK}.md"
     request.parent.mkdir(parents=True)
@@ -95,20 +109,20 @@ def make(root, which=shutil.which, install=True) -> dict:
 def commands(paths: dict) -> str:
     env = " ".join(f"{k}={v}" for k, v in paths["env"].items())
     step = 'PYTHONPATH="$TG" python3 -P -m driver.step'
-    return f"""The project is ready: {paths['project']}
+    return f"""The project is ready: {paths["project"]}
 Setup said:
-  {chr(10).join('  ' + line for line in paths['init']).strip()}
+  {chr(10).join("  " + line for line in paths["init"]).strip()}
 
 1. In a new shell, set the run's folders and start Claude Code with this clone
    of Tollgate as its plugin:
 
    export TG={TG} {env}
-   cd {paths['project']}
+   cd {paths["project"]}
    claude --plugin-dir "$TG"
 
 2. In that session, either type /tollgate:task with the request below, or run the
    loop of the task skill (skills/task/SKILL.md, step 4) by hand. The request is
-   in {paths['request']}:
+   in {paths["request"]}:
 
    {REQUEST.strip()}
 
@@ -131,18 +145,22 @@ Setup said:
 
      then run next again.
    - done, parked, or an error: the run ends. The report is in the state folder:
-     {paths['state']}
+     {paths["state"]}
 
-3. When you are done, delete {paths['root']}.
+3. When you are done, delete {paths["root"]}.
 """
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="make_project", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="make_project",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("folder", help="a new or empty folder for the run")
     args = parser.parse_args(argv)
     from setup import init
+
     try:
         paths = make(args.folder)
     except init.InitError as err:

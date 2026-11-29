@@ -41,8 +41,13 @@ def sync_one(path: Path, lenses: list, store=Store) -> str:
             # --no-verify: the locked-file check refuses any commit to .tollgate/. The
             # change still reaches main only through your merge.
             git(work, "commit", "-q", "--no-verify", "-m", SUBJECT)
-            old = subprocess.run(["git", "rev-parse", "-q", "--verify", f"{BRANCH}^{{tree}}"],
-                                 cwd=path, capture_output=True, text=True, check=False)
+            old = subprocess.run(
+                ["git", "rev-parse", "-q", "--verify", f"{BRANCH}^{{tree}}"],
+                cwd=path,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
             if old.stdout.strip() == git(work, "rev-parse", "HEAD^{tree}"):
                 return f"already a ready change on the branch {BRANCH}"
             git(work, "branch", "-f", BRANCH, "HEAD")
@@ -54,13 +59,16 @@ def sync_one(path: Path, lenses: list, store=Store) -> str:
 def sync(home: str, store=Store) -> list:
     data = load(home)
     lenses = sorted(Path(home, "rules", "lenses").glob("*.md"))
-    return [{"project": p["name"], "result": sync_one(Path(home, p["path"]), lenses, store)}
-            for p in data["projects"]]
+    return [
+        {"project": p["name"], "result": sync_one(Path(home, p["path"]), lenses, store)}
+        for p in data["projects"]
+    ]
 
 
 def main(argv=None, store=Store) -> int:
-    parser = argparse.ArgumentParser(prog="sync_rules", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="sync_rules", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--home", default=".")
     args = parser.parse_args(argv)
     try:

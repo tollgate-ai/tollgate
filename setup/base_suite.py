@@ -32,12 +32,26 @@ def run(settings: dict, workdir: str, minutes: float = 10) -> list:
         try:
             # The project's own commands, from the settings on main, with no token:
             # the same environment the project's checks get.
-            proc = subprocess.run(command, shell=True, cwd=workdir, capture_output=True,
-                                  text=True, timeout=minutes * 60, check=False, env=project_env())
+            proc = subprocess.run(
+                command,
+                shell=True,
+                cwd=workdir,
+                capture_output=True,
+                text=True,
+                timeout=minutes * 60,
+                check=False,
+                env=project_env(),
+            )
         except subprocess.TimeoutExpired:
             out.append({"name": name, "passed": False, "why": f"ran past {minutes} minutes"})
             continue
-        out.append({"name": name, "passed": proc.returncode == 0,
-                    "why": "" if proc.returncode == 0 else
-                    f"ended with {proc.returncode}: {(proc.stderr or proc.stdout).strip()[-300:]}"})
+        out.append(
+            {
+                "name": name,
+                "passed": proc.returncode == 0,
+                "why": ""
+                if proc.returncode == 0
+                else f"ended with {proc.returncode}: {(proc.stderr or proc.stdout).strip()[-300:]}",
+            }
+        )
     return out

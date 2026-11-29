@@ -51,13 +51,15 @@ from gate.tickets import item_of_test
 
 MAX_REJECTIONS = 2
 MAX_AI_DECISIONS = 2
-MAX_RELOCKS = 1          # the store allows one replacement lock
+MAX_RELOCKS = 1  # the store allows one replacement lock
 OPTIONS = ["retry", "stronger", "split", "park"]
-AMEND = "amend"          # an option only for a ticket of a plan: the task amends the plan lock
-REPLACEMENT = ("The tests are already locked, and this is the one replacement lock. A check "
-               "fails on a locked test, or the builder says a locked test is wrong; the "
-               "rejected findings say which. Fix the test so that it fails or passes for the "
-               "right reason.")
+AMEND = "amend"  # an option only for a ticket of a plan: the task amends the plan lock
+REPLACEMENT = (
+    "The tests are already locked, and this is the one replacement lock. A check "
+    "fails on a locked test, or the builder says a locked test is wrong; the "
+    "rejected findings say which. Fix the test so that it fails or passes for the "
+    "right reason."
+)
 FILE_LINE = re.compile(r"(?:^|[\s(\"'])([\w./-]+\.\w+):\d+")
 BASE = "main"
 
@@ -75,6 +77,7 @@ class Parked(Exception):
 
 
 # The run lock of a ticket or a task.
+
 
 class TicketLock:
     def __init__(self, path):
@@ -142,6 +145,7 @@ def _alive(pid: int) -> bool:
 
 # The score.
 
+
 def diagram_guide(ticket_text: str) -> str:
     """For a ticket that names a diagram: the diagram skill's rules and the spec
     formats, so the builder can write a spec. Empty for any other ticket."""
@@ -157,10 +161,16 @@ def diagram_guide(ticket_text: str) -> str:
         # The scene's format is the package's own docstring.
         doc = diagram.__doc__ if kind == "scene" else diagram.module_of(kind).__doc__
         formats.append(f"## The format of {label}\n\n" + (doc or ""))
-    return "\n\n".join([
-        ("You write the spec in <folder>/src/<name>.json. Tollgate draws the SVG files from "
-         "it after your try, so leave the build command and the SVG files to it."),
-        skill, *formats])
+    return "\n\n".join(
+        [
+            (
+                "You write the spec in <folder>/src/<name>.json. Tollgate draws the SVG files from "
+                "it after your try, so leave the build command and the SVG files to it."
+            ),
+            skill,
+            *formats,
+        ]
+    )
 
 
 DIAGRAM_TYPES = tuple(diagram.KINDS)
@@ -183,6 +193,7 @@ def draw_diagrams(copy: str) -> tuple:
     Return (folders, problem); problem is empty when every folder was drawn."""
     from diagram import aws
     from diagram.__main__ import build
+
     folders = set()
     for line in git(copy, "status", "--porcelain", "-uall").splitlines():
         # "XY path", or "R  old -> new"; the output may come with its first space trimmed.
@@ -195,10 +206,20 @@ def draw_diagrams(copy: str) -> tuple:
     for folder in names:
         try:
             build(str(Path(copy, folder)))
-        except (aws.Missing, ValueError, KeyError, TypeError, IndexError, AttributeError,
-                json.JSONDecodeError, SystemExit) as err:
-            return names, (f"the diagram spec in {folder}/src cannot be drawn: {err}. "
-                           "Fix the spec; Tollgate draws the SVG files.")
+        except (
+            aws.Missing,
+            ValueError,
+            KeyError,
+            TypeError,
+            IndexError,
+            AttributeError,
+            json.JSONDecodeError,
+            SystemExit,
+        ) as err:
+            return names, (
+                f"the diagram spec in {folder}/src cannot be drawn: {err}. "
+                "Fix the spec; Tollgate draws the SVG files."
+            )
     return names, ""
 
 
@@ -222,8 +243,9 @@ def locked_status(manifest: dict, tests: dict) -> dict:
     return out
 
 
-def score(ticket, test_status: dict, reviewed: list, workdir: str,
-          items: dict | None = None) -> tuple:
+def score(
+    ticket, test_status: dict, reviewed: list, workdir: str, items: dict | None = None
+) -> tuple:
     """Return (score, {item id: passed}). items is the lock's map of test to item.
 
     An item with tests passes when all its tests pass. Any other item passes when
@@ -241,14 +263,16 @@ def score(ticket, test_status: dict, reviewed: list, workdir: str,
             passed[item.id] = all(by_item[item.id])
         else:
             c = claims.get(item.id) or {}
-            passed[item.id] = bool(c.get("passed")) and line_exists(workdir, c.get("file", ""),
-                                                                    c.get("line"))
+            passed[item.id] = bool(c.get("passed")) and line_exists(
+                workdir, c.get("file", ""), c.get("line")
+            )
     value = round(100 * sum(passed.values()) / len(ticket.items)) if ticket.items else 0
     return value, passed
 
 
-def item_reasons(ticket, test_status: dict, reviewed: list, passed: dict,
-                 items: dict | None = None) -> str:
+def item_reasons(
+    ticket, test_status: dict, reviewed: list, passed: dict, items: dict | None = None
+) -> str:
     """Why each failed item failed, for the builder's next try."""
     claims = {r.get("item"): r for r in reviewed if isinstance(r, dict)}
     out = []
@@ -267,19 +291,22 @@ def item_reasons(ticket, test_status: dict, reviewed: list, passed: dict,
             why = claim.get("why") or "no reason given"
             out.append(f"{item.id}: it has no locked test, and the reviewer failed it: {why}")
         else:
-            out.append(f"{item.id}: the reviewer passed it, but the line it named does not "
-                       f"exist: {claim.get('file', '')}:{claim.get('line', '')}")
+            out.append(
+                f"{item.id}: the reviewer passed it, but the line it named does not "
+                f"exist: {claim.get('file', '')}:{claim.get('line', '')}"
+            )
     return "; ".join(out)
 
 
 # Git.
 
+
 def git(cwd, *args) -> str:
     """git in the project or a copy, with no hooks, no file system monitor, and no
     replace refs, since a role can write in its copy."""
-    return subprocess.run(["git", *SAFE, *args], cwd=cwd, check=True, capture_output=True,
-                          env=safe_env(),
-                          text=True).stdout.strip()
+    return subprocess.run(
+        ["git", *SAFE, *args], cwd=cwd, check=True, capture_output=True, env=safe_env(), text=True
+    ).stdout.strip()
 
 
 def fetch_branch(project: str, copy: str, branch: str) -> None:
@@ -297,9 +324,20 @@ def task_cost(logs_dir, task: str) -> float:
 class Driver:
     """gate_api and review_api default to gate.gate and gate.review. Tests pass fakes."""
 
-    def __init__(self, project: str, ticket_id: str, store=None, ticket_text: str | None = None,
-                 gate_api=None, review_api=None, runner: str | None = None, caller=None,
-                 base: str | None = None, hold: bool = False, approval_hint: str = ""):
+    def __init__(
+        self,
+        project: str,
+        ticket_id: str,
+        store=None,
+        ticket_text: str | None = None,
+        gate_api=None,
+        review_api=None,
+        runner: str | None = None,
+        caller=None,
+        base: str | None = None,
+        hold: bool = False,
+        approval_hint: str = "",
+    ):
         """base is the commit the ticket starts from, main by default; in a task, the
         ready change of the ticket before it. hold=True leaves the merge to the task:
         the ticket ends at waiting_for_merge, even with auto_merge on. approval_hint is
@@ -310,7 +348,7 @@ class Driver:
         self.store = store or Store(self.project)
         self.gate = gate_api or gatelib
         self.review = review_api or reviewlib
-        self.base = BASE         # main: the settings and the harness come from here
+        self.base = BASE  # main: the settings and the harness come from here
         self.start = base or BASE
         self.hold = hold
         self.branch = f"tg/{ticket_id}"
@@ -318,7 +356,7 @@ class Driver:
         self.log_path = str(self.logs / f"{ticket_id}.jsonl")
         self.ticket_text = ticket_text or Path(self.project, mf.ticket_path(ticket_id)).read_text()
         self.ticket = tickets.parse(self.ticket_text)
-        self.runner = runner    # None: the setting `runner` decides
+        self.runner = runner  # None: the setting `runner` decides
         self.caller = caller
         # Only when there is one, so the inputs of a ticket with none stay as they were.
         self.approval = {"approval_hint": approval_hint} if approval_hint else {}
@@ -328,8 +366,19 @@ class Driver:
     def call(self, name, inputs, lens=None, command=None, content="") -> session.Call:
         s = self.settings
         command = command or (s["ai"]["reviewer"] if name == "reviewer" else s["ai"]["builder"])
-        return session.Call(name, inputs, lens, command, name, self.copy, self.project,
-                            self.ticket_id, self.ticket_id, self.ticket.plan, content)
+        return session.Call(
+            name,
+            inputs,
+            lens,
+            command,
+            name,
+            self.copy,
+            self.project,
+            self.ticket_id,
+            self.ticket_id,
+            self.ticket.plan,
+            content,
+        )
 
     def role(self, name, inputs, lens=None, command=None, content=""):
         return self.caller(self.call(name, inputs, lens, command, content))
@@ -338,17 +387,21 @@ class Driver:
         """The ticket's lock as the store wrote it. The driver reads it only to put back
         the locked files and to score."""
         import json
+
         path = state.path(self.project, "locks", f"{self.ticket_id}.json")
         return json.loads(path.read_text()) if path.exists() else None
 
     def checks(self, only=None):
         lock = self.lock()
-        prepare.restore(self.copy, self.base, lock["commit"] if lock else None,
-                        lock["manifest"] if lock else None)
+        prepare.restore(
+            self.copy,
+            self.base,
+            lock["commit"] if lock else None,
+            lock["manifest"] if lock else None,
+        )
         try:
             for command in self.settings["setup"]:
-                subprocess.run(command, shell=True, cwd=self.copy, check=False,
-                               capture_output=True)
+                subprocess.run(command, shell=True, cwd=self.copy, check=False, capture_output=True)
             return checks.run(self.settings, self.copy, only)
         finally:
             git(self.copy, "reset", "-q", "--hard", "HEAD")
@@ -361,8 +414,11 @@ class Driver:
 
     def stop_check(self):
         """Raise Stop or Parked when a stop rule fires."""
-        verdict = stop.check(read(self.log_path), self.settings,
-                             task_cost(self.logs, self.ticket.plan) if self.ticket.plan else 0.0)
+        verdict = stop.check(
+            read(self.log_path),
+            self.settings,
+            task_cost(self.logs, self.ticket.plan) if self.ticket.plan else 0.0,
+        )
         if verdict == stop.GO:
             return
         reason = verdict.removeprefix("stop: ")
@@ -386,8 +442,13 @@ class Driver:
         while not st_.tests_done:
             # The round tells two rounds apart, in the log and in session mode's saved answers.
             n = st_.rejections + 1
-            inputs = {"ticket": self.ticket_text, "ticket_id": self.ticket_id,
-                      "rejected": rejected, "round": n, **self.approval}
+            inputs = {
+                "ticket": self.ticket_text,
+                "ticket_id": self.ticket_id,
+                "rejected": rejected,
+                "round": n,
+                **self.approval,
+            }
             if st_.hint:
                 inputs["hint"] = st_.hint
             if st_.relock_from:
@@ -395,21 +456,36 @@ class Driver:
             stronger = self.settings["ai"]["stronger_builder"] if st_.stronger else ""
             answer = self.role("test_writer", inputs, command=stronger or None)
             wrong = answer.data.get("ticket_wrong")
-            self.log.add("tests_written", round=n, cost_usd=answer.cost_usd,
-                         tests=answer.data.get("tests"),
-                         **({"ticket_wrong": wrong} if wrong else {}))
+            self.log.add(
+                "tests_written",
+                round=n,
+                cost_usd=answer.cost_usd,
+                tests=answer.data.get("tests"),
+                **({"ticket_wrong": wrong} if wrong else {}),
+            )
             # The inputs name the tests but do not hold them, so the key holds the files
             # of the copy: new tests of the same names get a review of their own.
-            review = self.role("reviewer", {"ticket": self.ticket_text,
-                               "tests": answer.data.get("tests", []),
-                               **self.adapted_diffs()}, lens="test_fit",
-                               content=session.work_tree(self.copy))
-            missing = [i.id for i in self.ticket.items if i.must and not any(
-                t.get("item") == i.id for t in answer.data.get("tests", []))]
+            review = self.role(
+                "reviewer",
+                {
+                    "ticket": self.ticket_text,
+                    "tests": answer.data.get("tests", []),
+                    **self.adapted_diffs(),
+                },
+                lens="test_fit",
+                content=session.work_tree(self.copy),
+            )
+            missing = [
+                i.id
+                for i in self.ticket.items
+                if i.must and not any(t.get("item") == i.id for t in answer.data.get("tests", []))
+            ]
             findings = review.data.get("findings", []) + [
-                {"level": "blocking", "text": f"must-have item {m} has no test"} for m in missing]
+                {"level": "blocking", "text": f"must-have item {m} has no test"} for m in missing
+            ]
             blocking = review.data.get("verdict") == "fail" or any(
-                f.get("level") == "blocking" for f in findings)
+                f.get("level") == "blocking" for f in findings
+            )
             if not blocking:
                 # The other checks, such as style, run on the new tests now. The builder
                 # may not change a locked test, so a failure there must go back here.
@@ -422,17 +498,28 @@ class Driver:
                 # Only a failure that names one of the new test files is the test
                 # writer's to fix. Any other, such as a missing README, waits for the
                 # builder: the gate runs every check on each try.
-                failed = [c for c in (found.checks if found else []) if not c.passed
-                          and any(t in c.text for t in self.ticket.tests)]
+                failed = [
+                    c
+                    for c in (found.checks if found else [])
+                    if not c.passed and any(t in c.text for t in self.ticket.tests)
+                ]
                 # A test that calls a seam the builder adds does not compile yet, so a
                 # vet, type, or lint check fails on it. That failure waits for the
                 # builder too, when it is only about seam names.
-                waiting = [c.name for c in failed if checks.only_missing_seams(
-                    c.text, self.ticket.tests, self.ticket.seams)]
+                waiting = [
+                    c.name
+                    for c in failed
+                    if checks.only_missing_seams(c.text, self.ticket.tests, self.ticket.seams)
+                ]
                 failed = [c for c in failed if c.name not in waiting]
                 if failed:
-                    findings = [{"level": "blocking", "text": f"check {c.name} fails on the "
-                                 f"new tests:\n{c.output}"} for c in failed]
+                    findings = [
+                        {
+                            "level": "blocking",
+                            "text": f"check {c.name} fails on the new tests:\n{c.output}",
+                        }
+                        for c in failed
+                    ]
                 else:
                     extra = {"waiting_checks": waiting} if waiting else {}
                     self.log.add("tests_reviewed", cost_usd=review.cost_usd, **extra)
@@ -444,9 +531,11 @@ class Driver:
             if wrong:
                 # The test writer says the locked ticket itself is wrong. Writing the tests
                 # again cannot fix that, so the claim goes to the advisor now.
-                raise Stop(f"the tests were rejected {st_.rejections} "
-                           f"{'time' if st_.rejections == 1 else 'times'}"
-                           + self.claim(answer, "test writer"))
+                raise Stop(
+                    f"the tests were rejected {st_.rejections} "
+                    f"{'time' if st_.rejections == 1 else 'times'}"
+                    + self.claim(answer, "test writer")
+                )
             if st_.rejections > MAX_REJECTIONS:
                 raise Stop(f"the tests were rejected {st_.rejections} times")
 
@@ -458,21 +547,27 @@ class Driver:
             path, _, name = entry.partition("::")
             file = Path(self.copy, path)
             now = file.read_bytes() if file.is_file() else None
-            found.append({"test": entry,
-                          "diff": mf.adapted_diff(self.copy, self.start, path, name, now)})
+            found.append(
+                {"test": entry, "diff": mf.adapted_diff(self.copy, self.start, path, name, now)}
+            )
         return {"adapted": found} if found else {}
 
     def write_map(self) -> None:
         """Write the test map from the test writer's last answer, when a test in it
         keeps its own name: an existing test that covers an item."""
         written = [e for e in read(self.log_path) if e["event"] == "tests_written"]
-        tests = [t for t in (written[-1].get("tests") or [] if written else [])
-                 if isinstance(t, dict) and all(isinstance(t.get(k), str) and t.get(k)
-                                                for k in ("item", "file", "name"))]
+        tests = [
+            t
+            for t in (written[-1].get("tests") or [] if written else [])
+            if isinstance(t, dict)
+            and all(isinstance(t.get(k), str) and t.get(k) for k in ("item", "file", "name"))
+        ]
         path = Path(self.copy, mf.map_path(self.ticket_id))
         if any(item_of_test(t["name"]) != t["item"] for t in tests):
-            path.write_text(json.dumps([{k: t[k] for k in ("item", "file", "name")}
-                                        for t in tests], indent=1) + "\n")
+            path.write_text(
+                json.dumps([{k: t[k] for k in ("item", "file", "name")} for t in tests], indent=1)
+                + "\n"
+            )
         else:
             path.unlink(missing_ok=True)
 
@@ -519,8 +614,13 @@ class Driver:
         builder says a locked test is wrong. Empty otherwise: the builder tries again."""
         wrong = answer.data.get("locked_test_wrong")
         if wrong:
-            return [{"level": "blocking", "text": f"the builder says a locked test is wrong: "
-                     f"{wrong if isinstance(wrong, str) else json.dumps(wrong)}"}]
+            return [
+                {
+                    "level": "blocking",
+                    "text": f"the builder says a locked test is wrong: "
+                    f"{wrong if isinstance(wrong, str) else json.dumps(wrong)}",
+                }
+            ]
         failed = [c for c in results.checks if not c.passed and c.name != "tests"]
         if not failed:
             return []
@@ -528,8 +628,10 @@ class Driver:
             named = {m.group(1) for m in FILE_LINE.finditer(c.text)}
             if not named or not named <= set(self.ticket.tests):
                 return []
-        return [{"level": "blocking", "text": f"check {c.name} fails on a locked test:\n"
-                 f"{c.output}"} for c in failed]
+        return [
+            {"level": "blocking", "text": f"check {c.name} fails on a locked test:\n{c.output}"}
+            for c in failed
+        ]
 
     @staticmethod
     def claim(answer, who: str = "builder") -> str:
@@ -539,27 +641,32 @@ class Driver:
         advisor judges each claim: a retry or a park, an amend of the ticket, or a person
         who fixes the test by hand."""
         out = ""
-        for key, what in (("locked_test_wrong", "a locked test is wrong"),
-                          ("ticket_wrong", "the locked ticket or plan is wrong")):
+        for key, what in (
+            ("locked_test_wrong", "a locked test is wrong"),
+            ("ticket_wrong", "the locked ticket or plan is wrong"),
+        ):
             wrong = answer.data.get(key)
             if wrong:
-                out += (f". The {who} also says {what}: "
-                        + (wrong if isinstance(wrong, str) else json.dumps(wrong)))
+                out += f". The {who} also says {what}: " + (
+                    wrong if isinstance(wrong, str) else json.dumps(wrong)
+                )
         return out
 
     def send_back(self, st_: history.Ticket, findings: list):
         """Send the tests back to the test writer for the one replacement lock, or park
         the ticket when it was used. The builder cannot change a locked test."""
         if st_.relocks >= MAX_RELOCKS:
-            reason = ("a locked test still blocks the build after the one replacement lock: "
-                      + "; ".join(f["text"].splitlines()[0] for f in findings)
-                      + ". Fix the test by hand, or split the ticket?")
+            reason = (
+                "a locked test still blocks the build after the one replacement lock: "
+                + "; ".join(f["text"].splitlines()[0] for f in findings)
+                + ". Fix the test by hand, or split the ticket?"
+            )
             self.log.add("parked", reason=reason)
             raise Parked(reason)
         self.log.add("tests_sent_back", lock=st_.frozen, findings=findings)
         st_.relock_from, st_.relocks = st_.frozen, st_.relocks + 1
         st_.frozen, st_.tests_done, st_.rejections, st_.rejected = "", False, 0, findings
-        st_.fallback, st_.fallback_attempt = "", 0   # its pass record is of the old lock
+        st_.fallback, st_.fallback_attempt = "", 0  # its pass record is of the old lock
 
     def try_once(self, st_: history.Ticket):
         """One try, from the best try so far."""
@@ -567,12 +674,16 @@ class Driver:
         git(self.copy, "reset", "-q", "--hard", st_.best_commit)
         git(self.copy, "clean", "-q", "-fd")
         last = [e for e in read(self.log_path) if e["event"] == "try_failed"]
-        inputs = {"ticket": self.ticket_text, "attempt": n, "hint": st_.hint,
-                  "diagram_guide": diagram_guide(self.ticket_text),
-                  "findings": last[-1].get("findings", []) if last else [],
-                  "failed": last[-1].get("failed", []) if last else [],
-                  "check_output": last[-1].get("check_output", {}) if last else {},
-                  **self.approval}
+        inputs = {
+            "ticket": self.ticket_text,
+            "attempt": n,
+            "hint": st_.hint,
+            "diagram_guide": diagram_guide(self.ticket_text),
+            "findings": last[-1].get("findings", []) if last else [],
+            "failed": last[-1].get("failed", []) if last else [],
+            "check_output": last[-1].get("check_output", {}) if last else {},
+            **self.approval,
+        }
         self.log.add("try_started", attempt=n, start=st_.best_commit)
         stronger = self.settings["ai"]["stronger_builder"] if st_.stronger else ""
         if st_.stronger and not stronger:
@@ -580,27 +691,49 @@ class Driver:
         try:
             answer = self.role("builder", inputs, command=stronger or None)
         except roles.RoleTimeout as err:
-            self.log.add("try_failed", attempt=n, commit=st_.best_commit, score=-1,
-                         timed_out=True, findings=[{"level": "blocking", "text": str(err)}])
+            self.log.add(
+                "try_failed",
+                attempt=n,
+                commit=st_.best_commit,
+                score=-1,
+                timed_out=True,
+                findings=[{"level": "blocking", "text": str(err)}],
+            )
             st_.attempts = n
             return
         cost = answer.cost_usd
-        said = {k: answer.data.get(k) for k in ("decisions", "concerns", "locked_test_wrong",
-                                                "ticket_wrong") if answer.data.get(k)}
+        said = {
+            k: answer.data.get(k)
+            for k in ("decisions", "concerns", "locked_test_wrong", "ticket_wrong")
+            if answer.data.get(k)
+        }
         if said:
             self.log.add("builder_said", attempt=n, **said)
         folders, problem = draw_diagrams(self.copy)
         if folders:
             self.log.add("diagrams_drawn", attempt=n, folders=folders, problem=problem)
         if problem:
-            self.log.add("try_failed", attempt=n, commit=st_.best_commit, score=-1, cost_usd=cost,
-                         findings=[{"level": "blocking", "text": problem}])
+            self.log.add(
+                "try_failed",
+                attempt=n,
+                commit=st_.best_commit,
+                score=-1,
+                cost_usd=cost,
+                findings=[{"level": "blocking", "text": problem}],
+            )
             st_.attempts = n
             return
         commit = self.commit(f"feat({self.ticket_id}): try {n}")
         results = self.checks()
-        facts = self.gate.collect(self.project, self.copy, self.base, "HEAD", self.ticket_id,
-                                  results, start=None if self.start == self.base else self.start)
+        facts = self.gate.collect(
+            self.project,
+            self.copy,
+            self.base,
+            "HEAD",
+            self.ticket_id,
+            results,
+            start=None if self.start == self.base else self.start,
+        )
         findings = self.gate.evaluate(facts)
         tier = self.gate.tier_of(facts)[0]
         lock = facts.lock or self.lock() or {"manifest": {"tests": []}}
@@ -608,16 +741,25 @@ class Driver:
         locked = locked_status(lock["manifest"], results.tests)
         failed_tests = sorted(t for t in lock["manifest"]["tests"] if locked.get(t) != "passed")
         key = [list(results.failed_checks()), failed_tests]
-        fields = {"attempt": n, "commit": commit, "cost_usd": cost, "tier": tier,
-                  "seconds": round(answer.seconds, 1),
-                  "check_output": {c.name: c.output for c in results.checks if not c.passed},
-                  "failed": [*key[0], *key[1]], "failed_key": key}
+        fields = {
+            "attempt": n,
+            "commit": commit,
+            "cost_usd": cost,
+            "tier": tier,
+            "seconds": round(answer.seconds, 1),
+            "check_output": {c.name: c.output for c in results.checks if not c.passed},
+            "failed": [*key[0], *key[1]],
+            "failed_key": key,
+        }
         st_.attempts = n
         cannot_fix = [f for f in findings if not f["fixable"] and f["check"] != "review"]
         if cannot_fix:
             self.log.add("try_failed", findings=findings, score=-1, **fields)
-            raise Stop("the gate failed on a check the builder cannot fix: "
-                       + "; ".join(f["message"] for f in cannot_fix) + self.claim(answer))
+            raise Stop(
+                "the gate failed on a check the builder cannot fix: "
+                + "; ".join(f["message"] for f in cannot_fix)
+                + self.claim(answer)
+            )
         if any(f["fixable"] for f in findings):
             # The score with no review: a lower bound, so the best try can still move.
             value, passed = score(self.ticket, locked, [], self.copy, mapped)
@@ -639,22 +781,31 @@ class Driver:
         # holds the files of the try too.
         tree = session.work_tree(self.copy)
         # `answer` stays the builder's: its claim goes into the stop reason below.
-        reviews = session.ask_many(self.caller, [
-            self.call("reviewer", {"ticket": self.ticket_text, "tested": tested, "diff": diff},
-                      lens="checklist", content=tree),
-            *(self.call("reviewer", inputs, lens=lens, content=tree) for lens, inputs in asked)])
+        reviews = session.ask_many(
+            self.caller,
+            [
+                self.call(
+                    "reviewer",
+                    {"ticket": self.ticket_text, "tested": tested, "diff": diff},
+                    lens="checklist",
+                    content=tree,
+                ),
+                *(self.call("reviewer", inputs, lens=lens, content=tree) for lens, inputs in asked),
+            ],
+        )
         for review in reviews:
             if isinstance(review, roles.RoleError):
                 raise review
         checked = reviews[0]
         cost = roles.add_cost(cost, *(r.cost_usd for r in reviews))
-        value, passed = score(self.ticket, locked, checked.data.get("items", []), self.copy,
-                              mapped)
+        value, passed = score(self.ticket, locked, checked.data.get("items", []), self.copy, mapped)
         blocking = [f for f in checked.data.get("findings", []) if f.get("level") == "blocking"]
         if tier >= 2:
             facts.review_passed, found, _ = self.review.judge(
-                tier, change, [(lens, a.data) for (lens, _), a in zip(asked, reviews[1:],
-                                                                      strict=True)])
+                tier,
+                change,
+                [(lens, a.data) for (lens, _), a in zip(asked, reviews[1:], strict=True)],
+            )
             blocking += [f for f in found if f.get("level") == "blocking"]
             majors = [f for f in found if f.get("level") == "major"]
             findings = self.gate.evaluate(facts)
@@ -662,8 +813,11 @@ class Driver:
             majors = []
         fields.update(cost_usd=roles.add_cost(cost), score=value, items=passed)
         must_failed = [i.id for i in self.ticket.items if i.must and not passed.get(i.id)]
-        if majors and not (findings or blocking or must_failed
-                           or value < self.settings["pass_score"]) and self.major_try(st_):
+        if (
+            majors
+            and not (findings or blocking or must_failed or value < self.settings["pass_score"])
+            and self.major_try(st_)
+        ):
             # A major finding of the review should be fixed now, so the builder gets one
             # more try with it. Only once for a ticket, and only while it has a try left.
             # The try passes the gate, so it gets its pass record now and is the fallback:
@@ -672,38 +826,56 @@ class Driver:
             try:
                 record = self.gate.pass_record(facts, value)
             except self.gate.GateError as err:
-                self.log.add("try_failed", findings=[{"level": "blocking", "text": str(err)}],
-                             **fields)
+                self.log.add(
+                    "try_failed", findings=[{"level": "blocking", "text": str(err)}], **fields
+                )
                 raise Stop(f"the gate refused a pass record: {err}") from None
             self.store.record_pass(facts.head_sha, record)
-            self.log.add("try_failed", findings=majors, review_major=True, fallback=commit,
-                         **fields)
+            self.log.add(
+                "try_failed", findings=majors, review_major=True, fallback=commit, **fields
+            )
             st_.fallback, st_.fallback_attempt = commit, n
             self._keep_if_best(st_, value, commit)
             return
         if majors:
             fields["majors"] = majors
         if findings or blocking or must_failed or value < self.settings["pass_score"]:
-            reasons = item_reasons(self.ticket, locked, checked.data.get("items", []), passed,
-                                   mapped)
-            why = blocking or [{"level": "major", "text": f["message"]} for f in findings] or [
-                {"level": "major", "text": (f"must-have items failed: {', '.join(must_failed)}"
-                 if must_failed else f"score {value} is under {self.settings['pass_score']}")
-                 + (f". {reasons}" if reasons else "")}]
+            reasons = item_reasons(
+                self.ticket, locked, checked.data.get("items", []), passed, mapped
+            )
+            why = (
+                blocking
+                or [{"level": "major", "text": f["message"]} for f in findings]
+                or [
+                    {
+                        "level": "major",
+                        "text": (
+                            f"must-have items failed: {', '.join(must_failed)}"
+                            if must_failed
+                            else f"score {value} is under {self.settings['pass_score']}"
+                        )
+                        + (f". {reasons}" if reasons else ""),
+                    }
+                ]
+            )
             self.log.add("try_failed", findings=why, **fields)
             self._keep_if_best(st_, value, commit)
             back = self.locked_test_fault(results, answer)
             if back and not findings:
                 self.send_back(st_, back)
             if findings:
-                raise Stop("the review of tier " + str(tier) + " failed: "
-                           + "; ".join(f["message"] for f in findings) + self.claim(answer))
+                raise Stop(
+                    "the review of tier "
+                    + str(tier)
+                    + " failed: "
+                    + "; ".join(f["message"] for f in findings)
+                    + self.claim(answer)
+                )
             return
         try:
             record = self.gate.pass_record(facts, value)
         except self.gate.GateError as err:
-            self.log.add("try_failed", findings=[{"level": "blocking", "text": str(err)}],
-                         **fields)
+            self.log.add("try_failed", findings=[{"level": "blocking", "text": str(err)}], **fields)
             raise Stop(f"the gate refused a pass record: {err}") from None
         self.store.record_pass(facts.head_sha, record)
         self.log.add("try_passed", **fields)
@@ -716,8 +888,11 @@ class Driver:
         if st_.passed_commit or not st_.fallback or st_.attempts <= st_.fallback_attempt:
             return False
         st_.passed_commit = st_.fallback
-        self.log.add("fallback_used", commit=st_.fallback,
-                     reason="the try after a try with only major findings did not pass")
+        self.log.add(
+            "fallback_used",
+            commit=st_.fallback,
+            reason="the try after a try with only major findings did not pass",
+        )
         return True
 
     def major_try(self, st_: history.Ticket) -> bool:
@@ -751,8 +926,13 @@ class Driver:
             merge = self.store.merge(st_.ready)
         except StoreError as err:
             # The change stays ready; you merge it once the reason is gone.
-            self.log.add("waiting_for_merge", branch=self.branch, commit=st_.ready, tier=tier,
-                         reason=f"the store did not merge: {err}")
+            self.log.add(
+                "waiting_for_merge",
+                branch=self.branch,
+                commit=st_.ready,
+                tier=tier,
+                reason=f"the store did not merge: {err}",
+            )
             return 0
         self.log.add("merged", commit=st_.ready, merge=merge)
         roles.remove_copy(self.project, self.ticket_id)
@@ -770,21 +950,37 @@ class Driver:
             if entry == "person":
                 try:
                     found = advisor.ask_person(
-                        self.store, self.log, self.log_path, f"ticket {self.ticket_id}", reason,
-                        self.options())
+                        self.store,
+                        self.log,
+                        self.log_path,
+                        f"ticket {self.ticket_id}",
+                        reason,
+                        self.options(),
+                    )
                 except advisor.Waiting as waiting:
                     raise Parked(str(waiting)) from None
                 return self._decided(st_, found["decision"], found["hint"], "a person")
             if st_.ai_decisions >= MAX_AI_DECISIONS:
                 continue
             events = read(self.log_path)
-            answer = self.role("advisor", {"ticket": self.ticket_text, "reason": reason,
-                               "tries": [e for e in events
-                                            if e["event"].startswith("try_")][-4:]},
-                               command=entry)
+            answer = self.role(
+                "advisor",
+                {
+                    "ticket": self.ticket_text,
+                    "reason": reason,
+                    "tries": [e for e in events if e["event"].startswith("try_")][-4:],
+                },
+                command=entry,
+            )
             decision = answer.data.get("decision", "park")
-            self.log.add("advisor_decided", by="ai", decision=decision, cost_usd=answer.cost_usd,
-                         hint=answer.data.get("hint", ""), reason=answer.data.get("reason", ""))
+            self.log.add(
+                "advisor_decided",
+                by="ai",
+                decision=decision,
+                cost_usd=answer.cost_usd,
+                hint=answer.data.get("hint", ""),
+                reason=answer.data.get("reason", ""),
+            )
             st_.ai_decisions += 1
             return self._decided(st_, decision, answer.data.get("hint", ""), "the advisor")
         self.log.add("parked", reason=reason)
@@ -804,8 +1000,10 @@ class Driver:
         if decision == "split":
             # UNFINISHED: the driver does not split a ticket yet. New tickets would need a
             # new plan lock, so you split it by hand and start a task for the parts.
-            reason = (f"{who} chose split: UNFINISHED, parked. Split the ticket by hand into "
-                      "smaller tickets")
+            reason = (
+                f"{who} chose split: UNFINISHED, parked. Split the ticket by hand into "
+                "smaller tickets"
+            )
             self.log.add("parked", reason=reason, decision="split")
             raise Parked(reason)
         self.log.add("parked", reason=f"{who} chose {decision}")
@@ -818,8 +1016,10 @@ class Driver:
         if not change.strip():
             reason = f"{who} chose amend with no change to make"
         elif st_.frozen and st_.relocks >= MAX_RELOCKS:
-            reason = (f"{who} chose amend, but the ticket used its one replacement lock. "
-                      "Fix the ticket by hand, or split it")
+            reason = (
+                f"{who} chose amend, but the ticket used its one replacement lock. "
+                "Fix the ticket by hand, or split it"
+            )
         else:
             reason = f"{who} chose amend: the planner changes the ticket: {change.strip()}"
             self.log.add("parked", reason=reason, decision=AMEND, change=change.strip())
@@ -855,8 +1055,13 @@ class Driver:
                 if not st_.frozen and not any(e["event"] == "tests_written" for e in events):
                     if self.start != self.base:
                         # The ready change this ticket builds on lives in the project.
-                        git(self.copy, "fetch", "-q", self.project,
-                            "+refs/heads/tg/*:refs/tollgate/tickets/*")
+                        git(
+                            self.copy,
+                            "fetch",
+                            "-q",
+                            self.project,
+                            "+refs/heads/tg/*:refs/tollgate/tickets/*",
+                        )
                     git(self.copy, "checkout", "-q", "-B", self.branch, self.start)
                     path = Path(self.copy, mf.ticket_path(self.ticket_id))
                     path.parent.mkdir(parents=True, exist_ok=True)
@@ -894,7 +1099,7 @@ class Driver:
                     self.write_tests(st_)
                     self.freeze(st_)
                 if st_.relock_from:
-                    self.carry_over(st_)    # a run that stopped after the replacement lock
+                    self.carry_over(st_)  # a run that stopped after the replacement lock
                 if getattr(self, "until", None) == "frozen":
                     return 0
                 while not st_.passed_commit and st_.frozen:
@@ -903,20 +1108,23 @@ class Driver:
                     self.stop_check()
                     self.try_once(st_)
                 if not st_.frozen:
-                    continue    # the tests went back to the test writer
+                    continue  # the tests went back to the test writer
                 if not st_.ready:
                     self.make_ready(st_)
                 return self.finish(st_)
             except Stop as stopped:
                 if st_.frozen and self.use_fallback(st_):
-                    continue    # the try after the fallback stopped: the fallback is ready
+                    continue  # the try after the fallback stopped: the fallback is ready
                 self.log.add("stopped", reason=str(stopped))
                 self.ask_advisor(st_, str(stopped))
 
 
 def main(argv=None, store=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate driver", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate driver",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".")
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args(argv)
@@ -925,8 +1133,14 @@ def main(argv=None, store=None) -> int:
     except Busy as err:
         print(err, file=sys.stderr)
         return 4
-    except (roles.RoleError, tickets.TicketError, st.SettingsError, StoreError, OSError,
-            subprocess.CalledProcessError) as err:
+    except (
+        roles.RoleError,
+        tickets.TicketError,
+        st.SettingsError,
+        StoreError,
+        OSError,
+        subprocess.CalledProcessError,
+    ) as err:
         print(f"driver: {err}", file=sys.stderr)
         return 1
 

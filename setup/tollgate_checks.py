@@ -44,15 +44,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SETTINGS = ".tollgate/settings.json"
 
-STAGE_WORD = re.compile(r"^[a-z]+(-[a-z]+)+$")   # a mistyped stage, such as post-commit
+STAGE_WORD = re.compile(r"^[a-z]+(-[a-z]+)+$")  # a mistyped stage, such as post-commit
 MESSAGE_FILES = ("COMMIT_EDITMSG", "MERGE_MSG", "SQUASH_MSG", "TAG_EDITMSG")
 
 STAGES = {
-    "pre-commit": [("locked", ["check_locked.py"]),
-                   ("writing", ["check_writing.py", "--staged"])],
+    "pre-commit": [("locked", ["check_locked.py"]), ("writing", ["check_writing.py", "--staged"])],
     "commit-msg": [("commit message", ["check_commit_msg.py"])],
-    "pre-merge-commit": [("locked", ["check_locked.py"]),
-                         ("merge", ["check_merge.py", "merge"])],
+    "pre-merge-commit": [("locked", ["check_locked.py"]), ("merge", ["check_merge.py", "merge"])],
     "pre-push": [("push", ["check_merge.py", "push"])],
 }
 # The stages whose files pre-commit passes on to the check.
@@ -98,10 +96,15 @@ def jobs(root: str, count: int) -> int:
 def run_one(name: str, argv: list, cwd: str, stdin) -> dict:
     """Run one check. Return its name, output, and code."""
     start = time.monotonic()
-    proc = subprocess.run(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          stdin=stdin, check=False)
-    return {"name": name, "output": proc.stdout.decode(errors="replace"),
-            "code": proc.returncode, "seconds": time.monotonic() - start}
+    proc = subprocess.run(
+        argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=stdin, check=False
+    )
+    return {
+        "name": name,
+        "output": proc.stdout.decode(errors="replace"),
+        "code": proc.returncode,
+        "seconds": time.monotonic() - start,
+    }
 
 
 def report(result: dict, lock: threading.Lock) -> None:
@@ -117,8 +120,9 @@ def main(argv=None, root: str = ".") -> int:
     if argv and argv[0] in STAGES:
         stage, files = argv[0], argv[1:]
     elif argv and STAGE_WORD.match(argv[0]):
-        print(f"tollgate_checks: not a stage: {argv[0]}. Stages: {', '.join(STAGES)}",
-              file=sys.stderr)
+        print(
+            f"tollgate_checks: not a stage: {argv[0]}. Stages: {', '.join(STAGES)}", file=sys.stderr
+        )
         return 2
     else:
         stage, files = stage_of(argv, os.environ)

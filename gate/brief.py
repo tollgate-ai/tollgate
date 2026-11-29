@@ -33,8 +33,7 @@ from pathlib import Path
 
 BRIEFS = ".tollgate/briefs"
 IDEAS = ".tollgate/ideas"
-SECTIONS = ("Overview", "Analysis", "Goals", "Non-goals", "Alternatives weighed",
-            "Open questions")
+SECTIONS = ("Overview", "Analysis", "Goals", "Non-goals", "Alternatives weighed", "Open questions")
 LISTS = SECTIONS[1:]
 SIZES = ("task", "roadmap")
 KEYS = {"id", "size"}
@@ -53,7 +52,7 @@ class Brief:
     sections: dict = field(default_factory=dict)
     goals: list = field(default_factory=list)
     non_goals: list = field(default_factory=list)
-    alternatives: list = field(default_factory=list)   # (alternative, why it was dropped)
+    alternatives: list = field(default_factory=list)  # (alternative, why it was dropped)
     open_questions: list = field(default_factory=list)
 
 
@@ -103,7 +102,7 @@ def parse(text: str) -> Brief:
     if header.get("size") not in SIZES:
         raise BriefError("the brief header needs size: task or size: roadmap")
     sections, current = {}, None
-    for line in lines[end + 1:]:
+    for line in lines[end + 1 :]:
         if line.startswith("## "):
             current = line[3:].strip()
             sections[current] = []
@@ -113,8 +112,10 @@ def parse(text: str) -> Brief:
     if missing:
         raise BriefError(f"the brief has empty or missing sections: {', '.join(missing)}")
     none = "".join(sections["Open questions"]).strip().removeprefix("- ").lower().rstrip(".")
-    items = {name: [] if name == "Open questions" and none == "none"
-             else _items(name, sections[name]) for name in LISTS}
+    items = {
+        name: [] if name == "Open questions" and none == "none" else _items(name, sections[name])
+        for name in LISTS
+    }
     seen = set()
     for item in items["Analysis"]:
         same = re.sub(r"\W+", " ", item).strip().lower()
@@ -125,16 +126,24 @@ def parse(text: str) -> Brief:
     for item in items["Alternatives weighed"]:
         what, sep, why = item.partition(DROPPED)
         if not sep or not what.strip() or not why.strip():
-            raise BriefError("each line in Alternatives weighed reads "
-                             f"'<alternative>: dropped because <reason>': {item}")
+            raise BriefError(
+                "each line in Alternatives weighed reads "
+                f"'<alternative>: dropped because <reason>': {item}"
+            )
         alternatives.append((what.strip(), why.strip()))
     questions = items.get("Open questions", [])
     for item in questions:
         if not item.endswith("?"):
             raise BriefError(f"each open question must end with a question mark: {item}")
-    return Brief(header["id"], header["size"],
-                 {k: "\n".join(v).strip() for k, v in sections.items()},
-                 items["Goals"], items["Non-goals"], alternatives, questions)
+    return Brief(
+        header["id"],
+        header["size"],
+        {k: "\n".join(v).strip() for k, v in sections.items()},
+        items["Goals"],
+        items["Non-goals"],
+        alternatives,
+        questions,
+    )
 
 
 def load(project: str, brief_id: str) -> Brief:
@@ -143,8 +152,10 @@ def load(project: str, brief_id: str) -> Brief:
         raise BriefError(f"not a valid brief id: {brief_id!r}")
     path = Path(project, brief_path(brief_id))
     if not path.exists():
-        raise BriefError(f"there is no brief {brief_id}: {brief_path(brief_id)} does not "
-                         "exist. Run /tollgate:brainstorm to write it")
+        raise BriefError(
+            f"there is no brief {brief_id}: {brief_path(brief_id)} does not "
+            "exist. Run /tollgate:brainstorm to write it"
+        )
     try:
         found = parse(path.read_text())
     except BriefError as err:
@@ -155,8 +166,11 @@ def load(project: str, brief_id: str) -> Brief:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate brief", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate brief",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--project", default=".")
     parser.add_argument("brief")
     parser.add_argument("--to", help="copy the brief to this file, as the request of a task")
@@ -170,8 +184,11 @@ def main(argv=None) -> int:
         to = Path(args.to)
         to.parent.mkdir(parents=True, exist_ok=True)
         to.write_text(Path(args.project, brief_path(args.brief)).read_text())
-    print(json.dumps({"id": found.id, "size": found.size,
-                      "open_questions": len(found.open_questions)}))
+    print(
+        json.dumps(
+            {"id": found.id, "size": found.size, "open_questions": len(found.open_questions)}
+        )
+    )
     return 0
 
 

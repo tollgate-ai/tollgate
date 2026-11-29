@@ -12,13 +12,15 @@ from diagram import aws, draw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "docs" / "diagrams"))
 
-HOSTILE = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-           'onload="alert(1)" viewBox="0 0 48 48"><script>alert(2)</script>'
-           '<foreignObject><div>x</div></foreignObject>'
-           '<rect width="48" height="48" fill="#ED7100" onclick="x()"/>'
-           '<use href="https://evil.example/x.svg#a"/><use href="#ok"/>'
-           '<path d="M0 0" style="fill:url(https://evil.example/a)"/>'
-           '<image href="https://evil.example/p.png"/></svg>')
+HOSTILE = (
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+    'onload="alert(1)" viewBox="0 0 48 48"><script>alert(2)</script>'
+    "<foreignObject><div>x</div></foreignObject>"
+    '<rect width="48" height="48" fill="#ED7100" onclick="x()"/>'
+    '<use href="https://evil.example/x.svg#a"/><use href="#ok"/>'
+    '<path d="M0 0" style="fill:url(https://evil.example/a)"/>'
+    '<image href="https://evil.example/p.png"/></svg>'
+)
 
 
 def zip_of(files: dict) -> bytes:
@@ -44,9 +46,17 @@ class CleanTest(unittest.TestCase):
             icon.write_text(HOSTILE)
             aws.index.cache_clear()
             with mock.patch.object(aws, "CACHE", Path(d)):
-                svg = draw({"title": "t", "desc": "d", "edges": [],
-                            "nodes": [{"id": "f", "text": "Lambda", "col": 0, "row": 0,
-                                       "aws": "lambda"}]}, "light")
+                svg = draw(
+                    {
+                        "title": "t",
+                        "desc": "d",
+                        "edges": [],
+                        "nodes": [
+                            {"id": "f", "text": "Lambda", "col": 0, "row": 0, "aws": "lambda"}
+                        ],
+                    },
+                    "light",
+                )
             aws.index.cache_clear()
         self.assertNotIn("<script", svg)
         self.assertNotIn("evil.example", svg)
@@ -57,8 +67,10 @@ class DownloadTest(unittest.TestCase):
         reply = mock.MagicMock()
         reply.__enter__.return_value = reply
         reply.geturl.return_value = "https://evil.example/pack.zip"
-        with mock.patch("urllib.request.urlopen", return_value=reply), \
-                self.assertRaises(ValueError):
+        with (
+            mock.patch("urllib.request.urlopen", return_value=reply),
+            self.assertRaises(ValueError),
+        ):
             aws.fetch(aws.URL, Path(tempfile.mkdtemp(), "x"))
 
     def test_only_aws_own_host(self):
@@ -66,8 +78,11 @@ class DownloadTest(unittest.TestCase):
             aws.fetch("https://evil.example/pack.zip", Path(tempfile.mkdtemp(), "x"))
 
     def test_limits_on_size_and_nesting(self):
-        with mock.patch.object(aws, "MAX_FILES", 2), tempfile.TemporaryDirectory() as d, \
-                self.assertRaises(ValueError):
+        with (
+            mock.patch.object(aws, "MAX_FILES", 2),
+            tempfile.TemporaryDirectory() as d,
+            self.assertRaises(ValueError),
+        ):
             aws.unpack(zip_of({f"a{i}.svg": "<svg/>" for i in range(3)}), Path(d))
         deep = zip_of({"a.svg": "<svg/>"})
         for _ in range(4):
@@ -82,8 +97,10 @@ class DownloadTest(unittest.TestCase):
             reply.__enter__.return_value = reply
             reply.geturl.return_value = aws.URL
             reply.read.return_value = b"this is not a zip"
-            with mock.patch("urllib.request.urlopen", return_value=reply), \
-                    self.assertRaises(zipfile.BadZipFile):
+            with (
+                mock.patch("urllib.request.urlopen", return_value=reply),
+                self.assertRaises(zipfile.BadZipFile),
+            ):
                 aws.fetch(aws.URL, target)
             self.assertFalse(target.exists())
             self.assertEqual(list(Path(d).iterdir()), [])
@@ -91,18 +108,26 @@ class DownloadTest(unittest.TestCase):
 
 class SpecCheckTest(unittest.TestCase):
     def spec(self, **kw):
-        base = {"title": "t", "desc": "d", "edges": [],
-                "nodes": [{"id": "a", "text": "A", "col": 0, "row": 0}]}
+        base = {
+            "title": "t",
+            "desc": "d",
+            "edges": [],
+            "nodes": [{"id": "a", "text": "A", "col": 0, "row": 0}],
+        }
         base.update(kw)
         return base
 
     def test_plain_messages(self):
-        cases = [(self.spec(nodes=[]), "no nodes"),
-                 (self.spec(edges=[{"from": "a", "to": "z"}]), "'z', which is not a node"),
-                 (self.spec(edges=[{"from": "a", "to": "a", "tone": "x)"}]), "tone"),
-                 (self.spec(nodes=[{"id": "a", "text": "A", "col": 0, "row": 0, "kind": "x"}]),
-                  "kind must be"),
-                 (self.spec(ticket={"path": []}), "empty path")]
+        cases = [
+            (self.spec(nodes=[]), "no nodes"),
+            (self.spec(edges=[{"from": "a", "to": "z"}]), "'z', which is not a node"),
+            (self.spec(edges=[{"from": "a", "to": "a", "tone": "x)"}]), "tone"),
+            (
+                self.spec(nodes=[{"id": "a", "text": "A", "col": 0, "row": 0, "kind": "x"}]),
+                "kind must be",
+            ),
+            (self.spec(ticket={"path": []}), "empty path"),
+        ]
         for spec, words in cases:
             with self.subTest(words=words), self.assertRaises(ValueError) as err:
                 draw(spec, "light")

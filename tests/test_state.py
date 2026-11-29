@@ -31,8 +31,10 @@ class RecordTest(unittest.TestCase):
         path = self.tmp / "r.json"
         for bad in (b"not json", b"[1]", b'"text"'):
             path.write_bytes(bad)
-            with self.subTest(bad=bad), self.assertRaisesRegex(state.RecordError,
-                                                               "is not a record"):
+            with (
+                self.subTest(bad=bad),
+                self.assertRaisesRegex(state.RecordError, "is not a record"),
+            ):
                 state.read_record(path)
 
 

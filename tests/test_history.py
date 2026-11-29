@@ -6,8 +6,13 @@ from driver import history
 
 
 def ev(event, **fields):
-    return {"at": "2026-11-21T10:00:00Z", "ticket": "shop-1", "task": "shop", "event": event,
-            **fields}
+    return {
+        "at": "2026-11-21T10:00:00Z",
+        "ticket": "shop-1",
+        "task": "shop",
+        "event": event,
+        **fields,
+    }
 
 
 class ReplayTest(unittest.TestCase):
@@ -16,31 +21,57 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual((t.state, t.attempts, t.best_score, t.ready), ("not started", 0, -1, ""))
 
     def test_the_best_attempt_and_the_last_failure(self):
-        t = history.replay([
-            ev("frozen", commit="c0"),
-            ev("try_failed", attempt=1, commit="c1", score=60, tier=2,
-               failed_key=[["tests"], []]),
-            ev("try_failed", attempt=2, commit="c2", score=40, tier=2,
-               failed_key=[[], ["t::a"]]),
-        ])
+        t = history.replay(
+            [
+                ev("frozen", commit="c0"),
+                ev(
+                    "try_failed",
+                    attempt=1,
+                    commit="c1",
+                    score=60,
+                    tier=2,
+                    failed_key=[["tests"], []],
+                ),
+                ev(
+                    "try_failed",
+                    attempt=2,
+                    commit="c2",
+                    score=40,
+                    tier=2,
+                    failed_key=[[], ["t::a"]],
+                ),
+            ]
+        )
         self.assertEqual((t.ticket, t.task, t.state), ("shop-1", "shop", "building"))
         self.assertEqual((t.attempts, t.best_score, t.best_commit), (2, 60, "c1"))
         self.assertEqual((t.frozen, t.tier, t.passed_commit), ("c0", 2, ""))
 
     def test_a_pass_then_a_ready_change(self):
-        t = history.replay([ev("frozen", commit="c0"),
-                            ev("try_passed", attempt=1, commit="c1", score=90),
-                            ev("ready", branch="tg/shop-1", commit="c1")])
+        t = history.replay(
+            [
+                ev("frozen", commit="c0"),
+                ev("try_passed", attempt=1, commit="c1", score=90),
+                ev("ready", branch="tg/shop-1", commit="c1"),
+            ]
+        )
         self.assertEqual((t.state, t.passed_commit, t.ready), ("ready to merge", "c1", "c1"))
 
     def test_advisor_decisions(self):
-        t = history.replay([ev("advisor_decided", by="ai", decision="retry", hint="smaller"),
-                            ev("advisor_decided", by="person", decision="stronger", hint="")])
+        t = history.replay(
+            [
+                ev("advisor_decided", by="ai", decision="retry", hint="smaller"),
+                ev("advisor_decided", by="person", decision="stronger", hint=""),
+            ]
+        )
         self.assertEqual((t.ai_decisions, t.stronger), (1, True))
 
     def test_the_reason_comes_from_the_last_stop(self):
-        t = history.replay([ev("parked", reason="too large"),
-                            ev("waiting_for_advisor", reason="the same checks failed", question=4)])
+        t = history.replay(
+            [
+                ev("parked", reason="too large"),
+                ev("waiting_for_advisor", reason="the same checks failed", question=4),
+            ]
+        )
         self.assertEqual((t.state, t.reason), ("waits for a person", "the same checks failed"))
 
     def test_tests_reviewed_and_rejected(self):
@@ -54,8 +85,10 @@ class OpenQuestionTest(unittest.TestCase):
         self.assertEqual(history.open_question(events), {"question": 4, "reason": "stuck"})
 
     def test_a_question_a_person_answered(self):
-        events = [ev("waiting_for_advisor", question=4, reason="stuck"),
-                  ev("advisor_decided", by="person", question=4, decision="retry")]
+        events = [
+            ev("waiting_for_advisor", question=4, reason="stuck"),
+            ev("advisor_decided", by="person", question=4, decision="retry"),
+        ]
         self.assertIsNone(history.open_question(events))
 
     def test_no_question(self):
@@ -64,9 +97,11 @@ class OpenQuestionTest(unittest.TestCase):
 
 class CostAndMinutesTest(unittest.TestCase):
     def test_cost_and_minutes(self):
-        events = [dict(ev("a", cost_usd=0.5), at="2026-11-21T10:00:00Z"),
-                  dict(ev("b", cost_usd=None), at="2026-11-21T10:31:00Z"),
-                  dict(ev("c", cost_usd="0.25"), at="2026-11-21T10:44:00Z")]
+        events = [
+            dict(ev("a", cost_usd=0.5), at="2026-11-21T10:00:00Z"),
+            dict(ev("b", cost_usd=None), at="2026-11-21T10:31:00Z"),
+            dict(ev("c", cost_usd="0.25"), at="2026-11-21T10:44:00Z"),
+        ]
         self.assertEqual((history.cost(events), history.minutes(events)), (0.75, 44))
         self.assertEqual((history.cost([]), history.minutes([])), (0, 0))
 

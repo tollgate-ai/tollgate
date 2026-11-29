@@ -115,9 +115,16 @@ def check_mount(workdir: str) -> None:
             raise RoleError(f"{work} is in the state folder but is not a builder's copy")
 
 
-def command_line(command: str, role: str, isolation: str = "sandbox", image: str = "",
-                 workdir: str = ".", tool: str = "docker", settings_file: str = "",
-                 policy: str | None = None) -> list:
+def command_line(
+    command: str,
+    role: str,
+    isolation: str = "sandbox",
+    image: str = "",
+    workdir: str = ".",
+    tool: str = "docker",
+    settings_file: str = "",
+    policy: str | None = None,
+) -> list:
     args = shlex.split(command)
     policy = policy or role
     claude = Path(args[0]).name == "claude"
@@ -132,6 +139,7 @@ def command_line(command: str, role: str, isolation: str = "sandbox", image: str
     check_mount(workdir)
     if claude:
         from hooks import policy as pol
+
         # Inside the container the copy is /work, and Tollgate's code is not there,
         # so the rules go in without the hook.
         rules = pol.settings_for(policy, "/work", "", sandbox=False, hook=False)
@@ -140,10 +148,26 @@ def command_line(command: str, role: str, isolation: str = "sandbox", image: str
     # driver's environment, and only if set.
     access = [x for name in model_access() for x in ("-e", name)]
     mount = f"{os.path.abspath(workdir)}:/work" + (":ro" if policy in READ_ONLY else "")
-    return [tool, "run", "--rm", "-i", "--user", f"{os.getuid()}:{os.getgid()}",
-            "-v", mount, "-w", "/work", *access,
-            # A fresh, empty /tmp is the role's home: no file an image ships there reaches it.
-            "--tmpfs", "/tmp", "-e", "HOME=/tmp", image, *args]
+    return [
+        tool,
+        "run",
+        "--rm",
+        "-i",
+        "--user",
+        f"{os.getuid()}:{os.getgid()}",
+        "-v",
+        mount,
+        "-w",
+        "/work",
+        *access,
+        # A fresh, empty /tmp is the role's home: no file an image ships there reaches it.
+        "--tmpfs",
+        "/tmp",
+        "-e",
+        "HOME=/tmp",
+        image,
+        *args,
+    ]
 
 
 def model_access() -> list:
@@ -162,6 +186,7 @@ def drop_empty_access() -> None:
 def _settings_file(policy: str, workdir: str, project: str | None, folder: str) -> str:
     """Write the role's Claude Code settings file outside the copy. Return its path."""
     from hooks import policy as pol
+
     if project:
         path = state.path(project, "run", f"{Path(workdir).name}-{policy}.settings.json")
     else:
@@ -169,9 +194,18 @@ def _settings_file(policy: str, workdir: str, project: str | None, folder: str) 
     return pol.write(policy, workdir, project or "", str(path))
 
 
-def run(command: str, role: str, inputs: dict, workdir: str, minutes: float,
-        lens: str | None = None, isolation: str = "sandbox", image: str = "",
-        project: str | None = None, policy: str | None = None) -> Answer:
+def run(
+    command: str,
+    role: str,
+    inputs: dict,
+    workdir: str,
+    minutes: float,
+    lens: str | None = None,
+    isolation: str = "sandbox",
+    image: str = "",
+    project: str | None = None,
+    policy: str | None = None,
+) -> Answer:
     """Run one role session. policy names the permission set: the role, or
     "planner" for the builder when it writes a plan."""
     policy = policy or role
@@ -179,13 +213,20 @@ def run(command: str, role: str, inputs: dict, workdir: str, minutes: float,
         settings_file = ""
         if isolation == "sandbox" and Path(shlex.split(command)[0]).name == "claude":
             settings_file = _settings_file(policy, workdir, project, scratch)
-        args = command_line(command, role, isolation, image, workdir,
-                            settings_file=settings_file, policy=policy)
+        args = command_line(
+            command, role, isolation, image, workdir, settings_file=settings_file, policy=policy
+        )
         started = time.monotonic()
         try:
-            proc = subprocess.run(args, input=prompt(role, inputs, lens), cwd=workdir,
-                                  capture_output=True, text=True, timeout=minutes * 60,
-                                  check=False)
+            proc = subprocess.run(
+                args,
+                input=prompt(role, inputs, lens),
+                cwd=workdir,
+                capture_output=True,
+                text=True,
+                timeout=minutes * 60,
+                check=False,
+            )
         except subprocess.TimeoutExpired:
             raise RoleTimeout(f"{role} ran past {minutes} minutes") from None
     seconds = time.monotonic() - started
@@ -205,6 +246,7 @@ def run(command: str, role: str, inputs: dict, workdir: str, minutes: float,
 
 # The builder's copy.
 
+
 def copy_path(project: str, name: str) -> Path:
     return state.path(project, "builders", name)
 
@@ -215,18 +257,43 @@ def make_copy(project: str, name: str) -> str:
     its `main` up to date and fetches the finished work from it."""
     work = copy_path(project, name)
     if not work.exists():
-        subprocess.run(["git", *SAFE, "clone", "-q", "--no-hardlinks", os.path.abspath(project),
-                        str(work)], check=True, capture_output=True, env=safe_env())
-        subprocess.run(["git", *SAFE, "remote", "remove", "origin"], cwd=work, check=True,
-                       capture_output=True, env=safe_env())
+        subprocess.run(
+            ["git", *SAFE, "clone", "-q", "--no-hardlinks", os.path.abspath(project), str(work)],
+            check=True,
+            capture_output=True,
+            env=safe_env(),
+        )
+        subprocess.run(
+            ["git", *SAFE, "remote", "remove", "origin"],
+            cwd=work,
+            check=True,
+            capture_output=True,
+            env=safe_env(),
+        )
         return str(work)
-    head = subprocess.run(["git", *SAFE, "symbolic-ref", "-q", "--short", "HEAD"], cwd=work,
-                          capture_output=True, text=True, check=False,
-                          env=safe_env()).stdout.strip()
+    head = subprocess.run(
+        ["git", *SAFE, "symbolic-ref", "-q", "--short", "HEAD"],
+        cwd=work,
+        capture_output=True,
+        text=True,
+        check=False,
+        env=safe_env(),
+    ).stdout.strip()
     if head != "main":
-        subprocess.run(["git", *SAFE, "fetch", "-q", os.path.abspath(project),
-                        "+refs/heads/main:refs/heads/main"], cwd=work, check=True,
-                       capture_output=True, env=safe_env())
+        subprocess.run(
+            [
+                "git",
+                *SAFE,
+                "fetch",
+                "-q",
+                os.path.abspath(project),
+                "+refs/heads/main:refs/heads/main",
+            ],
+            cwd=work,
+            check=True,
+            capture_output=True,
+            env=safe_env(),
+        )
     return str(work)
 
 

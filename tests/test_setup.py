@@ -38,7 +38,6 @@ def sh(cwd, *args, check=True, env=None):
     return subprocess.run(args, cwd=cwd, check=check, capture_output=True, text=True, env=env)
 
 
-
 # Every tool counts as installed, so the tests do not depend on the machine they run on.
 def FOUND(tool):
     return "/usr/bin/" + tool
@@ -51,11 +50,17 @@ class Env(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         # A git identity, since a CI machine may have none and every commit needs one.
-        patch = mock.patch.dict(os.environ, {"TOLLGATE_STATE": str(self.tmp / "state"),
-                                             "TOLLGATE_KEYS": str(self.tmp / "keys"),
-                                             "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "t@t",
-                                             "GIT_COMMITTER_NAME": "Test",
-                                             "GIT_COMMITTER_EMAIL": "t@t"})
+        patch = mock.patch.dict(
+            os.environ,
+            {
+                "TOLLGATE_STATE": str(self.tmp / "state"),
+                "TOLLGATE_KEYS": str(self.tmp / "keys"),
+                "GIT_AUTHOR_NAME": "Test",
+                "GIT_AUTHOR_EMAIL": "t@t",
+                "GIT_COMMITTER_NAME": "Test",
+                "GIT_COMMITTER_EMAIL": "t@t",
+            },
+        )
         patch.start()
         self.addCleanup(patch.stop)
         # Docker is checked on its own, in DockerCheckTest.
@@ -87,8 +92,15 @@ class Env(unittest.TestCase):
             Path(root, path).parent.mkdir(parents=True, exist_ok=True)
             Path(root, path).write_text(text)
         sh(root, "git", "add", "-A")
-        sh(root, "git", "commit", "-q", *([] if verify else ["--no-verify"]), "-m",
-           message or f"feat({name}): add {name}")
+        sh(
+            root,
+            "git",
+            "commit",
+            "-q",
+            *([] if verify else ["--no-verify"]),
+            "-m",
+            message or f"feat({name}): add {name}",
+        )
         head = sh(root, "git", "rev-parse", "HEAD").stdout.strip()
         sh(root, "git", "checkout", "-q", "main")
         return head
@@ -96,20 +108,41 @@ class Env(unittest.TestCase):
     def record_pass(self, root, commit, tier=2, ticket="t1", base=None):
         """A lock of the ticket, from base (main by default), and a pass record."""
         import hashlib
+
         base = base or sh(root, "git", "rev-parse", "main").stdout.strip()
         lock = state.path(str(root), "locks", f"{ticket}.json")
-        state.write_record(lock, {"ticket": ticket, "base_commit": base, "commit": commit, "number": 1,
-                          "manifest": {"files": {}, "tests": [], "keeps_behavior": []},
-                          "at": "now"})
+        state.write_record(
+            lock,
+            {
+                "ticket": ticket,
+                "base_commit": base,
+                "commit": commit,
+                "number": 1,
+                "manifest": {"files": {}, "tests": [], "keeps_behavior": []},
+                "at": "now",
+            },
+        )
         path = state.path(str(root), "passes", f"{commit}.json")
-        state.write_record(path, {"commit": commit, "ticket": ticket, "tier": tier, "base_commit": base,
-                          "lock_sha256": hashlib.sha256(lock.read_bytes()).hexdigest(),
-                          "checks": {"tests": True}, "score": 100, "at": "now"})
+        state.write_record(
+            path,
+            {
+                "commit": commit,
+                "ticket": ticket,
+                "tier": tier,
+                "base_commit": base,
+                "lock_sha256": hashlib.sha256(lock.read_bytes()).hexdigest(),
+                "checks": {"tests": True},
+                "score": 100,
+                "at": "now",
+            },
+        )
         return lock
 
     def record_approval(self, root, commit):
         path = state.path(str(root), "approvals", f"{commit}.json")
-        state.write_record(path, {"commit": commit, "ticket": "t1", "approver": "owner", "at": "now"})
+        state.write_record(
+            path, {"commit": commit, "ticket": "t1", "approver": "owner", "at": "now"}
+        )
 
 
 class FakeStore:
@@ -135,8 +168,16 @@ class FakeStore:
             return []
 
     def merge(self, commit):
-        sh(self.project, "git", "merge", "-q", "--no-ff", "-m", f"chore(merge): {commit[:8]}",
-           commit)
+        sh(
+            self.project,
+            "git",
+            "merge",
+            "-q",
+            "--no-ff",
+            "-m",
+            f"chore(merge): {commit[:8]}",
+            commit,
+        )
         return sh(self.project, "git", "rev-parse", "HEAD").stdout.strip()
 
     def ready(self, branch, ticket):
@@ -165,8 +206,9 @@ class StateCopyTest(Env):
     def test_a_worktree_of_the_project_reads_the_same_state(self):
         root = self.repo()
         sh(root, "git", "worktree", "add", "-q", str(self.tmp / "builder"))
-        self.assertEqual(os.path.realpath(check_merge.project_root(self.tmp / "builder")),
-                         os.path.realpath(root))
+        self.assertEqual(
+            os.path.realpath(check_merge.project_root(self.tmp / "builder")), os.path.realpath(root)
+        )
 
 
 class CommitMsgTest(unittest.TestCase):
@@ -184,11 +226,14 @@ class CommitMsgTest(unittest.TestCase):
         self.assertEqual(len(check_commit_msg.problems("Merge branch 'x'\n")), 1)
 
     def test_comments_and_the_diff_are_not_the_message(self):
-        text = "# Fixed stuff\nfeat(a): b\n" + check_commit_msg.SCISSORS + "\nCo-authored-by: claude"
+        text = (
+            "# Fixed stuff\nfeat(a): b\n" + check_commit_msg.SCISSORS + "\nCo-authored-by: claude"
+        )
         self.assertEqual(check_commit_msg.problems(text), [])
 
     def test_it_agrees_with_the_writing_check(self):
         from setup import check_writing
+
         self.assertEqual(check_commit_msg.SUBJECT.pattern, check_writing.SUBJECT.pattern)
 
 
@@ -197,7 +242,9 @@ class LockedTest(Env):
         super().setUp()
         self.root = self.setup_project()
         lock = state.path(str(self.root), "locks", "t1.json")
-        lock.write_text(json.dumps({"ticket": "t1", "manifest": {"files": {"tests/test_a.py": "x"}}}))
+        lock.write_text(
+            json.dumps({"ticket": "t1", "manifest": {"files": {"tests/test_a.py": "x"}}})
+        )
 
     def stage(self, path, text="x = 1\n"):
         Path(self.root, path).parent.mkdir(parents=True, exist_ok=True)
@@ -263,9 +310,17 @@ class MergeCheckTest(Env):
         self.assertIn("lock", check_merge.check_commit(str(self.root), second)[0])
         # Locked again, from main: the record's base no longer matches any lock.
         main = sh(self.root, "git", "rev-parse", "main").stdout.strip()
-        state.write_record(lock, {"ticket": "t2", "base_commit": main, "commit": second, "number": 2,
-                          "manifest": {"files": {}, "tests": [], "keeps_behavior": []},
-                          "at": "now"})
+        state.write_record(
+            lock,
+            {
+                "ticket": "t2",
+                "base_commit": main,
+                "commit": second,
+                "number": 2,
+                "manifest": {"files": {}, "tests": [], "keeps_behavior": []},
+                "at": "now",
+            },
+        )
         self.assertIn("lock", check_merge.check_commit(str(self.root), second)[0])
         # A record with no base, for a lock that has one.
         data = json.loads(record.read_text())
@@ -273,8 +328,17 @@ class MergeCheckTest(Env):
         state.write_record(record, data)
         self.assertTrue(check_merge.check_commit(str(self.root), second))
         # The push of a merge of t2 is refused too.
-        sh(self.root, "git", "merge", "-q", "--no-ff", "--no-verify", "-m", "chore(t2): merge",
-           second)
+        sh(
+            self.root,
+            "git",
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-verify",
+            "-m",
+            "chore(t2): merge",
+            second,
+        )
         head = sh(self.root, "git", "rev-parse", "HEAD").stdout.strip()
         self.assertTrue(check_merge.check_push(str(self.root), head, main, "refs/heads/main"))
 
@@ -336,17 +400,25 @@ class PrecommitTest(Env):
     def test_writes_the_config_and_the_checks_and_twice_changes_nothing(self):
         root = self.repo()
         Path(root, ".tollgate").mkdir()
-        Path(root, ".tollgate/settings.json").write_text(json.dumps(
-            {"checks": {"tests": {"run": "python3 -m pytest -q"},
-                        "writing": {"run": "python3 .tollgate/checks/check_writing.py"}}}))
+        Path(root, ".tollgate/settings.json").write_text(
+            json.dumps(
+                {
+                    "checks": {
+                        "tests": {"run": "python3 -m pytest -q"},
+                        "writing": {"run": "python3 .tollgate/checks/check_writing.py"},
+                    }
+                }
+            )
+        )
         changed = precommit.write(str(root))
         self.assertIn(precommit.CONFIG, changed)
         self.assertIn(precommit.SETTINGS, changed)
         self.assertEqual(len(changed), len(precommit.SCRIPTS) + 2)
         text = Path(root, precommit.CONFIG).read_text()
         self.assertTrue(text.startswith("\n".join(precommit.HEADER) + "\n"))
-        self.assertIn("default_install_hook_types: [pre-commit, commit-msg, pre-merge-commit, "
-                      "pre-push]", text)
+        self.assertIn(
+            "default_install_hook_types: [pre-commit, commit-msg, pre-merge-commit, pre-push]", text
+        )
         self.assertEqual(text.count("id: check-tests\n"), 1)
         self.assertEqual(text.count("tollgate_checks.py"), 1)
         self.assertEqual(precommit.write(str(root)), [])
@@ -354,13 +426,20 @@ class PrecommitTest(Env):
     def project_with_checks(self, **extra):
         root = self.repo()
         Path(root, ".tollgate").mkdir()
-        Path(root, ".tollgate/settings.json").write_text(json.dumps(
-            {"checks": {"tests": {"run": "go test ./...", "report": "report.xml",
-                                  "minutes": 5},
+        Path(root, ".tollgate/settings.json").write_text(
+            json.dumps(
+                {
+                    "checks": {
+                        "tests": {"run": "go test ./...", "report": "report.xml", "minutes": 5},
                         "lint": {"run": "golangci-lint run"},
-                        "writing": {"run": "uv run --no-project python "
-                                           ".tollgate/checks/check_writing.py"}},
-             **extra}))
+                        "writing": {
+                            "run": "uv run --no-project python .tollgate/checks/check_writing.py"
+                        },
+                    },
+                    **extra,
+                }
+            )
+        )
         return root
 
     def test_a_command_in_the_settings_moves_once_into_a_hook_that_the_settings_name(self):
@@ -370,7 +449,7 @@ class PrecommitTest(Env):
         for name, command in (("tests", "go test ./..."), ("lint", "golangci-lint run")):
             item = pc.find(text, f"check-{name}")
             self.assertIsNotNone(item, name)
-            block = "\n".join(text.splitlines()[item.start:item.end])
+            block = "\n".join(text.splitlines()[item.start : item.end])
             self.assertIn('entry: "sh -c"', block)
             self.assertIn(f"args: [{json.dumps(command)}]", block)
             self.assertIn('stages: ["pre-push"]', block)
@@ -379,8 +458,10 @@ class PrecommitTest(Env):
             self.assertEqual(pc.run_stage(text, f"check-{name}"), "pre-push")
         self.assertNotIn("check-writing", text)
         settings = json.loads(Path(root, precommit.SETTINGS).read_text())
-        self.assertEqual(settings["checks"]["tests"],
-                         {"hook": "check-tests", "report": "report.xml", "minutes": 5})
+        self.assertEqual(
+            settings["checks"]["tests"],
+            {"hook": "check-tests", "report": "report.xml", "minutes": 5},
+        )
         self.assertEqual(settings["checks"]["lint"], {"hook": "check-lint"})
         self.assertIn("run", settings["checks"]["writing"])
         st.parse(json.dumps(settings))
@@ -389,60 +470,74 @@ class PrecommitTest(Env):
 
     def test_a_hook_the_config_already_has_is_named_and_not_written_again(self):
         root = self.project_with_checks()
-        own = ("repos:\n- repo: local\n  hooks:\n  - id: check-tests\n    name: tests\n"
-               "    entry: make test\n    language: system\n")
+        own = (
+            "repos:\n- repo: local\n  hooks:\n  - id: check-tests\n    name: tests\n"
+            "    entry: make test\n    language: system\n"
+        )
         Path(root, precommit.CONFIG).write_text(own)
         precommit.write(str(root))
         text = Path(root, precommit.CONFIG).read_text()
         self.assertEqual(text.count("id: check-tests"), 1)
         self.assertIn("entry: make test", text)
         self.assertNotIn("go test", text)
-        self.assertEqual(json.loads(Path(root, precommit.SETTINGS).read_text())
-                         ["checks"]["tests"]["hook"], "check-tests")
+        self.assertEqual(
+            json.loads(Path(root, precommit.SETTINGS).read_text())["checks"]["tests"]["hook"],
+            "check-tests",
+        )
 
     def test_the_project_s_own_config_keeps_every_repo_hook_and_line(self):
         root = self.repo()
-        own = ("# the team's hooks\n"
-               "repos:\n"
-               "  - repo: https://github.com/pre-commit/pre-commit-hooks\n"
-               "    rev: v5.0.0\n"
-               "    hooks:\n"
-               "      - id: trailing-whitespace\n"
-               "  - repo: local\n"
-               "    hooks:\n"
-               "      - id: check-vet   # go vet\n"
-               "        name: vet\n"
-               "        entry: go vet ./...\n"
-               "        language: system\n"
-               "        pass_filenames: false\n"
-               "        stages:\n"
-               "          - push\n")
+        own = (
+            "# the team's hooks\n"
+            "repos:\n"
+            "  - repo: https://github.com/pre-commit/pre-commit-hooks\n"
+            "    rev: v5.0.0\n"
+            "    hooks:\n"
+            "      - id: trailing-whitespace\n"
+            "  - repo: local\n"
+            "    hooks:\n"
+            "      - id: check-vet   # go vet\n"
+            "        name: vet\n"
+            "        entry: go vet ./...\n"
+            "        language: system\n"
+            "        pass_filenames: false\n"
+            "        stages:\n"
+            "          - push\n"
+        )
         Path(root, precommit.CONFIG).write_text(own)
         self.assertIn(precommit.CONFIG, precommit.write(str(root)))
         text = Path(root, precommit.CONFIG).read_text()
         for line in own.splitlines():
             self.assertIn(line + "\n", text)
         lines = text.splitlines()
-        order = [lines.index(x) for x in ("      - id: trailing-whitespace",
-                                          "      - id: tollgate",
-                                          "      - id: check-vet   # go vet")]
+        order = [
+            lines.index(x)
+            for x in (
+                "      - id: trailing-whitespace",
+                "      - id: tollgate",
+                "      - id: check-vet   # go vet",
+            )
+        ]
         self.assertEqual(order, sorted(order))
         self.assertEqual(pc.hook_ids(text), ["trailing-whitespace", "tollgate", "check-vet"])
         self.assertEqual(pc.run_stage(text, "check-vet"), "pre-push")
-        self.assertIn("default_install_hook_types: [pre-commit, commit-msg, pre-merge-commit, "
-                      "pre-push]", text)
+        self.assertIn(
+            "default_install_hook_types: [pre-commit, commit-msg, pre-merge-commit, pre-push]", text
+        )
         self.assertEqual(precommit.write(str(root)), [])
 
     def test_a_config_with_no_local_repo_gets_one_before_the_other_repos(self):
         root = self.repo()
         Path(root, precommit.CONFIG).write_text(
             "default_install_hook_types: [pre-commit]\nrepos:\n- repo: https://x\n"
-            "  rev: v1\n  hooks:\n  - id: a\n")
+            "  rev: v1\n  hooks:\n  - id: a\n"
+        )
         precommit.write(str(root))
         text = Path(root, precommit.CONFIG).read_text()
         self.assertEqual(pc.hook_ids(text), ["tollgate", "a"])
-        self.assertIn("default_install_hook_types: [pre-commit, commit-msg, pre-merge-commit, "
-                      "pre-push]", text)
+        self.assertIn(
+            "default_install_hook_types: [pre-commit, commit-msg, pre-merge-commit, pre-push]", text
+        )
         self.assertLess(text.index("- repo: local"), text.index("- repo: https://x"))
         for config in ("repos: []\n", ""):
             Path(root, precommit.CONFIG).write_text(config)
@@ -463,17 +558,21 @@ class PrecommitTest(Env):
         text = Path(root, precommit.CONFIG).read_text()
         self.assertEqual(text.count("id: tollgate\n"), 1)
         self.assertEqual(text.count("tollgate_checks.py"), 1)
-        block = text[text.index("  - id: tollgate\n"):]
-        block = block[:block.index("  - id:", 5)] if "  - id:" in block[5:] else block
-        self.assertIn('entry: "uv run --no-project python .tollgate/checks/tollgate_checks.py"',
-                      block)
-        self.assertIn('stages: ["pre-commit", "commit-msg", "pre-merge-commit", "pre-push"]',
-                      block)
+        block = text[text.index("  - id: tollgate\n") :]
+        block = block[: block.index("  - id:", 5)] if "  - id:" in block[5:] else block
+        self.assertIn(
+            'entry: "uv run --no-project python .tollgate/checks/tollgate_checks.py"', block
+        )
+        self.assertIn('stages: ["pre-commit", "commit-msg", "pre-merge-commit", "pre-push"]', block)
         self.assertIn("pass_filenames: true", block)
         self.assertIn("always_run: true", block)
         self.assertIn("COMMIT_EDITMSG|MERGE_MSG|SQUASH_MSG|TAG_EDITMSG", block)
-        for script in ("check_locked.py", "check_writing.py", "check_commit_msg.py",
-                       "check_merge.py"):
+        for script in (
+            "check_locked.py",
+            "check_writing.py",
+            "check_commit_msg.py",
+            "check_merge.py",
+        ):
             self.assertNotIn(f".tollgate/checks/{script}", text)
         self.assertNotIn("python3 .tollgate/checks", text)
         self.assertTrue(Path(root, ".tollgate/checks/tollgate_checks.py").exists())
@@ -495,8 +594,10 @@ class PrecommitTest(Env):
         text = Path(root, precommit.CONFIG).read_text()
         self.assertIn('entry: "uv run --no-project python setup/tollgate_checks.py"', text)
         self.assertNotIn(".tollgate/checks/tollgate_checks.py", text)
-        self.assertEqual(sorted(changed), sorted([precommit.CONFIG] + [
-            f".tollgate/checks/{n}" for n in precommit.SCRIPTS]))
+        self.assertEqual(
+            sorted(changed),
+            sorted([precommit.CONFIG] + [f".tollgate/checks/{n}" for n in precommit.SCRIPTS]),
+        )
         for name in precommit.SCRIPTS:
             self.assertFalse(Path(root, ".tollgate/checks", name).exists(), name)
         self.assertEqual(precommit.write(str(root)), [])
@@ -517,13 +618,16 @@ class PrecommitTest(Env):
         precommit.write(str(root))
         config = Path(root, precommit.CONFIG)
         Path(root, ".tollgate/checks/run_checks.py").write_text("# older Tollgate\n")
-        config.write_text(precommit.OLD_HEADER[0] + "\nrepos:\n- repo: local\n  hooks:\n"
-                          "  - id: tollgate-locked\n    entry: \"python3 .tollgate/checks/"
-                          "check_locked.py\"\n  - id: tollgate-checks\n    entry: \"uv run "
-                          "--no-project python .tollgate/checks/run_checks.py\"\n")
+        config.write_text(
+            precommit.OLD_HEADER[0] + "\nrepos:\n- repo: local\n  hooks:\n"
+            '  - id: tollgate-locked\n    entry: "python3 .tollgate/checks/'
+            'check_locked.py"\n  - id: tollgate-checks\n    entry: "uv run '
+            '--no-project python .tollgate/checks/run_checks.py"\n'
+        )
         changed = precommit.write(str(root))
-        self.assertEqual(sorted(changed), sorted([".tollgate/checks/run_checks.py",
-                                                  precommit.CONFIG]))
+        self.assertEqual(
+            sorted(changed), sorted([".tollgate/checks/run_checks.py", precommit.CONFIG])
+        )
         self.assertFalse(Path(root, ".tollgate/checks/run_checks.py").exists())
         text = config.read_text()
         self.assertNotIn("tollgate-checks", text)
@@ -540,8 +644,9 @@ class PrecommitTest(Env):
         config.write_text(config.read_text().replace("uv run --no-project python ", "python3 "))
         self.assertIn("python3 .tollgate/checks/tollgate_checks.py", config.read_text())
         self.assertEqual(precommit.write(str(root)), [precommit.CONFIG])
-        self.assertIn("uv run --no-project python .tollgate/checks/tollgate_checks.py",
-                      config.read_text())
+        self.assertIn(
+            "uv run --no-project python .tollgate/checks/tollgate_checks.py", config.read_text()
+        )
         self.assertEqual(precommit.write(str(root)), [])
 
     @unittest.skipUnless(HAS_PRECOMMIT, "pre-commit is not installed")
@@ -549,7 +654,8 @@ class PrecommitTest(Env):
         root = self.project_with_checks()
         Path(root, precommit.CONFIG).write_text(
             "repos:\n  - repo: local\n    hooks:\n      - id: own\n        name: own\n"
-            "        entry: 'true'\n        language: system\n")
+            "        entry: 'true'\n        language: system\n"
+        )
         precommit.write(str(root))
         done = sh(root, "pre-commit", "validate-config", precommit.CONFIG, check=False)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
@@ -602,18 +708,20 @@ class HooksTest(Env):
         path.write_text(json.dumps(settings))
         precommit.write(str(self.root))
         self.assertEqual(json.loads(path.read_text())["checks"]["broken"], {"hook": "check-broken"})
-        sh(self.root, "git", "add", precommit.CONFIG)   # pre-commit reads a staged config
+        sh(self.root, "git", "add", precommit.CONFIG)  # pre-commit reads a staged config
         done = sh(self.root, "git", "push", "origin", "t1", check=False)
         out = done.stdout + done.stderr
         self.assertNotEqual(done.returncode, 0, out)
         self.assertIn("the check broke", out)
         self.assertRegex(out, r"check: broken\.+Failed")
         self.assertRegex(out, r"Tollgate: the checks of each git step\.+Passed")
-        self.assertEqual(sh(self.root, "git", "ls-remote", "--heads", str(remote)).stdout.strip(), "")
+        self.assertEqual(
+            sh(self.root, "git", "ls-remote", "--heads", str(remote)).stdout.strip(), ""
+        )
         config = Path(self.root, precommit.CONFIG)
         item = pc.find(config.read_text(), "check-broken")
         lines = config.read_text().splitlines()
-        config.write_text("\n".join(lines[:item.start] + lines[item.end:]) + "\n")
+        config.write_text("\n".join(lines[: item.start] + lines[item.end :]) + "\n")
         sh(self.root, "git", "add", precommit.CONFIG)
         done = sh(self.root, "git", "push", "origin", "t1", check=False)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
@@ -621,14 +729,16 @@ class HooksTest(Env):
 
     def test_a_merge_into_main_needs_a_pass(self):
         commit = self.branch(self.root, "t1", {"a.py": "x = 1\n"}, verify=True)
-        done = sh(self.root, "git", "merge", "--no-ff", "-m", "chore(merge): t1", commit,
-                  check=False)
+        done = sh(
+            self.root, "git", "merge", "--no-ff", "-m", "chore(merge): t1", commit, check=False
+        )
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("no pass record", done.stdout + done.stderr)
         sh(self.root, "git", "merge", "--abort", check=False)
         self.record_pass(self.root, commit)
-        done = sh(self.root, "git", "merge", "--no-ff", "-m", "chore(merge): t1", commit,
-                  check=False)
+        done = sh(
+            self.root, "git", "merge", "--no-ff", "-m", "chore(merge): t1", commit, check=False
+        )
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
@@ -650,8 +760,9 @@ class InitTest(Env):
             found = health.warnings(str(root), plugin=self.tmp)
             self.assertEqual(len(found), 1)
             self.assertIn("the plugin has no Claude Code hooks", found[0])
-        self.assertIn("files: already in place",
-                      setup_init.init(str(root), install=False, which=FOUND))
+        self.assertIn(
+            "files: already in place", setup_init.init(str(root), install=False, which=FOUND)
+        )
         self.assertTrue(lines)
 
     def test_init_commits_in_tollgates_own_project_with_no_checks_folder(self):
@@ -660,33 +771,39 @@ class InitTest(Env):
         for name in ("precommit.py", "tollgate_checks.py", "check_writing.py"):
             Path(root, "setup", name).write_text("# source\n")
         Path(root, ".tollgate").mkdir(exist_ok=True)
-        Path(root, ".tollgate/settings.json").write_text(json.dumps({"checks": {
-            "style": {"run": "ruff check ."},
-            "writing": {"run": "uv run --no-project python setup/check_writing.py"}}}))
+        Path(root, ".tollgate/settings.json").write_text(
+            json.dumps(
+                {
+                    "checks": {
+                        "style": {"run": "ruff check ."},
+                        "writing": {"run": "uv run --no-project python setup/check_writing.py"},
+                    }
+                }
+            )
+        )
         sh(root, "git", "add", "-A")
         sh(root, "git", "commit", "-q", "-m", "chore(setup): the checks as source")
-        Path(root, ".tollgate/checks").mkdir()   # an empty folder, as an older init left
+        Path(root, ".tollgate/checks").mkdir()  # an empty folder, as an older init left
         lines = setup_init.init(str(root), install=False, which=FOUND)
         self.assertTrue(any(line.startswith("commit: ") for line in lines), lines)
         self.assertEqual(list(Path(root, ".tollgate/checks").iterdir()), [])
         settings = json.loads(sh(root, "git", "show", "main:.tollgate/settings.json").stdout)
         self.assertEqual(settings["checks"]["style"], {"hook": "check-style"})
-        self.assertEqual(settings["checks"]["writing"],
-                         {"run": "uv run --no-project python setup/check_writing.py"})
+        self.assertEqual(
+            settings["checks"]["writing"],
+            {"run": "uv run --no-project python setup/check_writing.py"},
+        )
         self.assertEqual(sh(root, "git", "status", "--short").stdout.strip(), "")
 
     def test_init_stops_when_a_tool_is_missing(self):
         root = self.repo()
         with self.assertRaisesRegex(setup_init.InitError, "not installed: claude"):
-            setup_init.init(str(root),
-                            which=lambda t: None if t == "claude" else "/bin/" + t)
+            setup_init.init(str(root), which=lambda t: None if t == "claude" else "/bin/" + t)
 
     def test_init_stops_when_uv_is_missing_and_says_how_to_install_it(self):
         root = self.repo()
-        with self.assertRaisesRegex(setup_init.InitError,
-                                    "not installed: uv.*brew install uv"):
-            setup_init.init(str(root),
-                            which=lambda t: None if t == "uv" else "/bin/" + t)
+        with self.assertRaisesRegex(setup_init.InitError, "not installed: uv.*brew install uv"):
+            setup_init.init(str(root), which=lambda t: None if t == "uv" else "/bin/" + t)
 
     def test_init_stops_off_main(self):
         root = self.repo()
@@ -705,13 +822,13 @@ class InitTest(Env):
         self.assertEqual(tests, {"hook": "check-tests", "report": "report.xml"})
         config = Path(root, precommit.CONFIG).read_text()
         item = pc.find(config, "check-tests")
-        block = "\n".join(config.splitlines()[item.start:item.end])
+        block = "\n".join(config.splitlines()[item.start : item.end])
         self.assertIn("pytest", block)
         self.assertIn("--junitxml=report.xml tests", block)
         said = next(line for line in lines if line.startswith("tests: "))
         self.assertIn("as the hook check-tests", said)
         shown = sh(root, "git", "show", "main:.tollgate/settings.json").stdout
-        self.assertIn("check-tests", shown)   # init commits the settings it moved
+        self.assertIn("check-tests", shown)  # init commits the settings it moved
 
     def test_init_says_when_it_finds_no_tests(self):
         root = self.repo()
@@ -733,8 +850,14 @@ class InitSettingsFileTest(Env):
 
     def test_a_valid_draft_becomes_the_settings(self):
         root = self.repo()
-        draft = self.draft(json.dumps({"checks": {"vet": {"run": "go vet ./..."}},
-                                       "tiers": {"3": ["internal/caller/**"], "4": []}}))
+        draft = self.draft(
+            json.dumps(
+                {
+                    "checks": {"vet": {"run": "go vet ./..."}},
+                    "tiers": {"3": ["internal/caller/**"], "4": []},
+                }
+            )
+        )
         setup_init.init(str(root), install=False, which=FOUND, settings_file=draft)
         settings = json.loads(sh(root, "git", "show", "main:.tollgate/settings.json").stdout)
         self.assertEqual(settings["checks"]["vet"], {"hook": "check-vet"})
@@ -756,15 +879,20 @@ class InitSettingsFileTest(Env):
     def test_a_file_that_is_not_an_object_is_refused(self):
         root = self.repo()
         with self.assertRaisesRegex(setup_init.st.SettingsError, "one JSON object"):
-            setup_init.init(str(root), install=False, which=FOUND,
-                            settings_file=self.draft("[1, 2]"))
+            setup_init.init(
+                str(root), install=False, which=FOUND, settings_file=self.draft("[1, 2]")
+            )
         self.assertFalse(Path(root, ".tollgate/settings.json").exists())
 
     def test_a_missing_file_is_refused(self):
         root = self.repo()
         with self.assertRaisesRegex(setup_init.InitError, "cannot read the settings file"):
-            setup_init.init(str(root), install=False, which=FOUND,
-                            settings_file=str(Path(self.tmp, "none.json")))
+            setup_init.init(
+                str(root),
+                install=False,
+                which=FOUND,
+                settings_file=str(Path(self.tmp, "none.json")),
+            )
 
     def test_settings_that_differ_are_not_overwritten(self):
         root = self.repo()
@@ -801,8 +929,9 @@ REAL_DOCKER_READY = setup_init.docker_ready
 class DockerCheckTest(Env):
     def write(self, root, isolation):
         Path(root, ".tollgate").mkdir(exist_ok=True)
-        Path(root, ".tollgate/settings.json").write_text(json.dumps(
-            {"runner": "background", "isolation": isolation}))
+        Path(root, ".tollgate/settings.json").write_text(
+            json.dumps({"runner": "background", "isolation": isolation})
+        )
 
     def test_the_container_isolation_needs_docker(self):
         root = self.repo()
@@ -810,32 +939,44 @@ class DockerCheckTest(Env):
         with mock.patch.object(setup_init, "docker_ready", REAL_DOCKER_READY):
             with self.assertRaisesRegex(setup_init.InitError, "docker is not installed"):
                 setup_init.check_isolation(root, which=lambda t: None)
-            with mock.patch.object(setup_init.subprocess, "run",
-                                   return_value=mock.Mock(returncode=1)), \
-                    self.assertRaisesRegex(setup_init.InitError, "installed but not running"):
+            with (
+                mock.patch.object(
+                    setup_init.subprocess, "run", return_value=mock.Mock(returncode=1)
+                ),
+                self.assertRaisesRegex(setup_init.InitError, "installed but not running"),
+            ):
                 setup_init.check_isolation(root, which=lambda t: "/bin/" + t)
-            with mock.patch.object(setup_init.subprocess, "run",
-                                   return_value=mock.Mock(returncode=0)):
-                self.assertEqual(setup_init.check_isolation(root, which=lambda t: "/bin/" + t),
-                                 "isolation: container, Docker is running")
+            with mock.patch.object(
+                setup_init.subprocess, "run", return_value=mock.Mock(returncode=0)
+            ):
+                self.assertEqual(
+                    setup_init.check_isolation(root, which=lambda t: "/bin/" + t),
+                    "isolation: container, Docker is running",
+                )
 
     def test_session_mode_needs_no_docker(self):
         # No settings means session mode: your own session runs each role.
         root = self.repo()
         with mock.patch.object(setup_init, "docker_ready", REAL_DOCKER_READY):
-            self.assertEqual(setup_init.check_isolation(root, which=lambda t: None),
-                             "runner: session, Docker not needed")
+            self.assertEqual(
+                setup_init.check_isolation(root, which=lambda t: None),
+                "runner: session, Docker not needed",
+            )
             Path(root, ".tollgate").mkdir(exist_ok=True)
             Path(root, ".tollgate/settings.json").write_text(json.dumps({"isolation": "container"}))
-            self.assertEqual(setup_init.check_isolation(root, which=lambda t: None),
-                             "runner: session, Docker not needed")
+            self.assertEqual(
+                setup_init.check_isolation(root, which=lambda t: None),
+                "runner: session, Docker not needed",
+            )
 
     def test_the_sandbox_isolation_skips_the_check(self):
         root = self.repo()
         self.write(root, "sandbox")
         with mock.patch.object(setup_init, "docker_ready", REAL_DOCKER_READY):
-            self.assertEqual(setup_init.check_isolation(root, which=lambda t: None),
-                             "isolation: sandbox, Docker not needed")
+            self.assertEqual(
+                setup_init.check_isolation(root, which=lambda t: None),
+                "isolation: sandbox, Docker not needed",
+            )
 
 
 class MergeTest(Env):
@@ -848,9 +989,12 @@ class MergeTest(Env):
     def run_main(self, *argv, tty=True, answer="yes"):
         """Run the command. For approve, stdin is a terminal and you type answer."""
         out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
-                mock.patch("sys.stdin.isatty", return_value=tty), \
-                mock.patch("builtins.input", return_value=answer):
+        with (
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+            mock.patch("sys.stdin.isatty", return_value=tty),
+            mock.patch("builtins.input", return_value=answer),
+        ):
             code = merge.main(["--project", str(self.root), *argv], store=self.store)
         return code, out.getvalue() + err.getvalue()
 
@@ -886,8 +1030,7 @@ class MergeTest(Env):
 
     def test_approve_refuses_a_ticket_with_no_pass(self):
         sh(self.root, "git", "branch", "tg/T-1", self.commit)
-        self.assertIn("Only the gate passes a ticket",
-                      self.run_main("approve", self.commit)[1])
+        self.assertIn("Only the gate passes a ticket", self.run_main("approve", self.commit)[1])
         self.assertEqual(self.store.approvals(self.commit), [])
 
     def test_approve_needs_a_terminal_and_a_yes(self):
@@ -911,8 +1054,15 @@ class FakeQuestions:
     def open_questions(self):
         if self.project in self.answers:
             return {}
-        return {1: {"n": 1, "title": "Tests fail twice", "body": "", "options": ["retry", "stop"],
-                    "answer": None}}
+        return {
+            1: {
+                "n": 1,
+                "title": "Tests fail twice",
+                "body": "",
+                "options": ["retry", "stop"],
+                "answer": None,
+            }
+        }
 
     def answer(self, n, body):
         self.answers[self.project] = body
@@ -951,13 +1101,17 @@ class HomeTest(Env):
             return stores[-1]
 
         result = sync_rules.sync(str(folder), store)
-        self.assertEqual(result[0]["result"],
-                         "the branch tollgate-sync waits for your approval: /tollgate:merge")
-        shown = sh(folder / "projects/shop", "git", "show",
-                   "tollgate-sync:.tollgate/lenses/style.md").stdout
+        self.assertEqual(
+            result[0]["result"], "the branch tollgate-sync waits for your approval: /tollgate:merge"
+        )
+        shown = sh(
+            folder / "projects/shop", "git", "show", "tollgate-sync:.tollgate/lenses/style.md"
+        ).stdout
         self.assertEqual(shown, "Short names.\n")
-        self.assertEqual(sync_rules.sync(str(folder), store)[0]["result"],
-                         "already a ready change on the branch tollgate-sync")
+        self.assertEqual(
+            sync_rules.sync(str(folder), store)[0]["result"],
+            "already a ready change on the branch tollgate-sync",
+        )
 
     def test_the_home_does_not_track_which_commit_a_project_is_on(self):
         project = self.setup_project("shop")
@@ -965,12 +1119,20 @@ class HomeTest(Env):
         folder.mkdir()
         home.init(str(folder))
         home.add(str(folder), str(project))
-        ignore = sh(folder, "git", "config", "-f", ".gitmodules",
-                    "submodule.projects/shop.ignore").stdout.strip()
+        ignore = sh(
+            folder, "git", "config", "-f", ".gitmodules", "submodule.projects/shop.ignore"
+        ).stdout.strip()
         self.assertEqual(ignore, "all")
         # The project moves to a new commit; the home stays clean.
-        sh(folder / "projects/shop", "git", "commit", "-q", "--allow-empty", "-m",
-           "chore(x): move on")
+        sh(
+            folder / "projects/shop",
+            "git",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "chore(x): move on",
+        )
         self.assertEqual(sh(folder, "git", "status", "--porcelain").stdout, "")
 
     def test_a_home_needs_an_empty_folder(self):
@@ -996,8 +1158,7 @@ class HealthTest(Env):
         settings["checks"]["writing"] = {"run": "python3 .tollgate/checks/check_writing.py"}
         path.write_text(json.dumps(settings))
         found = health.warnings(str(root), which=FOUND)
-        self.assertTrue(any("settings.json runs a Tollgate check with python3" in w
-                            for w in found))
+        self.assertTrue(any("settings.json runs a Tollgate check with python3" in w for w in found))
 
     def test_a_check_that_names_a_hook_the_config_does_not_have_warns(self):
         root = self.setup_project()
@@ -1007,22 +1168,27 @@ class HealthTest(Env):
         settings["checks"]["lint"] = {"run": "golangci-lint run"}
         path.write_text(json.dumps(settings))
         found = health.warnings(str(root), which=FOUND)
-        self.assertTrue(any("names the hook check-vet, which is not in .pre-commit-config.yaml"
-                            in w for w in found), found)
+        self.assertTrue(
+            any(
+                "names the hook check-vet, which is not in .pre-commit-config.yaml" in w
+                for w in found
+            ),
+            found,
+        )
         self.assertTrue(any("the check lint keeps its command" in w for w in found), found)
         self.assertFalse(any("the check writing" in w for w in found), found)
-        precommit.write(str(root))   # init moves lint into a hook
-        Path(root, precommit.CONFIG).write_text(Path(root, precommit.CONFIG).read_text() +
-                                                "  - id: check-vet\n    name: vet\n"
-                                                "    entry: go vet\n    language: system\n")
+        precommit.write(str(root))  # init moves lint into a hook
+        Path(root, precommit.CONFIG).write_text(
+            Path(root, precommit.CONFIG).read_text() + "  - id: check-vet\n    name: vet\n"
+            "    entry: go vet\n    language: system\n"
+        )
         found = health.check_hooks(root)
         self.assertEqual(found, [])
 
     def test_a_missing_uv_warns_with_the_install_line(self):
         root = self.setup_project()
         found = health.warnings(str(root), which=lambda t: None if t == "uv" else "/bin/" + t)
-        self.assertTrue(any("uv is not installed" in w and "brew install uv" in w
-                            for w in found))
+        self.assertTrue(any("uv is not installed" in w and "brew install uv" in w for w in found))
 
     def test_a_project_with_no_setup_warns_for_each_part(self):
         root = self.repo()
@@ -1040,11 +1206,19 @@ if __name__ == "__main__":
 class OwnChecksTest(unittest.TestCase):
     def test_a_copy_of_a_check_in_this_repository_is_the_source(self):
         root = Path(__file__).resolve().parent.parent
-        for name in ("check_locked.py", "check_writing.py", "check_commit_msg.py",
-                     "check_merge.py", "tollgate_checks.py"):
+        for name in (
+            "check_locked.py",
+            "check_writing.py",
+            "check_commit_msg.py",
+            "check_merge.py",
+            "tollgate_checks.py",
+        ):
             with self.subTest(check=name):
                 copy = root / ".tollgate/checks" / name
                 self.assertTrue((root / "setup" / name).is_file())
-                if copy.exists():   # this project may run the source in setup/ and hold no copy
-                    self.assertEqual(copy.read_text(), (root / "setup" / name).read_text(),
-                                     "run python3 -m setup.precommit after changing a check")
+                if copy.exists():  # this project may run the source in setup/ and hold no copy
+                    self.assertEqual(
+                        copy.read_text(),
+                        (root / "setup" / name).read_text(),
+                        "run python3 -m setup.precommit after changing a check",
+                    )

@@ -31,8 +31,17 @@ class BuildTest(LoopCase):
         s = self.sample()
         d, store = driver(s)
         self.assertEqual(d.run(), 0)
-        self.assertEqual(s.events()[-6:], ["try_failed", "try_started", "builder_said",
-                                           "try_passed", "ready", "waiting_for_merge"])
+        self.assertEqual(
+            s.events()[-6:],
+            [
+                "try_failed",
+                "try_started",
+                "builder_said",
+                "try_passed",
+                "ready",
+                "waiting_for_merge",
+            ],
+        )
         said = [e for e in s.log() if e["event"] == "builder_said"][-1]
         self.assertEqual(said["decisions"], ["shout reuses greet"])
         branch, ticket, commit = store.ready_marks[0]
@@ -43,20 +52,25 @@ class BuildTest(LoopCase):
     def greet_sample(self, tw_map, adapts=False, **settings_args):
         from tests.driver_fakes import sh
         from tests.fakes import TICKET
+
         s = self.sample(builder=f"pass2 tw_map={tw_map}", **settings_args)
         Path(s.project, "tests/test_greet.py").write_text(
             "import unittest\n\nimport app\n\n\nclass G(unittest.TestCase):\n"
-            "    def test_greet(self):\n        self.assertEqual(app.greet('ann'), 'hello ann')\n")
-        ticket = TICKET.replace("tests: tests/test_t1.py",
-                                "tests: tests/test_t1.py, tests/test_greet.py")
+            "    def test_greet(self):\n        self.assertEqual(app.greet('ann'), 'hello ann')\n"
+        )
+        ticket = TICKET.replace(
+            "tests: tests/test_t1.py", "tests: tests/test_t1.py, tests/test_greet.py"
+        )
         if adapts:
-            ticket = ticket.replace("tests: tests/test_t1.py, tests/test_greet.py",
-                                    "tests: tests/test_t1.py, tests/test_greet.py\n"
-                                    "adapts: tests/test_greet.py::test_greet")
+            ticket = ticket.replace(
+                "tests: tests/test_t1.py, tests/test_greet.py",
+                "tests: tests/test_t1.py, tests/test_greet.py\n"
+                "adapts: tests/test_greet.py::test_greet",
+            )
         if tw_map == "next":
-            ticket = ticket.replace("- [C3, error]", "- [C4, edge] shout has a docstring.\n"
-                                    "- [C3, error]").replace("- edge: the input is one fixed "
-                                                             "name.\n", "")
+            ticket = ticket.replace(
+                "- [C3, error]", "- [C4, edge] shout has a docstring.\n- [C3, error]"
+            ).replace("- edge: the input is one fixed name.\n", "")
         Path(s.project, ".tollgate/tickets/T-1/ticket.md").write_text(ticket)
         sh(s.project, "git", "add", "-A")
         sh(s.project, "git", "commit", "-q", "-m", "an existing test")
@@ -67,8 +81,9 @@ class BuildTest(LoopCase):
         d, _ = driver(s)
         d.run()
         rejected = [e for e in s.log() if e["event"] == "tests_rejected"]
-        self.assertIn("test_greet was there at the start, and it changed",
-                      rejected[0]["findings"][0]["text"])
+        self.assertIn(
+            "test_greet was there at the start, and it changed", rejected[0]["findings"][0]["text"]
+        )
 
     def test_the_test_review_gets_the_diff_of_each_adapted_test(self):
         folder = tempfile.TemporaryDirectory()
@@ -98,6 +113,7 @@ class BuildTest(LoopCase):
 
     def test_an_existing_test_keeps_a_behavior_under_its_own_name(self):
         from tests.driver_fakes import sh
+
         s = self.greet_sample(1)
         d, _ = driver(s)
         self.assertEqual(d.run(), 0)
@@ -106,14 +122,17 @@ class BuildTest(LoopCase):
         self.assertEqual(lock["items"]["tests.test_greet::test_greet"], "C2")
         passed = [e for e in s.log() if e["event"] == "try_passed"][-1]
         self.assertEqual((passed["score"], passed["items"]["C2"]), (100, True))
-        self.assertEqual(sh(d.copy, "git", "diff", "main", "HEAD", "--", "tests/test_greet.py"),
-                         "")
+        self.assertEqual(sh(d.copy, "git", "diff", "main", "HEAD", "--", "tests/test_greet.py"), "")
 
     def test_a_check_that_fails_on_the_new_tests_sends_them_back(self):
         py = sys.executable
         bad = f"{py} -c \"print('tests/test_t1.py:1: a long dash'); raise SystemExit(1)\""
-        s = self.sample(checks={"tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
-                                "writing": {"run": bad}})
+        s = self.sample(
+            checks={
+                "tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+                "writing": {"run": bad},
+            }
+        )
         d, _ = driver(s)
         d.run()
         rejected = [e for e in s.log() if e["event"] == "tests_rejected"]
@@ -125,8 +144,12 @@ class BuildTest(LoopCase):
         # build, as they do in `tests`. The freeze judges it, not the check of other tools.
         py = sys.executable
         fails = f"{py} -c \"print('tests/test_t1.py:3: AssertionError'); raise SystemExit(1)\""
-        s = self.sample(checks={"tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
-                                "integration": {"run": fails, "report": "report-int.xml"}})
+        s = self.sample(
+            checks={
+                "tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+                "integration": {"run": fails, "report": "report-int.xml"},
+            }
+        )
         d, _ = driver(s)
         d.run()
         self.assertNotIn("tests_rejected", s.events())
@@ -135,9 +158,12 @@ class BuildTest(LoopCase):
     def vet_sample(self, line):
         py = sys.executable
         vet = f"{py} -c \"print('{line}'); raise SystemExit(1)\""
-        return self.sample(checks={"tests": {"run": f"{py} run_tests.py",
-                                             "report": "report.xml"},
-                                   "vet": {"run": vet}})
+        return self.sample(
+            checks={
+                "tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+                "vet": {"run": vet},
+            }
+        )
 
     def test_a_compile_error_on_a_seam_name_waits_for_the_builder(self):
         # Until the builder writes shout, a test that calls it does not compile.
@@ -163,8 +189,12 @@ class BuildTest(LoopCase):
         # holds the builder's try to that check.
         py = sys.executable
         bad = f"{py} -c \"print('README.md: missing.'); raise SystemExit(1)\""
-        s = self.sample(checks={"tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
-                                "writing": {"run": bad}})
+        s = self.sample(
+            checks={
+                "tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+                "writing": {"run": bad},
+            }
+        )
         d, _ = driver(s)
         d.run()
         events = s.events()
@@ -178,13 +208,17 @@ class BuildTest(LoopCase):
         d, store = driver(s)
         d.run()
         failed = [e for e in s.log() if e["event"] == "try_failed"]
-        self.assertTrue(any("review problem" in f.get("text", "")
-                            for e in failed for f in e.get("findings", [])))
+        self.assertTrue(
+            any(
+                "review problem" in f.get("text", "") for e in failed for f in e.get("findings", [])
+            )
+        )
         self.assertEqual(store.ready_marks, [])
 
     def test_a_major_review_finding_gives_the_builder_one_more_try(self):
-        s = self.sample(builder="pass1", reviewer="ok major=review",
-                        tier1={"max_files": 0, "max_lines": 0})
+        s = self.sample(
+            builder="pass1", reviewer="ok major=review", tier1={"max_files": 0, "max_lines": 0}
+        )
         d, store = driver(s)
         self.assertEqual(d.run(), 0)
         tries = self.tries(s)
@@ -198,8 +232,13 @@ class BuildTest(LoopCase):
     def test_when_the_extra_try_fails_the_try_with_the_major_finding_gets_ready(self):
         # The extra try for a major finding fails, and it is the last try: the ticket gets
         # ready with the first try, as it would have before the extra try existed.
-        s = self.sample(builder="pass1only", reviewer="ok major=review", advisor=(),
-                        tier1={"max_files": 0, "max_lines": 0}, stop={"attempts": 2})
+        s = self.sample(
+            builder="pass1only",
+            reviewer="ok major=review",
+            advisor=(),
+            tier1={"max_files": 0, "max_lines": 0},
+            stop={"attempts": 2},
+        )
         d, store = driver(s)
         self.assertEqual(d.run(), 0)
         tries = self.tries(s)
@@ -210,8 +249,12 @@ class BuildTest(LoopCase):
         self.assertIn("fallback_used", s.events())
 
     def test_a_major_review_finding_on_the_last_try_does_not_park_the_ticket(self):
-        s = self.sample(builder="pass1", reviewer="ok major=review",
-                        tier1={"max_files": 0, "max_lines": 0}, stop={"attempts": 1})
+        s = self.sample(
+            builder="pass1",
+            reviewer="ok major=review",
+            tier1={"max_files": 0, "max_lines": 0},
+            stop={"attempts": 1},
+        )
         d, _ = driver(s)
         self.assertEqual(d.run(), 0)
         self.assertEqual([e["event"] for e in self.tries(s)], ["try_passed"])
@@ -223,15 +266,21 @@ class BuildTest(LoopCase):
         said = [e for e in s.log() if e["event"] == "builder_said"]
         self.assertIn("test_c1_shout", said[0]["locked_test_wrong"])
         back = [e for e in s.log() if e["event"] == "tests_sent_back"]
-        self.assertIn("the builder says a locked test is wrong: tests/test_t1.py::test_c1_shout",
-                      back[0]["findings"][0]["text"])
+        self.assertIn(
+            "the builder says a locked test is wrong: tests/test_t1.py::test_c1_shout",
+            back[0]["findings"][0]["text"],
+        )
         # The test writer, the role that can change a locked test, writes them again.
         events = s.events()
-        self.assertIn("tests_written", events[events.index("tests_sent_back"):])
+        self.assertIn("tests_written", events[events.index("tests_sent_back") :])
 
     def test_a_claim_that_a_test_is_wrong_reaches_the_advisor_when_the_try_stops(self):
-        s = self.sample(builder="pass1 wrong=1", reviewer="ok block=review", advisor=(),
-                        tier1={"max_files": 0, "max_lines": 0})
+        s = self.sample(
+            builder="pass1 wrong=1",
+            reviewer="ok block=review",
+            advisor=(),
+            tier1={"max_files": 0, "max_lines": 0},
+        )
         d, _ = driver(s)
         self.assertEqual(d.run(), 3)
         stopped = [e["reason"] for e in s.log() if e["event"] == "stopped"]
@@ -242,6 +291,7 @@ class BuildTest(LoopCase):
         d, store = driver(s)
         d.run()
         from tests.driver_fakes import sh
+
         head = store.ready_marks[-1]["commit"] if store.ready_marks else "HEAD"
         svg = sh(d.copy, "git", "show", f"{head}:docs/diagrams/shout.svg")
         self.assertIn("<svg", svg)
@@ -252,6 +302,7 @@ class BuildTest(LoopCase):
 
     def test_the_builder_gets_the_diagram_guide_only_when_the_ticket_names_a_diagram(self):
         from driver.driver import diagram_guide
+
         guide = diagram_guide("- [ ] I1 (must): the README has a diagram of the flow")
         self.assertIn("# Draw a diagram", guide)
         self.assertIn("The format", guide)
@@ -260,9 +311,17 @@ class BuildTest(LoopCase):
 
     def test_the_diagram_guide_holds_every_format(self):
         from driver.driver import diagram_guide
+
         guide = diagram_guide("- [ ] I1 (must): a sequence diagram of the login")
-        for kind in ("a flow", "a sequence diagram", "a state machine", "a C4 diagram",
-                     "a use case diagram", "a class or ER diagram", "a scene"):
+        for kind in (
+            "a flow",
+            "a sequence diagram",
+            "a state machine",
+            "a C4 diagram",
+            "a use case diagram",
+            "a class or ER diagram",
+            "a scene",
+        ):
             self.assertIn(f"## The format of {kind}", guide)
 
     def test_the_driver_draws_every_kind_of_spec_the_builder_wrote(self):
@@ -271,41 +330,89 @@ class BuildTest(LoopCase):
         import tempfile
 
         from driver.driver import draw_diagrams
+
         specs = {
-            "login": {"type": "sequence", "title": "Log in", "desc": "You log in.",
-                      "participants": [{"id": "you", "text": "You", "kind": "you"},
-                                       {"id": "site", "text": "The site", "kind": "server"}],
-                      "messages": [{"from": "you", "to": "site", "text": "log in"},
-                                   {"from": "site", "to": "you", "text": "welcome",
-                                    "reply": True}]},
-            "order": {"type": "state", "title": "An order", "desc": "An order is paid.",
-                      "states": [{"id": "start", "initial": True, "col": 0, "row": 0},
-                                 {"id": "paid", "text": "Paid", "col": 1, "row": 0,
-                                  "kind": "server"},
-                                 {"id": "end", "final": True, "col": 2, "row": 0}],
-                      "transitions": [{"from": "start", "to": "paid", "event": "pay"},
-                                      {"from": "paid", "to": "end", "event": "ship"}]},
-            "shop": {"type": "c4", "level": "context", "title": "A shop", "desc": "You shop.",
-                     "elements": [{"id": "you", "type": "person", "name": "You",
-                                   "col": 0, "row": 0},
-                                  {"id": "shop", "type": "system", "name": "The shop",
-                                   "col": 1, "row": 0}],
-                     "relations": [{"from": "you", "to": "shop", "label": "Buys from"}]},
-            "borrow": {"type": "usecase", "title": "A library", "desc": "You borrow a book.",
-                       "system": "The library",
-                       "actors": [{"id": "you", "name": "You", "col": 0, "row": 0}],
-                       "cases": [{"id": "borrow", "name": "Borrow a book", "col": 1, "row": 0}],
-                       "links": [{"from": "you", "to": "borrow"}]},
-            "shapes": {"type": "class", "title": "Shapes", "desc": "A circle is a shape.",
-                       "classes": [{"id": "s", "name": "Shape", "col": 0, "row": 0, "kind": "ai"},
-                                   {"id": "c", "name": "Circle", "col": 0, "row": 1, "kind": "ai"}],
-                       "relations": [{"from": "c", "to": "s", "type": "inherits"}]},
-            "loans": {"type": "er", "title": "Loans", "desc": "A member has loans.",
-                      "tables": [{"id": "m", "name": "members", "col": 0, "row": 0,
-                                  "kind": "you", "columns": [{"name": "id", "key": "pk"}]},
-                                 {"id": "l", "name": "loans", "col": 1, "row": 0,
-                                  "kind": "server", "columns": [{"name": "member", "key": "fk"}]}],
-                      "relations": [{"from": "m", "to": "l", "ends": ["one", "many"]}]},
+            "login": {
+                "type": "sequence",
+                "title": "Log in",
+                "desc": "You log in.",
+                "participants": [
+                    {"id": "you", "text": "You", "kind": "you"},
+                    {"id": "site", "text": "The site", "kind": "server"},
+                ],
+                "messages": [
+                    {"from": "you", "to": "site", "text": "log in"},
+                    {"from": "site", "to": "you", "text": "welcome", "reply": True},
+                ],
+            },
+            "order": {
+                "type": "state",
+                "title": "An order",
+                "desc": "An order is paid.",
+                "states": [
+                    {"id": "start", "initial": True, "col": 0, "row": 0},
+                    {"id": "paid", "text": "Paid", "col": 1, "row": 0, "kind": "server"},
+                    {"id": "end", "final": True, "col": 2, "row": 0},
+                ],
+                "transitions": [
+                    {"from": "start", "to": "paid", "event": "pay"},
+                    {"from": "paid", "to": "end", "event": "ship"},
+                ],
+            },
+            "shop": {
+                "type": "c4",
+                "level": "context",
+                "title": "A shop",
+                "desc": "You shop.",
+                "elements": [
+                    {"id": "you", "type": "person", "name": "You", "col": 0, "row": 0},
+                    {"id": "shop", "type": "system", "name": "The shop", "col": 1, "row": 0},
+                ],
+                "relations": [{"from": "you", "to": "shop", "label": "Buys from"}],
+            },
+            "borrow": {
+                "type": "usecase",
+                "title": "A library",
+                "desc": "You borrow a book.",
+                "system": "The library",
+                "actors": [{"id": "you", "name": "You", "col": 0, "row": 0}],
+                "cases": [{"id": "borrow", "name": "Borrow a book", "col": 1, "row": 0}],
+                "links": [{"from": "you", "to": "borrow"}],
+            },
+            "shapes": {
+                "type": "class",
+                "title": "Shapes",
+                "desc": "A circle is a shape.",
+                "classes": [
+                    {"id": "s", "name": "Shape", "col": 0, "row": 0, "kind": "ai"},
+                    {"id": "c", "name": "Circle", "col": 0, "row": 1, "kind": "ai"},
+                ],
+                "relations": [{"from": "c", "to": "s", "type": "inherits"}],
+            },
+            "loans": {
+                "type": "er",
+                "title": "Loans",
+                "desc": "A member has loans.",
+                "tables": [
+                    {
+                        "id": "m",
+                        "name": "members",
+                        "col": 0,
+                        "row": 0,
+                        "kind": "you",
+                        "columns": [{"name": "id", "key": "pk"}],
+                    },
+                    {
+                        "id": "l",
+                        "name": "loans",
+                        "col": 1,
+                        "row": 0,
+                        "kind": "server",
+                        "columns": [{"name": "member", "key": "fk"}],
+                    },
+                ],
+                "relations": [{"from": "m", "to": "l", "ends": ["one", "many"]}],
+            },
         }
         for name, spec in specs.items():
             with self.subTest(kind=spec["type"]), tempfile.TemporaryDirectory() as copy:
@@ -315,7 +422,9 @@ class BuildTest(LoopCase):
                 (src / f"{name}.json").write_text(json.dumps(spec))
                 folders, problem = draw_diagrams(copy)
                 self.assertEqual((folders, problem), (["docs/diagrams"], ""))
-                self.assertIn("<svg", Path(copy, "docs", "diagrams", f"{name}-dark.svg").read_text())
+                self.assertIn(
+                    "<svg", Path(copy, "docs", "diagrams", f"{name}-dark.svg").read_text()
+                )
 
     def test_a_spec_of_the_wrong_shape_is_a_problem_not_a_crash(self):
         import json
@@ -323,13 +432,14 @@ class BuildTest(LoopCase):
         import tempfile
 
         from driver.driver import draw_diagrams
-        bad = [{"type": "state", "title": "t", "desc": "d", "states": ["x"]},
-               {"type": "sequence", "title": "t", "desc": "d", "participants": ["x"],
-                "messages": []},
-               {"title": "t", "desc": "d", "nodes": ["x"]}]
+
+        bad = [
+            {"type": "state", "title": "t", "desc": "d", "states": ["x"]},
+            {"type": "sequence", "title": "t", "desc": "d", "participants": ["x"], "messages": []},
+            {"title": "t", "desc": "d", "nodes": ["x"]},
+        ]
         for spec in bad:
-            with self.subTest(kind=spec.get("type", "flow")), \
-                    tempfile.TemporaryDirectory() as copy:
+            with self.subTest(kind=spec.get("type", "flow")), tempfile.TemporaryDirectory() as copy:
                 subprocess.run(["git", "init", "-q", copy], check=True)
                 src = Path(copy, "docs", "diagrams", "src")
                 src.mkdir(parents=True)
@@ -349,8 +459,11 @@ class BuildTest(LoopCase):
     def test_nothing_the_driver_writes_stays_in_the_project(self):
         s = self.sample()
         driver(s)[0].run()
-        found = sorted(str(p.relative_to(s.project)) for p in (s.project / ".tollgate").rglob("*")
-                       if p.is_file())
+        found = sorted(
+            str(p.relative_to(s.project))
+            for p in (s.project / ".tollgate").rglob("*")
+            if p.is_file()
+        )
         self.assertEqual(found, [".tollgate/settings.json", ".tollgate/tickets/T-1/ticket.md"])
         self.assertTrue(state.path(str(s.project), "builders", "T-1").is_dir())
         self.assertTrue(state.path(str(s.project), "logs", "T-1.jsonl").exists())
@@ -384,7 +497,9 @@ class MergeTest(LoopCase):
     def test_a_merge_the_store_refuses_leaves_a_ready_change(self):
         s = self.sample(auto_merge=True)
         store = FakeStore(s.project)
-        store.merge = lambda commit: (_ for _ in ()).throw(StoreError("the main worktree has changes"))
+        store.merge = lambda commit: (_ for _ in ()).throw(
+            StoreError("the main worktree has changes")
+        )
         d, _ = driver(s, store=store)
         self.assertEqual(d.run(), 0)
         self.assertEqual(s.events()[-1], "waiting_for_merge")
@@ -409,13 +524,18 @@ class HillClimbTest(LoopCase):
         self.assertEqual(starts[2], tries[0]["commit"])
 
     def test_a_try_that_scores_higher_becomes_the_best(self):
-        t = history.replay([{"event": "frozen", "commit": "c0"},
-                            {"event": "try_failed", "attempt": 1, "commit": "c1", "score": 33},
-                            {"event": "try_failed", "attempt": 2, "commit": "c2", "score": 67},
-                            {"event": "try_failed", "attempt": 3, "commit": "c3", "score": 67}])
+        t = history.replay(
+            [
+                {"event": "frozen", "commit": "c0"},
+                {"event": "try_failed", "attempt": 1, "commit": "c1", "score": 33},
+                {"event": "try_failed", "attempt": 2, "commit": "c2", "score": 67},
+                {"event": "try_failed", "attempt": 3, "commit": "c3", "score": 67},
+            ]
+        )
         self.assertEqual((t.best_commit, t.best_score), ("c2", 67))
         st_ = history.Ticket(best_commit="c2", best_score=67)
         from driver.driver import Driver
+
         Driver._keep_if_best(st_, 67, "c3")
         self.assertEqual(st_.best_commit, "c2")
         Driver._keep_if_best(st_, 68, "c4")
@@ -445,6 +565,7 @@ class StopTest(LoopCase):
 
     def test_split_is_unfinished_and_parks_the_ticket_plainly(self):
         from driver import report
+
         s = self.sample(builder="same")
         d, store = driver(s)
         self.assertEqual(d.run(), 3)
@@ -487,8 +608,7 @@ class StopTest(LoopCase):
 
     def test_an_ai_retry_gives_one_more_try(self):
         py = sys.executable
-        s = self.sample(builder="same", advisor=(f"{py} {FAKE_ROLE} ok decision=retry",
-                                                 "person"))
+        s = self.sample(builder="same", advisor=(f"{py} {FAKE_ROLE} ok decision=retry", "person"))
         d, _ = driver(s)
         self.assertEqual(d.run(), 3)
         decided = [e for e in s.log() if e["event"] == "advisor_decided"]
@@ -513,8 +633,7 @@ class ChecklistTest(LoopCase):
     def test_a_low_score_tells_the_builder_which_items_failed_and_why(self):
         inputs = s_path()
         self.addCleanup(Path(inputs).unlink, missing_ok=True)
-        s = self.sample(builder=f"pass1 inputs_to={inputs}", reviewer="ok c3fail",
-                        pass_score=70)
+        s = self.sample(builder=f"pass1 inputs_to={inputs}", reviewer="ok c3fail", pass_score=70)
         d, _ = driver(s)
         d.run()
         failed = next(e for e in s.log() if e["event"] == "try_failed")
@@ -529,8 +648,10 @@ class ChecklistTest(LoopCase):
 def s_path():
     """A file outside the copy for a fake role to write to, new for each call."""
     import tempfile
+
     handle, path = tempfile.mkstemp(suffix=".jsonl")
     import os
+
     os.close(handle)
     os.unlink(path)
     return path
@@ -540,12 +661,18 @@ class TaskTest(LoopCase):
     def test_a_task_plans_locks_the_plan_and_builds_each_ticket(self):
         from driver.task import Task
         from tests.driver_fakes import gate_api, review_api
+
         py = sys.executable
         s = Sample(ticket=False, advisor=(f"{py} {FAKE_ROLE} ok",))
         self.addCleanup(s.close)
         store = FakeStore(s.project)
-        task = Task(str(s.project), "demo", "Add shout and whisper.", store,
-                    driver_args={"gate_api": gate_api(), "review_api": review_api()})
+        task = Task(
+            str(s.project),
+            "demo",
+            "Add shout and whisper.",
+            store,
+            driver_args={"gate_api": gate_api(), "review_api": review_api()},
+        )
         self.assertEqual(task.run(), 0)
         self.assertTrue(state.path(str(s.project), "plans", "demo.json").exists())
         self.assertEqual([m[1] for m in store.ready_marks], ["demo-1", "demo-2"])
@@ -556,12 +683,19 @@ class TaskTest(LoopCase):
     def task(self, advisor="ok", **settings_args):
         from driver.task import Task
         from tests.driver_fakes import gate_api, review_api
-        s = Sample(ticket=False, advisor=(f"{sys.executable} {FAKE_ROLE} {advisor}",),
-                   **settings_args)
+
+        s = Sample(
+            ticket=False, advisor=(f"{sys.executable} {FAKE_ROLE} {advisor}",), **settings_args
+        )
         self.addCleanup(s.close)
         store = FakeStore(s.project)
-        task = Task(str(s.project), "demo", "Add shout and whisper.", store,
-                    driver_args={"gate_api": gate_api(), "review_api": review_api()})
+        task = Task(
+            str(s.project),
+            "demo",
+            "Add shout and whisper.",
+            store,
+            driver_args={"gate_api": gate_api(), "review_api": review_api()},
+        )
         return s, task
 
     def test_the_analysis_comes_first_and_travels_with_the_plan(self):
@@ -570,6 +704,7 @@ class TaskTest(LoopCase):
         events = s.events("task-demo")
         self.assertLess(events.index("analysis_written"), events.index("plan_written"))
         from tests.driver_fakes import sh
+
         text = sh(s.project, "git", "show", "tg-plan/demo:.tollgate/analysis/demo.md")
         self.assertIn("commit: " + sh(s.project, "git", "rev-parse", "main"), text)
         self.assertIn("- confirmed: greet builds the greeting [app.py::greet]", text)
@@ -579,6 +714,7 @@ class TaskTest(LoopCase):
         # any lens reads it, so no review round is spent on it.
         s, task = self.task()
         from tests.driver_fakes import sh
+
         Path(s.project, ".tollgate/checks").mkdir(parents=True, exist_ok=True)
         Path(s.project, ".tollgate/checks/check_writing.py").write_text("")
         sh(s.project, "git", "add", "-A")
@@ -594,6 +730,7 @@ class TaskTest(LoopCase):
         # Tollgate's own project holds the check as source in setup/, and has no copy.
         s, task = self.task()
         from tests.driver_fakes import sh
+
         Path(s.project, "setup").mkdir(exist_ok=True)
         for name in ("check_writing.py", "tollgate_checks.py"):
             Path(s.project, "setup", name).write_text("")
@@ -607,6 +744,7 @@ class TaskTest(LoopCase):
     def test_a_setup_folder_with_a_writing_check_alone_is_not_tollgates_own_project(self):
         s, task = self.task()
         from tests.driver_fakes import sh
+
         Path(s.project, "setup").mkdir(exist_ok=True)
         Path(s.project, "setup", "check_writing.py").write_text("")
         sh(s.project, "git", "add", "-A")
@@ -630,10 +768,12 @@ class TaskTest(LoopCase):
         self.assertEqual(task.run(), 0)
         events = s.events("task-demo")
         self.assertIn("plan_approved", events)
-        self.assertNotIn("advisor_decided", events[:events.index("plan_locked")])
+        self.assertNotIn("advisor_decided", events[: events.index("plan_locked")])
 
     def test_a_plan_with_an_assumption_always_goes_to_the_advisor(self):
-        s, task = self.task(builder="pass2 ask=1", checkpoints=[], advisor="ok plan_decision=send_back")
+        s, task = self.task(
+            builder="pass2 ask=1", checkpoints=[], advisor="ok plan_decision=send_back"
+        )
         self.assertEqual(task.run(), 3)
         log = s.log("task-demo")
         self.assertIn("advisor_decided", [e["event"] for e in log])
@@ -654,8 +794,10 @@ class TaskTest(LoopCase):
         self.assertEqual(len(reviewed), 1)
         self.assertTrue(reviewed[0]["passed"])
         events = [e["event"] for e in log]
-        self.assertLess(max(i for i, e in enumerate(events) if e == "ticket_done"),
-                        events.index("task_reviewed"))
+        self.assertLess(
+            max(i for i, e in enumerate(events) if e == "ticket_done"),
+            events.index("task_reviewed"),
+        )
         text = Path(state.path(str(s.project), "reports", "demo.md")).read_text()
         self.assertIn("- Analysis: written. Every citation was found.", text)
         self.assertIn("## The review of the whole task\n\nPassed. Tier 2.", text)
@@ -668,7 +810,6 @@ class TaskTest(LoopCase):
         self.assertEqual([e["passed"] for e in reviewed], [False, False])
         self.assertIn("fix_round", s.events("task-demo"))
         self.assertNotIn("checkpoint_passed", s.events("task-demo"))
-
 
     def test_an_analysis_that_cannot_be_read_parks_the_task(self):
         s, task = self.task(reviewer="ok badanalysis")
@@ -694,19 +835,25 @@ class TaskTest(LoopCase):
         self.assertIn("demo-1", reviewed.get("tickets", []))
 
 
-
 class FixRoundTest(LoopCase):
     """The review of the whole task finds a problem: one fix round, then merges in order."""
 
     def task(self, advisor="ok", **settings_args):
         from driver.task import Task
         from tests.driver_fakes import gate_api, review_api
-        s = Sample(ticket=False, advisor=(f"{sys.executable} {FAKE_ROLE} {advisor}",),
-                   **settings_args)
+
+        s = Sample(
+            ticket=False, advisor=(f"{sys.executable} {FAKE_ROLE} {advisor}",), **settings_args
+        )
         self.addCleanup(s.close)
         store = FakeStore(s.project)
-        task = Task(str(s.project), "demo", "Add shout and whisper.", store,
-                    driver_args={"gate_api": gate_api(), "review_api": review_api()})
+        task = Task(
+            str(s.project),
+            "demo",
+            "Add shout and whisper.",
+            store,
+            driver_args={"gate_api": gate_api(), "review_api": review_api()},
+        )
         return s, store, task
 
     def ready(self, s, tid):
@@ -736,6 +883,7 @@ class FixRoundTest(LoopCase):
         self.assertIn("def whisper", fix["app"])
         # The plan branch holds only the plan: the built change stays on the tickets' branches.
         from tests.driver_fakes import sh
+
         names = sh(s.project, "git", "diff", "--name-only", "main...tg-plan/demo").split()
         self.assertTrue(all(n.startswith(".tollgate/") for n in names), names)
 
@@ -762,14 +910,16 @@ class FixRoundTest(LoopCase):
         self.assertEqual(lock["base_commit"], self.ready(s, "demo-2"))
 
     def test_a_second_failure_parks_and_nothing_merges_whatever_the_advisor_says(self):
-        s, store, task = self.task(reviewer="ok taskmajor=2", advisor="ok checkpoint=continue",
-                                   auto_merge=True)
+        s, store, task = self.task(
+            reviewer="ok taskmajor=2", advisor="ok checkpoint=continue", auto_merge=True
+        )
         self.assertEqual(task.run(), 3)
         log = s.log("task-demo")
         events = [e["event"] for e in log]
         self.assertEqual(events.count("fix_round"), 1)
-        self.assertFalse([e for e in log if e.get("checkpoint") == "task"
-                          or e.get("name") == "task"])
+        self.assertFalse(
+            [e for e in log if e.get("checkpoint") == "task" or e.get("name") == "task"]
+        )
         waiting = [e for e in log if e["event"] == "task_waiting"][-1]
         self.assertIn("after the fix round", waiting["reason"])
         self.assertEqual(store.merged, [])
@@ -790,6 +940,7 @@ class FixRoundTest(LoopCase):
         def merge(commit):
             merged_at.append([e["event"] for e in s.log("task-demo")])
             return real(commit)
+
         store.merge = merge
         self.assertEqual(task.run(), 0)
         for seen in merged_at:

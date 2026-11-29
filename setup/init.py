@@ -51,9 +51,11 @@ def git(root, *args, check=True) -> str:
     return proc.stdout.strip()
 
 
-INSTALL = {"uv": "brew install uv, or see https://docs.astral.sh/uv/",
-           "pre-commit": "uv tool install pre-commit",
-           "claude": "npm install -g @anthropic-ai/claude-code"}
+INSTALL = {
+    "uv": "brew install uv, or see https://docs.astral.sh/uv/",
+    "pre-commit": "uv tool install pre-commit",
+    "claude": "npm install -g @anthropic-ai/claude-code",
+}
 
 
 def check_tools(which=shutil.which) -> None:
@@ -67,12 +69,18 @@ def docker_ready(which=shutil.which) -> str:
     """Why Docker cannot run the builder, or "" when it can."""
     fix = 'Start Docker, or set "isolation": "sandbox" in .tollgate/settings.json.'
     if not which("docker"):
-        return ("the isolation is container, so the builder runs in Docker, but docker is not "
-                "installed. Install Docker, or set \"isolation\": \"sandbox\" in "
-                ".tollgate/settings.json.")
+        return (
+            "the isolation is container, so the builder runs in Docker, but docker is not "
+            'installed. Install Docker, or set "isolation": "sandbox" in '
+            ".tollgate/settings.json."
+        )
     try:
-        up = subprocess.run(["docker", "info"], capture_output=True, check=False,
-                            timeout=30).returncode == 0
+        up = (
+            subprocess.run(
+                ["docker", "info"], capture_output=True, check=False, timeout=30
+            ).returncode
+            == 0
+        )
     except (OSError, subprocess.TimeoutExpired):
         up = False
     return "" if up else f"docker is installed but not running. {fix}"
@@ -121,7 +129,7 @@ def read_draft(file: str) -> dict:
     try:
         draft = json.loads(text)
     except ValueError:
-        st.parse(text)   # it raises SettingsError, which names the problem
+        st.parse(text)  # it raises SettingsError, which names the problem
         raise
     st.parse(json.dumps(with_hooks(draft)) if isinstance(draft, dict) else text)
     return draft
@@ -152,8 +160,10 @@ def place_draft(root: Path, file: str) -> bool:
     if path.exists():
         if covers(json.loads(path.read_text()), draft):
             return False
-        raise InitError(f"{st.PATH} already exists and differs from {file}. Edit it yourself, "
-                        "or delete it, then run init again.")
+        raise InitError(
+            f"{st.PATH} already exists and differs from {file}. Edit it yourself, "
+            "or delete it, then run init again."
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(with_harness(draft), indent=2) + "\n")
     return True
@@ -179,8 +189,10 @@ def test_check(root: Path) -> dict | None:
     setup.precommit then moves it into the hook check-tests."""
     for folder in ("tests", "test"):
         if any(Path(root, folder).rglob("test_*.py")):
-            return {"run": f"python3 -m pytest -q -p no:cacheprovider "
-                           f"--junitxml=report.xml {folder}", "report": "report.xml"}
+            return {
+                "run": f"python3 -m pytest -q -p no:cacheprovider --junitxml=report.xml {folder}",
+                "report": "report.xml",
+            }
     return None
 
 
@@ -191,14 +203,19 @@ def add_test_check(root: Path) -> str:
     checks = settings.setdefault("checks", {})
     if "tests" in checks:
         tests = checks["tests"]
-        return (f"tests: the hook {tests['hook']}" if "hook" in tests else
-                f"tests: {tests.get('run', '')}, as the hook check-tests")
+        return (
+            f"tests: the hook {tests['hook']}"
+            if "hook" in tests
+            else f"tests: {tests.get('run', '')}, as the hook check-tests"
+        )
     found = test_check(root)
     if not found:
-        return ("tests: no test suite found. Add a hook to .pre-commit-config.yaml that runs "
-                "the tests and writes a JUnit report, then name it in a check \"tests\" in "
-                f"{st.PATH}: {{\"hook\": \"<its id>\", \"report\": \"<the report file>\"}}. "
-                "Until then the gate runs no tests.")
+        return (
+            "tests: no test suite found. Add a hook to .pre-commit-config.yaml that runs "
+            'the tests and writes a JUnit report, then name it in a check "tests" in '
+            f'{st.PATH}: {{"hook": "<its id>", "report": "<the report file>"}}. '
+            "Until then the gate runs no tests."
+        )
     checks["tests"] = found
     path.write_text(json.dumps(settings, indent=2) + "\n")
     return f"tests: {found['run']}, as the hook check-tests"
@@ -220,7 +237,7 @@ def init(project=".", which=shutil.which, install=True, settings_file=None) -> l
         state.path(str(root), kind)
     out.append(f"state folder: {state.state_dir(str(root))}")
     changed = []
-    if settings_file and place_draft(root, settings_file):   # first: a bad draft changes no file
+    if settings_file and place_draft(root, settings_file):  # first: a bad draft changes no file
         changed.append(st.PATH)
     changed += install_writing_check.install(str(root))
     if write_settings(root):
@@ -237,16 +254,21 @@ def init(project=".", which=shutil.which, install=True, settings_file=None) -> l
     git(root, "add", "--", *[p for p in paths if (root / p).exists()])
     # Tollgate's own project has no files in .tollgate/checks: its checks run from setup/.
     # A path that git knows neither in the index nor in HEAD would stop the commit.
-    paths = [p for p in paths if git(root, "ls-files", "--", p)
-             or git(root, "ls-tree", "-r", "--name-only", "HEAD", "--", p, check=False)]
+    paths = [
+        p
+        for p in paths
+        if git(root, "ls-files", "--", p)
+        or git(root, "ls-tree", "-r", "--name-only", "HEAD", "--", p, check=False)
+    ]
     if git(root, "diff", "--cached", "--name-only", "--", *paths):
         # You run init, so this commit is yours. --no-verify: the locked-file check
         # would refuse a commit that changes .tollgate/.
         git(root, "commit", "-q", "--no-verify", "-m", SUBJECT, "--", *paths)
         out.append(f"commit: {git(root, 'rev-parse', '--short', 'HEAD')} {SUBJECT}")
     if install:
-        proc = subprocess.run(["pre-commit", "install"], cwd=root, capture_output=True,
-                              text=True, check=False)
+        proc = subprocess.run(
+            ["pre-commit", "install"], cwd=root, capture_output=True, text=True, check=False
+        )
         if proc.returncode:
             raise InitError(f"pre-commit install: {(proc.stderr or proc.stdout).strip()}")
         out.append(f"pre-commit: installed for {', '.join(precommit.HOOK_TYPES)}")
@@ -254,12 +276,16 @@ def init(project=".", which=shutil.which, install=True, settings_file=None) -> l
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="init", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="init", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--project", default=".")
-    parser.add_argument("--settings", metavar="FILE",
-                        help="a JSON draft of the settings, written outside the project; init "
-                             "checks it and writes it as .tollgate/settings.json")
+    parser.add_argument(
+        "--settings",
+        metavar="FILE",
+        help="a JSON draft of the settings, written outside the project; init "
+        "checks it and writes it as .tollgate/settings.json",
+    )
     args = parser.parse_args(argv)
     try:
         for line in init(args.project, settings_file=args.settings):

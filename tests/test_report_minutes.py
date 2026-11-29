@@ -29,21 +29,53 @@ class MinutesTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.p = os.path.join(self.tmp.name, "project")
         os.mkdir(self.p)
-        patch = mock.patch.dict(os.environ, {"TOLLGATE_STATE": os.path.join(self.tmp.name, "state")})
+        patch = mock.patch.dict(
+            os.environ, {"TOLLGATE_STATE": os.path.join(self.tmp.name, "state")}
+        )
         patch.start()
         self.addCleanup(patch.stop)
         # t-a: 3 minutes (10:02 to 10:05). t-b: 100 seconds (10:08:20 to 10:10:00, rounds up to 2). Task spans 10 minutes.
         self.write("task-demo", [ev("plan_locked", "2026-01-01T10:00:00Z", task="demo")])
-        self.write("t-a", [
-            ev("try_failed", "2026-01-01T10:02:00Z", ticket="t-a", task="demo", attempt=1, score=50, tier=1),
-            ev("try_passed", "2026-01-01T10:03:00Z", ticket="t-a", task="demo", attempt=2, score=100, tier=1),
-            ev("ready", "2026-01-01T10:05:00Z", ticket="t-a", task="demo", commit="c" * 40),
-        ])
-        self.write("t-b", [
-            ev("try_failed", "2026-01-01T10:08:20Z", ticket="t-b", task="demo", attempt=1, score=10, tier=2),
-            ev("stopped", "2026-01-01T10:09:30Z", ticket="t-b", task="demo", reason="why not"),
-            ev("task_marker", "2026-01-01T10:10:00Z", ticket="t-b", task="demo"),
-        ])
+        self.write(
+            "t-a",
+            [
+                ev(
+                    "try_failed",
+                    "2026-01-01T10:02:00Z",
+                    ticket="t-a",
+                    task="demo",
+                    attempt=1,
+                    score=50,
+                    tier=1,
+                ),
+                ev(
+                    "try_passed",
+                    "2026-01-01T10:03:00Z",
+                    ticket="t-a",
+                    task="demo",
+                    attempt=2,
+                    score=100,
+                    tier=1,
+                ),
+                ev("ready", "2026-01-01T10:05:00Z", ticket="t-a", task="demo", commit="c" * 40),
+            ],
+        )
+        self.write(
+            "t-b",
+            [
+                ev(
+                    "try_failed",
+                    "2026-01-01T10:08:20Z",
+                    ticket="t-b",
+                    task="demo",
+                    attempt=1,
+                    score=10,
+                    tier=2,
+                ),
+                ev("stopped", "2026-01-01T10:09:30Z", ticket="t-b", task="demo", reason="why not"),
+                ev("task_marker", "2026-01-01T10:10:00Z", ticket="t-b", task="demo"),
+            ],
+        )
 
     def write(self, name, events):
         path = report.logs_dir(self.p) / f"{name}.jsonl"
@@ -57,14 +89,21 @@ class MinutesTest(unittest.TestCase):
         return cells(head), cells(sep), [cells(ln) for ln in body]
 
     def test_c1_ticket_row_minutes(self):
-        ninety = [ev("started", "2026-01-01T10:00:00Z", ticket="x"),
-                  ev("stopped", "2026-01-01T10:01:30Z", ticket="x")]
+        ninety = [
+            ev("started", "2026-01-01T10:00:00Z", ticket="x"),
+            ev("stopped", "2026-01-01T10:01:30Z", ticket="x"),
+        ]
         self.assertEqual(report.ticket_row(ninety)["minutes"], 2)
-        short = [ev("started", "2026-01-01T10:00:00Z", ticket="x"),
-                 ev("stopped", "2026-01-01T10:00:29Z", ticket="x")]
+        short = [
+            ev("started", "2026-01-01T10:00:00Z", ticket="x"),
+            ev("stopped", "2026-01-01T10:00:29Z", ticket="x"),
+        ]
         self.assertEqual(report.ticket_row(short)["minutes"], 0)
-        three = [ev("started", "2026-01-01T10:00:00Z"), ev("frozen", "2026-01-01T10:01:00Z"),
-                 ev("merged", "2026-01-01T10:03:00Z")]
+        three = [
+            ev("started", "2026-01-01T10:00:00Z"),
+            ev("frozen", "2026-01-01T10:01:00Z"),
+            ev("merged", "2026-01-01T10:03:00Z"),
+        ]
         self.assertEqual(report.ticket_row(three)["minutes"], 3)
 
     def test_c2_status_has_minutes_column(self):
@@ -87,15 +126,22 @@ class MinutesTest(unittest.TestCase):
         self.assertEqual(by_ticket["t-b"][i + 1], "2")
 
     def test_c4_single_event_or_no_stamps_shows_zero(self):
-        self.assertEqual(report.ticket_row([ev("started", "2026-01-01T10:00:00Z", ticket="x")])["minutes"], 0)
-        self.assertEqual(report.ticket_row([ev("started", ticket="x"), ev("stopped", ticket="x")])["minutes"], 0)
+        self.assertEqual(
+            report.ticket_row([ev("started", "2026-01-01T10:00:00Z", ticket="x")])["minutes"], 0
+        )
+        self.assertEqual(
+            report.ticket_row([ev("started", ticket="x"), ev("stopped", ticket="x")])["minutes"], 0
+        )
 
     def test_c5_other_columns_and_time_line_unchanged(self):
         text = report.render(self.p, "demo")
         self.assertIn("- Time: 10 minutes from the first event to the last.", text)
         head, _, body = self.table(text, "Ticket")
         i = head.index("Minutes") if "Minutes" in head else None
-        drop = lambda row: [c for j, c in enumerate(row) if j != i]
+
+        def drop(row):
+            return [c for j, c in enumerate(row) if j != i]
+
         self.assertEqual(drop(head), OLD_REPORT_HEAD)
         by_ticket = {r[0]: drop(r) for r in body}
         self.assertEqual(by_ticket["t-a"][:4], ["t-a", "ready to merge", "1", "2"])

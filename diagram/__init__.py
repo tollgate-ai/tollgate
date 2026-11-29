@@ -117,6 +117,5 @@ def draw(spec: dict, theme: str) -> str:
     kind = spec.get("type", "flow")
     if kind not in KINDS:
         names = list(KINDS)
-        raise ValueError(f"no diagram type '{kind}'; use {', '.join(names[:-1])}, "
-                         f"or {names[-1]}")
+        raise ValueError(f"no diagram type '{kind}'; use {', '.join(names[:-1])}, or {names[-1]}")
     return module_of(kind).draw(spec, theme)

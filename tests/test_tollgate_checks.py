@@ -25,19 +25,27 @@ class TollgateChecksTest(unittest.TestCase):
 
     def run_stage(self, stages: dict, argv: list) -> tuple:
         out = io.StringIO()
-        with mock.patch.object(tc, "HERE", self.scripts), \
-                mock.patch.object(tc, "STAGES", stages), redirect_stdout(out):
+        with (
+            mock.patch.object(tc, "HERE", self.scripts),
+            mock.patch.object(tc, "STAGES", stages),
+            redirect_stdout(out),
+        ):
             code = tc.main(argv, root=str(self.root))
         return code, out.getvalue()
 
     def test_each_stage_names_the_checks_of_that_git_step(self):
-        names = {stage: [script for _, (script, *_) in checks]
-                 for stage, checks in tc.STAGES.items()}
-        self.assertEqual(names, {
-            "pre-commit": ["check_locked.py", "check_writing.py"],
-            "commit-msg": ["check_commit_msg.py"],
-            "pre-merge-commit": ["check_locked.py", "check_merge.py"],
-            "pre-push": ["check_merge.py"]})
+        names = {
+            stage: [script for _, (script, *_) in checks] for stage, checks in tc.STAGES.items()
+        }
+        self.assertEqual(
+            names,
+            {
+                "pre-commit": ["check_locked.py", "check_writing.py"],
+                "commit-msg": ["check_commit_msg.py"],
+                "pre-merge-commit": ["check_locked.py", "check_merge.py"],
+                "pre-push": ["check_merge.py"],
+            },
+        )
         argvs = dict(tc.commands("pre-commit"))
         self.assertEqual(argvs["writing"][-1], "--staged")
         self.assertEqual(dict(tc.commands("pre-merge-commit"))["merge"][-1], "merge")
@@ -52,14 +60,24 @@ class TollgateChecksTest(unittest.TestCase):
         message = ".git/COMMIT_EDITMSG"
         cases = [
             ("a push", [], {"PRE_COMMIT_REMOTE_NAME": "origin"}, "pre-push", []),
-            ("a push with refs", [], {"PRE_COMMIT_REMOTE_NAME": "origin",
-                                      "PRE_COMMIT_TO_REF": "abc"}, "pre-push", []),
+            (
+                "a push with refs",
+                [],
+                {"PRE_COMMIT_REMOTE_NAME": "origin", "PRE_COMMIT_TO_REF": "abc"},
+                "pre-push",
+                [],
+            ),
             ("a commit message", [message], {}, "commit-msg", [message]),
             ("a merge message", ["/r/.git/MERGE_MSG"], {}, "commit-msg", ["/r/.git/MERGE_MSG"]),
             ("a merge", [], {"GITHEAD_1234": "topic"}, "pre-merge-commit", []),
             ("a commit", [], {}, "pre-commit", []),
-            ("a manual run with refs", [], {"PRE_COMMIT_TO_REF": "abc",
-                                            "PRE_COMMIT_FROM_REF": "def"}, "pre-commit", []),
+            (
+                "a manual run with refs",
+                [],
+                {"PRE_COMMIT_TO_REF": "abc", "PRE_COMMIT_FROM_REF": "def"},
+                "pre-commit",
+                [],
+            ),
         ]
         for label, args, env, stage, files in cases:
             with self.subTest(label):
@@ -90,8 +108,9 @@ class TollgateChecksTest(unittest.TestCase):
         self.script("a.py", "time.sleep(1)")
         self.script("b.py", "time.sleep(1)")
         start = time.monotonic()
-        code, out = self.run_stage({"pre-commit": [("a", ["a.py"]), ("b", ["b.py"])]},
-                                   ["pre-commit"])
+        code, out = self.run_stage(
+            {"pre-commit": [("a", ["a.py"]), ("b", ["b.py"])]}, ["pre-commit"]
+        )
         took = time.monotonic() - start
         self.assertEqual(code, 0, out)
         self.assertLess(took, 1.8)
@@ -103,16 +122,16 @@ class TollgateChecksTest(unittest.TestCase):
         self.script("a.py", "time.sleep(0.6)")
         self.script("b.py", "time.sleep(0.6)")
         start = time.monotonic()
-        code, _ = self.run_stage({"pre-commit": [("a", ["a.py"]), ("b", ["b.py"])]},
-                                 ["pre-commit"])
+        code, _ = self.run_stage({"pre-commit": [("a", ["a.py"]), ("b", ["b.py"])]}, ["pre-commit"])
         self.assertEqual(code, 0)
         self.assertGreaterEqual(time.monotonic() - start, 1.2)
 
     def test_a_failing_check_fails_the_stage_and_shows_its_output(self):
         self.script("ok.py", "print('fine')")
         self.script("bad.py", "print('word to avoid on line 3'); sys.exit(1)")
-        code, out = self.run_stage({"pre-commit": [("ok", ["ok.py"]), ("bad", ["bad.py"])]},
-                                   ["pre-commit"])
+        code, out = self.run_stage(
+            {"pre-commit": [("ok", ["ok.py"]), ("bad", ["bad.py"])]}, ["pre-commit"]
+        )
         self.assertEqual(code, 1)
         self.assertIn("word to avoid on line 3", out)
         self.assertIn("FAIL bad", out)
@@ -121,17 +140,23 @@ class TollgateChecksTest(unittest.TestCase):
     def test_the_commit_message_file_reaches_the_check(self):
         message = self.root / "COMMIT_EDITMSG"
         message.write_text("fix(x): a subject\n")
-        self.script("msg.py", "print('got', open(sys.argv[1]).read().strip()); "
-                              "sys.exit(0 if sys.argv[1:] else 1)")
-        code, out = self.run_stage({"commit-msg": [("commit message", ["msg.py"])]},
-                                   ["commit-msg", str(message)])
+        self.script(
+            "msg.py",
+            "print('got', open(sys.argv[1]).read().strip()); sys.exit(0 if sys.argv[1:] else 1)",
+        )
+        code, out = self.run_stage(
+            {"commit-msg": [("commit message", ["msg.py"])]}, ["commit-msg", str(message)]
+        )
         self.assertEqual(code, 0, out)
         self.assertIn("got fix(x): a subject", out)
 
     def test_no_stage_runs_a_check_of_the_project(self):
         # pre-commit runs the project's checks as hooks of their own.
-        Path(self.root, ".tollgate/settings.json").write_text(json.dumps({"checks": {
-            "tests": {"hook": "check-tests"}, "style": {"run": "ruff check ."}}}))
+        Path(self.root, ".tollgate/settings.json").write_text(
+            json.dumps(
+                {"checks": {"tests": {"hook": "check-tests"}, "style": {"run": "ruff check ."}}}
+            )
+        )
         for stage in tc.STAGES:
             with self.subTest(stage=stage):
                 names = [n for n, _ in tc.commands(stage)]
@@ -142,13 +167,18 @@ class TollgateChecksTest(unittest.TestCase):
         # test that commits in a repository of its own runs Tollgate's hook there, and git
         # gives that hook an index file, which it never gives a push.
         push = {"PRE_COMMIT_REMOTE_NAME": "origin", "PRE_COMMIT_REMOTE_URL": "u"}
-        self.assertEqual(tc.stage_of([], {**push, "GIT_INDEX_FILE": ".git/index"}),
-                         ("pre-commit", []))
-        self.assertEqual(tc.stage_of([], {**push, "GIT_INDEX_FILE": ".git/index",
-                                          "GITHEAD_1": "topic"})[0], "pre-merge-commit")
+        self.assertEqual(
+            tc.stage_of([], {**push, "GIT_INDEX_FILE": ".git/index"}), ("pre-commit", [])
+        )
+        self.assertEqual(
+            tc.stage_of([], {**push, "GIT_INDEX_FILE": ".git/index", "GITHEAD_1": "topic"})[0],
+            "pre-merge-commit",
+        )
         message = ".git/COMMIT_EDITMSG"
-        self.assertEqual(tc.stage_of([message], {**push, "GIT_INDEX_FILE": ".git/index"}),
-                         ("commit-msg", [message]))
+        self.assertEqual(
+            tc.stage_of([message], {**push, "GIT_INDEX_FILE": ".git/index"}),
+            ("commit-msg", [message]),
+        )
 
     def test_only_the_commit_message_stage_passes_files_on(self):
         self.assertNotIn("x.py", dict(tc.commands("pre-commit", ["x.py"]))["locked"])

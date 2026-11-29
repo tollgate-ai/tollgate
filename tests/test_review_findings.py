@@ -45,16 +45,26 @@ class GuardedPathsInTests(unittest.TestCase):
         repo = Repo()
         self.addCleanup(repo.close)
         repo.write(".tollgate/settings.json", settings_text())
-        repo.write(mf.ticket_path("T-1"), TICKET.replace("tests: tests/test_t1.py",
-                                                         "tests: tests/test_t1.py, conftest.py"))
+        repo.write(
+            mf.ticket_path("T-1"),
+            TICKET.replace("tests: tests/test_t1.py", "tests: tests/test_t1.py, conftest.py"),
+        )
         repo.write("tests/test_t1.py", "# tests\n")
         repo.write("conftest.py", "collect_ignore = ['tests']\n")
         commit = repo.commit()
-        with tempfile.TemporaryDirectory() as d, self.assertRaisesRegex(
-                mf.FreezeError, "conftest.py is harness"):
-            freeze.record(str(repo.path), "T-1", commit, commit,
-                          settings.load_from_ref(str(repo.path), "main"),
-                          results_of(results_file(d)), 1)
+        with (
+            tempfile.TemporaryDirectory() as d,
+            self.assertRaisesRegex(mf.FreezeError, "conftest.py is harness"),
+        ):
+            freeze.record(
+                str(repo.path),
+                "T-1",
+                commit,
+                commit,
+                settings.load_from_ref(str(repo.path), "main"),
+                results_of(results_file(d)),
+                1,
+            )
 
     def test_a_frozen_harness_file_still_counts_for_the_tier(self):
         s = settings.parse('{"tiers": {"4": ["payments/**"]}}')

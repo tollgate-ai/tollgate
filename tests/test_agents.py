@@ -18,7 +18,7 @@ READ_ONLY = {"analyst", "reviewer", "advisor"}
 
 def frontmatter(text):
     head = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
-    return dict(line.split(": ", 1) for line in head.group(1).splitlines()), text[head.end():]
+    return dict(line.split(": ", 1) for line in head.group(1).splitlines()), text[head.end() :]
 
 
 class AgentsTest(unittest.TestCase):
@@ -66,8 +66,13 @@ class AgentsTest(unittest.TestCase):
                 self.assertIn("When about 5 of them are left, stop and write your answer", body)
 
     def test_the_agents_match_the_roles(self):
-        result = subprocess.run([sys.executable, "-m", "setup.agents", "--check"], cwd=ROOT,
-                                capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            [sys.executable, "-m", "setup.agents", "--check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
@@ -77,8 +82,10 @@ if __name__ == "__main__":
 
 def fenced_blocks(text):
     """Each fenced block of a prompt, without its indent."""
-    return [textwrap.dedent(b) for b in re.findall(r"^[ \t]*```[a-z]*\n(.*?)^[ \t]*```", text,
-                                                   re.DOTALL | re.MULTILINE)]
+    return [
+        textwrap.dedent(b)
+        for b in re.findall(r"^[ \t]*```[a-z]*\n(.*?)^[ \t]*```", text, re.DOTALL | re.MULTILINE)
+    ]
 
 
 class PromptsMatchTheGateTest(unittest.TestCase):
@@ -129,8 +136,9 @@ class PromptsMatchTheGateTest(unittest.TestCase):
         self.assertIn("a file that the project's own checks require", self.read("roles/builder.md"))
         for lens in ("review", "readiness"):
             with self.subTest(lens=lens):
-                self.assertIn("a file that a check of the project requires",
-                              self.read(f"lenses/{lens}.md"))
+                self.assertIn(
+                    "a file that a check of the project requires", self.read(f"lenses/{lens}.md")
+                )
 
     def test_the_fix_round_s_planner_knows_its_copy_holds_the_built_change(self):
         fix = self.read("roles/builder.md").split("### A fix round", 1)[1].split("\n## ", 1)[0]
@@ -182,8 +190,12 @@ class DecisionRecordTest(unittest.TestCase):
 
     def test_the_analyst_counts_only_an_accepted_record_inside_spec(self):
         role = self.read("roles/analyst.md")
-        for words in ("decision record", "inside a path of `spec`", "`accepted`",
-                      "outside `spec` stays assumed"):
+        for words in (
+            "decision record",
+            "inside a path of `spec`",
+            "`accepted`",
+            "outside `spec` stays assumed",
+        ):
             with self.subTest(words=words):
                 self.assertIn(words, role)
 
@@ -220,9 +232,13 @@ class AfterTaskRecordTest(unittest.TestCase):
 
     def test_the_builder_lists_a_spec_doc_in_the_ticket_that_adds_the_behavior(self):
         text = self.read("roles/builder.md")
-        for words in ("adds behavior that no specified fact describes",
-                      "in the ticket that adds the behavior", "`modify <path>`", "`create <path>`",
-                      self.WHAT):
+        for words in (
+            "adds behavior that no specified fact describes",
+            "in the ticket that adds the behavior",
+            "`modify <path>`",
+            "`create <path>`",
+            self.WHAT,
+        ):
             with self.subTest(words=words):
                 self.assertIn(words, text)
 

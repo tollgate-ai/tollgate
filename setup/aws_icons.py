@@ -21,8 +21,9 @@ __all__ = ["main", "unpack"]
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--zip", help="a package zip you downloaded")
     parser.add_argument("--url", default=URL, help="the package link from the AWS page")
     parser.add_argument("--to", default=str(CACHE), help="where to keep the icons")

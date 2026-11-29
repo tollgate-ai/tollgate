@@ -47,8 +47,10 @@ class FormatTest(unittest.TestCase):
         self.assertEqual((found.id, found.size), ("shout", "task"))
         self.assertEqual(found.goals, ['shout("ann") returns "HELLO ANN".'])
         self.assertEqual(found.non_goals, ["Other languages."])
-        self.assertEqual(found.alternatives, [
-            ("A loud flag on greet", "it changes a function that other code calls.")])
+        self.assertEqual(
+            found.alternatives,
+            [("A loud flag on greet", "it changes a function that other code calls.")],
+        )
         self.assertEqual(found.open_questions, ["Should shout keep accents?"])
         self.assertTrue(brief.is_brief(BRIEF))
         self.assertFalse(brief.is_brief("Add shout and whisper.\n"))
@@ -58,8 +60,7 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(brief.parse(text).open_questions, [])
 
     def test_a_brief_too_big_for_one_task_says_roadmap(self):
-        self.assertEqual(brief.parse(BRIEF.replace("size: task", "size: roadmap")).size,
-                         "roadmap")
+        self.assertEqual(brief.parse(BRIEF.replace("size: task", "size: roadmap")).size, "roadmap")
 
     def test_each_format_error_says_what_to_fix(self):
         cases = {
@@ -70,8 +71,10 @@ class FormatTest(unittest.TestCase):
             "must end with a question mark": BRIEF.replace("keep accents?", "keep accents."),
             "dropped because": BRIEF.replace(": dropped because", ", which"),
             "says the same thing twice": BRIEF.replace(
-                "- risk: an empty", "- need: greet already builds the greeting, so shout can "
-                "reuse it [app.py::greet].\n- risk: an empty"),
+                "- risk: an empty",
+                "- need: greet already builds the greeting, so shout can "
+                "reuse it [app.py::greet].\n- risk: an empty",
+            ),
             "starts with - ": BRIEF.replace("- Other languages.", "Other languages."),
             "unknown header line": BRIEF.replace("size: task", "size: task\nowner: ann"),
         }

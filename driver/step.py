@@ -87,8 +87,12 @@ def _question(project: str, task: str, store) -> dict | None:
         found = history.open_question(events)
         if found:
             q = advisor.question(store, found["question"]) or {}
-            return {"n": found["question"], "title": q.get("title", ""),
-                    "body": q.get("body", found["reason"]), "options": q.get("options", [])}
+            return {
+                "n": found["question"],
+                "title": q.get("title", ""),
+                "body": q.get("body", found["reason"]),
+                "options": q.get("options", []),
+            }
     return None
 
 
@@ -104,8 +108,13 @@ def _merged(project: str, task: str) -> list:
 
 
 def _printed(project: str, step: dict, nonce: str) -> dict:
-    return {"agent": step.get("agent", ""), "prompt": step["prompt"],
-            "cwd": step.get("copy") or project, "key": step["key"], "nonce": nonce}
+    return {
+        "agent": step.get("agent", ""),
+        "prompt": step["prompt"],
+        "cwd": step.get("copy") or project,
+        "key": step["key"],
+        "nonce": nonce,
+    }
 
 
 def _paused(project: str, lock_name: str, roadmap: str = "") -> tuple:
@@ -121,8 +130,7 @@ def _paused(project: str, lock_name: str, roadmap: str = "") -> tuple:
     try:
         steps = session.read_steps(project)
         if not steps:
-            return {"error": "the driver paused, but no step file is there; run next "
-                             "again"}, 1
+            return {"error": "the driver paused, but no step file is there; run next again"}, 1
         # The replay put the work of earlier answers back in the copy: a writer that
         # waits again gets back the edits it made before this next.
         session.put_back_waiting_work(project, steps)
@@ -179,22 +187,37 @@ def _next_brainstorm(project: str, brainstorm: str, store=None) -> tuple:
         code = Brainstorm(project, brainstorm, path.read_text(), store, runner="session").run()
     except Busy as err:
         return {"error": str(err)}, 1
-    except (roles.RoleError, bf.BriefError, st.SettingsError, StoreError, OSError,
-            subprocess.CalledProcessError) as err:
+    except (
+        roles.RoleError,
+        bf.BriefError,
+        st.SettingsError,
+        StoreError,
+        OSError,
+        subprocess.CalledProcessError,
+    ) as err:
         return {"error": str(err)}, 1
     if code == 5:
         return _paused(project, f"brainstorm-{brainstorm}")
     events = read(str(state.path(project, "logs", f"brainstorm-{brainstorm}.jsonl")))
     if code == 0:
         written = [e for e in events if e["event"] == "brief_written"][-1]
-        return {"done": True, "brief": str(Path(project, bf.brief_path(brainstorm))),
-                "size": written["size"], "open_questions": written["open_questions"]}, 0
+        return {
+            "done": True,
+            "brief": str(Path(project, bf.brief_path(brainstorm))),
+            "size": written["size"],
+            "open_questions": written["open_questions"],
+        }, 0
     found = history.open_question(events)
     if found:
         q = advisor.question(store, found["question"]) or {}
-        return {"question": {"n": found["question"], "title": q.get("title", ""),
-                             "body": q.get("body", found["reason"]),
-                             "options": q.get("options", [])}}, 0
+        return {
+            "question": {
+                "n": found["question"],
+                "title": q.get("title", ""),
+                "body": q.get("body", found["reason"]),
+                "options": q.get("options", []),
+            }
+        }, 0
     waiting = [e for e in events if e["event"] == "brainstorm_waiting"]
     return {"parked": waiting[-1]["reason"] if waiting else "the brainstorm waits"}, 0
 
@@ -219,25 +242,37 @@ def _next_step(project: str, task: str, store=None) -> tuple:
         code = Task(project, task, request, store, runner="session").run()
     except Busy as err:
         return {"error": str(err)}, 1
-    except (roles.RoleError, pl.PlanError, st.SettingsError, StoreError, OSError,
-            subprocess.CalledProcessError) as err:
+    except (
+        roles.RoleError,
+        pl.PlanError,
+        st.SettingsError,
+        StoreError,
+        OSError,
+        subprocess.CalledProcessError,
+    ) as err:
         return {"error": str(err)}, 1
     if code == 5:
         return _paused(project, f"task-{task}")
     if code == 0:
-        return {"done": True, "result": report.brief(project, task),
-                "merged": _merged(project, task),
-                "report": str(state.path(project, "reports", f"{task}.md"))}, 0
+        return {
+            "done": True,
+            "result": report.brief(project, task),
+            "merged": _merged(project, task),
+            "report": str(state.path(project, "reports", f"{task}.md")),
+        }, 0
     question = _question(project, task, store)
     if question:
         return {"question": question}, 0
     if code == 3:
-        waiting = report.still_waiting(read(str(state.path(project, "logs",
-                                                           f"task-{task}.jsonl"))))
-        parked = [f"{r['ticket']}: {r['reason']}" for r in report.rows(project, task)
-                  if r["state"] == "parked"]
-        return {"parked": waiting[-1]["reason"] if waiting else
-                "; ".join(parked) or "the task waits"}, 0
+        waiting = report.still_waiting(read(str(state.path(project, "logs", f"task-{task}.jsonl"))))
+        parked = [
+            f"{r['ticket']}: {r['reason']}"
+            for r in report.rows(project, task)
+            if r["state"] == "parked"
+        ]
+        return {
+            "parked": waiting[-1]["reason"] if waiting else "; ".join(parked) or "the task waits"
+        }, 0
     return {"error": f"the driver ended with {code}"}, 1
 
 
@@ -273,18 +308,30 @@ def _next_roadmap(project: str, roadmap_id: str, store=None) -> tuple:
         code = roadmap_driver.run(project, roadmap_id, store, runner="session")
     except Busy as err:
         return {"error": str(err)}, 1
-    except (roles.RoleError, pl.PlanError, rm.RoadmapError, st.SettingsError, StoreError,
-            OSError, subprocess.CalledProcessError) as err:
+    except (
+        roles.RoleError,
+        pl.PlanError,
+        rm.RoadmapError,
+        st.SettingsError,
+        StoreError,
+        OSError,
+        subprocess.CalledProcessError,
+    ) as err:
         return {"error": str(err)}, 1
     if code == roadmap_driver.PAUSED:
         return _paused(project, f"roadmap-{roadmap_id}", roadmap=roadmap_id)
     task_ids = [task_id for _, task_id, _ in found.tasks]
     if code == 0:
-        return {"done": True, "roadmap": roadmap_id, "tasks": task_ids,
-                "result": report.brief(project),
-                "merged": [t for task_id in task_ids for t in _merged(project, task_id)],
-                "reports": [str(state.path(project, "reports", f"{task_id}.md"))
-                            for task_id in task_ids]}, 0
+        return {
+            "done": True,
+            "roadmap": roadmap_id,
+            "tasks": task_ids,
+            "result": report.brief(project),
+            "merged": [t for task_id in task_ids for t in _merged(project, task_id)],
+            "reports": [
+                str(state.path(project, "reports", f"{task_id}.md")) for task_id in task_ids
+            ],
+        }, 0
     events = read(str(state.path(project, "logs", f"roadmap-{roadmap_id}.jsonl")))
     # The task that stopped the roadmap, or else the checklist, may wait for a person.
     stopped = [e["task"] for e in events if e["event"] == "task_done" and e.get("code")]
@@ -300,6 +347,7 @@ def _next_roadmap(project: str, roadmap_id: str, store=None) -> tuple:
 def answer(project: str, found_key: str, nonce: str, text: str, store=None) -> tuple:
     """Save the answer to the waiting step, then run next. Return (what to print, exit code)."""
     import hmac
+
     project = str(Path(project).resolve())
     if not session.all_steps(project):
         return {"error": "no step waits for an answer; run next"}, 1
@@ -309,12 +357,17 @@ def answer(project: str, found_key: str, nonce: str, text: str, store=None) -> t
     step = None
     for waiting in session.all_steps(project):
         wanted = str(waiting.get("nonce_sha256") or "")
-        if (hmac.compare_digest(found_key, waiting["key"]) and wanted
-                and hmac.compare_digest(session.digest(nonce), wanted)):
+        if (
+            hmac.compare_digest(found_key, waiting["key"])
+            and wanted
+            and hmac.compare_digest(session.digest(nonce), wanted)
+        ):
             step = waiting
     if step is None:
-        return {"error": "the key or the nonce is not the ones next printed for the step "
-                         "that waits. Run next, and answer with what it prints."}, 1
+        return {
+            "error": "the key or the nonce is not the ones next printed for the step "
+            "that waits. Run next, and answer with what it prints."
+        }, 1
     try:
         session.save_answer(project, step, text)
     except roles.RoleError as err:
@@ -322,18 +375,29 @@ def answer(project: str, found_key: str, nonce: str, text: str, store=None) -> t
             # A subagent that ran out of turns ends with a part of its answer. The same
             # step runs once more, with the same key and nonce.
             session.note_refused(project, step)
-            return {"agent": step.get("agent", ""), "prompt": step["prompt"],
-                    "cwd": step.get("copy") or project, "key": step["key"], "nonce": nonce,
-                    "retry": f"the answer was not saved: {err}. The subagent may have run out "
-                             "of turns. Start it again; it must end its answer with a "
-                             "```json block."}, 0
-        return {"error": f"the answer was not saved: {err}. The role must end its answer "
-                         "with a ```json block."}, 1
+            return {
+                "agent": step.get("agent", ""),
+                "prompt": step["prompt"],
+                "cwd": step.get("copy") or project,
+                "key": step["key"],
+                "nonce": nonce,
+                "retry": f"the answer was not saved: {err}. The subagent may have run out "
+                "of turns. Start it again; it must end its answer with a "
+                "```json block.",
+            }, 0
+        return {
+            "error": f"the answer was not saved: {err}. The role must end its answer "
+            "with a ```json block."
+        }, 1
     except (OSError, subprocess.CalledProcessError) as err:
         return {"error": f"the answer was not saved: {err}"}, 1
-    others = [s for s in session.all_steps(project)
-              if s.get("slot", "") == step.get("slot", "") and s["key"] != step["key"]
-              and s.get("_path") != step.get("_path")]
+    others = [
+        s
+        for s in session.all_steps(project)
+        if s.get("slot", "") == step.get("slot", "")
+        and s["key"] != step["key"]
+        and s.get("_path") != step.get("_path")
+    ]
     if others:
         # Steps that run at once: the run goes on once the last of them is answered.
         return {"saved": step["key"], "waiting": [s["key"] for s in others]}, 0
@@ -345,8 +409,11 @@ def answer(project: str, found_key: str, nonce: str, text: str, store=None) -> t
 
 
 def main(argv=None, store=None, stdin=None) -> int:
-    parser = argparse.ArgumentParser(prog="tollgate step", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tollgate step",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     found = sub.add_parser("next", help="run the task to its next step")
     found.add_argument("--project", default=".")
@@ -366,8 +433,7 @@ def main(argv=None, store=None, stdin=None) -> int:
     elif args.command == "next":
         out, code = next_step(args.project, args.task, store)
     else:
-        out, code = answer(args.project, args.key, args.nonce, (stdin or sys.stdin).read(),
-                           store)
+        out, code = answer(args.project, args.key, args.nonce, (stdin or sys.stdin).read(), store)
     print(json.dumps(out, indent=1))
     return code
 
