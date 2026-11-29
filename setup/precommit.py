@@ -58,6 +58,7 @@ RETIRED_PREFIX = "tollgate-"
 OWN_CHECK = "writing"
 SCRIPTS = (
     "check_locked.py",
+    "kept_tests.py",
     "check_writing.py",
     "check_commit_msg.py",
     "check_merge.py",

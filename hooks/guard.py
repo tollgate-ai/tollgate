@@ -11,7 +11,7 @@ With no role, it guards your own session in the project.
 
 It refuses an edit (Edit, Write, MultiEdit, NotebookEdit) of:
 
-- a file in the lock of any ticket,
+- a file in the lock of any ticket, but see below for a ticket that merged,
 - a file under `.tollgate/` (a planner, or your own session, may write plans,
   tickets, and roadmaps there; your own session may also write the request of a
   task under `.tollgate/requests/`),
@@ -19,6 +19,13 @@ It refuses an edit (Edit, Write, MultiEdit, NotebookEdit) of:
 - a file in the key folder,
 - any file at all, for a reviewer, the advisor, or the analyst,
 - a file outside the role's own copy, for a role.
+
+A ticket has merged when its lock commit is on main. Then a test file of its lock that
+kept_tests can read test by test is no longer locked whole: the hook works out the file
+after the edit, and refuses the edit only when it changes, removes, or renames a test
+that is on main. A test that the ticket of the role's copy lists under `adapts:` may
+change. New tests may go next to the old ones. Every other file of the lock stays
+locked whole.
 
 It refuses a Bash command that merges into main, uses `--no-verify`, or
 changes `core.hooksPath`. A role never pushes. Your own session may push a
@@ -63,7 +70,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from gate import state
+from gate import state, tickets
+from gate.gitio import show_bytes
+from setup import kept_tests
 
 EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 READS = {"Read", "Grep", "Glob"}
@@ -74,6 +83,7 @@ DRAFTS = (".tollgate/plans/", ".tollgate/tickets/", ".tollgate/roadmaps/")
 # What only your own session may also write: the request of a task (step 2 of /tollgate:task).
 SESSION_DRAFTS = (".tollgate/requests/",)
 MAIN = {"main", "master", "refs/heads/main", "refs/heads/master"}
+MAIN_REF = "refs/heads/main"
 # The roles a Tollgate subagent can be. The plugin names them "tollgate:<role>".
 ROLES = ("analyst", "test_writer", "builder", "reviewer", "advisor", "planner")
 SPLIT = re.compile(r"\|\||&&|[;&|\n()`]|\$\(")
@@ -89,22 +99,113 @@ def _under(path: Path, folder: Path) -> bool:
     return path == folder or path.is_relative_to(folder)
 
 
-def locked_files(project: str) -> dict:
-    """{path: ticket} for each file in the lock of any ticket of the project."""
-    found = {}
+def merged(project: str, record: dict) -> bool:
+    """True when the ticket of a lock has merged: its lock commit is on main. The lock
+    commit reaches main only in the merge of the ticket's change, since a ticket that
+    builds on it may merge only after it (check_merge.check_start)."""
+    commit = record.get("commit")
+    if not isinstance(commit, str) or not commit:
+        return False
+    done = subprocess.run(
+        ["git", "-C", project, "merge-base", "--is-ancestor", commit, MAIN_REF],
+        capture_output=True,
+        check=False,
+    )
+    return done.returncode == 0
+
+
+def _locks(project: str) -> tuple:
+    """({path: ticket} of the files locked whole, {path: ticket} of the files kept test by
+    test). A file of an unmerged lock is locked whole. A file of a merged lock is kept test
+    by test when kept_tests can read its tests on main, and locked whole when it cannot."""
+    whole, kept = {}, {}
     folder = state.state_dir(project) / "locks"
     for lock in sorted(folder.glob("*.json")) if folder.is_dir() else []:
         try:
             record = json.loads(lock.read_text())
-            for path in record["manifest"]["files"]:
-                found[path] = record.get("ticket", lock.stem)
-        except (OSError, ValueError, KeyError, TypeError):
+            paths = list(record["manifest"]["files"])
+            ticket = record.get("ticket", lock.stem)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
-    return found
+        done = merged(project, record)
+        for path in paths:
+            if done and kept_tests.reads_tests(path, show_bytes(project, MAIN_REF, path)):
+                kept[path] = ticket
+            else:
+                whole[path] = ticket
+    return whole, {p: t for p, t in kept.items() if p not in whole}
 
 
-def check_edit(path: str, cwd: str, role: str, copy: str, project: str) -> str:
-    """The reason to refuse an edit of path, or "" to let it run."""
+def locked_files(project: str) -> dict:
+    """{path: ticket} for each file that the lock of a ticket locks whole."""
+    return _locks(project)[0]
+
+
+def kept_files(project: str) -> dict:
+    """{path: ticket} for each test file of a merged ticket whose tests are kept one by
+    one."""
+    return _locks(project)[1]
+
+
+def edited(tool: str, data: dict, before: bytes | None) -> bytes | None:
+    """The file after an Edit, MultiEdit, or Write, or None when the hook cannot tell, such
+    as for an old_string that the file does not hold: the tool refuses that edit too."""
+    if tool == "Write":
+        return str(data.get("content") or "").encode()
+    if tool not in ("Edit", "MultiEdit"):
+        return None
+    text = before.decode(errors="replace") if before is not None else ""
+    for edit in (data.get("edits") or []) if tool == "MultiEdit" else [data]:
+        if not isinstance(edit, dict):
+            return None
+        old, new = str(edit.get("old_string") or ""), str(edit.get("new_string") or "")
+        if not old or old not in text:
+            return None
+        text = text.replace(old, new) if edit.get("replace_all") else text.replace(old, new, 1)
+    return text.encode()
+
+
+def adapts_of(copy: Path | None) -> list:
+    """The tests that the ticket of a role's copy lists under adapts:. A copy is named for
+    its ticket. [] with no copy, or a ticket that cannot be read."""
+    if copy is None:
+        return []
+    try:
+        return tickets.parse((copy / f".tollgate/tickets/{copy.name}/ticket.md").read_text()).adapts
+    except (OSError, ValueError):
+        return []
+
+
+def check_kept_tests(
+    rel: str, target: Path, ticket: str, tool: str, data: dict, project: str, copy: Path | None
+) -> str:
+    """The reason to refuse an edit of a test file of a merged ticket, or "": the edit
+    changes, removes, or renames a test that is on main and that the file still holds as
+    it is there."""
+    before = target.read_bytes() if target.is_file() else None
+    after = edited(tool, data or {}, before)
+    if after is None:
+        return (
+            f"{rel} holds the tests of ticket {ticket}, one by one, and the hook cannot "
+            "tell what this edit changes"
+        )
+    found = kept_tests.broken_tests(
+        rel, show_bytes(project, MAIN_REF, rel), before, after, adapts_of(copy)
+    )
+    return found[0] if found else ""
+
+
+def check_edit(
+    path: str,
+    cwd: str,
+    role: str,
+    copy: str,
+    project: str,
+    tool: str = "",
+    data: dict | None = None,
+) -> str:
+    """The reason to refuse an edit of path, or "" to let it run. tool and data are the
+    call, for a test file whose tests are kept one by one."""
     if role in READ_ONLY:
         return f"the {role} reads only; it may not edit {path}"
     target = _real(path, cwd)
@@ -128,9 +229,14 @@ def check_edit(path: str, cwd: str, role: str, copy: str, project: str) -> str:
         role in ("planner", "") and rel.startswith(allowed)
     ):
         return f"{rel} is under .tollgate/; only the driver writes there"
-    ticket = locked_files(project).get(rel)
+    whole, kept = _locks(project)
+    ticket = whole.get(rel)
     if ticket and not writes_own_lock(role, own, ticket, rel):
         return f"{rel} is locked by ticket {ticket}; no role may change it"
+    if rel in kept:
+        return check_kept_tests(
+            rel, target, kept[rel], tool, data, project, own if in_copy else None
+        )
     return ""
 
 
@@ -528,7 +634,7 @@ def decide(call: dict, role: str = "", copy: str = "", project: str = "") -> str
         path = data.get("file_path") or data.get("notebook_path") or ""
         if not path:
             return f"{tool} names no file"
-        return check_edit(path, cwd, role, copy, project)
+        return check_edit(path, cwd, role, copy, project, tool, data)
     if tool == "Bash":
         if role in READ_ONLY:
             return f"the {role} reads only; it may not run commands"

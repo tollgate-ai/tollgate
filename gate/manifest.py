@@ -37,6 +37,12 @@ from gate import junit
 from gate.checks import only_missing_seams
 from gate.gitio import fingerprint, show_bytes
 from gate.tickets import item_of_test
+from setup.kept_tests import (
+    TEST_SOURCES,
+    go_test_sources,
+    go_tests,
+    python_tests,
+)
 
 TICKET_DIR = ".tollgate/tickets"
 
@@ -81,42 +87,6 @@ def test_files(ticket, mapped: list) -> list:
     """The ticket's test files: those under tests:, then each other file the map names.
     The test writer cannot change the ticket, so the map may add a file."""
     return list(dict.fromkeys([*ticket.tests, *(e["file"] for e in mapped)]))
-
-
-def python_tests(data: bytes | None) -> dict:
-    """{test name: the test's source, as its syntax tree} for each test function in a
-    Python file, in a class or not. {} for a file that is missing or does not parse."""
-    if data is None:
-        return {}
-    try:
-        tree = ast.parse(data.decode())
-    except (SyntaxError, UnicodeDecodeError, ValueError):
-        return {}
-    return {
-        n.name: ast.dump(n)
-        for n in ast.walk(tree)
-        if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef) and n.name.startswith("test")
-    }
-
-
-# A Go test function: Test, Fuzz, or Example, then a name that does not start in lower
-# case. A method of a testify suite that starts with Test is a test too, such as
-# `func (s *storeSuite) TestC1Saves(`. A top-level test of the package runs the suite, and
-# the report names the method under it: `TestStore/TestC1Saves`. TestMain runs the tests
-# of a package and is no test of its own.
-GO_TEST = re.compile(
-    r"^func\s+(?:\([^)]*\)\s*(?=Test(?![a-z])))?"
-    r"((?:Test|Fuzz|Example)(?![a-z])\w*)\s*\(",
-    re.MULTILINE,
-)
-
-
-def go_tests(data: bytes | None) -> set:
-    """The names of the test functions and suite methods in a Go file. An empty set for a
-    missing file."""
-    if data is None:
-        return set()
-    return set(GO_TEST.findall(data.decode(errors="replace"))) - {"TestMain"}
 
 
 GO_TOP_TEST = re.compile(r"^func\s+((?:Test|Fuzz|Example)(?![a-z])\w*)\s*\(", re.MULTILINE)
@@ -298,35 +268,6 @@ def check_kept(repo, commit: str, start: str, paths: list, mapped: list, adapts:
 class KeptNotRunError(FreezeError):
     """A mapped test that keeps behavior did not run with the new tests, and the caller
     passed no report of the start. The store then runs the tests at the start."""
-
-
-# A line that starts a new top-level declaration of a Go file.
-GO_TOP = re.compile(r"^(?:func|type|var|const|import)\b", re.MULTILINE)
-
-
-def go_test_sources(data: bytes | None) -> dict:
-    """{test name: its source} for each test function and suite method of a Go file:
-    from its `func` line to the next top-level declaration or the end of the file, less
-    the blank and comment lines at its end, which belong to the next declaration. A raw
-    string that holds a line `}` does not end it early."""
-    if data is None:
-        return {}
-    text = data.decode(errors="replace")
-    found = {}
-    for match in GO_TEST.finditer(text):
-        end = GO_TOP.search(text, match.end())
-        lines = text[match.start() : end.start() if end else len(text)].splitlines()
-        while lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("//")):
-            lines.pop()
-        found[match.group(1)] = "\n".join(lines)
-    return found
-
-
-# The source of each test function of a test file, by the file's suffix: {name: source}.
-# A language plugs in here with a function from the file's bytes to that dict. A file of
-# another language has no such function, so a test file of it that was there at the
-# start must stay unchanged, whole.
-TEST_SOURCES = {".py": python_tests, ".go": go_test_sources}
 
 
 def only_added(before: bytes, now: bytes | None) -> bool:

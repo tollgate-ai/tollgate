@@ -270,6 +270,83 @@ class ChainTest(GateCase):
                 self.assertIn(("locked_files", "tests/test_t1.py"), self.shared_file_chain(text))
 
 
+GO_KEPT = "internal/components/components_test.go"
+GO_TESTS = (
+    'package components\n\nimport "testing"\n\n'
+    'func TestOld(t *testing.T) {\n\tif 1 != 1 {\n\t\tt.Fatal("one")\n\t}\n}\n'
+)
+
+
+class MergedLockTest(GateCase):
+    """A merged ticket's lock keeps each test of its Go test file by itself: the try may
+    add tests next to them, but may not change one, unless the ticket adapts it."""
+
+    def setUp(self):
+        super().setUp()
+        r = self.repo
+        r.git("checkout", "-q", "main")
+        r.write(GO_KEPT, GO_TESTS)
+        r.write("web/ui.test.js", "test('old', () => {});\n")
+        merged = r.commit("merge T-0")
+        state.write_record(
+            state.path(self.project, "locks", "T-0.json"),
+            {
+                "ticket": "T-0",
+                "base_commit": self.base,
+                "commit": merged,
+                "manifest": {
+                    "files": {GO_KEPT: "x", "web/ui.test.js": "x"},
+                    "tests": [],
+                    "keeps_behavior": [],
+                },
+                "number": 1,
+                "at": "2026-11-22T10:00:00Z",
+            },
+        )
+        # T-1 starts from main after T-0 merged.
+        r.git("checkout", "-q", "tg/T-1")
+        r.git("rebase", "-q", "main")
+        self.write_lock(
+            dict(self.lock, base_commit=merged, commit=r.git("rev-parse", "HEAD~1").strip())
+        )
+        self.start = merged
+
+    def kept_findings(self):
+        return [
+            (f["file"], f["message"])
+            for f in gate.evaluate(self.facts())
+            if f["check"] == "locked_files"
+        ]
+
+    def test_a_new_test_next_to_a_merged_test_passes(self):
+        self.build(GO_TESTS + "\nfunc TestNew(t *testing.T) {}\n", GO_KEPT)
+        self.assertEqual(self.kept_findings(), [])
+
+    def test_a_changed_or_removed_merged_test_fails(self):
+        for text, words in (
+            (GO_TESTS.replace('"one"', '"two"'), "changes it"),
+            ("package components\n", "removes or renames it"),
+        ):
+            with self.subTest(words=words):
+                self.build(text, GO_KEPT)
+                found = self.kept_findings()
+                self.assertEqual([f for f, _ in found], [GO_KEPT])
+                self.assertIn(words, found[0][1])
+
+    def test_a_changed_merged_test_under_adapts_passes(self):
+        self.build(GO_TESTS.replace('"one"', '"two"'), GO_KEPT)
+        head = self.repo.git("rev-parse", "HEAD").strip()
+        self.assertTrue(
+            gate._kept_broken(self.project, self.project, "main", self.start, head, "T-1", [])
+        )
+        self.assertEqual(
+            gate._kept_broken(
+                self.project, self.project, "main", self.start, head, "T-1", [f"{GO_KEPT}::TestOld"]
+            ),
+            [],
+        )
+
+
 class TierTest(GateCase):
     def test_a_small_change_is_tier_1_and_locked_files_do_not_count(self):
         self.assertEqual(gate.tier_of(self.facts())[0], 1)
