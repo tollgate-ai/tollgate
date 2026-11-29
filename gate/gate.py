@@ -9,8 +9,10 @@ The six checks:
     lock          the ticket's lock is there, matches its commit, and adds only tests and the ticket
     plan          a plan lock lists the ticket (tier 1 needs none)
     locked_files  every locked file has its fingerprint at the try, and each test that a
-                  merged ticket's lock keeps one by one is unchanged since the start
-    tier          the tier, from the files the try changes
+                  merged ticket's lock keeps one by one is unchanged since the start, or
+                  since the newest main that the try merged (own_base)
+    tier          the tier, from the files the try changes since its start: a three-dot
+                  diff, so the changes of a main that the try merged do not count
     tests         every check passes and every locked test ran and passed
 
 A lock made when the tests could not start before the build (`failed_at_setup` in its
@@ -256,6 +258,23 @@ def _is_ancestor(repo, commit: str, head: str) -> bool:
     return True
 
 
+def own_base(repo, base: str, start: str, head: str) -> str:
+    """The commit that the try's own work counts from. That is the start, or, when the try
+    merged main after the start, the newest commit of main that the try holds: the changes
+    of main that the merge brought in are not the ticket's work. A start that is not on
+    main, such as the ready change before the ticket in a task, stays the start. So does
+    the start of a head that is on main already: a merged ticket counts all its work."""
+    try:
+        newest = git(repo, "merge-base", base, head).strip()
+        start_sha = git(repo, "rev-parse", start).strip()
+        head_sha = git(repo, "rev-parse", head).strip()
+    except GitError:
+        return start
+    if newest in ("", start_sha, head_sha) or not _is_ancestor(repo, start_sha, newest):
+        return start
+    return newest
+
+
 def _tests_kept(repo, lock: dict, path: str, head_sha: str) -> bool:
     """True when every test of a Python file that an earlier lock froze is still there,
     unchanged, at the try. Tests added since then may be new."""
@@ -309,7 +328,10 @@ def _kept_broken(
 ) -> list:
     """(path, why) for each test that the try changes, removes, or renames, in a test file
     of a merged ticket's lock that kept_tests reads test by test. A merged ticket's lock
-    commit is on main (base). The test is compared from the ticket's start to the try."""
+    commit is on main (base). The test is compared from the ticket's start to the try, or,
+    when the try merged main, from the newest main it merged (own_base): a test that main
+    changed is not the ticket's change."""
+    start = own_base(repo, base, start, head_sha)
     out, seen = [], set()
     folder = state.state_dir(project) / "locks"
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:

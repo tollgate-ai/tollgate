@@ -12,6 +12,7 @@ from pathlib import Path
 
 from driver import history
 from gate import state
+from gate.gitio import fingerprint
 from gate.store import StoreError
 from tests.driver_fakes import FAKE_ROLE, FakeStore, Refusing, Sample, driver, gate_api
 
@@ -1072,6 +1073,100 @@ class MainMovesTest(LoopCase):
         self.assertEqual(
             sh(d.copy, "git", "rev-parse", f"{passed['commit']}^@"), self.tries(s)[0]["commit"]
         )
+
+
+class MergedMainTest(LoopCase):
+    """Main changes a test that a merged ticket's lock keeps, after the freeze. The try
+    merges main, and the gate does not count main's change as the ticket's."""
+
+    OLD = "import unittest\n\n\nclass O(unittest.TestCase):\n    def test_old(self):\n"
+
+    def merged_main(self, **settings_args):
+        """Return (sample, driver, the commit of main that changes the kept test)."""
+        from tests.driver_fakes import sh
+
+        s = self.sample(**settings_args)
+        Path(s.project, "tests/test_old.py").write_text(
+            self.OLD + "        self.assertEqual(1, 1)\n"
+        )
+        sh(s.project, "git", "add", "tests/test_old.py")
+        sh(s.project, "git", "commit", "-q", "-m", "ticket T-0, merged")
+        t0 = sh(s.project, "git", "rev-parse", "HEAD")
+        data = Path(s.project, "tests/test_old.py").read_bytes()
+        state.write_record(
+            state.path(str(s.project), "locks", "T-0.json"),
+            {
+                "ticket": "T-0",
+                "base_commit": t0,
+                "commit": t0,
+                "manifest": {"files": {"tests/test_old.py": fingerprint(data)}, "tests": []},
+                "number": 1,
+                "at": "2026-11-22T00:00:00Z",
+            },
+        )
+        d, store = driver(s)
+        self.assertEqual(d.run(until="frozen"), 0)
+        Path(s.project, "tests/test_old.py").write_text(
+            self.OLD + "        self.assertEqual(2, 2)\n"
+        )
+        sh(s.project, "git", "commit", "-q", "-am", "a later ticket changes the kept test")
+        main = sh(s.project, "git", "rev-parse", "HEAD")
+        return s, driver(s, store=store)[0], main
+
+    def collect(self, d, head="HEAD"):
+        from gate import gate as gatelib
+        from gate.checks import Results
+
+        return gatelib.collect(str(d.project), d.copy, "main", head, "T-1", Results([], {}))
+
+    def test_a_test_that_main_changed_is_not_the_tickets_change(self):
+        from tests.driver_fakes import sh
+
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        seen = Path(folder.name, "review.jsonl")
+        s, d, main = self.merged_main(reviewer=f"ok review_to={seen}")
+        self.assertEqual(d.run(), 0)
+        self.assertEqual([e["main"] for e in s.log() if e["event"] == "main_merged"], [main])
+        second = self.tries(s)[-1]
+        self.assertEqual(second["event"], "try_passed")
+        self.assertFalse(
+            [f for f in second.get("findings", []) if f["check"] == "locked_files"], second
+        )
+        sh(d.copy, "git", "merge-base", "--is-ancestor", main, second["commit"])
+        facts = self.collect(d, second["commit"])
+        self.assertEqual(facts.tests_broken, [])
+        # The tier counts only the ticket's own files, and the checklist review reads only
+        # the builder's change.
+        self.assertNotIn("tests/test_old.py", facts.changes)
+        self.assertIn("app.py", facts.changes)
+        diff = json.loads(seen.read_text().splitlines()[-1])["diff"]
+        self.assertIn("app.py", diff)
+        self.assertNotIn("test_old.py", diff)
+
+    def test_the_ticket_still_may_not_change_a_kept_test_after_the_merge(self):
+        from tests.driver_fakes import sh
+
+        _, d, _ = self.merged_main()
+        self.assertEqual(d.run(), 0)
+        Path(d.copy, "tests/test_old.py").write_text(self.OLD + "        self.assertTrue(True)\n")
+        sh(d.copy, "git", "commit", "-q", "-am", "the ticket weakens the kept test")
+        broken = self.collect(d).tests_broken
+        self.assertEqual([p for p, _ in broken], ["tests/test_old.py"])
+        self.assertIn("test_old is an existing test, and the change changes it", broken[0][1])
+
+    def test_a_merged_ticket_counts_from_its_start(self):
+        from gate import gate as gatelib
+        from tests.driver_fakes import sh
+
+        s, d, main = self.merged_main()
+        self.assertEqual(d.run(), 0)
+        start = d.lock()["base_commit"]
+        ready = self.tries(s)[-1]["commit"]
+        self.assertEqual(gatelib.own_base(d.copy, "main", start, ready), main)
+        # Once the ticket is on main, all of its work counts from its start again.
+        sh(d.copy, "git", "branch", "-f", "main", ready)
+        self.assertEqual(gatelib.own_base(d.copy, "main", start, ready), start)
 
 
 if __name__ == "__main__":

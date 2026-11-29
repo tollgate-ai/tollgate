@@ -18,9 +18,11 @@ LEVELS = ("blocking", "major", "minor")  # the worst first
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
-def diff(repo, base: str, head: str) -> str:
-    """The change as text, cut to DIFF_LIMIT characters."""
-    return git(repo, "diff", f"{base}...{head}")[:DIFF_LIMIT]
+def diff(repo, base: str, head: str, leave_out=()) -> str:
+    """The change as text, cut to DIFF_LIMIT characters. leave_out names files that the
+    text does not show."""
+    paths = ["--", ".", *(f":(exclude,literal){p}" for p in leave_out)] if leave_out else []
+    return git(repo, "diff", f"{base}...{head}", *paths)[:DIFF_LIMIT]
 
 
 def changed_lines(change: str) -> dict:
