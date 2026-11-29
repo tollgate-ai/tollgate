@@ -241,10 +241,19 @@ def only_missing_seams(output: str, files: list, seams: list) -> bool:
 
     Before the build, a new test that calls a seam the builder adds does not compile, so
     a vet, type, or lint check fails on it. That is the test failing for the right reason.
-    Any other error on the files, and an output that names none of them, gives False."""
+    Any other error on the files, and an output that names none of them, gives False.
+    not_seam_errors gives those other errors."""
+    return not_seam_errors(output, files, seams) == []
+
+
+def not_seam_errors(output: str, files: list, seams: list) -> list | None:
+    """The errors of a check's output on the files that are not about a seam's name, as
+    only_missing_seams reads them, each once and without its file and line number, such
+    as `undefined: store.SweepStore`. [] when each error is about a seam, and None when
+    no line of the output names one of the files."""
     lines = output.splitlines()
     seam_parts = [_parts(s) for s in seams]
-    named = 0
+    named, found = 0, []
     for i, line in enumerate(lines):
         # A line names a file when a path of the files comes with a line number, as a
         # compiler writes `file:10:5:` or `file(10,5):`. A test runner also lists the
@@ -260,8 +269,14 @@ def only_missing_seams(output: str, files: list, seams: list) -> bool:
         if parts and len(parts) == 1 and _in_seam_folder(file, seams):
             continue
         if not parts or not any(_names_seam_or_owner(parts, s) for s in seam_parts):
-            return False
-    return named > 0
+            # The token that holds the file and line number, such as `a_test.go:9:5:`
+            # or `a.ts(9,5):`, is cut. A Rust `error` line holds neither.
+            # With nothing left, the line itself is the error, so it still counts.
+            error = re.sub(r"\S*" + re.escape(file) + r"\S*\s*", "", line, count=1).strip()
+            error = error or lines[i].strip()
+            if error not in found:
+                found.append(error)
+    return found if named else None
 
 
 def _in_seam_folder(file: str, seams: list) -> bool:

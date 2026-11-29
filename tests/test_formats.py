@@ -989,6 +989,38 @@ class MissingSeamsTest(unittest.TestCase):
             )
         )
 
+    def test_the_errors_that_name_no_seam_are_given_once_without_their_place(self):
+        go = (
+            "internal/store/sweeps_test.go:25:34: undefined: store.SweepStore\n"
+            "internal/store/sweeps_test.go:107:15: undefined: store.SweepStore\n"
+            "internal/store/sweeps_test.go:136:14: s.st.Sweeps undefined (type "
+            '*"example.com/m/internal/store".Stores has no field or method Sweeps)\n'
+        )
+        seams = ["ports.SweepStore", "store.Stores.Sweeps"]
+        self.assertEqual(
+            checks.not_seam_errors(go, ["internal/store/"], seams),
+            ["undefined: store.SweepStore"],
+        )
+        self.assertFalse(checks.only_missing_seams(go, ["internal/store/"], seams))
+        seams.append("store.SweepStore")
+        self.assertEqual(checks.not_seam_errors(go, ["internal/store/"], seams), [])
+        self.assertIsNone(checks.not_seam_errors("ok\n", ["internal/store/"], seams))
+        ts = "src/cause.test.ts(3,10): error TS2345: Argument of type 'string' is wrong.\n"
+        self.assertEqual(
+            checks.not_seam_errors(ts, ["src/cause.test.ts"], ["src/logging.cause"]),
+            ["error TS2345: Argument of type 'string' is wrong."],
+        )
+        mypy = 'tests/test_cause.py:3: error: Module "app.logging" has no attribute "cause"\n'
+        self.assertEqual(
+            checks.not_seam_errors(mypy, ["tests/test_cause.py"], ["app.other.cause"]),
+            ['error: Module "app.logging" has no attribute "cause"'],
+        )
+        rust = "error[E0308]: mismatched types\n --> tests/cause.rs:4:22\n"
+        self.assertEqual(
+            checks.not_seam_errors(rust, ["tests/cause.rs"], ["logging::cause"]),
+            ["error[E0308]: mismatched types"],
+        )
+
 
 class PrecommitConfigTest(unittest.TestCase):
     """gate.precommit_config reads the hooks and stages of a config with no YAML library."""
