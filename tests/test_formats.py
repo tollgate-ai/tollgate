@@ -753,6 +753,44 @@ class MissingSeamsTest(unittest.TestCase):
         self.assertTrue(self.allowed(rust, ["tests/jobs.rs"], ["crate::ports::JobState::live"]))
         self.assertFalse(self.allowed(rust, ["tests/jobs.rs"], ["crate::ports::Job::live"]))
 
+    SWEEPER = TICKET.replace(
+        "seams: POST /deliver", "seams: jobs.NewSweeper, obs.Recorder.Requeue"
+    ).replace(
+        "A failed delivery is tried again.",
+        "NewSweeper(o SweeperOptions) (*Sweeper, error) builds the sweeper. Each requeue "
+        "calls Recorder.Requeue(ctx, obs.Requeue{Op, Reason}), where Reason is "
+        "obs.RequeueMissing.",
+    )
+
+    def test_a_type_that_the_desired_behavior_gives_a_seam_s_signature_is_allowed(self):
+        # The seams leave out the types that their signatures take. The Desired behavior
+        # names them, and they sit in a seam's package, so the builder adds them too.
+        ticket = tickets.parse(self.SWEEPER)
+        named = ticket.desired_names()
+        files = ["internal/jobs/sweeper_test.go", "internal/obs/sweep_test.go"]
+        vet = (
+            "vet: internal/jobs/sweeper_test.go:61:14: undefined: jobs.SweeperOptions\n"
+            "vet: internal/obs/sweep_test.go:72:12: undefined: obs.Requeue\n"
+            "vet: internal/obs/sweep_test.go:80:12: undefined: obs.RequeueMissing\n"
+        )
+        self.assertFalse(checks.only_missing_seams(vet, files, ticket.seams))
+        self.assertTrue(checks.only_missing_seams(vet, files, ticket.seams, named))
+        self.assertEqual(checks.not_seam_errors(vet, ["internal/jobs/"], ticket.seams, named), [])
+        # A test inside the package names the type with no package prefix.
+        bare = "internal/jobs/sweeper_test.go:61:14: undefined: SweeperOptions\n"
+        self.assertTrue(checks.only_missing_seams(bare, files, ticket.seams, named))
+        self.assertEqual(checks.not_seam_errors(bare, ["internal/jobs/"], ticket.seams, named), [])
+        # A name the Desired behavior does not write, or one in no seam's package, still
+        # sends the tests back.
+        for line in (
+            "internal/jobs/sweeper_test.go:61:14: undefined: jobs.SweeperOpts\n",
+            "internal/jobs/sweeper_test.go:61:14: undefined: store.SweeperOptions\n",
+            "internal/store/sweep_test.go:61:14: undefined: SweeperOptions\n",
+        ):
+            with self.subTest(line=line):
+                found = [*files, "internal/store/sweep_test.go"]
+                self.assertFalse(checks.only_missing_seams(line, found, ticket.seams, named))
+
     # A ticket that changes the signature of a seam: Operation and Notice exist and
     # return more values after the build, and List is new.
     JOBS = (

@@ -84,6 +84,12 @@ class Ticket:
         """True when the ticket lists the test under adapts: it may change."""
         return f"{path}::{name}" in self.adapts
 
+    def desired_names(self) -> frozenset:
+        """Each name that the Desired behavior writes, such as `SweeperOptions` in
+        `NewSweeper(o SweeperOptions)`. The seam check reads them: a type that a seam's
+        signature takes or gives is new with the seam (checks.not_seam_errors)."""
+        return frozenset(re.findall(r"[A-Za-z_$][\w$]*", self.sections.get("Desired behavior", "")))
+
 
 def item_of_test(test_id: str) -> str | None:
     """Return the item id that a test name carries, such as C2 for test_c2_fails."""
