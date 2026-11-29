@@ -447,6 +447,20 @@ class GoNotBuiltTest(unittest.TestCase):
                 self.assertRaisesRegex(mf.FreezeError, "TestC2CauseNeverPanics.*did not run"):
             self.lock(other="TestC1CauseKeepsAShortText")
 
+    def test_a_top_level_test_does_not_count_for_a_suite_method_of_its_name(self):
+        # The unit check runs TestUnitCheck of unit_test.go. The tagged file of the new
+        # tests has a suite method of the same name, which only an id under a parent runs.
+        self.repo.write("internal/logging/unit_test.go",
+                        "package logging\n\nfunc TestUnitCheck(t *testing.T) {}\n")
+        suite = ("//go:build integration\n\n" + CAUSE_TEST
+                 + "\ntype causeSuite struct{}\n\nfunc (s *causeSuite) TestUnitCheck() {}\n")
+        manifest = self.lock(cause=suite, logging="empty", other="TestUnitCheck")
+        self.assertEqual(manifest["not_built"], [f"{MODULE}logging::TestC1CauseKeepsAShortText",
+                                                 f"{MODULE}logging::TestC2CauseNeverPanics"])
+        with self.subTest("the suite method ran under its parent"), \
+                self.assertRaisesRegex(mf.FreezeError, "did not run"):
+            self.lock(cause=suite, logging="empty", other="TestCause/TestUnitCheck")
+
     def test_a_passed_test_main_does_not_stop_a_file_with_a_build_tag(self):
         # The unit check builds the package without the integration files, so its
         # TestMain passes. The tagged file of the new tests still did not build.

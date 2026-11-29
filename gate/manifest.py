@@ -111,6 +111,22 @@ def go_tests(data: bytes | None) -> set:
     return set(GO_TEST.findall(data.decode(errors="replace"))) - {"TestMain"}
 
 
+GO_TOP_TEST = re.compile(r"^func\s+((?:Test|Fuzz|Example)(?![a-z])\w*)\s*\(", re.MULTILINE)
+
+
+def ran_from_go_file(test_id: str, data: bytes | None) -> bool:
+    """True when a report id of a Go test names a test of this file. A package keeps
+    its top-level test names apart, but a suite method may share the name of a top-level
+    test in another file of the package. So `pkg::TestX` is a top-level test of this file,
+    and `pkg::TestX/sub` a subtest of one, or a suite method TestX run under a parent."""
+    if data is None:
+        return False
+    text = data.decode(errors="replace")
+    top = set(GO_TOP_TEST.findall(text))
+    parts = test_id.split("::")[-1].split("/")
+    return parts[0] in top or (len(parts) > 1 and parts[-1] in go_tests(data) - top)
+
+
 def defined_tests(repo, commit: str | None, path: str) -> set:
     """The names of the test functions in a Python or Go file at a commit."""
     if not commit:
@@ -190,9 +206,10 @@ def not_built(repo, commit: str, ticket, test_results: dict, start: str | None,
         # A passed TestMain means the package built, but only with the files of that
         # build: a file with a build constraint, such as `//go:build integration`, may
         # have been left out of it.
-        tagged = go_build_constrained(show_bytes(repo, commit, path))
+        data = show_bytes(repo, commit, path)
+        tagged = go_build_constrained(data)
         if any((t.endswith("::TestMain") and not tagged)
-               or junit.in_files(r, [path], {path: now}) for t, r in ran):
+               or (r.file == path if r.file else ran_from_go_file(t, data)) for t, r in ran):
             continue
         named = sorted(n for n in now - before if ticket.item(item_of_test(n) or ""))
         # A suite method may be mapped as `Parent/TestX`: the file defines TestX.
