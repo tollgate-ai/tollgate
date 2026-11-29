@@ -227,6 +227,165 @@ class EditTest(Env):
         )
 
 
+GO_KEPT = "internal/components/components_test.go"
+GO_TESTS = (
+    'package components\n\nimport "testing"\n\n'
+    'func TestOld(t *testing.T) {\n\tif 1 != 1 {\n\t\tt.Fatal("one")\n\t}\n}\n'
+)
+JS_KEPT = "web/ui.test.js"
+
+
+class MergedLockTest(Env):
+    """After a ticket merges, its lock keeps each test of a Go or Python test file by
+    itself: a later ticket may add tests next to them, but may not change one, unless it
+    lists the test under adapts:. Another file of the lock stays locked whole."""
+
+    def setUp(self):
+        super().setUp()
+        git = [
+            "git",
+            "-C",
+            str(self.project),
+            "-c",
+            "user.name=T",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ]
+        for path, text in ((GO_KEPT, GO_TESTS), (JS_KEPT, "test('old', () => {});\n")):
+            (self.project / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.project / path).write_text(text)
+        subprocess.run([*git, "add", "-A"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "merge s3-8-ready"], check=True)
+        merged = subprocess.run(
+            [*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+        lock = {
+            "ticket": "s3-8-ready",
+            "commit": merged,
+            "manifest": {"files": {GO_KEPT: "x", JS_KEPT: "x"}, "tests": []},
+        }
+        state.path(str(self.project), "locks", "s3-8-ready.json").write_text(json.dumps(lock))
+        # The test writer of a later ticket, in its own copy, which holds the merged files.
+        self.copy = state.path(str(self.project), "builders", "T-2")
+        self.copy.mkdir()
+        subprocess.run(["git", "init", "-q", "-b", "tg/T-2", str(self.copy)], check=True)
+        for path in (GO_KEPT, JS_KEPT):
+            (self.copy / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.copy / path).write_text((self.project / path).read_text())
+
+    def write_ticket(self, adapts=""):
+        from tests.helpers import TICKET
+
+        header = f"tests: {GO_KEPT}" + (f"\nadapts: {adapts}" if adapts else "")
+        text = TICKET.replace("id: T-1", "id: T-2").replace("tests: tests/test_t1.py", header)
+        path = self.copy / ".tollgate/tickets/T-2/ticket.md"
+        path.parent.mkdir(parents=True)
+        path.write_text(text)
+
+    def edit(self, old, new):
+        return {"file_path": str(self.copy / GO_KEPT), "old_string": old, "new_string": new}
+
+    def test_a_new_test_goes_next_to_the_merged_tests(self):
+        added = "\t}\n}\n\nfunc TestNew(t *testing.T) {}\n"
+        self.assertLets("Edit", self.edit("\t}\n}\n", added), role="test_writer")
+        self.assertLets(
+            "Write",
+            {
+                "file_path": str(self.copy / GO_KEPT),
+                "content": GO_TESTS + "\nfunc TestNew(t *testing.T) {}\n",
+            },
+            role="test_writer",
+        )
+        self.assertLets("Edit", self.edit("\t}\n}\n", added), role="builder")
+
+    def test_a_changed_merged_test_is_refused_without_adapts(self):
+        self.write_ticket()
+        self.assertRefuses(
+            f"{GO_KEPT}::TestOld is an existing test, and the change changes it",
+            "Edit",
+            self.edit('"one"', '"two"'),
+            role="test_writer",
+        )
+
+    def test_a_removed_or_renamed_merged_test_is_refused(self):
+        self.assertRefuses(
+            "removes or renames it", "Edit", self.edit("TestOld", "TestRenamed"), role="test_writer"
+        )
+        self.assertRefuses(
+            "removes or renames it",
+            "Write",
+            {"file_path": str(self.copy / GO_KEPT), "content": "package components\n"},
+            role="test_writer",
+        )
+
+    def test_a_merged_test_under_adapts_may_change(self):
+        self.write_ticket(f"{GO_KEPT}::TestOld")
+        self.assertLets("Edit", self.edit('"one"', '"two"'), role="test_writer")
+
+    def test_an_edit_the_hook_cannot_read_is_refused(self):
+        self.assertRefuses(
+            "cannot tell what this edit changes",
+            "Edit",
+            self.edit("not in the file", "x"),
+            role="test_writer",
+        )
+
+    def test_a_file_the_parser_cannot_read_stays_locked_whole(self):
+        self.assertRefuses(
+            "locked by ticket s3-8-ready",
+            "Edit",
+            {
+                "file_path": str(self.copy / JS_KEPT),
+                "old_string": "});",
+                "new_string": "});\ntest('new', () => {});",
+            },
+            role="test_writer",
+        )
+
+    def test_an_unmerged_lock_still_locks_the_whole_file(self):
+        lock = state.path(str(self.project), "locks", "s3-8-ready.json")
+        record = json.loads(lock.read_text())
+        record["commit"] = "0" * 40  # not on main
+        lock.write_text(json.dumps(record))
+        self.assertRefuses(
+            "locked by ticket s3-8-ready",
+            "Edit",
+            self.edit("\t}\n}\n", "\t}\n}\n\nfunc TestNew(t *testing.T) {}\n"),
+            role="test_writer",
+        )
+
+    def test_the_policy_denies_only_the_files_locked_whole(self):
+        deny = policy.settings_for("test_writer", str(self.copy), str(self.project))["permissions"][
+            "deny"
+        ]
+        here = "/" + os.path.realpath(self.copy)
+        self.assertIn(f"Edit({here}/{JS_KEPT})", deny)
+        self.assertNotIn(f"Edit({here}/{GO_KEPT})", deny)
+
+    def test_your_own_session_may_add_a_test_but_not_change_one(self):
+        self.assertLets(
+            "Edit",
+            {
+                "file_path": str(self.project / GO_KEPT),
+                "old_string": "\t}\n}\n",
+                "new_string": "\t}\n}\n\nfunc TestNew(t *testing.T) {}\n",
+            },
+            role="",
+        )
+        self.assertRefuses(
+            "changes it",
+            "Edit",
+            {
+                "file_path": str(self.project / GO_KEPT),
+                "old_string": '"one"',
+                "new_string": '"two"',
+            },
+            role="",
+        )
+
+
 class PersonTest(Env):
     """With no role, the hook guards your own session in the project."""
 

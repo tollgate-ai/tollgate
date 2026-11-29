@@ -8,7 +8,8 @@ The six checks:
 
     lock          the ticket's lock is there, matches its commit, and adds only tests and the ticket
     plan          a plan lock lists the ticket (tier 1 needs none)
-    locked_files  every locked file has its fingerprint at the try
+    locked_files  every locked file has its fingerprint at the try, and each test that a
+                  merged ticket's lock keeps one by one is unchanged since the start
     tier          the tier, from the files the try changes
     tests         every check passes and every locked test ran and passed
 
@@ -23,6 +24,12 @@ runs it: each of those must pass (see junit.runs).
     review       tier 2 and up need a passed review
 
 Approvals are not checked here: the store checks them at merge.
+
+A ticket has merged when its lock commit is on main. Its lock then keeps each test of a
+test file that kept_tests reads test by test, not the whole file: the try may add tests
+next to them, but a test that was there at the ticket's start may not change, or be
+removed or renamed, unless the ticket lists it under adapts:. Such a test may change, but
+not go.
 """
 
 import argparse
@@ -37,6 +44,7 @@ from gate import settings as st
 from gate.checks import Results
 from gate.gitio import GitError, changed_files, fingerprint, git, show_bytes
 from gate.manifest import FreezeError, after_setup, python_tests, ticket_path
+from setup import kept_tests
 
 BRANCH_PREFIX = "tg/"
 CHECKS = ("lock", "plan", "locked_files", "tier", "tests", "review")
@@ -66,6 +74,7 @@ class Facts:
     lock_commit_files: list = field(default_factory=list)  # files the lock commit changed
     lock_in_history: bool = True  # the lock commit is an ancestor of the try
     locked_now_changed: list = field(default_factory=list)  # locked files that differ at the try
+    tests_broken: list = field(default_factory=list)  # (path, why): a merged lock's kept tests
     plan_task: str = ""
     plan: dict | None = None  # the plan lock
     plan_error: str = ""
@@ -155,6 +164,8 @@ def evaluate(facts: Facts) -> list:
     # Locked files.
     for path in facts.locked_now_changed:
         fail("locked_files", "differs from the lock", path)
+    for path, why in facts.tests_broken:
+        fail("locked_files", why, path)
 
     # Tier: it only sets the tier, which the review check and the store use.
 
@@ -293,6 +304,31 @@ def _chain_changed(
     return out
 
 
+def _kept_broken(
+    project: str, repo, base: str, start: str, head_sha: str, ticket: str, adapts: list
+) -> list:
+    """(path, why) for each test that the try changes, removes, or renames, in a test file
+    of a merged ticket's lock that kept_tests reads test by test. A merged ticket's lock
+    commit is on main (base). The test is compared from the ticket's start to the try."""
+    out, seen = [], set()
+    folder = state.state_dir(project) / "locks"
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        if path.stem == ticket:
+            continue
+        other, _, _ = _read(project, "locks", path.stem)
+        commit = (other or {}).get("commit")
+        if not isinstance(commit, str) or not commit or not _is_ancestor(repo, commit, base):
+            continue
+        for name in sorted(other["manifest"]["files"]):
+            kept = show_bytes(repo, start, name)
+            if name in seen or not kept_tests.reads_tests(name, kept):
+                continue
+            seen.add(name)
+            now = show_bytes(repo, head_sha, name)
+            out += [(name, why) for why in kept_tests.broken_tests(name, kept, kept, now, adapts)]
+    return out
+
+
 def collect(
     project: str,
     repo,
@@ -347,6 +383,7 @@ def collect(
     ]
 
     data = show_bytes(repo, commit, ticket_path(ticket))
+    parsed = None
     if data is not None:
         from gate.tickets import parse
 
@@ -354,10 +391,18 @@ def collect(
             parsed = parse(data.decode())
             facts.plan_task = parsed.plan
         except ValueError as err:
-            parsed = None
             facts.plan_error = f"the ticket cannot be read: {err}"
         if parsed and lock["manifest"].get("failed_at_setup"):
             take_late_tests(facts, repo, parsed)
+    facts.tests_broken = _kept_broken(
+        project,
+        repo,
+        base,
+        lock.get("base_commit") or base,
+        head_sha,
+        ticket,
+        parsed.adapts if parsed else [],
+    )
     if facts.plan_task:
         plan, _, error = _read(project, "plans", facts.plan_task)
         facts.plan = plan

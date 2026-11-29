@@ -272,6 +272,90 @@ class LockedTest(Env):
         self.assertEqual(check_locked.check(str(self.root)), [])
 
 
+GO_KEPT = "internal/components/components_test.go"
+GO_TESTS = (
+    'package components\n\nimport "testing"\n\n'
+    'func TestOld(t *testing.T) {\n\tif 1 != 1 {\n\t\tt.Fatal("one")\n\t}\n}\n'
+)
+
+
+class MergedLockTest(Env):
+    """After a ticket merges, a commit may add tests to its Go test file, but may not
+    change one that is on main, unless the branch's ticket lists it under adapts:."""
+
+    stage = LockedTest.stage
+
+    def setUp(self):
+        super().setUp()
+        self.root = self.setup_project()
+        Path(self.root, GO_KEPT).parent.mkdir(parents=True)
+        Path(self.root, GO_KEPT).write_text(GO_TESTS)
+        Path(self.root, "web").mkdir()
+        Path(self.root, "web/ui.test.js").write_text("test('old', () => {});\n")
+        sh(self.root, "git", "add", "-A")
+        sh(self.root, "git", "commit", "-q", "--no-verify", "-m", "feat(t0): merge t0")
+        self.merged = sh(self.root, "git", "rev-parse", "HEAD").stdout.strip()
+        self.write_lock(self.merged)
+
+    def write_lock(self, commit):
+        state.path(str(self.root), "locks", "t0.json").write_text(
+            json.dumps(
+                {
+                    "ticket": "t0",
+                    "commit": commit,
+                    "manifest": {"files": {GO_KEPT: "x", "web/ui.test.js": "x"}},
+                }
+            )
+        )
+
+    def test_a_new_test_next_to_a_merged_test_passes(self):
+        self.stage(GO_KEPT, GO_TESTS + "\nfunc TestNew(t *testing.T) {}\n")
+        self.assertEqual(check_locked.check(str(self.root)), [])
+
+    def test_a_changed_merged_test_fails_without_adapts(self):
+        self.stage(GO_KEPT, GO_TESTS.replace('"one"', '"two"'))
+        found = check_locked.check(str(self.root))
+        self.assertEqual(len(found), 1)
+        self.assertIn(
+            f"{GO_KEPT}::TestOld is an existing test, and the change changes it", found[0]
+        )
+        self.stage(GO_KEPT, "package components\n")
+        self.assertIn("removes or renames it", check_locked.check(str(self.root))[0])
+
+    def test_a_changed_merged_test_passes_under_the_branch_s_adapts(self):
+        from tests.helpers import TICKET
+
+        sh(self.root, "git", "checkout", "-q", "-b", "tg/t2")
+        ticket = TICKET.replace(
+            "tests: tests/test_t1.py", f"tests: {GO_KEPT}\nadapts: {GO_KEPT}::TestOld"
+        )
+        self.stage(".tollgate/tickets/t2/ticket.md", ticket)
+        sh(self.root, "git", "commit", "-q", "--no-verify", "-m", "feat(t2): ticket")
+        self.stage(GO_KEPT, GO_TESTS.replace('"one"', '"two"'))
+        self.assertEqual(check_locked.check(str(self.root)), [])
+
+    def test_a_file_the_parser_cannot_read_stays_locked_whole(self):
+        self.stage("web/ui.test.js", "test('old', () => {});\ntest('new', () => {});\n")
+        self.assertIn("is locked", check_locked.check(str(self.root))[0])
+
+    def test_an_unmerged_lock_still_locks_the_whole_file(self):
+        self.write_lock(self.branch(self.root, "t0", {"tests/other_test.go": "package x\n"}))
+        self.stage(GO_KEPT, GO_TESTS + "\nfunc TestNew(t *testing.T) {}\n")
+        self.assertIn("is locked", check_locked.check(str(self.root))[0])
+
+    def test_the_copy_of_the_adapts_line_agrees_with_gate_tickets(self):
+        from gate import tickets
+        from setup import kept_tests
+        from tests.helpers import TICKET
+
+        for header in (
+            "tests: a_test.go\nadapts: a_test.go::TestA, a_test.go::TestB",
+            "tests: a_test.go",
+        ):
+            text = TICKET.replace("tests: tests/test_t1.py", header)
+            self.assertEqual(kept_tests.adapts_of(text), tickets.parse(text).adapts)
+
+
 class MergeCheckTest(Env):
     def setUp(self):
         super().setUp()
