@@ -28,6 +28,8 @@ It fails on:
 
 The word list is CONTEXT.md, in this form: a term in bold, then a line that
 starts with `_Avoid_:` and lists the words to avoid, with commas between them.
+A word to avoid inside a term that the list defines in bold, such as vault in
+Vault token, is part of the term there and is not reported.
 Text in code (between backticks, or in a fenced block) and words in quotes are not checked.
 Files under .tollgate are not checked: Tollgate's roles write them, and no builder may edit them.
 
@@ -112,6 +114,22 @@ def avoid_words(root: Path) -> dict:
     # A word that is itself a term is never one to avoid.
     terms = {t.lower() for t in out.values()}
     return {w: t for w, t in out.items() if w.lower() not in terms}
+
+
+def defined_terms(root: Path) -> list:
+    """Each term that the word list defines in bold, such as Vault token. A word to avoid
+    inside such a term is part of the term there, not the word, so it is no finding."""
+    path = root / WORD_LIST
+    if not path.exists():
+        return []
+    found = (re.match(r"^\*\*([^*]+)\*\*", line) for line in path.read_text().splitlines())
+    return sorted({m.group(1).strip() for m in found if m and m.group(1).strip()})
+
+
+def _rule(word: str):
+    """A word written with a capital, such as Action, is a name: only that spelling
+    matches. Any other word matches in any case."""
+    return re.compile(rf"\b{re.escape(word)}\b", 0 if word != word.lower() else re.IGNORECASE)
 
 
 def prose(line: str) -> str:
@@ -353,16 +371,17 @@ def plain_words(name: str, n: int, words_only: str) -> list:
 
 def check_lines(root: Path, base: str, staged: bool = False) -> list:
     words = avoid_words(root)
-    # A word written with a capital in the list, such as Action, is a name: only
-    # that spelling is matched. Any other word is matched in any case.
-    rules = [
-        (re.compile(rf"\b{re.escape(w)}\b", 0 if w != w.lower() else re.IGNORECASE), t)
-        for w, t in sorted(words.items(), key=lambda x: -len(x[0]))
-    ]
+    rules = [(_rule(w), t) for w, t in sorted(words.items(), key=lambda x: -len(x[0]))]
+    # A term of the list holds its words, as Vault token holds vault: the bare word
+    # is still a finding.
+    terms = [_rule(t) for t in defined_terms(root) if " " in t]
     found = []
 
     def listed(name, n, words_only):
         taken = set()  # a longer word wins over a shorter one inside it
+        for rule in terms:
+            for m in rule.finditer(words_only):
+                taken.update(range(*m.span()))
         for rule, term in rules:
             for m in rule.finditer(words_only):
                 if taken.isdisjoint(range(*m.span())):

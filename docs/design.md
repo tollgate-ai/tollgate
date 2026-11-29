@@ -698,7 +698,7 @@ These rules cover documents, code comments, and commit messages. The review lens
 
 - Lead with the answer or the action.
 - One instruction for each sentence. One topic for each paragraph.
-- One word for each thing. The project keeps a word list, and each entry names the words to avoid.
+- One word for each thing. The project keeps a word list, and each entry names the words to avoid. A word to avoid inside a term that the list defines in bold, such as `vault` in `Vault token`, is part of that term there: `check_writing.py` reports only the word alone.
 - Everyday words. Explain a technical term once, in a few words.
 - No chain of more than three nouns.
 - Active voice with a named actor. No long dash.

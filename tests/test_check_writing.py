@@ -267,6 +267,29 @@ class CheckWritingTest(unittest.TestCase):
         out = self.repo.check()[1]
         self.assertEqual(out, "docs/guide.md:2: 'Action'. The word list says: workflow.\n")
 
+    def test_a_word_to_avoid_inside_a_term_the_list_defines_is_not_a_finding(self):
+        # vault is a word to avoid for a backend, and the list defines the term Vault
+        # token in bold. A doc that names the term must pass; the bare word still fails.
+        self.repo.write(
+            "CONTEXT.md",
+            WORDS
+            + "\n**backend**\n: A store that one team owns.\n_Avoid_: engine, vault\n"
+            + "\n**Vault token**\n: A token a team sends.\n",
+        )
+        self.repo.commit("docs(context): add the backend")
+        sh(self.repo.root, "git", "update-ref", "refs/heads/main", "HEAD")
+        self.repo.write(
+            "docs/guide.md",
+            "Its Vault token holds the team capability.\nThe vault holds the keys.\n"
+            "Each vault token is checked.\n",
+        )
+        self.repo.commit("docs(guide): add a guide")
+        self.assertEqual(
+            self.repo.check()[1],
+            "docs/guide.md:2: 'vault'. The word list says: backend.\n"
+            "docs/guide.md:3: 'vault'. The word list says: backend.\n",
+        )
+
     def test_a_longer_word_wins_over_a_word_inside_it(self):
         self.repo.write("docs/guide.md", "Each work item.\n")
         self.repo.commit("docs(guide): add a guide")
