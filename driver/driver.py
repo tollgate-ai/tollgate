@@ -7,8 +7,9 @@ calls no outside service. The steps:
    checks them through the test fit lens.
 2. The driver fetches them from the copy into the project's branch tg/<ticket>,
    and the store freezes them: it writes and signs the lock.
-3. Each try starts from the best try so far. The builder builds, the checks run,
-   and the gate judges. A reviewer scores the checklist items that have no test.
+3. Each try starts from the best try so far. A try after the first merges main into
+   it first, when main has new commits (take_main). The builder builds, the checks
+   run, and the gate judges. A reviewer scores the checklist items that have no test.
 4. A try that passes gets a pass record. The driver fetches it into the
    project and marks it as a ready change. With auto_merge on, the store merges
    tier 1 and 2. You merge tier 3 and 4.
@@ -668,6 +669,66 @@ class Driver:
         st_.frozen, st_.tests_done, st_.rejections, st_.rejected = "", False, 0, findings
         st_.fallback, st_.fallback_attempt = "", 0  # its pass record is of the old lock
 
+    def take_main(self, n: int) -> None:
+        """Before a try after the first: merge the project's main into the ticket's branch
+        of the copy, when main has commits that the branch lacks. A fix on main after the
+        freeze, such as a fixed test helper, then reaches the try; the builder may not
+        write it. A merge commit, not a rebase, so the lock commit stays in the try's
+        history, as the gate requires.
+
+        The copy keeps the old base, and the try goes on, when the merge has a conflict,
+        or when it would change a locked file: the gate fails each try whose locked files
+        differ from the lock, and keeping the lock's version would undo main's change when
+        the ticket merges. Main's new version of a locked test needs a new lock.
+
+        Only for a ticket that starts from main. A ticket of a task that starts from the
+        ready change before it counts its files from that start, so main's commits would
+        count as its own."""
+        if self.start != self.base:
+            return
+        git(self.copy, "fetch", "-q", self.project, f"+refs/heads/{BASE}:refs/heads/{BASE}")
+        if git(self.copy, "rev-list", "--count", f"HEAD..{BASE}") == "0":
+            return
+        main = git(self.copy, "rev-parse", BASE)
+        try:
+            git(self.copy, "merge", "-q", "--no-ff", "--no-commit", BASE)
+        except subprocess.CalledProcessError as err:
+            conflicts = git(self.copy, "diff", "-z", "--name-only", "--diff-filter=U")
+            self._drop_merge()
+            self.log.add(
+                "main_not_merged",
+                attempt=n,
+                main=main,
+                reason="the merge of main has a conflict"
+                if conflicts
+                else f"the merge of main failed: {(err.stderr or err.stdout or '').strip()}",
+                files=[f for f in conflicts.split("\0") if f],
+            )
+            return
+        files = list((self.lock() or {}).get("manifest", {}).get("files", {}))
+        changed = (
+            git(self.copy, "diff", "-z", "--cached", "--name-only", "HEAD", "--", *files)
+            if files
+            else ""
+        )
+        if changed:
+            self._drop_merge()
+            self.log.add(
+                "main_not_merged",
+                attempt=n,
+                main=main,
+                reason="main changed a locked file, so it needs a new lock",
+                files=[f for f in changed.split("\0") if f],
+            )
+            return
+        commit = self.commit(f"build({self.ticket_id}): merge {BASE} before try {n}")
+        self.log.add("main_merged", attempt=n, main=main, commit=commit)
+
+    def _drop_merge(self) -> None:
+        """Abort a merge that has not been committed: the copy was clean before it."""
+        git(self.copy, "reset", "-q", "--hard", "HEAD")
+        git(self.copy, "clean", "-q", "-fd")
+
     def try_once(self, st_: history.Ticket):
         """One try, from the best try so far."""
         n = st_.attempts + 1
@@ -685,6 +746,8 @@ class Driver:
             **self.approval,
         }
         self.log.add("try_started", attempt=n, start=st_.best_commit)
+        if n > 1:
+            self.take_main(n)
         stronger = self.settings["ai"]["stronger_builder"] if st_.stronger else ""
         if st_.stronger and not stronger:
             self.log.add("no_stronger_builder", attempt=n)

@@ -948,5 +948,131 @@ class FixRoundTest(LoopCase):
             self.assertEqual([e for e in seen if e == "task_reviewed"], ["task_reviewed"] * 2)
 
 
+class MainMovesTest(LoopCase):
+    """Main gets a commit after the freeze. Each try after the first merges it."""
+
+    HELPER_CHECK = "import sys\nsys.exit(open('support/helper.txt').read().strip() != 'ok')\n"
+
+    def freeze_then(self, change: dict, **settings_args):
+        """Freeze T-1, then commit the change, {path: text}, on the project's main.
+        Return (sample, driver, store, the commit on main)."""
+        from tests.driver_fakes import sh
+
+        s = self.sample(**settings_args)
+        d, store = driver(s)
+        self.assertEqual(d.run(until="frozen"), 0)
+        for path, text in change.items():
+            Path(s.project, path).write_text(text)
+        sh(s.project, "git", "add", *change)
+        sh(s.project, "git", "commit", "-q", "-m", "a change on main")
+        return s, d, store, sh(s.project, "git", "rev-parse", "HEAD")
+
+    def broken_helper(self):
+        """A check fails on a broken test helper, which main fixes after the freeze."""
+        from tests.driver_fakes import sh
+
+        py = sys.executable
+        s = self.sample(
+            checks={
+                "tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+                "integration": {"run": f"{py} support/check_helper.py"},
+            }
+        )
+        Path(s.project, "support").mkdir()
+        Path(s.project, "support/check_helper.py").write_text(self.HELPER_CHECK)
+        Path(s.project, "support/helper.txt").write_text("broken\n")
+        sh(s.project, "git", "add", "support")
+        sh(s.project, "git", "commit", "-q", "-m", "a broken test helper")
+        d, store = driver(s)
+        self.assertEqual(d.run(until="frozen"), 0)
+        Path(s.project, "support/helper.txt").write_text("ok\n")
+        sh(s.project, "git", "commit", "-q", "-am", "fix the test helper")
+        fix = sh(s.project, "git", "rev-parse", "HEAD")
+        d, _ = driver(s, store=store)
+        return s, d, fix
+
+    def test_a_fix_on_main_after_the_freeze_reaches_the_next_try(self):
+        from tests.driver_fakes import sh
+
+        s, d, fix = self.broken_helper()
+        self.assertEqual(d.run(), 0)
+        first, second = self.tries(s)
+        self.assertEqual((first["event"], second["event"]), ("try_failed", "try_passed"))
+        self.assertIn("integration", first["failed"])
+        helper = "support/helper.txt"
+        self.assertEqual(sh(d.copy, "git", "show", f"{first['commit']}:{helper}"), "broken")
+        self.assertEqual(sh(d.copy, "git", "show", f"{second['commit']}:{helper}"), "ok")
+        merged = [e for e in s.log() if e["event"] == "main_merged"]
+        self.assertEqual([(e["attempt"], e["main"]) for e in merged], [(2, fix)])
+        parents = sh(
+            d.copy, "git", "rev-parse", f"{merged[0]['commit']}^1", f"{merged[0]['commit']}^2"
+        )
+        self.assertEqual(parents.split(), [first["commit"], fix])
+
+    def test_the_lock_commit_stays_in_the_history_of_the_try(self):
+        from tests.driver_fakes import sh
+
+        s, d, fix = self.broken_helper()
+        self.assertEqual(d.run(), 0)
+        frozen = [e for e in s.log() if e["event"] == "frozen"][-1]["commit"]
+        passed = self.tries(s)[-1]["commit"]
+        for commit in (frozen, fix):
+            sh(d.copy, "git", "merge-base", "--is-ancestor", commit, passed)
+        self.assertEqual(d.lock()["commit"], frozen)
+
+    def test_a_conflict_with_main_keeps_the_old_base(self):
+        from tests.driver_fakes import sh
+        from tests.fake_role import GREET
+
+        s, d, _, other = self.freeze_then({"app.py": GREET + "\n\ndef other():\n    return 1\n"})
+        d, _ = driver(s)
+        self.assertEqual(d.run(), 0)
+        first, second = self.tries(s)
+        refused = [e for e in s.log() if e["event"] == "main_not_merged"]
+        self.assertEqual(
+            [(e["attempt"], e["main"], e["files"]) for e in refused], [(2, other, ["app.py"])]
+        )
+        self.assertIn("conflict", refused[0]["reason"])
+        self.assertNotIn("main_merged", s.events())
+        self.assertEqual(second["event"], "try_passed")
+        self.assertEqual(sh(d.copy, "git", "rev-parse", f"{second['commit']}^@"), first["commit"])
+        self.assertFalse(Path(d.copy, ".git", "MERGE_HEAD").exists())
+
+    def test_main_that_changed_a_locked_file_is_not_merged(self):
+        from tests.driver_fakes import sh
+        from tests.fakes import TICKET
+
+        greet = (
+            "import unittest\n\nimport app\n\n\nclass G(unittest.TestCase):\n"
+            "    def test_greet(self):\n        self.assertEqual(app.greet('ann'), 'hello ann')\n"
+        )
+        s = self.sample(builder="pass2 tw_map=1")
+        Path(s.project, "tests/test_greet.py").write_text(greet)
+        Path(s.project, ".tollgate/tickets/T-1/ticket.md").write_text(
+            TICKET.replace(
+                "tests: tests/test_t1.py", "tests: tests/test_t1.py, tests/test_greet.py"
+            )
+        )
+        sh(s.project, "git", "add", "-A")
+        sh(s.project, "git", "commit", "-q", "-m", "an existing test")
+        d, store = driver(s)
+        self.assertEqual(d.run(until="frozen"), 0)
+        self.assertIn("tests/test_greet.py", d.lock()["manifest"]["files"])
+        Path(s.project, "tests/test_greet.py").write_text(greet + "    # a note\n")
+        sh(s.project, "git", "commit", "-q", "-am", "main changes a locked test")
+        d, _ = driver(s, store=store)
+        self.assertEqual(d.run(), 0)
+        refused = [e for e in s.log() if e["event"] == "main_not_merged"]
+        self.assertEqual(
+            [(e["attempt"], e["files"]) for e in refused], [(2, ["tests/test_greet.py"])]
+        )
+        self.assertIn("locked file", refused[0]["reason"])
+        passed = self.tries(s)[-1]
+        self.assertEqual(passed["event"], "try_passed")
+        self.assertEqual(
+            sh(d.copy, "git", "rev-parse", f"{passed['commit']}^@"), self.tries(s)[0]["commit"]
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
