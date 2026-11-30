@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/tollgate-ai/tollgate/compare/v0.20.2...v0.21.0) (2026-11-30)
+
+
+### Features
+
+* **diagram:** animate several gates and tickets, keep the dot on its lane, and guide motion ([#219](https://github.com/tollgate-ai/tollgate/issues/219)) ([e4cc302](https://github.com/tollgate-ai/tollgate/commit/e4cc30236ae308be7df88b6ec9df1de4fd1e3fc6))
+
 ## [0.20.2](https://github.com/tollgate-ai/tollgate/compare/v0.20.1...v0.20.2) (2026-11-30)
 
 
