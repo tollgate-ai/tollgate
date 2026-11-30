@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -608,6 +609,80 @@ class MergeTest(StoreCase):
             self.store.merge(commit)
         self.assertEqual(Path(self.repo.path, mf.ticket_path("T-1")).read_text(), "my own notes\n")
         self.assertNotIn("T-1", self.repo.git("log", "--oneline", "main"))
+
+
+class HeldByMainTest(StoreCase):
+    """Main holds a ready change when the change is on main, by its commit or by its content."""
+
+    def main_moves(self):
+        self.repo.write("notes.md", "a later change on main\n")
+        return self.repo.commit("docs: notes")
+
+    def apply_onto_main(self, start, ready):
+        # A person puts the change on main in a commit of their own, as a sync branch does.
+        diff = self.repo.git("diff", "--binary", start, ready)
+        Path(self.tmp.name, "change.diff").write_text(diff)
+        self.repo.git("apply", "--index", str(Path(self.tmp.name, "change.diff")))
+        return self.repo.commit("chore: sync the change onto main")
+
+    def test_a_change_merged_into_main_is_held(self):
+        commit = self.change()
+        self.store.record_pass(commit, self.pass_record(commit))
+        self.repo.git("merge", "-q", "--no-ff", "--no-edit", commit)
+        self.assertTrue(self.store.held_by_main(commit))
+
+    def test_a_change_applied_onto_main_in_another_commit_is_held(self):
+        commit = self.change()
+        self.store.record_pass(commit, self.pass_record(commit))
+        self.main_moves()
+        self.apply_onto_main(self.main, commit)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.repo.git("merge-base", "--is-ancestor", commit, "main")
+        self.assertTrue(self.store.held_by_main(commit))
+
+    def test_with_no_pass_record_the_change_counts_from_its_merge_base_with_main(self):
+        commit = self.change()
+        self.main_moves()
+        self.apply_onto_main(self.main, commit)
+        self.assertTrue(self.store.held_by_main(commit))
+
+    def test_a_change_not_on_main_is_not_held(self):
+        commit = self.change()
+        self.store.record_pass(commit, self.pass_record(commit))
+        self.assertFalse(self.store.held_by_main(commit))
+        self.main_moves()
+        self.assertFalse(self.store.held_by_main(commit))
+
+    def test_a_change_that_main_holds_only_in_part_is_not_held(self):
+        commit = self.change()
+        self.store.record_pass(commit, self.pass_record(commit))
+        self.repo.write(
+            "app.py",
+            'def greet(name):\n    return f"hello {name}"\n\n'
+            "def shout(name):\n    return name.upper()\n",
+        )
+        self.repo.commit("feat: another shout")
+        self.assertFalse(self.store.held_by_main(commit))
+
+    def test_an_unknown_commit_is_not_held(self):
+        self.assertFalse(self.store.held_by_main("0" * 40))
+
+    def test_the_check_changes_nothing_in_the_project(self):
+        commit = self.change()
+        self.store.record_pass(commit, self.pass_record(commit))
+        self.apply_onto_main(self.main, commit)
+        before = (
+            self.repo.git("rev-parse", "HEAD"),
+            self.repo.git("worktree", "list"),
+            self.repo.git("status", "--porcelain"),
+        )
+        self.assertTrue(self.store.held_by_main(commit))
+        after = (
+            self.repo.git("rev-parse", "HEAD"),
+            self.repo.git("worktree", "list"),
+            self.repo.git("status", "--porcelain"),
+        )
+        self.assertEqual(before, after)
 
 
 if __name__ == "__main__":

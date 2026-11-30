@@ -5,6 +5,7 @@ capitals. The fake builder's mode decides how each try goes.
 """
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -909,6 +910,84 @@ class FixRoundTest(LoopCase):
         self.assertEqual(store.starts["demo-3"], self.ready(s, "demo-2"))
         lock = json.loads(state.path(str(s.project), "locks", "demo-3.json").read_text())
         self.assertEqual(lock["base_commit"], self.ready(s, "demo-2"))
+
+    def after_ticket(self, s, task, tid, change):
+        """Run change(s, tid) on the project once, when ticket tid ends ready and before
+        the next ticket starts."""
+        real, done = task.ticket_checkpoint, []
+
+        def checkpoint(t):
+            if t == tid and not done:
+                done.append(change(s, t))
+            return real(t)
+
+        task.ticket_checkpoint = checkpoint
+        return done
+
+    def sync_onto_main(self, s, tid):
+        """A person puts the ticket's ready change on main in a commit of their own, as a
+        sync branch does: main holds its content, but not its commit. Return that commit."""
+        from tests.driver_fakes import sh
+
+        ready = self.ready(s, tid)
+        diff = Path(s.root, "change.diff")
+        diff.write_text(sh(s.project, "git", "diff", "--binary", "main", ready) + "\n")
+        sh(s.project, "git", "apply", "--index", str(diff))
+        sh(s.project, "git", "commit", "-q", "-m", f"chore: sync {tid} onto main")
+        return sh(s.project, "git", "rev-parse", "HEAD")
+
+    def main_moves(self, s, tid):
+        from tests.driver_fakes import sh
+
+        Path(s.project, "notes.md").write_text("a later change on main\n")
+        sh(s.project, "git", "add", "notes.md")
+        sh(s.project, "git", "commit", "-q", "-m", "docs: notes")
+        return sh(s.project, "git", "rev-parse", "HEAD")
+
+    def test_a_ticket_after_a_ready_change_that_main_holds_starts_from_main(self):
+        from tests.driver_fakes import sh
+
+        s, store, task = self.task()
+        synced = self.after_ticket(s, task, "demo-1", self.sync_onto_main)
+        self.assertEqual(task.run(), 0)
+        self.assertEqual(len(synced), 1)
+        self.assertNotEqual(
+            subprocess.run(
+                ["git", "merge-base", "--is-ancestor", self.ready(s, "demo-1"), "main"],
+                cwd=s.project,
+                check=False,
+            ).returncode,
+            0,
+        )
+        self.assertEqual(store.starts["demo-2"], None)
+        lock = json.loads(state.path(str(s.project), "locks", "demo-2.json").read_text())
+        self.assertEqual(lock["base_commit"], synced[0])
+        self.assertEqual(
+            sh(s.project, "git", "merge-base", "main", self.ready(s, "demo-2")), synced[0]
+        )
+        self.assertIn("ready", s.events("demo-2"))
+
+    def test_merge_skips_a_ready_change_that_main_holds_and_merges_the_next(self):
+        s, store, task = self.task(auto_merge=True)
+        synced = self.after_ticket(s, task, "demo-1", self.sync_onto_main)
+        self.assertEqual(task.run(), 0)
+        self.assertEqual(store.merged, [self.ready(s, "demo-2")])
+        merged = [e for e in s.log("demo-1") if e["event"] == "merged"]
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["commit"], self.ready(s, "demo-1"))
+        self.assertEqual(merged[0]["held_by_main"], synced[0])
+        self.assertEqual(history.replay(s.log("demo-1")).state, "merged")
+        self.assertEqual(history.replay(s.log("demo-2")).state, "merged")
+
+    def test_a_ready_change_not_on_main_is_still_the_next_ticket_s_start(self):
+        s, store, task = self.task(auto_merge=True)
+        moved = self.after_ticket(s, task, "demo-1", self.main_moves)
+        self.assertEqual(task.run(), 0)
+        self.assertEqual(len(moved), 1)
+        self.assertEqual(store.starts["demo-2"], self.ready(s, "demo-1"))
+        self.assertEqual(store.merged, [self.ready(s, "demo-1"), self.ready(s, "demo-2")])
+        merged = [e for e in s.log("demo-1") if e["event"] == "merged"]
+        self.assertNotIn("held_by_main", merged[0])
 
     def test_a_second_failure_parks_and_nothing_merges_whatever_the_advisor_says(self):
         s, store, task = self.task(

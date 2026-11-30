@@ -264,6 +264,12 @@ class FakeStore:
     def approvals(self, commit):
         return []
 
+    def held_by_main(self, commit):
+        # The real store's check: it only reads git and the pass records.
+        from gate.store import Store
+
+        return Store(self.project).held_by_main(commit)
+
     def merge(self, commit):
         found = self.passed(commit)
         if not found or found["tier"] >= 3:
