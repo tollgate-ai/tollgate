@@ -346,14 +346,13 @@ class Task:
         round accepted: it is logged as `plan_findings_demoted` and goes to the builder as a
         minor finding.
 
-        A minor finding never makes a round unclean, but it goes to the builder: with the
-        open findings of its round, or, in a round with none, in one answer step of its
-        own. When that answer changes the plan or a ticket, the next round reviews the
-        change; a later round with only minor findings is clean. In the last round the
-        minor findings stay in the log, since no round is left to review a change. When the
-        last round still has open findings, they are returned after a line that names the
-        cap."""
-        minors_answered = False
+        Only a blocking or major finding starts a new round. A minor finding goes to the
+        builder with the open findings of its round. A round with no open finding ends the
+        review: the builder answers its minor findings once, in one answer step, fixing or
+        contesting each, and the plan is clean with no round after it, even when the answer
+        changed the plan. So fresh reviewers that find new wording points in each round
+        cannot keep the review going. MAX_ROUNDS caps the rounds with open findings: when
+        the last round still has some, they are returned after a line that names the cap."""
         earlier = None  # the last answer step: what it answered, and the plan it started from
         for round_no in range(1, MAX_ROUNDS + 1):
             problems = self.check_plan()
@@ -434,16 +433,8 @@ class Task:
                 self.log.add("plan_findings_demoted", round=round_no, findings=demoted)
             minors = demoted + minors
             if not findings:
-                if minors and not minors_answered and round_no < MAX_ROUNDS:
-                    minors_answered = True
-                    answered = self.answer_minors(round_no, minors, text, tickets)
-                    if answered is not None:
-                        earlier = {
-                            "findings": with_answers(minors, answered),
-                            "plan": text,
-                            "tickets": tickets,
-                        }
-                        continue
+                if minors:
+                    self.answer_minors(round_no, minors)
                 self.log.add(
                     "plan_review_clean", round=round_no, **({"minor": minors} if minors else {})
                 )
@@ -503,33 +494,26 @@ class Task:
             )
         return "".join(out)
 
-    def answer_minors(self, round_no: int, minors: list, text: str, tickets: dict):
+    def answer_minors(self, round_no: int, minors: list) -> None:
         """Give the minor findings of a clean round to the builder, who fixes or contests
-        each one. Return the builder's answers when the answer changed the plan or a
-        ticket, so the change needs a review round; None when it changed nothing."""
+        each one, once. No review round reads the answer. A plan or a ticket that the
+        answer leaves in a broken format goes back to the planner, as after any answer."""
         answer = self.role(
             "builder", {"mode": "answer", "findings": minors, **self.locked_inputs()}
         )
         self.keep_locked_tickets(round_no)
-        answers = answer.data.get("answers", [])
         self.log.add(
             "plan_answered",
             round=round_no,
             cost_usd=answer.cost_usd,
-            answers=answers,
+            answers=answer.data.get("answers", []),
             escalated=0,
             minor=len(minors),
         )
-        now = self.read_copy(pl.plan_path(self.id))
-        try:
-            ids = pl.parse(now).tickets if now is not None else []
-        except pl.PlanError:
-            return answers
-        changed = (
-            now != text
-            or {t: self.read_copy(f".tollgate/tickets/{t}/ticket.md") for t in ids} != tickets
-        )
-        return answers if changed else None
+        problems = self.check_plan()
+        if problems:
+            self.log.add("plan_invalid", problems=problems)
+            self.write_plan(problems)
 
     def locked_ids(self) -> list:
         """The tickets that the plan's last lock holds, in a fix round; [] before a lock."""
@@ -808,12 +792,13 @@ class Task:
 
     def amend_wanted(self, tid: str) -> dict | None:
         """The ticket's open request to amend it: its last `parked` event with the decision
-        amend, when no `ticket_amended` came after it. None otherwise."""
+        amend, when no `ticket_amended` came after it, and no person resumed the ticket
+        instead. None otherwise."""
         wanted = None
         for e in read(str(Path(self.logs, f"{tid}.jsonl"))):
             if e["event"] == "parked":
                 wanted = e if e.get("decision") == "amend" else None
-            elif e["event"] == "ticket_amended":
+            elif e["event"] in ("ticket_amended", "resumed"):
                 wanted = None
         return wanted
 
@@ -823,14 +808,8 @@ class Task:
         with only that ticket changed. The task log gets plan_amended with the old and new
         fingerprints of the ticket and the reason; the ticket log gets ticket_amended, so
         its driver takes the new ticket. Locked tests stay as they are: only the plan and
-        the ticket change here."""
-        done = sum(
-            1
-            for e in read(self.log_path)
-            if e["event"] == "plan_amended" and e.get("ticket") == tid
-        )
-        if done >= MAX_AMENDS:
-            raise Parked(f"ticket {tid} was amended {done} times; fix it by hand")
+        the ticket change here. Past MAX_AMENDS, a person decides (past_amend_cap)."""
+        self.past_amend_cap(tid, wanted)
         lock = [e for e in read(self.log_path) if e["event"] in LOCKS][-1]
         path = f".tollgate/tickets/{tid}/ticket.md"
         if git(self.copy, "rev-parse", "HEAD") != lock["commit"]:
@@ -900,6 +879,46 @@ class Task:
         )
         with Log(str(Path(self.logs, f"{tid}.jsonl")), ticket=tid, task=self.id) as log:
             log.add("ticket_amended", change=wanted.get("change", ""), **hashes)
+
+    def past_amend_cap(self, tid: str, wanted: dict) -> None:
+        """Return when the ticket may be amended once more. A ticket may be amended
+        MAX_AMENDS times, and once more for each `amend` a person chose at this cap. Past
+        it, a person decides, never the AI advisor: the question shows the requested
+        change, with the options amend and park. Raise Parked while the question waits,
+        and when the person chose park: then the ticket log gets `parked`, so the ticket
+        stays parked with no request to amend it, and a person can resume it."""
+        events = read(self.log_path)
+        done = sum(1 for e in events if e["event"] == "plan_amended" and e.get("ticket") == tid)
+        passed = sum(
+            1 for e in events if e["event"] == "amend_cap_passed" and e.get("ticket") == tid
+        )
+        if done < MAX_AMENDS + passed:
+            return
+        reason = (
+            f"Ticket {tid} was amended {done} times, and an amend is asked for again. Only "
+            "a person can let it pass the limit of "
+            f"{MAX_AMENDS}.\n\nThe change to make:\n\n{wanted.get('change', '')}\n\n"
+            f"The reason:\n\n{wanted.get('reason', '')}\n\n"
+            "Choose amend to have the planner make this change, or park to stop the ticket."
+        )
+        try:
+            decision = advisor.ask_person(
+                self.store,
+                self.log,
+                self.log_path,
+                f"ticket {tid}, amend {done + 1}",
+                reason,
+                ["amend", "park"],
+            )
+        except advisor.Waiting as waiting:
+            raise Parked(str(waiting)) from None
+        if decision["decision"] == "amend":
+            self.log.add("amend_cap_passed", ticket=tid, amends=done)
+            return
+        why = f"a person chose park after {done} amends"
+        with Log(str(Path(self.logs, f"{tid}.jsonl")), ticket=tid, task=self.id) as log:
+            log.add("parked", reason=why)
+        raise Parked(f"ticket {tid}: {why}")
 
     def ready_commit(self, tid: str) -> str:
         from driver import history

@@ -79,6 +79,34 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual((t.rejections, t.tests_done, t.state), (2, True, "tests written"))
 
 
+class ResumedTest(unittest.TestCase):
+    def test_resumed_after_a_park_clears_it_with_the_hint(self):
+        events = [
+            ev("tests_rejected", findings=["a"]),
+            ev("tests_rejected", findings=["b"]),
+            ev("tests_rejected", findings=["c"]),
+            ev("parked", reason="a person chose park"),
+            ev("resumed", by="person", hint="test the seam directly"),
+        ]
+        t = history.replay(events)
+        self.assertEqual((t.state, t.hint), ("resumed", "test the seam directly"))
+        self.assertEqual((t.rejections, t.rejected, t.amend_wanted), (0, [], False))
+        self.assertEqual(history.resumed_at(events), 4)
+
+    def test_resumed_clears_a_request_to_amend(self):
+        t = history.replay([ev("parked", decision="amend"), ev("resumed", hint="")])
+        self.assertFalse(t.amend_wanted)
+
+    def test_resumed_with_no_park_before_it_changes_nothing(self):
+        events = [ev("frozen", commit="c0"), ev("try_failed", attempt=1), ev("resumed", hint="x")]
+        t = history.replay(events)
+        self.assertEqual((t.state, t.hint), ("building", ""))
+        self.assertEqual(history.resumed_at(events), -1)
+        # A park, then the ticket went on: a later resumed is not after a park.
+        events = [ev("parked"), ev("started"), ev("resumed", hint="x")]
+        self.assertEqual(history.resumed_at(events), -1)
+
+
 class OpenQuestionTest(unittest.TestCase):
     def test_an_unanswered_question(self):
         events = [ev("waiting_for_advisor", question=4, reason="stuck")]

@@ -25,7 +25,7 @@ header names this plan.
 import re
 from dataclasses import dataclass, field
 
-from gate.tickets import TicketError
+from gate.tickets import TicketError, plan_problems
 from gate.tickets import parse as parse_ticket
 
 PLANS = ".tollgate/plans"
@@ -174,4 +174,5 @@ def check_tickets(plan: Plan, read) -> list:
             problems.append(f"the file of ticket {tid} names {ticket.id}")
         if ticket.plan != plan.id:
             problems.append(f"ticket {tid} names plan {ticket.plan}, not {plan.id}")
+        problems += [f"ticket {tid}: {p}" for p in plan_problems(ticket)]
     return problems

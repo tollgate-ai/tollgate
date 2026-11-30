@@ -17,7 +17,8 @@ A cost stop is a hard stop: no advisor can grant more money. The two cost
 rules apply only in background mode: in session mode the cost of a role is not
 known, so the log holds `cost_usd: null` and your own session's limits hold. The others go to
 the advisor. The rules on the last try count only for a try after the last
-decision of the advisor, so a retry always gets one more try.
+decision of the advisor, so a retry always gets one more try. A person who resumes
+a parked ticket (`resumed`) starts the rules again: only the tries after it count.
 """
 
 from driver import history
@@ -45,15 +46,19 @@ def _reason(events: list, limits: dict, task_spent: float, usd: bool = True) -> 
         return f"the ticket cost {spent} USD; the limit is {limits['ticket_usd']} USD"
     if usd and task_spent >= limits["task_usd"]:
         return f"the task cost {round(task_spent, 4)} USD; the limit is {limits['task_usd']} USD"
-    tries = [e for e in events if e["event"] in TRY_ENDS]
+    # A person who resumes a parked ticket starts the count of tries again.
+    resumed = history.resumed_at(events)
+    tries = [e for i, e in enumerate(events) if i > resumed and e["event"] in TRY_ENDS]
     # A retry before the tests are locked writes the tests again; it grants no try.
     locked = next((i for i, e in enumerate(events) if e["event"] == "frozen"), -1)
     decided = [
         i
         for i, e in enumerate(events)
-        if i > locked and e["event"] == "advisor_decided" and e.get("decision") in RETRY
+        if i > max(locked, resumed)
+        and e["event"] == "advisor_decided"
+        and e.get("decision") in RETRY
     ]
-    last_decision = decided[-1] if decided else -1
+    last_decision = decided[-1] if decided else resumed
     last_end = max((i for i, e in enumerate(events) if e["event"] in TRY_ENDS), default=-1)
     if tries and last_end > last_decision:
         last = tries[-1]
@@ -72,12 +77,16 @@ def tries_left(events: list, limits: dict) -> int:
     """The tries the ticket may still start: `attempts`, plus one for each retry the
     advisor granted after the tests were locked, less the tries that ended."""
     locked = next((i for i, e in enumerate(events) if e["event"] == "frozen"), -1)
+    resumed = history.resumed_at(events)
     granted = sum(
         1
         for i, e in enumerate(events)
-        if i > locked and e["event"] == "advisor_decided" and e.get("decision") in RETRY
+        if i > max(locked, resumed)
+        and e["event"] == "advisor_decided"
+        and e.get("decision") in RETRY
     )
-    return limits["attempts"] + granted - sum(1 for e in events if e["event"] in TRY_ENDS)
+    ended = sum(1 for i, e in enumerate(events) if i > resumed and e["event"] in TRY_ENDS)
+    return limits["attempts"] + granted - ended
 
 
 def failed_items(event: dict) -> list:

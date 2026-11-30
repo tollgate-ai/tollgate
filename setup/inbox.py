@@ -3,15 +3,25 @@
     python3 -m setup.inbox [--home .]                         every project of a home
     python3 -m setup.inbox --project .                        one project
     python3 -m setup.inbox --project . answer <n> <decision> [hint]
+    python3 -m setup.inbox --project . resume <ticket> [hint]
 
 A question waits until you answer it. The answer's first line is the decision,
 one of the question's options, then an optional hint for the role that reads it.
+
+A parked ticket waits for no question. `resume` lets it go on: it adds a `resumed`
+event, with the hint, to the ticket's log, and the ticket goes on from where it
+stopped the next time its task runs. The hint goes to the next role, and the count of
+tries or rejected tests that parked it starts again. A cost stop still holds.
 """
 
 import argparse
 import sys
 from pathlib import Path
 
+from driver import history
+from driver.log import Log, LogBusy, read
+from gate import state
+from gate.plan import ID
 from gate.store import Store, StoreError
 from setup.home import HomeError, load
 
@@ -53,6 +63,26 @@ def answer(path: str, n: int, decision: str, hint: str = "", store=Store) -> Non
     store(path).answer(n, f"{decision} {hint}".strip())
 
 
+def resume(path: str, ticket: str, hint: str = "") -> None:
+    """Append `resumed`, with the hint, to the log of a parked ticket. It takes the
+    log's lock, as the driver does, so it fails while a driver runs the ticket."""
+    if not ID.match(ticket or ""):
+        raise StoreError(f"not a valid ticket id: {ticket!r}")
+    log_path = str(state.path(path, "logs", f"{ticket}.jsonl"))
+    events = read(log_path)
+    if not events:
+        raise StoreError(f"ticket {ticket} has no log")
+    first = history.replay(events[:1])
+    try:
+        with Log(log_path, ticket=first.ticket or ticket, task=first.task) as log:
+            found = history.replay(read(log_path)).state
+            if found != "parked":
+                raise StoreError(f"ticket {ticket} is not parked: its state is {found}")
+            log.add("resumed", by="person", hint=hint)
+    except LogBusy:
+        raise StoreError(f"a driver runs ticket {ticket} now; resume it when it stops") from None
+
+
 def main(argv=None, store=Store) -> int:
     parser = argparse.ArgumentParser(
         prog="inbox", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -64,8 +94,15 @@ def main(argv=None, store=Store) -> int:
     p.add_argument("n", type=int)
     p.add_argument("decision")
     p.add_argument("hint", nargs="*")
+    p = sub.add_parser("resume")
+    p.add_argument("ticket")
+    p.add_argument("hint", nargs="*")
     args = parser.parse_args(argv)
     try:
+        if args.command == "resume":
+            resume(projects(args.home, args.project or ".")[0], args.ticket, " ".join(args.hint))
+            print(f"resumed ticket {args.ticket}")
+            return 0
         if args.command == "answer":
             answer(
                 projects(args.home, args.project or ".")[0],

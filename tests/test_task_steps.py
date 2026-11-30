@@ -6,7 +6,7 @@ from pathlib import Path
 
 from driver import roles
 from driver.log import Log, read
-from driver.task import Task
+from driver.task import PLAN_LENSES, Task
 from gate import settings as st
 from tests.driver_fakes import FakeStore, Sample, sh
 from tests.fake_role import PLAN, TICKET_T1, TICKET_T2
@@ -89,15 +89,56 @@ class TaskCase(unittest.TestCase):
 
 
 class MinorFindingsTest(TaskCase):
-    def test_a_clean_round_gives_its_minor_findings_to_the_builder(self):
+    def test_a_clean_round_gives_its_minor_findings_to_the_builder_once(self):
         self.task.role = Script({"readiness": [[MINOR], [MINOR]]}, fix=self.fix_plan)
         self.assertEqual(self.task.review_plan(), [])
         self.assertEqual(self.task.role.answers()[0]["findings"], [dict(MINOR, lens="readiness")])
-        # The builder changed the plan, so a second round reads it. Its minor finding,
-        # the same one, makes it no less clean: no third answer step.
-        self.assertEqual([e["round"] for e in self.events("plan_reviewed")], [1, 1, 1, 2, 2, 2])
+        # The builder changed the plan, and still no round reads it: only a blocking or
+        # major finding starts a new round.
+        self.assertIn("The code is in app.py.", self.plan_file.read_text())
+        self.assertEqual([e["round"] for e in self.events("plan_reviewed")], [1, 1, 1])
         self.assertEqual(len(self.task.role.answers()), 1)
-        self.assertEqual(self.events("plan_review_clean")[0]["round"], 2)
+        self.assertEqual(self.events("plan_review_clean")[0]["round"], 1)
+
+    def test_minor_findings_in_every_round_still_end_the_review_after_one_answer(self):
+        # Fresh reviewers find a new wording point in each round: the review must not
+        # run one round for each of them.
+        minors = [[dict(MINOR, text=f"word {n} is vague")] for n in range(9)]
+        self.task.role = Script({lens: minors for lens in PLAN_LENSES}, fix=self.fix_plan)
+        self.assertEqual(self.task.review_plan(), [])
+        self.assertEqual(len(self.task.role.answers()), 1)
+        self.assertEqual(len(self.task.role.answers()[0]["findings"]), 3)
+        self.assertEqual(len(self.events("plan_reviewed")), 3)
+
+    def test_the_minor_findings_of_the_last_round_are_answered_too(self):
+        about = dict(MAJOR, about="change")
+        reviews = {"simplicity": [[MAJOR], [about], [about], [MINOR]]}
+        self.task.role = Script(reviews, fix=self.fix_plan)
+        self.assertEqual(self.task.review_plan(), [])
+        self.assertEqual(self.events("plan_review_clean")[0]["round"], 4)
+        last = self.task.role.answers()[-1]
+        self.assertEqual(last["findings"], [dict(MINOR, lens="simplicity")])
+        self.assertEqual(self.events("plan_answered")[-1]["minor"], 1)
+
+    def test_a_minor_answer_that_breaks_the_format_goes_back_to_the_planner(self):
+        def break_plan(inputs):
+            self.plan_file.write_text(self.plan_file.read_text().replace("## Seams", "## Seam"))
+
+        planner, plan_file = [], self.plan_file
+
+        class Planner(Script):
+            def __call__(self, name, inputs, lens=None, command=None):
+                if name == "builder" and inputs.get("mode") == "plan":
+                    planner.append(inputs)
+                    plan_file.write_text(plan_file.read_text().replace("## Seam\n", "## Seams\n"))
+                return super().__call__(name, inputs, lens, command)
+
+        self.task.role = Planner({"readiness": [[MINOR]]}, fix=break_plan)
+        self.assertEqual(self.task.review_plan(), [])
+        self.assertIn("Seams", self.events("plan_invalid")[0]["problems"][0])
+        self.assertEqual(len(planner), 1)
+        self.assertIn("Seams", planner[0]["problems"][0])
+        self.assertEqual(len(self.events("plan_reviewed")), 3)
 
     def test_an_answer_that_changes_nothing_ends_the_review_clean(self):
         self.task.role = Script({"readiness": [[MINOR]]})
@@ -178,19 +219,25 @@ class LaterRoundTest(TaskCase):
                 self.assertEqual(self.task.review_plan(), [])
                 self.assertEqual(self.rounds(), [1, 1, 1, 2, 2, 2, 3, 3, 3])
 
-    def test_a_minors_only_answer_gets_a_change_only_round(self):
+    def test_a_minors_only_answer_gets_no_round_after_it(self):
         self.task.role = Script({"readiness": [[MINOR], [NEW_MAJOR]]}, fix=self.fix_plan)
         self.assertEqual(self.task.review_plan(), [])
-        # The answer changed the plan, so round 2 reads the change and the minor finding,
-        # and its new major finding on unchanged text keeps it clean: no round 3.
-        second = self.reviewer_inputs("readiness")[1]
-        self.assertIn("+The code is in app.py.", second["diff"])
-        self.assertEqual(second["earlier_findings"][0]["text"], MINOR["text"])
-        self.assertEqual(self.rounds(), [1, 1, 1, 2, 2, 2])
+        # The answer changed the plan, and the review still ends with round 1.
+        self.assertIn("The code is in app.py.", self.plan_file.read_text())
+        self.assertEqual(self.rounds(), [1, 1, 1])
         self.assertEqual(len(self.task.role.answers()), 1)
         clean = self.events("plan_review_clean")[0]
-        self.assertEqual(clean["round"], 2)
-        self.assertEqual(clean["minor"][0]["was"], "major")
+        self.assertEqual(clean["round"], 1)
+        self.assertEqual(clean["minor"], [dict(MINOR, lens="readiness")])
+
+    def test_a_round_after_open_findings_with_only_minor_findings_ends_the_review(self):
+        self.task.role = Script({"simplicity": [[MAJOR], [MINOR], [MAJOR]]}, fix=self.fix_plan)
+        self.assertEqual(self.task.review_plan(), [])
+        self.assertEqual(self.rounds(), [1, 1, 1, 2, 2, 2])
+        answers = self.task.role.answers()
+        self.assertEqual(len(answers), 2)
+        self.assertEqual(answers[1]["findings"], [dict(MINOR, lens="simplicity")])
+        self.assertEqual(self.events("plan_review_clean")[0]["round"], 2)
 
     def test_the_cap_holds_and_returns_the_open_findings(self):
         about = dict(NEW_MAJOR, about="change")

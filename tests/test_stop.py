@@ -47,6 +47,29 @@ class TriesTest(unittest.TestCase):
         ]
         self.assertEqual(stop.check(events, SETTINGS), "stop: the ticket used 3 tries")
 
+    def test_a_resumed_park_counts_the_tries_again(self):
+        events = [
+            {"event": "frozen", "commit": "c"},
+            failed(1, tests=["a"]),
+            failed(2, tests=["a"], seconds=1800),
+            failed(3, tests=["a"]),
+            {"event": "parked", "reason": "a person chose park"},
+            {"event": "resumed", "by": "person", "hint": "x"},
+        ]
+        # Neither the 3 tries, the same failure, nor the long try before it stops it.
+        self.assertEqual(stop.check(events, SETTINGS), stop.GO)
+        self.assertEqual(stop.tries_left(events, SETTINGS["stop"]), 3)
+        events += [failed(4, tests=["b"]), failed(5, tests=["c"]), failed(6, tests=["d"])]
+        self.assertEqual(stop.check(events, SETTINGS), "stop: the ticket used 3 tries")
+
+    def test_a_resumed_park_keeps_the_cost_stop(self):
+        events = [
+            {"event": "tests_written", "cost_usd": 10},
+            {"event": "parked", "reason": "the ticket cost 10 USD"},
+            {"event": "resumed", "by": "person", "hint": ""},
+        ]
+        self.assertTrue(stop.is_hard(stop.check(events, SETTINGS)))
+
 
 class SameFailureTest(unittest.TestCase):
     def test_different_checks_go_on(self):

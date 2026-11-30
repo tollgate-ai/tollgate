@@ -89,6 +89,8 @@ When `open_questions` is in the inputs, the request is a brief from a brainstorm
    - A ticket that changes behavior always has a `happy` item and an `error` item.
    - A ticket that fixes a bug has `fixes: <the bug, in one line>` in its header, and a `regression` item for the case that failed.
    - A `performance` or `concurrency` item states a number: a time, a count, or a size.
+   - A `boundary` item states its limit: a number, or the limit's name, such as `MAX_SIZE` or the maximum length.
+   - An `integration` item names the real file, process, or database it crosses, and never says it runs only on fakes, mocks, or stubs.
 
    ```
    ---
@@ -161,7 +163,7 @@ The inputs hold `findings` from the plan reviewers. Answer each one:
 
 When `locked_tickets` is in the inputs, the plan is a fix round, and those tickets are locked by the approved plan: never change them. Fix a finding about one of them in a new ticket. The driver puts back a locked ticket that an answer changed.
 
-A finding whose `level` is `minor` does not stop the plan, but it can still be a real error, such as a wrong fact. Fix it when it is right, and contest it when it is wrong. Never escalate a minor finding: the driver ignores that. When you change the plan or a ticket for it, the next review round reads the change.
+A finding whose `level` is `minor` does not stop the plan, but it can still be a real error, such as a wrong fact. Fix it when it is right, and contest it when it is wrong. Never escalate a minor finding: the driver ignores that. When a round has only minor findings, you answer them once, and the review ends: no round reads that answer, so make each fix complete.
 
 End with:
 
