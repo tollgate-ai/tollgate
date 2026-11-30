@@ -23,7 +23,8 @@ Each role goes through one caller, from driver/session.py: in session mode your
 own Claude Code session runs it as a subagent, and in background mode the driver
 starts it as its own process. The setting `runner` picks one.
 
-Exit codes: 0 the ticket is a ready change or merged, 3 the ticket waits for the
+Exit codes: 0 the ticket is a ready change or merged, or main holds it by a hand
+merge that a person recorded (setup.inbox done), 3 the ticket waits for the
 advisor or is parked, 4 another driver holds the ticket, 5 a role waits for your
 session (its step file, under run/steps/, says which), 1 an error.
 """
@@ -45,10 +46,11 @@ from gate import gate as gatelib
 from gate import manifest as mf
 from gate import review as reviewlib
 from gate import settings as st
-from gate.gitio import SAFE, safe_env
+from gate.gitio import SAFE, safe_env, show_bytes
 from gate.paths import line_exists
 from gate.store import Store, StoreError
 from gate.tickets import item_of_test
+from setup.kept_tests import TEST_SOURCES
 
 MAX_REJECTIONS = 2
 MAX_AI_DECISIONS = 2
@@ -62,6 +64,7 @@ REPLACEMENT = (
     "right reason."
 )
 FILE_LINE = re.compile(r"(?:^|[\s(\"'])([\w./-]+\.\w+):\d+")
+CLAIM_TEST = re.compile(r"([\w./-]+\.\w+)::")  # the file of a `file::test` in a claim
 BASE = "main"
 
 
@@ -315,6 +318,11 @@ def fetch_branch(project: str, copy: str, branch: str) -> None:
     git(project, "fetch", "-q", os.path.realpath(copy), f"+refs/heads/{branch}:refs/heads/{branch}")
 
 
+def _names(text: str, name: str) -> bool:
+    """True when text holds name as a whole word or path: `test_a` is not in `test_ab`."""
+    return re.search(rf"(?<![\w./-]){re.escape(name)}(?![\w-]|\.\w)", text) is not None
+
+
 def task_cost(logs_dir, task: str) -> float:
     total = 0.0
     for path in history.logs(logs_dir):
@@ -487,6 +495,23 @@ class Driver:
             blocking = review.data.get("verdict") == "fail" or any(
                 f.get("level") == "blocking" for f in findings
             )
+            if wrong and not blocking:
+                # The test writer says the locked ticket itself is wrong. The review passed,
+                # but the freeze may still refuse the tests, and writing them again cannot
+                # fix the ticket: the claim goes to the advisor now, whatever the review says.
+                st_.rejections += 1
+                rejected = st_.rejected = [
+                    {
+                        "level": "blocking",
+                        "text": "the test writer says the locked ticket or plan is wrong: "
+                        + (wrong if isinstance(wrong, str) else json.dumps(wrong)),
+                    }
+                ]
+                self.log.add("tests_rejected", round=n, cost_usd=review.cost_usd, findings=rejected)
+                raise Stop(
+                    "the tests wait for a decision on the test writer's claim"
+                    + self.claim(answer, "test writer")
+                )
             if not blocking:
                 # The other checks, such as style, run on the new tests now. The builder
                 # may not change a locked test, so a failure there must go back here.
@@ -638,6 +663,55 @@ class Driver:
             {"level": "blocking", "text": f"check {c.name} fails on a locked test:\n{c.output}"}
             for c in failed
         ]
+
+    def existing_named(self, answer) -> list:
+        """The existing tests that the builder's claims name, as `file::test`: each test
+        that was in its file at the ticket's start, and that the ticket does not list under
+        `adapts:`. The test writer did not write such a test for this ticket, and may not
+        change it, so a replacement lock cannot fix it; only an amend of the ticket can.
+        A claim names a test by `file::test`, or by its name alone in a file under `tests:`.
+        A file of a language with no entry in TEST_SOURCES stays unchanged whole, so a claim
+        that names such a file names an existing test. [] when no claim names one."""
+        text = " ".join(
+            wrong if isinstance(wrong, str) else json.dumps(wrong)
+            for wrong in (answer.data.get(k) for k in ("locked_test_wrong", "ticket_wrong"))
+            if wrong
+        )
+        start = (self.lock() or {}).get("base_commit") or ""
+        if not text or not start:
+            return []
+        found = []
+        named = [m.group(1) for m in CLAIM_TEST.finditer(text)]
+        for path in dict.fromkeys([*self.ticket.tests, *named]):
+            data = show_bytes(self.copy, start, path)
+            if data is None:
+                continue
+            sources = TEST_SOURCES.get(Path(path).suffix)
+            if sources is None:
+                if _names(text, path):
+                    found.append(path)
+                continue
+            for name in sorted(sources(data)):
+                entry = f"{path}::{name}"
+                if entry not in self.ticket.adapts and _names(text, name):
+                    found.append(entry)
+        return found
+
+    def needs_amend(self, n: int, answer) -> None:
+        """Raise Stop when a claim of the builder names an existing test that the test
+        writer did not write for this ticket (existing_named): the claim goes to the
+        advisor, who may amend the ticket, as for any claim that the ticket is wrong. The
+        one replacement lock stays for a test that the test writer wrote."""
+        named = self.existing_named(answer)
+        if not named:
+            return
+        raise Stop(
+            f"try {n} failed, and the builder's claim names an existing test that the test "
+            f"writer did not write for this ticket: {', '.join(named)}. The test writer may "
+            "change an existing test only when the ticket lists it under adapts:, so a "
+            "replacement lock cannot fix it. Amend the ticket, or fix the test by hand"
+            + self.claim(answer)
+        )
 
     @staticmethod
     def claim(answer, who: str = "builder") -> str:
@@ -883,6 +957,7 @@ class Driver:
             value, passed = score(self.ticket, locked, [], self.copy, mapped)
             self.log.add("try_failed", findings=findings, score=value, items=passed, **fields)
             self._keep_if_best(st_, value, commit)
+            self.needs_amend(n, answer)
             back = self.locked_test_fault(results, answer)
             if back:
                 self.send_back(st_, back)
@@ -978,6 +1053,8 @@ class Driver:
             )
             self.log.add("try_failed", findings=why, **fields)
             self._keep_if_best(st_, value, commit)
+            if not findings:
+                self.needs_amend(n, answer)
             back = self.locked_test_fault(results, answer)
             if back and not findings:
                 self.send_back(st_, back)
@@ -1178,6 +1255,11 @@ class Driver:
         try:
             events = read(self.log_path)
             st_ = history.replay(events)
+            if st_.by_hand:
+                # A person recorded that main holds the ticket's work by a hand merge
+                # (setup.inbox done): it is taken as merged, and nothing is built.
+                roles.remove_copy(self.project, self.ticket_id)
+                return 0
             with Log(self.log_path, ticket=self.ticket_id, task=self.ticket.plan) as self.log:
                 self.copy = roles.make_copy(self.project, self.ticket_id)
                 # The branch starts once: tests written again after a rejection build on it.
