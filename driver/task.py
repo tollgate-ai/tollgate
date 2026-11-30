@@ -211,7 +211,7 @@ class Task:
             + self.required_files(plan)
             + self.kept_tickets(plan, amend)
             + self.brief_questions(plan)
-            + pl.check_tickets(plan, self.read_copy)
+            + pl.check_tickets(plan, self.read_copy, self.locked_tickets(amend))
         )
 
     def required_files(self, plan) -> list:
@@ -263,6 +263,16 @@ class Task:
             if e["event"] == "advisor_decided" and "checkpoint" not in e
         ]
         return {"decisions": found} if found else {}
+
+    def locked_tickets(self, amend: str = "") -> dict:
+        """The tickets that the previous plan lock holds, but for the one amend names, as
+        plan.locked_tickets gives them. {} when there is no lock or it cannot be read, so
+        every ticket gets every check."""
+        path = state.path(self.project, "plans", f"{self.id}.json")
+        try:
+            return pl.locked_tickets(json.loads(path.read_text()), amend)
+        except (OSError, ValueError, AttributeError, TypeError):
+            return {}
 
     def kept_tickets(self, plan, amend: str = "") -> list:
         """A new version of a locked plan keeps each ticket of the old one, unchanged, but

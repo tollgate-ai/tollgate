@@ -281,7 +281,7 @@ class Store:
         elif amend:
             raise StoreError(f"the plan of task {task} is not locked, so it has no ticket to amend")
         try:
-            found = plantag.record(self.project, task, commit)
+            found = plantag.record(self.project, task, commit, pl.locked_tickets(old, amend))
         except pl.PlanError as err:
             raise StoreError(f"the plan cannot be locked: {err}") from None
         stray = self._stray_tickets(task, commit)

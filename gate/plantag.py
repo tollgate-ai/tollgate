@@ -8,8 +8,9 @@ from gate import plan as pl
 from gate.gitio import fingerprint, show_bytes
 
 
-def record(repo, task_id: str, commit: str) -> dict:
-    """Return {task, commit, files} for the plan at a commit. Raise PlanError when it is not valid."""
+def record(repo, task_id: str, commit: str, locked=None) -> dict:
+    """Return {task, commit, files} for the plan at a commit. Raise PlanError when it is not valid.
+    locked is passed to plan.check_tickets: the tickets an earlier plan lock holds."""
     if not pl.ID.match(task_id or ""):
         raise pl.PlanError(f"not a valid task id: {task_id!r}")
     data = show_bytes(repo, commit, pl.plan_path(task_id))
@@ -23,7 +24,7 @@ def record(repo, task_id: str, commit: str) -> dict:
         raw = show_bytes(repo, commit, path)
         return raw.decode() if raw is not None else None
 
-    problems = pl.check_tickets(plan, read)
+    problems = pl.check_tickets(plan, read, locked)
     if problems:
         raise pl.PlanError("; ".join(problems))
     files = {pl.plan_path(task_id): fingerprint(data)}
