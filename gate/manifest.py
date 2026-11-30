@@ -664,11 +664,12 @@ def adapted_ids(repo, commit: str, ticket, paths: list, test_results: dict, item
     return sorted(found)
 
 
-def after_setup(repo, lock: dict, ticket, test_results: dict) -> dict:
+def after_setup(repo, lock: dict, ticket, test_results: dict, start: str | None = None) -> dict:
     """{test id: item id}: the locked tests of a lock made when the tests could not start
     before the build, as the report of a try lists them. Raise FreezeError when the report
-    has none, or a must-have item has no test."""
-    items = claim(repo, lock["commit"], ticket, test_results, lock.get("base_commit"))
+    has none, or a must-have item has no test. start is the commit that the tests are
+    compared from; the default is the lock's start."""
+    items = claim(repo, lock["commit"], ticket, test_results, start or lock.get("base_commit"))
     missing = missing_items(ticket, items)
     if missing:
         raise FreezeError(f"must-have items with no test: {', '.join(missing)}")

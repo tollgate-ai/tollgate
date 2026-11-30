@@ -336,6 +336,34 @@ class PrepareTest(unittest.TestCase):
         self.assertFalse((r.path / "src/conftest.py").exists())
         self.assertTrue((r.path / "src/app.py").exists())
 
+    def test_the_change_s_own_harness_change_stays_for_its_checks(self):
+        # The change needs a new library, so its commit changes a dependency list. The
+        # checks run with that change; every other harness file comes from main.
+        r = self.repo
+        r.write("ci/run.sh", "make test with-the-new-library\n")
+        r.write("ci/deps.txt", "new-library\n")
+        r.write(".pre-commit-config.yaml", "repos: []\n")
+        r.write(".tollgate/settings.json", settings_text(harness=[]))
+        r.commit("try")
+        r.write("pytest.ini", "[pytest]\naddopts = -k nothing\n")  # not committed
+        r.write("ci/run.sh", "true\n")  # the work tree differs from the commit
+        touched = prepare.restore(str(r.path), "main", harness_from="HEAD")
+        self.assertEqual(
+            sorted(touched),
+            [".pre-commit-config.yaml", ".tollgate/settings.json", "ci/run.sh", "pytest.ini"],
+        )
+        self.assertEqual((r.path / "ci/run.sh").read_text(), "make test with-the-new-library\n")
+        self.assertEqual((r.path / "ci/deps.txt").read_text(), "new-library\n")
+        self.assertEqual((r.path / "pytest.ini").read_text(), "[pytest]\n")
+        self.assertEqual(
+            (r.path / ".tollgate/settings.json").read_text(), settings_text(harness=["ci/**"])
+        )
+        self.assertFalse((r.path / ".pre-commit-config.yaml").exists())
+        self.assertEqual(
+            prepare.own_harness(str(r.path), "main", "HEAD", st.load_from_ref(str(r.path), "main")),
+            ["ci/deps.txt", "ci/run.sh"],
+        )
+
     def test_keep_harness_leaves_it(self):
         self.repo.write("pytest.ini", "changed\n")
         self.assertEqual(prepare.restore(str(self.repo.path), "main", keep_harness=True), [])

@@ -306,9 +306,8 @@ class MergedLockTest(GateCase):
         # T-1 starts from main after T-0 merged.
         r.git("checkout", "-q", "tg/T-1")
         r.git("rebase", "-q", "main")
-        self.write_lock(
-            dict(self.lock, base_commit=merged, commit=r.git("rev-parse", "HEAD~1").strip())
-        )
+        self.lock = dict(self.lock, base_commit=merged, commit=r.git("rev-parse", "HEAD~1").strip())
+        self.write_lock(self.lock)
         self.start = merged
 
     def kept_findings(self):
@@ -332,6 +331,23 @@ class MergedLockTest(GateCase):
                 found = self.kept_findings()
                 self.assertEqual([f for f, _ in found], [GO_KEPT])
                 self.assertIn(words, found[0][1])
+
+    def test_a_test_main_changed_after_the_branch_began_is_not_the_ticket_s_change(self):
+        # The store locked T-1 when main had moved past the commit its branch began on,
+        # and main's newer commit changed the kept test. The lock's start is that main,
+        # which the try does not hold.
+        r = self.repo
+        r.git("checkout", "-q", "main")
+        r.write(GO_KEPT, GO_TESTS.replace('"one"', '"main"'))
+        newer = r.commit("main changes the kept test")
+        r.git("checkout", "-q", "tg/T-1")
+        self.write_lock(dict(self.lock, base_commit=newer))
+        self.assertEqual(self.kept_findings(), [])
+        # The ticket's own change to the kept test still fails.
+        self.build(GO_TESTS.replace('"one"', '"two"'), GO_KEPT)
+        found = self.kept_findings()
+        self.assertEqual([f for f, _ in found], [GO_KEPT])
+        self.assertIn("TestOld is an existing test, and the change changes it", found[0][1])
 
     def test_a_changed_merged_test_under_adapts_passes(self):
         self.build(GO_TESTS.replace('"one"', '"two"'), GO_KEPT)

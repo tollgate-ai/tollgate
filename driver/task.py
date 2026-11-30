@@ -991,7 +991,7 @@ class Task:
             findings = found[-1].get("findings", [])
         else:
             plan = pl.parse(self.read_locked(pl.plan_path(self.id)))
-            parts, reviewed, trees = [], [], []
+            parts, reviewed, trees, paths = [], [], [], []
             for tid in plan.tickets:
                 ready = [
                     e for e in read(str(Path(self.logs, f"{tid}.jsonl"))) if e["event"] == "ready"
@@ -1002,7 +1002,8 @@ class Task:
                     # or from the newest main its try merged: main's changes are not its work.
                     start = json.loads(lock.read_text())["base_commit"]
                     own = gatelib.own_base(self.project, BASE, start, ready[-1]["commit"])
-                    parts.append(reviewlib.diff(self.project, own, ready[-1]["commit"]))
+                    parts.append(reviewlib.diff(self.project, own, ready[-1]["commit"], cut=False))
+                    paths += reviewlib.files(self.project, own, ready[-1]["commit"])
                     reviewed.append(tid)
                     trees.append(
                         [
@@ -1010,22 +1011,25 @@ class Task:
                             for c in (start, ready[-1]["commit"])
                         ]
                     )
-            change = "\n".join(parts)[: reviewlib.DIFF_LIMIT]
+            # The whole change: the inputs cut the diff to a limit and list every file,
+            # and the copy holds the change, so the reviewer reads the rest there.
+            change = "\n".join(parts)
+            self.show_built()
             cost = []
-
-            def run_role(lens, inputs):
-                # The change is cut to a limit, so the key holds each ticket's trees too.
-                answer = self.role("reviewer", inputs, lens=lens, content=json.dumps(trees))
-                cost.append(answer.cost_usd)
-                return answer.data
-
-            passed, findings, text = reviewlib.review(
+            asked = reviewlib.lens_inputs(
                 TASK_TIER,
                 self.read_locked(pl.plan_path(self.id)),
                 change,
-                run_role,
                 lenses=("review",),
+                files=sorted(dict.fromkeys(paths)),
             )
+            answers = []
+            for lens, inputs in asked:
+                # The diff is cut to a limit, so the key holds each ticket's trees too.
+                answer = self.role("reviewer", inputs, lens=lens, content=json.dumps(trees))
+                cost.append(answer.cost_usd)
+                answers.append((lens, answer.data))
+            passed, findings, text = reviewlib.judge(TASK_TIER, change, answers)
             self.log.add(
                 "task_reviewed",
                 round=round_no,
@@ -1034,6 +1038,15 @@ class Task:
                 text=text,
                 tickets=reviewed,
                 cost_usd=roles.add_cost(*cost),
+            )
+        unread = [u for f in findings for u in f.get("unread", [])]
+        if unread:
+            # A review that did not read all of the change is no review of the task: a
+            # fix round would add tickets for it, so nothing merges, and a person decides.
+            raise Parked(
+                "the review of the whole task did not read all of the change ("
+                + ", ".join(unread)
+                + "), so nothing merges. Review those files by hand, or start the review again"
             )
         open_findings = [f for f in findings if f.get("level") in OPEN_LEVELS]
         if not passed or open_findings:

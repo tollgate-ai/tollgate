@@ -401,12 +401,17 @@ class Driver:
         return json.loads(path.read_text()) if path.exists() else None
 
     def checks(self, only=None):
+        """Run the checks on the try at HEAD, with main's harness, except the harness
+        changes of the try's own commits (prepare.own_harness): a try that needs a new
+        library is checked with it. Such a try is tier 4, so its review runs, and a person
+        approves it before it merges."""
         lock = self.lock()
         prepare.restore(
             self.copy,
             self.base,
             lock["commit"] if lock else None,
             lock["manifest"] if lock else None,
+            harness_from="HEAD",
         )
         try:
             for command in self.settings["setup"]:
@@ -943,6 +948,10 @@ class Driver:
             "failed": [*key[0], *key[1]],
             "failed_key": key,
         }
+        own_harness = prepare.own_harness(self.copy, self.base, "HEAD", self.settings)
+        if own_harness:
+            # The checks ran with these files of the try: what a person approves.
+            fields["own_harness"] = own_harness
         st_.attempts = n
         cannot_fix = [f for f in findings if not f["fixable"] and f["check"] != "review"]
         if cannot_fix:
@@ -968,8 +977,19 @@ class Driver:
         diff = self.own_diff(lock, st_.frozen)
         # The checklist reviewer and, from tier 2, the review lenses read the change and
         # not one another, so session mode asks them all at once.
-        change = self.review.diff(self.copy, self.start, "HEAD") if tier >= 2 else ""
-        asked = self.review.lens_inputs(tier, self.ticket_text, change) if tier >= 2 else []
+        # The whole change, so a finding past the cut still counts: the inputs cut it, and
+        # name every file of the change, which the reviewer reads in the copy.
+        change = self.review.diff(self.copy, self.start, "HEAD", cut=False) if tier >= 2 else ""
+        asked = (
+            self.review.lens_inputs(
+                tier,
+                self.ticket_text,
+                change,
+                files=self.review.files(self.copy, self.start, "HEAD"),
+            )
+            if tier >= 2
+            else []
+        )
         # The diffs are cut to a limit, and the reviewers read the files, so each key
         # holds the files of the try too.
         tree = session.work_tree(self.copy)

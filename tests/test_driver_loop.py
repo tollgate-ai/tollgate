@@ -527,6 +527,31 @@ class MergeTest(LoopCase):
         self.assertEqual(self.tries(s)[-1]["tier"], 3)
         self.assertEqual(store.merged, [])
 
+    def test_a_try_that_needs_its_own_harness_change_is_checked_with_it(self):
+        # The try adds a library to a dependency list, which is harness, and a check
+        # needs it. The checks run with the try's change, so the review of tier 4 runs
+        # and the try passes; a person still approves the merge.
+        py = sys.executable
+        needs = (
+            f"{py} -c \"import pathlib; raise SystemExit(not pathlib.Path('deps.txt').is_file())\""
+        )
+        s = self.sample(
+            builder="pass1 harness=deps.txt",
+            auto_merge=True,
+            harness=["run_tests.py", "deps.txt"],
+            checks={
+                "tests": {"run": f"{py} run_tests.py", "report": "report.xml"},
+                "deps": {"run": needs},
+            },
+        )
+        d, store = driver(s)
+        self.assertEqual(d.run(), 0)
+        tries = self.tries(s)
+        self.assertEqual([t["event"] for t in tries], ["try_passed"], tries)
+        self.assertEqual((tries[0]["tier"], tries[0]["own_harness"]), (4, ["deps.txt"]))
+        self.assertEqual(s.events()[-1], "waiting_for_merge")
+        self.assertEqual(store.merged, [])
+
     def test_a_merge_the_store_refuses_leaves_a_ready_change(self):
         s = self.sample(auto_merge=True)
         store = FakeStore(s.project)
@@ -843,6 +868,25 @@ class TaskTest(LoopCase):
         self.assertEqual([e["passed"] for e in reviewed], [False, False])
         self.assertIn("fix_round", s.events("task-demo"))
         self.assertNotIn("checkpoint_passed", s.events("task-demo"))
+
+    def test_the_whole_task_review_reads_the_change_and_a_part_not_read_is_no_pass(self):
+        from tests.driver_fakes import sh
+
+        seen = s_path()
+        self.addCleanup(lambda: Path(seen).unlink(missing_ok=True))
+        s, task = self.task(checkpoints=[], reviewer=f"ok unread=app.py task_to={seen}")
+        self.assertEqual(task.run(), 3)
+        log = s.log("task-demo")
+        reviewed = [e for e in log if e["event"] == "task_reviewed"]
+        self.assertEqual([e["passed"] for e in reviewed], [False])
+        self.assertNotIn("fix_round", [e["event"] for e in log])
+        waiting = [e for e in log if e["event"] == "task_waiting"][-1]
+        self.assertIn("did not read all of the change (app.py)", waiting["reason"])
+        # The reviewer got the list of the change's files, and its copy held the change.
+        got = json.loads(Path(seen).read_text().splitlines()[-1])
+        self.assertIn("app.py", got["inputs"]["files"])
+        last = [e for e in s.log("demo-2") if e["event"] == "ready"][-1]["commit"]
+        self.assertEqual(got["app"], sh(s.project, "git", "show", f"{last}:app.py") + "\n")
 
     def test_an_analysis_that_cannot_be_read_parks_the_task(self):
         s, task = self.task(reviewer="ok badanalysis")
