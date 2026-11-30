@@ -24,7 +24,7 @@ from gate import freeze as fz
 from gate import manifest as mf
 from gate import plan as pl
 from gate import settings as st
-from gate.gitio import GitError, commit_of, fingerprint, git, show_bytes, worktree_of
+from gate.gitio import GitError, commit_of, fingerprint, git, safe_env, show_bytes, worktree_of
 
 MAIN = "main"
 PASS_KEYS = {"commit", "ticket", "tier", "base_commit", "lock_sha256", "checks", "score", "at"}
@@ -83,7 +83,8 @@ class Store:
         Write locks/<ticket>.json. Return the lock's path.
 
         start is the commit the ticket started from, when not main: in a task that
-        holds its merges, a ticket starts from the ready change before it. It must
+        holds its merges, a ticket starts from the ready change before it, unless main
+        already holds that change (see held_by_main). It must
         have a pass record and be in the ticket's history; the lock records
         it as the base, so the gate counts only this ticket's own change."""
         try:
@@ -452,6 +453,57 @@ class Store:
         """The pass record of a commit, or None."""
         self._commit_name(commit)
         return self._read(state.path(self.project, "passes", f"{commit}.json"), PASS_KEYS, commit)
+
+    def held_by_main(self, commit: str) -> bool:
+        """True when main already holds the change of a ready commit: the commit is on
+        main, or main holds its content, as when a person applied its diff onto main in a
+        commit of their own. The change runs from its start, the pass record's
+        base_commit, or main's merge base with it when the record names none. Main holds
+        its content when that change applies in reverse to main's tree. The check runs on
+        a temporary index, so nothing in the project changes. Any git error, or a change
+        with no diff, gives False: the change then blocks as one that is not on main."""
+        full = commit_of(self.project, commit or "")
+        main = commit_of(self.project, f"refs/heads/{MAIN}")
+        if not full or not main:
+            return False
+        on_main = subprocess.run(
+            ["git", "-C", self.project, "merge-base", "--is-ancestor", full, main],
+            capture_output=True,
+            check=False,
+            env=safe_env(),
+        ).returncode
+        if on_main == 0:
+            return True
+        if on_main != 1:
+            return False
+        try:
+            start = (self.passed(full) or {}).get("base_commit") or git(
+                self.project, "merge-base", main, full
+            ).strip()
+            diff = subprocess.run(
+                ["git", "-C", self.project, "diff", "--binary", "--no-renames", start, full],
+                capture_output=True,
+                check=True,
+                env=safe_env(),
+            ).stdout
+            if not diff.strip():
+                return False
+            with tempfile.TemporaryDirectory() as d:
+                env = {**safe_env(), "GIT_INDEX_FILE": str(Path(d, "index"))}
+                for args, data in (
+                    (["read-tree", main], None),
+                    (["apply", "--cached", "--reverse", "--check", "-"], diff),
+                ):
+                    subprocess.run(
+                        ["git", "-C", self.project, *args],
+                        input=data,
+                        capture_output=True,
+                        check=True,
+                        env=env,
+                    )
+        except (GitError, StoreError, subprocess.CalledProcessError, OSError):
+            return False
+        return True
 
     def approvals(self, commit: str) -> list:
         """The approvals of a commit."""

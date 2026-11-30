@@ -760,11 +760,11 @@ class Task:
     def build_tickets(self) -> dict:
         plan = pl.parse(self.read_locked(pl.plan_path(self.id)))
         done = {e["ticket"]: e["code"] for e in read(self.log_path) if e["event"] == "ticket_done"}
-        start = None  # each ticket starts from the ready change before it
+        start = None  # each ticket starts from the ready change before it, or from main
         for tid in plan.tickets:
             if done.get(tid) == 0:
                 self.ticket_checkpoint(tid)
-                start = self.ready_commit(tid) or start
+                start = self.start_after(tid, start)
                 continue
             text = self.read_locked(f".tollgate/tickets/{tid}/ticket.md")
             try:
@@ -803,8 +803,17 @@ class Task:
                 # Each later ticket builds on this one, so none starts without it.
                 break
             self.ticket_checkpoint(tid)
-            start = self.ready_commit(tid) or start
+            start = self.start_after(tid, start)
         return done
+
+    def start_after(self, tid: str, start: str | None) -> str | None:
+        """The start of the ticket after tid: tid's ready change, or main (None) when main
+        already holds that change, as when a person put it on main in a commit of their
+        own. A ticket with no ready change keeps the start before it."""
+        ready = self.ready_commit(tid)
+        if not ready:
+            return start
+        return None if self.store.held_by_main(ready) else ready
 
     def amend_wanted(self, tid: str) -> dict | None:
         """The ticket's open request to amend it: its last `parked` event with the decision
@@ -1052,7 +1061,9 @@ class Task:
         """Merge each ticket's ready change in plan order, once the review of the whole task
         passed. Stop at the first that may not merge: auto merge off, tier 3 or 4, or a
         merge the store refuses. Each later ticket holds the changes before it, so none
-        may merge past it. Return the tickets merged."""
+        may merge past it. A ready change that main already holds, as when a person put it
+        on main in a commit of their own, is not merged again: its log gets `merged` with
+        `held_by_main`, main's commit then. Return the tickets merged."""
         plan = pl.parse(self.read_locked(pl.plan_path(self.id)))
         merged = []
         for tid in plan.tickets:
@@ -1065,6 +1076,14 @@ class Task:
             t = history.replay(events)
             if not t.ready:
                 return merged
+            if self.store.held_by_main(t.ready):
+                with Log(path, ticket=tid, task=self.id) as log:
+                    log.add(
+                        "merged", commit=t.ready, held_by_main=git(self.project, "rev-parse", BASE)
+                    )
+                roles.remove_copy(self.project, tid)
+                merged.append(tid)
+                continue
             if not self.settings["auto_merge"] or t.tier is None or t.tier >= 3:
                 return merged
             with Log(path, ticket=tid, task=self.id) as log:
