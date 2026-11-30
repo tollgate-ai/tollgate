@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/tollgate-ai/tollgate/compare/v0.20.0...v0.20.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **driver:** route claims on existing tests to an amend, and record a ticket done by a hand merge ([108a5df](https://github.com/tollgate-ai/tollgate/commit/108a5df381fa9d458b7e9fdfd5d94ee424155f7c))
+
 ## [0.20.0](https://github.com/tollgate-ai/tollgate/compare/v0.19.1...v0.20.0) (2026-11-30)
 
 
