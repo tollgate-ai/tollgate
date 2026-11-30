@@ -26,7 +26,9 @@ test that passes before the build, so the freeze refuses them), tw_map=1 (C2 is 
 the existing tests/test_greet.py::test_greet, named in the answer's map; tw_map=weaken
 first weakens that test; tw_map=next adds a new test next to it).
 Builder options: owntest=1 (the builder adds its own test, named for item C3), wrong=1 (the
-builder says a locked test is wrong), ask=1 (the plan lists an assumption), diagram=ok or bad (the try
+builder says a locked test is wrong; wrong=greet names the existing test_greet by its name
+alone), ticket_wrong=greet (the builder says the ticket must list tests/test_greet.py::test_greet
+under adapts:), ask=1 (the plan lists an assumption), diagram=ok or bad (the try
 writes a diagram spec, and an SVG file by hand). Advisor options: plan_decision=<d>,
 decision=<d>, checkpoint=<continue or stop>.
 Planner options: plan_sees=<path> (adds what app.py holds in its copy to that file),
@@ -541,13 +543,25 @@ def main() -> int:
                 "tests/test_t1.py::test_c1_shout: the ticket asks for HELLO ANN, the test is "
                 "right only if greet is unchanged"
             )
-            if opts.get("wrong")
+            if opts.get("wrong") == "1"
+            else {"test": "test_greet", "evidence": "it asserts the greeting before the change"}
+            if opts.get("wrong") == "greet"
+            else None
+        )
+        ticket_wrong = (
+            {
+                "what": "the ticket does not list the test under adapts:",
+                "evidence": "tests/test_greet.py:7 asserts the greeting before the change",
+                "change": "add adapts: tests/test_greet.py::test_greet",
+            }
+            if opts.get("ticket_wrong") == "greet"
             else None
         )
         answer(
             {
                 "changed": ["app.py"],
                 "locked_test_wrong": wrong,
+                "ticket_wrong": ticket_wrong,
                 "decisions": ["shout reuses greet"],
                 "concerns": [],
             },

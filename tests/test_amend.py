@@ -29,8 +29,8 @@ class Roles:
     """A caller for the ticket's driver: the test writer answers with `claim`, the
     reviewer rejects the tests with `finding`, and the advisor decides `decision`."""
 
-    def __init__(self, claim=None, decision="park", hint="", finding=None):
-        self.claim, self.decision, self.hint = claim, decision, hint
+    def __init__(self, claim=None, decision="park", hint="", finding=None, review="fail"):
+        self.claim, self.decision, self.hint, self.review = claim, decision, hint, review
         self.finding = finding or {"level": "blocking", "text": "C1 has no direct test"}
         self.calls = []
 
@@ -38,10 +38,15 @@ class Roles:
         self.calls.append((call.role, call.inputs))
         if call.role == "test_writer":
             data = {"tests": [{"item": "C1", "file": "tests/test_t1.py", "name": "test_c1_shout"}]}
+            if self.review == "pass":
+                # Each must-have item has a test, so nothing but the claim blocks.
+                data["tests"].append({"item": "C2", "file": "tests/test_t1.py", "name": "test_c2"})
             if self.claim:
                 data["ticket_wrong"] = self.claim
             return roles.Answer(data, 0, 0)
         if call.role == "reviewer":
+            if self.review == "pass":
+                return roles.Answer({"verdict": "pass", "findings": []}, 0, 0)
             return roles.Answer(
                 {"verdict": "fail", "findings": [self.finding]},
                 0,
@@ -106,6 +111,19 @@ class ClaimTest(AmendCase):
         self.assertIn("The test writer also says the locked ticket or plan is wrong", reason)
         self.assertIn("add the seam app.loud_name", reason)
         self.assertEqual(self.ticket_events("tests_written")[0]["ticket_wrong"], CLAIM)
+
+    def test_a_claim_of_the_test_writer_reaches_the_advisor_when_the_review_passes(self):
+        # The review passes, but the claim says the ticket is wrong, such as must items
+        # whose tests pass before the build: the freeze would refuse the tests, and the
+        # test writer would be asked again before anyone saw the claim.
+        caller = Roles(claim=CLAIM, review="pass")
+        self.assertEqual(self.driver(caller).run(), 3)
+        self.assertEqual(len(caller.of("test_writer")), 1)
+        self.assertEqual(self.ticket_events("frozen"), [])
+        reason = caller.of("advisor")[0]["reason"]
+        self.assertIn("The test writer also says the locked ticket or plan is wrong", reason)
+        self.assertIn("add the seam app.loud_name", reason)
+        self.assertIn("tests_rejected", [e["event"] for e in self.ticket_events()])
 
     def test_a_test_review_that_finds_the_ticket_wrong_reaches_the_advisor_at_once(self):
         # The item's own text rules out the kind it is marked with, so no test of that
@@ -215,6 +233,30 @@ class AmendTest(AmendCase):
         self.assertEqual(self.plan_record(), before)
         self.assertEqual(self.events("plan_amended"), [])
         self.assertEqual(other.read_text(), locked)
+
+    def test_an_amend_of_the_test_header_asks_for_the_tests_again(self):
+        # An existing test that the ticket did not list under adapts: the test writer may
+        # change it only once the amend lists it, so the tests are written again.
+        wanted = self.request()
+        header = "tests: tests/test_t1.py\n"
+        listed = "tests: tests/test_t1.py, tests/test_greet.py\nadapts: tests/test_greet.py::test_greet\n"
+        self.task.role = self.amend_role(
+            lambda: self.ticket.write_text(self.ticket.read_text().replace(header, listed))
+        )
+        self.task.amend_ticket("demo-1", wanted)
+        self.assertTrue(self.ticket_events("ticket_amended")[-1]["tests_again"])
+        # An amend that leaves the header's tests as they are does not.
+        self.assertNotIn("tests_again", self.amend_seams()[-1])
+
+    def amend_seams(self):
+        log = str(state.path(str(self.s.project), "logs", "demo-1.jsonl"))
+        with Log(log, ticket="demo-1", task="demo") as ticket_log:
+            ticket_log.add("parked", decision="amend", change=CLAIM["change"], reason="x")
+        self.task.role = self.amend_role(
+            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED))
+        )
+        self.task.amend_ticket("demo-1", self.task.amend_wanted("demo-1"))
+        return self.ticket_events("ticket_amended")
 
     def test_an_amend_after_the_lock_keeps_the_locked_tests(self):
         # A ticket whose tests are locked: the same tests are locked again with the new
@@ -433,6 +475,76 @@ class ResumeTest(AmendCase):
 
     def ticket_log(self):
         return state.path(str(self.s.project), "logs", "demo-1.jsonl")
+
+
+class DoneTest(AmendCase):
+    """A person records with setup.inbox done that main holds a parked ticket's work, by
+    a hand merge."""
+
+    parked = ResumeTest.parked
+    ticket_log = ResumeTest.ticket_log
+
+    def hand_merge(self):
+        from tests.driver_fakes import sh
+
+        Path(self.s.project, "app.py").write_text("def shout(name):\n    return name.upper()\n")
+        sh(self.s.project, "git", "commit", "-q", "-am", "feat: shout, merged by hand")
+        return sh(self.s.project, "git", "rev-parse", "HEAD")
+
+    def test_done_records_the_commit_and_the_hint_by_a_person(self):
+        self.parked()
+        commit = self.hand_merge()
+        argv = ["--project", str(self.s.project), "done", "demo-1", commit[:10], "a", "sync"]
+        self.assertEqual(inbox.main(argv), 0)
+        found = self.ticket_events("done_by_main")[0]
+        self.assertEqual(
+            (found["by"], found["commit"], found["hint"], found["task"]),
+            ("person", commit, "a sync", "demo"),
+        )
+        self.assertEqual(history.replay(self.ticket_events()).state, "done by a hand merge")
+        # The driver takes it as merged: it builds nothing and asks no role.
+        caller = Roles()
+        self.assertEqual(self.driver(caller).run(), 0)
+        self.assertEqual(caller.calls, [])
+        self.assertEqual(self.ticket_events()[-1]["event"], "done_by_main")
+        self.assertIsNone(self.task.start_after("demo-1", "f" * 40))
+
+    def test_done_refuses_a_ticket_that_is_not_parked(self):
+        commit = self.hand_merge()
+        with self.assertRaisesRegex(StoreError, "ticket demo-1 has no log"):
+            inbox.done(str(self.s.project), "demo-1", commit)
+        with Log(str(self.ticket_log()), ticket="demo-1", task="demo") as log:
+            log.add("started")
+        with self.assertRaisesRegex(StoreError, "not parked: its state is started"):
+            inbox.done(str(self.s.project), "demo-1", commit)
+        with self.assertRaisesRegex(StoreError, "not a valid ticket id"):
+            inbox.done(str(self.s.project), "../demo-1", commit)
+        self.assertEqual(self.ticket_events("done_by_main"), [])
+
+    def test_done_refuses_a_commit_that_is_not_on_main(self):
+        from tests.driver_fakes import sh
+
+        self.parked()
+        sh(self.s.project, "git", "checkout", "-q", "-b", "side")
+        side = self.hand_merge()
+        sh(self.s.project, "git", "checkout", "-q", "main")
+        with self.assertRaisesRegex(StoreError, "is not on main"):
+            inbox.done(str(self.s.project), "demo-1", side)
+        with self.assertRaisesRegex(StoreError, "names no commit"):
+            inbox.done(str(self.s.project), "demo-1", "no-such-commit")
+        argv = ["--project", str(self.s.project), "done", "demo-1", side]
+        self.assertEqual(inbox.main(argv), 1)
+        self.assertEqual(self.ticket_events("done_by_main"), [])
+
+    def test_done_refuses_while_a_driver_runs_the_ticket(self):
+        self.parked()
+        commit = self.hand_merge()
+        with (
+            Log(str(self.ticket_log()), ticket="demo-1", task="demo"),
+            self.assertRaisesRegex(StoreError, "a driver runs ticket demo-1 now"),
+        ):
+            inbox.done(str(self.s.project), "demo-1", commit)
+        self.assertEqual(self.ticket_events("done_by_main"), [])
 
 
 if __name__ == "__main__":

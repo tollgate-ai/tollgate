@@ -51,11 +51,11 @@ class BuildTest(LoopCase):
         self.assertEqual(store.passed(commit)["score"], 100)
         self.assertEqual(store.merged, [])
 
-    def greet_sample(self, tw_map, adapts=False, **settings_args):
+    def greet_sample(self, tw_map, adapts=False, builder="pass2", **settings_args):
         from tests.driver_fakes import sh
         from tests.fakes import TICKET
 
-        s = self.sample(builder=f"pass2 tw_map={tw_map}", **settings_args)
+        s = self.sample(builder=f"{builder} tw_map={tw_map}", **settings_args)
         Path(s.project, "tests/test_greet.py").write_text(
             "import unittest\n\nimport app\n\n\nclass G(unittest.TestCase):\n"
             "    def test_greet(self):\n        self.assertEqual(app.greet('ann'), 'hello ann')\n"
@@ -275,6 +275,37 @@ class BuildTest(LoopCase):
         # The test writer, the role that can change a locked test, writes them again.
         events = s.events()
         self.assertIn("tests_written", events[events.index("tests_sent_back") :])
+
+    def test_a_claim_on_an_existing_test_goes_to_the_amend_path_not_a_replacement(self):
+        # The test writer did not write test_greet for this ticket, and the ticket does not
+        # list it under adapts:, so a replacement lock cannot change it: the claim goes to
+        # the advisor at once, who may amend the ticket.
+        for claim in ("wrong=greet", "ticket_wrong=greet"):
+            with self.subTest(claim):
+                s = self.greet_sample(1, builder=f"same {claim}")
+                d, store = driver(s)
+                self.assertEqual(d.run(), 3)
+                events = s.events()
+                self.assertNotIn("tests_sent_back", events)
+                self.assertEqual(len(self.tries(s)), 1)
+                stopped = [e["reason"] for e in s.log() if e["event"] == "stopped"]
+                self.assertIn(
+                    "names an existing test that the test writer did not write for this "
+                    "ticket: tests/test_greet.py::test_greet",
+                    stopped[0],
+                )
+                (question,) = store.open_questions().values()
+                self.assertIn("amend", question["options"])
+                self.assertIn("tests/test_greet.py::test_greet", question["body"])
+
+    def test_a_claim_on_an_existing_test_under_adapts_keeps_the_replacement_lock(self):
+        s = self.greet_sample(1, adapts=True, builder="same wrong=greet")
+        d, _ = driver(s)
+        d.run()
+        self.assertIn("tests_sent_back", s.events())
+        self.assertFalse(
+            any("did not write" in e.get("reason", "") for e in s.log() if e["event"] == "stopped")
+        )
 
     def test_a_claim_that_a_test_is_wrong_reaches_the_advisor_when_the_try_stops(self):
         s = self.sample(

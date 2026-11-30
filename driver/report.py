@@ -33,6 +33,7 @@ def ticket_row(events: list) -> dict:
         "cost_usd": history.cost(events) if history.cost_known(events) else None,
         "minutes": history.minutes(events),
         "ready": t.ready or None,
+        "by_hand": t.by_hand or None,
         "reason": t.reason,
         "task": t.task,
     }
@@ -143,6 +144,7 @@ def _analysis_line(task_events: list) -> str:
 # How each state looks in the picture: who acts, and the label over the title.
 LOOKS = {
     "merged": ("server", "MERGED", "merge"),
+    "done by a hand merge": ("server", "DONE BY A HAND MERGE", "merge"),
     "ready to merge": ("check", "READY TO MERGE", "pull-request"),
     "building": ("ai", "BUILDING", "ai"),
     "tests written": ("ai", "TESTS WRITTEN", "test"),
@@ -244,7 +246,18 @@ def write(project: str, task: str) -> str:
 
 
 def _ready(row: dict) -> str:
+    if row.get("by_hand"):
+        return f"main at {row['by_hand'][:12]}, by a hand merge"
     return f"tg/{row['ticket']} at {row['ready'][:12]}" if row["ready"] else ""
+
+
+def by_hand(row: dict) -> str:
+    """A ticket that a person recorded as done by a hand merge, for the Done list. The gate
+    did not pass it, so the line says so, and names a tier 3 or 4 that it did not review."""
+    line = f"{row['ticket']}: done by a hand merge, in commit {row['by_hand'][:12]}."
+    if row["tier"] in (3, 4):
+        line += f" The gate did not review this tier {row['tier']} change."
+    return line
 
 
 def _planned(project: str, task: str) -> list:
@@ -349,6 +362,8 @@ def progress(project: str, task: str | None = None) -> tuple:
             name = r["ticket"]
             if r["state"] == "merged":
                 done.append(f"{name}: merged.")
+            elif r["state"] == "done by a hand merge":
+                done.append(by_hand(r))
             elif r["state"] == "ready to merge":
                 need = f" It needs your approval: tier {r['tier']}." if r["tier"] in (3, 4) else ""
                 todo.append(f"{name}: built, branch tg/{name} waits to merge.{need}")

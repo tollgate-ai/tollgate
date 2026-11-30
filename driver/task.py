@@ -31,9 +31,9 @@ hint, the plan is reviewed, approved, and locked again, and the new tickets are
 built. A second failed review parks the task, and nothing merges, whatever the
 advisor says. A ticket that does not end ready stops the tickets after it.
 
-Exit codes: 0 every ticket is a ready change or merged, 3 something waits for the
-advisor, 4 another driver holds the task, 5 a role waits for your session (see
-driver/session.py), 1 an error.
+Exit codes: 0 every ticket is a ready change or merged, or on main by a hand merge
+that a person recorded, 3 something waits for the advisor, 4 another driver holds the
+task, 5 a role waits for your session (see driver/session.py), 1 an error.
 """
 
 import argparse
@@ -803,8 +803,15 @@ class Task:
     def start_after(self, tid: str, start: str | None) -> str | None:
         """The start of the ticket after tid: tid's ready change, or main (None) when main
         already holds that change, as when a person put it on main in a commit of their
-        own. A ticket with no ready change keeps the start before it."""
-        ready = self.ready_commit(tid)
+        own. A ticket that a person recorded as done by a hand merge (setup.inbox done) is
+        on main, so the next ticket starts from main too. A ticket with no ready change
+        keeps the start before it."""
+        from driver import history
+
+        found = history.replay(read(str(Path(self.logs, f"{tid}.jsonl"))))
+        if found.by_hand:
+            return None
+        ready = found.ready
         if not ready:
             return start
         return None if self.store.held_by_main(ready) else ready
@@ -896,8 +903,16 @@ class Task:
             cost_usd=answer.cost_usd,
             **hashes,
         )
+        # An amend that changes which test files or existing tests the ticket names lets
+        # the test writer change them: after the lock, the tests are written again.
+        again = _test_header(old) != _test_header(new)
         with Log(str(Path(self.logs, f"{tid}.jsonl")), ticket=tid, task=self.id) as log:
-            log.add("ticket_amended", change=wanted.get("change", ""), **hashes)
+            log.add(
+                "ticket_amended",
+                change=wanted.get("change", ""),
+                **hashes,
+                **({"tests_again": True} if again else {}),
+            )
 
     def past_amend_cap(self, tid: str, wanted: dict) -> None:
         """Return when the ticket may be amended once more. A ticket may be amended
@@ -946,9 +961,13 @@ class Task:
 
     def ticket_checkpoint(self, tid: str) -> None:
         if "ticket" in self.settings["checkpoints"] and not self.passed_checkpoint("ticket", tid):
+            from driver import history
+
+            by_hand = history.replay(read(str(Path(self.logs, f"{tid}.jsonl")))).by_hand
+            where = f"on main by a hand merge, in {by_hand[:12]}" if by_hand else "a ready change"
             self.checkpoint(
                 "ticket",
-                f"Ticket {tid} is a ready change. Go on to the next one?",
+                f"Ticket {tid} is {where}. Go on to the next one?",
                 {"ticket": self.read_locked(f".tollgate/tickets/{tid}/ticket.md")},
                 tid,
             )
@@ -1092,13 +1111,15 @@ class Task:
         merge the store refuses. Each later ticket holds the changes before it, so none
         may merge past it. A ready change that main already holds, as when a person put it
         on main in a commit of their own, is not merged again: its log gets `merged` with
-        `held_by_main`, main's commit then. Return the tickets merged."""
+        `held_by_main`, main's commit then. A ticket that a person recorded as done by a
+        hand merge is on main already, so the merges go on past it. Return the tickets
+        merged."""
         plan = pl.parse(self.read_locked(pl.plan_path(self.id)))
         merged = []
         for tid in plan.tickets:
             path = str(Path(self.logs, f"{tid}.jsonl"))
             events = read(path)
-            if any(e["event"] == "merged" for e in events):
+            if any(e["event"] in ("merged", "done_by_main") for e in events):
                 continue
             from driver import history
 
@@ -1230,6 +1251,12 @@ class Task:
             return 3
         finally:
             lock.release()
+
+
+def _test_header(text: str) -> tuple:
+    """The `tests:` and `adapts:` entries of a ticket's header, in any order."""
+    found = tk.parse(text)
+    return (sorted(found.tests), sorted(found.adapts))
 
 
 def _brief(request: str, task_id: str):
