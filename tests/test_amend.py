@@ -13,6 +13,7 @@ from gate import settings as st
 from gate import state
 from gate.store import StoreError
 from setup import inbox
+from tests.test_plan_review import with_item
 from tests.test_task_steps import TaskCase
 
 CLAIM = {
@@ -227,6 +228,41 @@ class AmendTest(AmendCase):
             (t.frozen, t.relock_from, t.tests_done, t.relocks, t.amending),
             ("", "a" * 40, True, 1, True),
         )
+
+
+class LockedKindsTest(AmendCase):
+    """A task that locked its plan before the rules of item kinds: its locked tickets
+    skip them at the amend, and the amended ticket gets them."""
+
+    def setUp(self):
+        super().setUp()
+        other = Path(self.task.copy, ".tollgate/tickets/demo-2/ticket.md")
+        other.write_text(with_item("boundary", "A long name is refused.", other.read_text()))
+        self.task.lock_plan()  # the fake store applies no rule, as a lock of an older release
+
+    def test_an_amend_of_another_ticket_locks(self):
+        wanted = self.request()
+        self.task.role = self.amend_role(
+            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED))
+        )
+        self.task.amend_ticket("demo-1", wanted)
+        self.assertEqual(self.store.amended, ["demo-1"])
+
+    def test_the_amended_ticket_still_gets_the_rules(self):
+        wanted = self.request()
+        self.task.role = self.amend_role(
+            lambda: self.ticket.write_text(
+                with_item("boundary", "A long name.", self.ticket.read_text())
+            )
+        )
+        with self.assertRaisesRegex(Parked, "ticket demo-1: C4 is a boundary item") as caught:
+            self.task.amend_ticket("demo-1", wanted)
+        self.assertNotIn("ticket demo-2:", str(caught.exception))
+        self.assertEqual(self.store.amended, [])
+
+    def test_with_no_readable_lock_every_ticket_gets_the_rules(self):
+        state.path(str(self.s.project), "plans", "demo.json").write_text("not json")
+        self.assertEqual(self.task.locked_tickets(), {})
 
 
 class QuestionTest(AmendCase):

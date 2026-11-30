@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from gate import freeze, state
 from gate import manifest as mf
@@ -15,7 +16,7 @@ from gate.gitio import fingerprint
 from gate.store import Store, StoreError
 from tests.fakes import RUN_TESTS, TICKET
 from tests.helpers import Repo, write_checks
-from tests.test_plan_review import PLAN
+from tests.test_plan_review import PLAN, with_item
 
 TESTS = """import unittest
 import app
@@ -409,6 +410,54 @@ class LockPlanTest(StoreCase):
         found = state.read_record(Path(self.store.lock_plan("retries", amend="T-1")))
         self.assertEqual((found["commit"], found["version"], found["amended"]), (commit, 2, "T-1"))
         self.assertEqual(found["files"][mf.ticket_path("T-1")], fingerprint(amended.encode()))
+
+    def kinds_plan(self, tickets: dict) -> str:
+        """Commit a plan of the tickets {id: text} on tg-plan/retries."""
+        r = self.repo
+        r.git("checkout", "-q", "-B", "tg-plan/retries", "tg-plan/retries")
+        ids = ", ".join(tickets)
+        lines = "".join(f"- {t}: part {t}.\n" for t in tickets)
+        r.write(
+            pl.plan_path("retries"),
+            PLAN.replace("tickets: T-1", f"tickets: {ids}").replace(
+                "- T-1: retry a failed delivery up to three times.\n", lines
+            ),
+        )
+        for tid, text in tickets.items():
+            r.write(mf.ticket_path(tid), text)
+        commit = r.commit(f"the plan of {ids}")
+        r.git("checkout", "-q", "main")
+        return commit
+
+    def test_a_relock_checks_the_kinds_only_of_new_or_amended_tickets(self):
+        def ticket(tid, boundary):
+            return (
+                with_item("boundary", boundary)
+                .replace("plan: demo", "plan: retries")
+                .replace("id: T-1", f"id: {tid}")
+            )
+
+        bad, good = "A long name is refused.", "A name of 65 characters is refused."
+        self.repo.git("checkout", "-q", "-b", "tg-plan/retries", "main")
+        self.repo.git("checkout", "-q", "main")
+        # A lock from before the kind rules: T-1 breaks the boundary rule.
+        self.kinds_plan({"T-1": ticket("T-1", bad), "T-2": ticket("T-2", good)})
+        with mock.patch("gate.plan.plan_problems", return_value=[]):
+            self.store.lock_plan("retries")
+        # The amended ticket itself is still checked.
+        self.kinds_plan({"T-1": ticket("T-1", bad), "T-2": ticket("T-2", bad)})
+        with self.assertRaisesRegex(StoreError, "ticket T-2: C4 is a boundary item"):
+            self.store.lock_plan("retries", amend="T-2")
+        # The amend of T-2 locks, and T-1, unchanged, skips the rule.
+        amended = ticket("T-2", "A name of 64 characters is kept.")
+        commit = self.kinds_plan({"T-1": ticket("T-1", bad), "T-2": amended})
+        found = state.read_record(Path(self.store.lock_plan("retries", amend="T-2")))
+        self.assertEqual((found["commit"], found["version"]), (commit, 2))
+        # A new ticket that breaks the rule is refused.
+        self.kinds_plan({"T-1": ticket("T-1", bad), "T-2": amended, "T-3": ticket("T-3", bad)})
+        with self.assertRaisesRegex(StoreError, "ticket T-3: C4 is a boundary item") as caught:
+            self.store.lock_plan("retries")
+        self.assertNotIn("ticket T-1:", str(caught.exception))
 
     def test_an_amend_needs_a_locked_plan(self):
         self.plan_branch()

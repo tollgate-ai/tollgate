@@ -24,7 +24,9 @@ header names this plan.
 
 import re
 from dataclasses import dataclass, field
+from pathlib import PurePosixPath
 
+from gate.gitio import fingerprint
 from gate.tickets import TicketError, plan_problems
 from gate.tickets import parse as parse_ticket
 
@@ -157,11 +159,31 @@ def stray_tickets(plan: Plan, read, paths: list) -> list:
     return found
 
 
-def check_tickets(plan: Plan, read) -> list:
-    """read(path) returns the text of a file or None. Return a list of problems."""
+def locked_tickets(record, amend: str = "") -> dict:
+    """{path: fingerprint} of each ticket file that a plan lock record holds, but for the
+    ticket that amend names, which the new lock may change. {} for no record."""
+    files = (record or {}).get("files", {})
+    return {
+        name: digest
+        for name, digest in files.items()
+        if name.startswith(".tollgate/tickets/")
+        and name.endswith("/ticket.md")
+        and PurePosixPath(name).parent.name != amend
+    }
+
+
+def check_tickets(plan: Plan, read, locked=None) -> list:
+    """read(path) returns the text of a file or None. Return a list of problems.
+
+    locked is {path: fingerprint} of the tickets that the previous plan lock holds and no
+    role may change (see locked_tickets). A ticket whose text has that fingerprint skips
+    the rules of item kinds that tickets.plan_problems adds: it may predate them, and
+    nothing could fix it. A new or changed ticket gets every check."""
+    locked = locked or {}
     problems = []
     for tid in plan.tickets:
-        text = read(f".tollgate/tickets/{tid}/ticket.md")
+        path = f".tollgate/tickets/{tid}/ticket.md"
+        text = read(path)
         if text is None:
             problems.append(f"ticket {tid} has no file")
             continue
@@ -174,5 +196,6 @@ def check_tickets(plan: Plan, read) -> list:
             problems.append(f"the file of ticket {tid} names {ticket.id}")
         if ticket.plan != plan.id:
             problems.append(f"ticket {tid} names plan {ticket.plan}, not {plan.id}")
-        problems += [f"ticket {tid}: {p}" for p in plan_problems(ticket)]
+        if locked.get(path) != fingerprint(text.encode()):
+            problems += [f"ticket {tid}: {p}" for p in plan_problems(ticket)]
     return problems

@@ -5,6 +5,7 @@ import unittest
 from gate import manifest as mf
 from gate import plan as pl
 from gate import plantag, review
+from gate.gitio import fingerprint
 from tests.helpers import TICKET, Repo, settings_text
 
 PLAN = """---
@@ -98,9 +99,9 @@ class PlanFormatTest(unittest.TestCase):
         self.assertEqual(pl.check_tickets(p, lambda path: None), ["ticket T-1 has no file"])
 
 
-def with_item(kind, text):
-    """TICKET with one more item of the kind, which Not covered then leaves out."""
-    lines = [line for line in TICKET.splitlines(keepends=True) if not line.startswith(f"- {kind}:")]
+def with_item(kind, text, ticket=TICKET):
+    """The ticket with one more item, C4, of the kind, which Not covered then leaves out."""
+    lines = [line for line in ticket.splitlines(keepends=True) if not line.startswith(f"- {kind}:")]
     out = "".join(lines)
     return out.replace("## Not covered", f"- [C4, {kind}] {text}\n\n## Not covered", 1)
 
@@ -159,6 +160,37 @@ class ItemKindsAtThePlanLockTest(unittest.TestCase):
         )
         self.assertNotEqual(text, TICKET)
         self.assertEqual(pl.check_tickets(pl.parse(PLAN), lambda path: text), [])
+
+    def test_a_ticket_that_the_previous_lock_holds_unchanged_skips_the_kind_rules(self):
+        # A task that started before the rules relocks its plan: no role may change
+        # the locked ticket, so the rules would park the task for good.
+        text = with_item("boundary", "A long name is refused.")
+        path = mf.ticket_path("T-1")
+        locked = {path: fingerprint(text.encode())}
+        self.assertEqual(pl.check_tickets(pl.parse(PLAN), lambda p: text, locked), [])
+        # Every other check still holds for it.
+        other = text.replace("plan: retries", "plan: other")
+        self.assertEqual(
+            pl.check_tickets(pl.parse(PLAN), lambda p: other, {path: fingerprint(other.encode())}),
+            ["ticket T-1 names plan other, not retries"],
+        )
+        # A ticket that the lock changes, or that the old lock does not hold, is checked.
+        for found in ({path: fingerprint(TICKET.encode())}, {}):
+            with self.subTest(locked=found):
+                self.assertEqual(len(pl.check_tickets(pl.parse(PLAN), lambda p: text, found)), 1)
+
+    def test_the_locked_tickets_leave_out_the_amended_one_and_the_plan(self):
+        record = {
+            "files": {
+                pl.plan_path("retries"): "sha256:p",
+                mf.ticket_path("T-1"): "sha256:a",
+                mf.ticket_path("T-2"): "sha256:b",
+            }
+        }
+        self.assertEqual(
+            pl.locked_tickets(record, amend="T-2"), {mf.ticket_path("T-1"): "sha256:a"}
+        )
+        self.assertEqual(pl.locked_tickets(None), {})
 
     def test_a_ticket_that_an_earlier_lock_holds_still_reads(self):
         # The rules hold at the plan lock only: the driver still reads such a ticket.
