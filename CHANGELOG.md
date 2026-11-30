@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.1](https://github.com/tollgate-ai/tollgate/compare/v0.19.0...v0.19.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **driver:** end review loops, resume a park, and ask a person past the amend cap ([c97fa6f](https://github.com/tollgate-ai/tollgate/commit/c97fa6fdd9de99b1cb561e7ec4dc16ce2dcffa87))
+* **driver:** start from main and skip the merge when main already holds a ready change ([b41ca83](https://github.com/tollgate-ai/tollgate/commit/b41ca830c8d51431ead7f9ba6a78e9d7a33b663a))
+
 ## [0.19.0](https://github.com/tollgate-ai/tollgate/compare/v0.18.3...v0.19.0) (2026-11-29)
 
 
