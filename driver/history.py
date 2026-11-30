@@ -10,6 +10,7 @@ from pathlib import Path
 # The state of a ticket, as a person reads it, from the last event that sets one.
 STATES = {
     "merged": "merged",
+    "done_by_main": "done by a hand merge",
     "waiting_for_merge": "ready to merge",
     "ready": "ready to merge",
     "parked": "parked",
@@ -58,6 +59,7 @@ class Ticket:
     fallback_attempt: int = 0  # its try number; a later try that does not pass falls back to it
     amending: bool = False  # the plan lock amended the ticket; the driver has not taken it yet
     amend_wanted: bool = False  # amend was chosen and the task has not amended the ticket yet
+    by_hand: str = ""  # the commit on main that holds the ticket's work, by a hand merge
 
 
 def better(score: int, best: int) -> bool:
@@ -104,11 +106,18 @@ def replay(events: list) -> Ticket:
         elif kind == "ticket_amended":
             # The task amended the ticket in the plan lock. Before the lock the test writer
             # writes the tests again; after it, the same tests are locked again with the
-            # new ticket, as the one replacement lock.
+            # new ticket, as the one replacement lock. When the amend changed `tests:` or
+            # `adapts:` (tests_again), the test writer writes them again for that lock.
             t.amending, t.hint, t.amend_wanted = True, e.get("change", ""), False
             if t.frozen:
+                again = bool(e.get("tests_again"))
                 t.relock_from, t.relocks = t.frozen, t.relocks + 1
-                t.frozen, t.tests_done, t.rejections, t.rejected = "", True, 0, []
+                t.frozen, t.tests_done, t.rejections = "", not again, 0
+                t.rejected = (
+                    [{"level": "blocking", "text": f"the ticket was amended: {t.hint}"}]
+                    if again
+                    else []
+                )
                 t.fallback, t.fallback_attempt = "", 0
             else:
                 t.tests_done, t.rejections, t.rejected = False, 0, []
@@ -133,6 +142,10 @@ def replay(events: list) -> Ticket:
             t.passed_commit = e.get("commit", "")
         elif kind == "ready":
             t.ready = e.get("commit", "")
+        elif kind == "done_by_main":
+            # A person merged the parked ticket's work on main by hand: the driver takes it
+            # as merged, with no pass record. The hint says how.
+            t.by_hand, t.reason = e.get("commit", ""), e.get("hint", "")
         elif kind == "advisor_decided":
             t.ai_decisions += 1 if e.get("by") == "ai" else 0
             if e.get("decision") in ("retry", "stronger"):

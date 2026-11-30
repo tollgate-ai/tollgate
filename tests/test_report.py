@@ -96,6 +96,34 @@ class ProgressTest(StateCase):
             ],
         )
 
+    def test_a_ticket_done_by_a_hand_merge_shows_its_commit_and_never_a_pass(self):
+        main = "e" * 40
+        self.ticket(
+            "shop-5",
+            [
+                ("parked", {"reason": "a locked test still blocks the build"}),
+                ("done_by_main", {"by": "person", "commit": main, "hint": "built by hand"}),
+            ],
+            tier=4,
+        )
+        done, todo = report.progress(self.p, "shop")
+        self.assertIn(
+            "shop-5: done by a hand merge, in commit eeeeeeeeeeee. "
+            "The gate did not review this tier 4 change.",
+            done,
+        )
+        self.assertFalse(any(t.startswith("shop-5") for t in todo))
+        text = report.render(self.p, "shop")
+        row = next(line for line in text.splitlines() if line.startswith("| shop-5 |"))
+        self.assertIn("| done by a hand merge |", row)
+        self.assertIn("main at eeeeeeeeeeee, by a hand merge", row)
+        self.assertIn("built by hand", row)
+        self.assertNotIn("pass", row)
+        # A tier 1 or 2 ticket gets no line about the review.
+        self.ticket("shop-6", [("parked", {}), ("done_by_main", {"commit": main})], tier=2)
+        line = next(d for d in report.progress(self.p, "shop")[0] if d.startswith("shop-6"))
+        self.assertEqual(line, "shop-6: done by a hand merge, in commit eeeeeeeeeeee.")
+
     def test_brief_has_two_short_lists(self):
         text = report.brief(self.p)
         self.assertTrue(text.startswith("Done\n- Plan for shop"))

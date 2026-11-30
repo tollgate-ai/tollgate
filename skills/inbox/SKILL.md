@@ -14,6 +14,8 @@ description: List every Tollgate question that waits for you, across all project
 
 5. A parked ticket waits for no question. When the user asks to go on with one, run `PYTHONPATH="$TG" python3 -P -m setup.inbox --project <project> resume <ticket> [hint]` with their hint. The ticket goes on from where it stopped the next time its task runs, with the hint for its next role, and the count of tries or rejected tests that parked it starts again. A cost stop still holds.
 
-Done when each answer prints `answered question <n>`, each resume prints `resumed ticket <ticket>`, or the user has no answer yet.
+6. When the user says they merged a parked ticket's work on main by hand, run `PYTHONPATH="$TG" python3 -P -m setup.inbox --project <project> done <ticket> <commit> [hint]` with the commit on main that they name, and their hint. The command refuses a commit that is not on main. The next time its task runs, the ticket counts as merged, and the tickets after it start from main. Never run it unless the user said so.
+
+Done when each answer prints `answered question <n>`, each resume prints `resumed ticket <ticket>`, each done prints `ticket <ticket> is done by a hand merge`, or the user has no answer yet.
 
 Never pick an option for the user. Record only what they said.

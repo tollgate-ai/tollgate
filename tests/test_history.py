@@ -93,6 +93,31 @@ class ResumedTest(unittest.TestCase):
         self.assertEqual((t.rejections, t.rejected, t.amend_wanted), (0, [], False))
         self.assertEqual(history.resumed_at(events), 4)
 
+    def test_done_by_main_after_a_park_is_a_hand_merge_with_its_commit(self):
+        events = [
+            ev("frozen", commit="c0"),
+            ev("try_failed", attempt=1, tier=4),
+            ev("parked", reason="a locked test still blocks the build"),
+            ev("done_by_main", by="person", commit="m" * 40, hint="merged by hand"),
+        ]
+        t = history.replay(events)
+        self.assertEqual(
+            (t.state, t.by_hand, t.reason, t.ready, t.tier),
+            ("done by a hand merge", "m" * 40, "merged by hand", "", 4),
+        )
+
+    def test_an_amend_of_the_test_header_after_the_lock_writes_the_tests_again(self):
+        events = [
+            ev("frozen", commit="c0"),
+            ev("ticket_amended", change="add adapts: a.go::TestA", tests_again=True),
+        ]
+        t = history.replay(events)
+        self.assertEqual(
+            (t.frozen, t.relock_from, t.relocks, t.tests_done, t.hint),
+            ("", "c0", 1, False, "add adapts: a.go::TestA"),
+        )
+        self.assertIn("add adapts: a.go::TestA", t.rejected[0]["text"])
+
     def test_resumed_clears_a_request_to_amend(self):
         t = history.replay([ev("parked", decision="amend"), ev("resumed", hint="")])
         self.assertFalse(t.amend_wanted)
