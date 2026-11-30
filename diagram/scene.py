@@ -257,6 +257,8 @@ class Scene:
             f'<g class="moving-arm">{arm}<!--lift:{arm_class}--></g><g class="still-arm">{arm}</g>'
         )
         self.out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="{stroke}"/>')
+        counts = getattr(self, "gate_counts", {})
+        self.gate_counts = counts | {arm_class: counts.get(arm_class, 0) + 1}
         self.pivots = getattr(self, "pivots", {}) | {arm_class: (px, py)}
         self.turns = getattr(self, "turns", {}) | {arm_class: turn}
 
@@ -595,10 +597,15 @@ class Scene:
         color = self.c["tones"].get(tone, self.c["kinds"]["ai"][0])
         self.legs.append((points, color, wait))
 
-    def ticket(self, speed=150, start_wait=0.5, rest=1.5):
+    def ticket(self, speed=150, start_wait=0.5, rest=1.5, legs=None, dur=None, emit=True):
+        """Draw one ticket along `legs` (the legs added with leg() when None).
+
+        `dur` stretches the loop to a length that several tickets share, so they stay in
+        step; `emit` False only measures the trip: it returns the same (dur, times)."""
+        legs = self.legs if legs is None else legs
         marks, colors, points, now, dist = [], [], [], 0.0, 0.0
         times = []  # (start, end) of each leg
-        for n, (pts, color, wait) in enumerate(self.legs):
+        for n, (pts, color, wait) in enumerate(legs):
             if points:
                 dist += abs(pts[0][0] - points[-1][0]) + abs(pts[0][1] - points[-1][1])
             points += pts
@@ -617,7 +624,11 @@ class Scene:
             now += wait
             marks.append((now, dist))
         now += rest
+        if dur is not None:
+            now = max(now, dur)
         marks.append((now, dist))
+        if not emit:
+            return now, times
         dur, total = now, dist
         # The dot rests at its start when nothing moves, as in a preview or a PNG: the
         # group stands there, and the motion runs from it.
@@ -1243,29 +1254,85 @@ def from_spec(spec: dict, theme: str) -> str:
             label.get("anchor", "middle"),
             halo=label.get("halo", False),
         )
-    ticket = spec.get("ticket")
-    if ticket and (not ticket.get("legs") or not all(leg.get("path") for leg in ticket["legs"])):
-        raise ValueError("the ticket needs legs, each with a path")
-    if ticket:
-        for leg in ticket["legs"]:
-            s.leg(
+    # One ticket ("ticket") or several ("tickets"): each is a dot with its own legs and
+    # its own gates, and all of them run at once on one shared loop.
+    tickets = list(spec.get("tickets") or ([spec["ticket"]] if spec.get("ticket") else []))
+    for ticket in tickets:
+        if not ticket.get("legs") or not all(leg.get("path") for leg in ticket["legs"]):
+            raise ValueError("the ticket needs legs, each with a path")
+
+    def check_gaps(ticket):
+        """The dot flies straight across the gap between two legs. A gap is fine when it
+        runs mostly along one axis, through an object on the lane, with a small sideways
+        step from one side of an object to the other. A gap that is long in both x and y shows the dot flying across the
+        picture, off every line: it is refused."""
+        legs = ticket["legs"]
+        if ticket.get("hops"):
+            return  # the dot may jump from one lane to another, as in a C4 dynamic diagram
+        for n, (a, b) in enumerate(pairwise(legs)):
+            (x0, y0), (x1, y1) = a["path"][-1][:2], b["path"][0][:2]
+            if min(abs(x1 - x0), abs(y1 - y0)) > 90:
+                raise ValueError(
+                    f"the ticket flies from ({x0}, {y0}) to ({x1}, {y1}) between leg {n} and "
+                    f"leg {n + 1}, off every lane: end leg {n} where leg {n + 1} starts, "
+                    f"or add a leg that follows a lane between them"
+                )
+
+    for ticket in tickets:
+        check_gaps(ticket)
+
+    def ticket_legs(ticket):
+        return [
+            (
                 [s.iso(*p) if len(p) == 3 else s.iso(*p, 2) for p in leg["path"]],
-                leg.get("tone"),
+                s.c["tones"].get(leg.get("tone"), s.c["kinds"]["ai"][0]),
                 leg.get("wait", 0.4),
             )
-        dur, times = s.ticket(speed=ticket.get("speed", 150))
-        if "lift" in ticket:
-            n = ticket["lift"]
-            if not 1 <= n < len(times):
-                raise ValueError(
-                    f"lift names leg {n}; it must be 1 to {len(times) - 1}, a leg that "
-                    f"starts where the one before it stopped at the gate"
-                )
-            # The barrier opens only after the change has reached it and waited a moment
-            # (the tests run), and it is fully up before the change moves on.
-            arrived, leaves = times[n - 1][1], times[n][0]
-            swing = min(0.5, max(0.1, (leaves - arrived) / 2))
-            s.lift(ticket.get("gate", "arm"), dur, leaves - swing - 0.05, times[n][1], swing)
+            for leg in ticket["legs"]
+        ]
+
+    def ticket_args(ticket):
+        return {"speed": ticket.get("speed", 150), "start_wait": 0.5 + ticket.get("delay", 0)}
+
+    if tickets:
+        measured = [s.ticket(legs=ticket_legs(t), emit=False, **ticket_args(t))[0] for t in tickets]
+        loop = max(measured)
+        lifted = set()
+        for ticket in tickets:
+            dur, times = s.ticket(legs=ticket_legs(ticket), dur=loop, **ticket_args(ticket))
+            # One gate opens during one leg: "lift" with an optional "gate" name. Several
+            # gates open one after another: "lifts", a list of {"leg": n, "gate": name}.
+            lifts = list(ticket.get("lifts", []))
+            if "lift" in ticket:
+                lifts.insert(0, {"leg": ticket["lift"], "gate": ticket.get("gate", "arm")})
+            pivots = getattr(s, "pivots", {})
+            for item in lifts:
+                n, gate = item["leg"], item.get("gate", "arm")
+                if not 1 <= n < len(times):
+                    raise ValueError(
+                        f"lift names leg {n}; it must be 1 to {len(times) - 1}, a leg that "
+                        f"starts where the one before it stopped at the gate"
+                    )
+                if gate not in pivots:
+                    raise ValueError(
+                        f"lift names the gate '{gate}', but no gate has that name; "
+                        f"the gates are named {', '.join(sorted(pivots)) or '(none)'}"
+                    )
+                if getattr(s, "gate_counts", {}).get(gate, 0) > 1:
+                    raise ValueError(
+                        f"two gates are named '{gate}', and the lift would turn both barriers "
+                        f'around one pivot: give each gate its own "name"'
+                    )
+                if gate in lifted:
+                    raise ValueError(
+                        f"the gate '{gate}' is lifted twice; a gate opens once in a loop"
+                    )
+                lifted.add(gate)
+                # The barrier opens only after the change has reached it and waited a moment
+                # (the tests run), and it is fully up before the change moves on.
+                arrived, leaves = times[n - 1][1], times[n][0]
+                swing = min(0.5, max(0.1, (leaves - arrived) / 2))
+                s.lift(gate, dur, leaves - swing - 0.05, times[n][1], swing)
     if callouts:
         top = 90 if spec.get("caption") else 24
         places = callout_layout(callouts, s.iso, (grow_l, top, grow_l + w, h - 16))

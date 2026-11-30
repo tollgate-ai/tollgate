@@ -13,6 +13,11 @@ from pathlib import Path
 from diagram import aws, draw
 
 
+def has_motion(spec: dict) -> bool:
+    """A spec moves when it sets "packets", or has a "ticket" or "tickets"."""
+    return bool(spec.get("packets") or spec.get("ticket") or spec.get("tickets"))
+
+
 def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
     """Draw <folder>/src/*.json as <folder>/<name>.svg and <name>-dark.svg.
 
@@ -35,6 +40,12 @@ def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
             spec = json.loads(base_file.read_text()) | {
                 k: v for k, v in spec.items() if k != "from"
             }
+        if not has_motion(spec):
+            print(
+                f'warning: {src.name} has no motion: set "packets": true, and add a '
+                f'"ticket" for a story told in order, or say why it stays still',
+                file=sys.stderr,
+            )
         if spec.get("type") == "scene":
             scenes[src.name] = spec
         makers[src.stem] = lambda theme, spec=spec: draw(spec, theme)
