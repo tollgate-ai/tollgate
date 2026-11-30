@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/tollgate-ai/tollgate/compare/v0.19.1...v0.20.0) (2026-11-30)
+
+
+### Features
+
+* **core:** add the gate, the driver, the roles, and the lenses ([904e101](https://github.com/tollgate-ai/tollgate/commit/904e101b9028335564fe169a372adeb541ad51aa))
+
 ## [0.19.1](https://github.com/tollgate-ai/tollgate/compare/v0.19.0...v0.19.1) (2026-11-30)
 
 
