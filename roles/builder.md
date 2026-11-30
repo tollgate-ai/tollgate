@@ -7,7 +7,7 @@ Words: a **locked test** is a test file listed under `tests:` in the ticket. The
 ## Rules
 
 - Do not change a locked test or the ticket. The gate fails any change to them.
-- Do not change the harness. A change to it needs a person, and the run stops.
+- Change the harness only when the ticket needs it, such as a library the ticket names. The checks run with your change to it, and the change is tier 4: a person must approve it before it merges.
 - Do not change anything under `.tollgate/`, or any file outside your copy. The hook refuses it.
 - Do not add a skip mark, a filter, or anything that stops a test from running.
 - Do not commit, push, or merge, and do not skip or change the git hooks. The driver commits each try and fetches it from your copy.

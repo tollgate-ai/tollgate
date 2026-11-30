@@ -18,11 +18,18 @@ LEVELS = ("blocking", "major", "minor")  # the worst first
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
-def diff(repo, base: str, head: str, leave_out=()) -> str:
-    """The change as text, cut to DIFF_LIMIT characters. leave_out names files that the
-    text does not show."""
+def diff(repo, base: str, head: str, leave_out=(), cut: bool = True) -> str:
+    """The change as text, cut to DIFF_LIMIT characters unless cut is False. leave_out
+    names files that the text does not show."""
     paths = ["--", ".", *(f":(exclude,literal){p}" for p in leave_out)] if leave_out else []
-    return git(repo, "diff", f"{base}...{head}", *paths)[:DIFF_LIMIT]
+    text = git(repo, "diff", f"{base}...{head}", *paths)
+    return text[:DIFF_LIMIT] if cut else text
+
+
+def files(repo, base: str, head: str) -> list:
+    """The paths that the change from base to head adds, changes, or removes."""
+    out = git(repo, "diff", "--name-only", "-z", "--no-renames", f"{base}...{head}")
+    return [p for p in out.split("\0") if p]
 
 
 def changed_lines(change: str) -> dict:
@@ -45,17 +52,37 @@ def in_change(finding: dict, lines: dict) -> bool:
     return finding.get("file") in lines and isinstance(line, int) and line in lines[finding["file"]]
 
 
-def lens_inputs(level: int, ticket: str, change: str, lenses=None) -> list:
+def lens_inputs(level: int, ticket: str, change: str, lenses=None, files=None) -> list:
     """[(lens, inputs)] for each lens of a review: the roles to ask. They read the same
-    change and do not depend on one another, so they may run at once."""
+    change and do not depend on one another, so they may run at once.
+
+    The diff in the inputs is cut to DIFF_LIMIT characters. When the change is longer,
+    the inputs say so with diff_cut, and files lists every path of the change: the
+    reviewer's copy holds the change, so the reviewer reads the rest there."""
     lenses = LENSES_BY_TIER[level] if lenses is None else lenses
-    return [(lens, {"ticket": ticket, "diff": change, "tier": level}) for lens in lenses]
+    inputs = {"ticket": ticket, "diff": change[:DIFF_LIMIT], "tier": level}
+    if len(change) > DIFF_LIMIT:
+        inputs["diff_cut"] = True
+    if files:
+        inputs["files"] = list(files)
+    return [(lens, dict(inputs)) for lens in lenses]
+
+
+def unread_of(data: dict) -> list:
+    """The parts of the change that a reviewer's answer says it did not read, under
+    `unread`: a list of paths or parts, or one line."""
+    found = data.get("unread")
+    if isinstance(found, str):
+        return [found] if found.strip() else []
+    return [str(u) for u in found if str(u).strip()] if isinstance(found, list) else []
 
 
 def judge(level: int, change: str, answers: list) -> tuple:
     """Return (passed, findings, text) from [(lens, answer)], each answer
-    {verdict, findings: [{level, text, file, line}]}. A "fail" verdict with no blocking
-    finding at all still fails."""
+    {verdict, findings: [{level, text, file, line}], unread}. A "fail" verdict with no
+    blocking finding at all still fails, and so does an answer whose unread lists a part
+    of the change that the reviewer did not read: that finding carries the list under
+    unread."""
     if not answers:
         return True, [], f"Not needed for tier {level}."
     lines = changed_lines(change)
@@ -67,6 +94,17 @@ def judge(level: int, change: str, answers: list) -> tuple:
         findings += [{**f, "lens": lens} for f in kept]
         if data.get("verdict") == "fail" and not any(f.get("level") == "blocking" for f in found):
             findings.append({"lens": lens, "level": "blocking", "text": "the reviewer failed it"})
+        unread = unread_of(data)
+        if unread:
+            # A review of part of the change is no pass, whatever its verdict.
+            findings.append(
+                {
+                    "lens": lens,
+                    "level": "blocking",
+                    "text": "the reviewer did not read all of the change: " + ", ".join(unread),
+                    "unread": unread,
+                }
+            )
     findings.sort(
         key=lambda f: LEVELS.index(f.get("level")) if f.get("level") in LEVELS else len(LEVELS)
     )

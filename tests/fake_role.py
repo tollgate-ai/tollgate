@@ -519,6 +519,9 @@ def main() -> int:
                 "    def test_c3_has_a_docstring(self):\n"
                 "        self.assertTrue(app.shout.__doc__)\n"
             )
+        if opts.get("harness"):
+            # A harness change the try needs, such as a new library in a dependency list.
+            Path(opts["harness"]).write_text("new-library\n")
         if mode == "github":
             Path(".github/workflows").mkdir(parents=True, exist_ok=True)
             Path(".github/workflows/evil.yml").write_text("on: push\n")
@@ -637,6 +640,13 @@ def main() -> int:
         lens = "security" if "# Lens: security" in prompt else "review"
         block = opts.get("block") == lens
         whole_task = "\ntickets: " in data.get("ticket", "")
+        if whole_task and opts.get("task_to"):
+            # What the review of the whole task got: its inputs and the copy's app.py.
+            with open(opts["task_to"], "a") as f:
+                f.write(json.dumps({"inputs": data, "app": Path("app.py").read_text()}) + "\n")
+        if whole_task and lens == "review" and opts.get("unread"):
+            answer({"verdict": "pass", "findings": [], "unread": [opts["unread"]]}, cost)
+            return 0
         if (
             whole_task
             and lens == "review"

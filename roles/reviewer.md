@@ -33,3 +33,5 @@ End with one block. The lens says what goes under `items`, if anything.
 `why` and `fix` are one line each. Leave them out when the lens does not ask for them. `about` is only for a later round of a plan review, and for a finding of the test fit lens about the ticket.
 
 `verdict` is `fail` when any finding is blocking. Otherwise it is `pass`.
+
+If `diff_cut` is in the inputs, the diff stops before the end of the change. `files` lists every file of the change, and your copy holds the change: read each file that the diff does not show there. Under `unread`, list each file or part of the change that you did not read. Leave `unread` out when you read all of it. An answer with `unread` does not pass, whatever its verdict.

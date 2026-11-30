@@ -9,8 +9,9 @@ The six checks:
     lock          the ticket's lock is there, matches its commit, and adds only tests and the ticket
     plan          a plan lock lists the ticket (tier 1 needs none)
     locked_files  every locked file has its fingerprint at the try, and each test that a
-                  merged ticket's lock keeps one by one is unchanged since the start, or
-                  since the newest main that the try merged (own_base)
+                  merged ticket's lock keeps one by one is unchanged since the newest main
+                  that the try holds (own_base): main's changes, before or after the
+                  ticket's branch began, are not the ticket's
     tier          the tier, from the files the try changes since its start: a three-dot
                   diff, so the changes of a main that the try merged do not count
     tests         every check passes and every locked test ran and passed
@@ -259,20 +260,32 @@ def _is_ancestor(repo, commit: str, head: str) -> bool:
 
 
 def own_base(repo, base: str, start: str, head: str) -> str:
-    """The commit that the try's own work counts from. That is the start, or, when the try
-    merged main after the start, the newest commit of main that the try holds: the changes
-    of main that the merge brought in are not the ticket's work. A start that is not on
-    main, such as the ready change before the ticket in a task, stays the start. So does
-    the start of a head that is on main already: a merged ticket counts all its work."""
+    """The commit that the try's own work counts from: the newest commit of main that the
+    try holds, when that is not the start. Two cases have such a commit:
+
+    - the try merged main after the start, so main's changes from the merge are not the
+      ticket's work;
+    - the start is a commit of main that the try does not hold. The store records main
+      as the start of a ticket that starts from main when it locks the tests, and main may have
+      moved on after the ticket's branch began: main's changes after the branch began
+      are not the ticket's work either.
+
+    A start that is not on main, such as the ready change before the ticket in a task,
+    stays the start. So does the start of a head that is on main already: a merged ticket
+    counts all its work."""
     try:
         newest = git(repo, "merge-base", base, head).strip()
         start_sha = git(repo, "rev-parse", start).strip()
         head_sha = git(repo, "rev-parse", head).strip()
     except GitError:
         return start
-    if newest in ("", start_sha, head_sha) or not _is_ancestor(repo, start_sha, newest):
+    if newest in ("", start_sha, head_sha):
         return start
-    return newest
+    if _is_ancestor(repo, start_sha, newest):
+        return newest
+    if not _is_ancestor(repo, start_sha, head_sha) and _is_ancestor(repo, start_sha, base):
+        return newest
+    return start
 
 
 def _tests_kept(repo, lock: dict, path: str, head_sha: str) -> bool:
@@ -328,9 +341,9 @@ def _kept_broken(
 ) -> list:
     """(path, why) for each test that the try changes, removes, or renames, in a test file
     of a merged ticket's lock that kept_tests reads test by test. A merged ticket's lock
-    commit is on main (base). The test is compared from the ticket's start to the try, or,
-    when the try merged main, from the newest main it merged (own_base): a test that main
-    changed is not the ticket's change."""
+    commit is on main (base). The test is compared from the newest main that the try holds
+    to the try (own_base): a test that main changed, before or after the ticket's branch
+    began, is not the ticket's change."""
     start = own_base(repo, base, start, head_sha)
     out, seen = [], set()
     folder = state.state_dir(project) / "locks"
@@ -415,7 +428,11 @@ def collect(
         except ValueError as err:
             facts.plan_error = f"the ticket cannot be read: {err}"
         if parsed and lock["manifest"].get("failed_at_setup"):
-            take_late_tests(facts, repo, parsed)
+            # The lock commit's tests are judged from the newest main it holds, as at
+            # the try: main's changes after the branch began are not the ticket's.
+            take_late_tests(
+                facts, repo, parsed, own_base(repo, base, lock.get("base_commit") or base, commit)
+            )
     facts.tests_broken = _kept_broken(
         project,
         repo,
@@ -435,16 +452,17 @@ def collect(
     return facts
 
 
-def take_late_tests(facts: Facts, repo, ticket) -> None:
+def take_late_tests(facts: Facts, repo, ticket, start: str | None = None) -> None:
     """For a lock made when the tests could not start before the build: put the tests
     that the try's report lists for the locked files into the facts' copy of the lock, as
-    if the lock had named them. The record on disk does not change."""
+    if the lock had named them. The record on disk does not change. start is the commit
+    that the lock commit's tests are compared from; the default is the lock's start."""
     found = {
         t: junit.TestResult(t, r["status"], r.get("file", ""))
         for t, r in facts.results.tests.items()
     }
     try:
-        items = after_setup(repo, facts.lock, ticket, found)
+        items = after_setup(repo, facts.lock, ticket, found, start)
     except FreezeError as err:
         facts.late_error = (
             f"the tests could not start before the build, so the report "
