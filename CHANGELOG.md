@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.2](https://github.com/tollgate-ai/tollgate/compare/v0.20.1...v0.20.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **gate:** judge kept tests from the newest main the try holds, check a try with its own harness change, and fail a review that did not read the whole change ([c6c47e6](https://github.com/tollgate-ai/tollgate/commit/c6c47e6db547f7fbc05ecaa6bd2819a336988f81))
+
 ## [0.20.1](https://github.com/tollgate-ai/tollgate/compare/v0.20.0...v0.20.1) (2026-11-30)
 
 
