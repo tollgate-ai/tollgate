@@ -635,9 +635,10 @@ class Layout:
             )
         if self.level == "dynamic" and self.lanes:
             out["ticket"] = {
+                "hops": True,  # the steps of a dynamic diagram are not one continuous path
                 "legs": [
                     {"path": [list(p) for p in lane["ground"]], "wait": 0.5} for lane in self.lanes
-                ]
+                ],
             }
         return out
 

@@ -643,3 +643,206 @@ class MeaningTest(unittest.TestCase):
             [{"type": "gate", "at": [0, 0], "arm_to": 40}],
         )
         build(folder)
+
+
+class SceneGatesTest(unittest.TestCase):
+    """A scene may hold several gates, and each one lifts at its own leg of the ticket."""
+
+    def spec(self, **ticket):
+        base = {
+            "type": "scene",
+            "title": "Two gates",
+            "desc": "A change passes two gates.",
+            "objects": [
+                {
+                    "type": "gate",
+                    "at": [60, 0],
+                    "arm_to": -60,
+                    "axis": "x",
+                    "name": "first",
+                    "means": "the first gate",
+                },
+                {
+                    "type": "gate",
+                    "at": [60, 200],
+                    "arm_to": -60,
+                    "axis": "x",
+                    "name": "second",
+                    "kind": "you",
+                    "means": "the second gate",
+                },
+            ],
+            "lanes": [{"path": [[0, -60], [0, 280]]}],
+            "ticket": {
+                "legs": [
+                    {"path": [[0, -60], [0, -10]], "wait": 1.0},
+                    {"path": [[0, 10], [0, 190]], "wait": 1.0},
+                    {"path": [[0, 210], [0, 280]]},
+                ],
+            },
+        }
+        base["ticket"].update(ticket)
+        return base
+
+    def test_each_gate_has_its_own_pivot_and_turn(self):
+        svg = draw(
+            self.spec(lifts=[{"leg": 1, "gate": "first"}, {"leg": 2, "gate": "second"}]), "light"
+        )
+        turns = re.findall(
+            r'<animateTransform attributeName="transform" type="rotate" values="([^"]+)"', svg
+        )
+        self.assertEqual(len(turns), 2, "one barrier animation for each gate")
+        pivots = {t.split(";")[0] for t in turns}
+        self.assertEqual(len(pivots), 2, "the two barriers turn around two different pivots")
+
+    def test_lift_and_gate_still_work(self):
+        svg = draw(self.spec(lift=1, gate="first"), "light")
+        self.assertEqual(svg.count('attributeName="transform" type="rotate"'), 1)
+
+    def test_two_gates_may_share_a_name_when_neither_lifts(self):
+        spec = self.spec()
+        for o in spec["objects"]:
+            o.pop("name")
+        draw(spec, "light")
+
+    def test_a_lift_is_refused_when_two_gates_share_the_name(self):
+        spec = self.spec(lift=1)
+        for o in spec["objects"]:
+            o.pop("name")
+        with self.assertRaises(ValueError):
+            draw(spec, "light")
+
+    def test_a_lift_must_name_a_gate_that_exists(self):
+        with self.assertRaises(ValueError):
+            draw(self.spec(lifts=[{"leg": 1, "gate": "nope"}]), "light")
+
+    def test_a_gate_lifts_once(self):
+        with self.assertRaises(ValueError):
+            draw(
+                self.spec(lifts=[{"leg": 1, "gate": "first"}, {"leg": 2, "gate": "first"}]), "light"
+            )
+
+
+class SceneTicketsTest(unittest.TestCase):
+    """A scene may have several tickets: dots that run at once, each through its own gate."""
+
+    def spec(self, **extra):
+        base = {
+            "type": "scene",
+            "title": "Two tickets",
+            "desc": "Two changes pass two gates at the same time.",
+            "objects": [
+                {
+                    "type": "gate",
+                    "at": [60, 0],
+                    "arm_to": -60,
+                    "axis": "x",
+                    "name": "first",
+                    "means": "the first gate",
+                },
+                {
+                    "type": "gate",
+                    "at": [260, 0],
+                    "arm_to": 140,
+                    "axis": "x",
+                    "name": "second",
+                    "kind": "you",
+                    "means": "the second gate",
+                },
+            ],
+            "lanes": [{"path": [[0, -60], [0, 80]]}, {"path": [[200, -60], [200, 80]]}],
+            "tickets": [
+                {
+                    "legs": [
+                        {"path": [[0, -60], [0, -10]], "wait": 1.0},
+                        {"path": [[0, 10], [0, 80]]},
+                    ],
+                    "lifts": [{"leg": 1, "gate": "first"}],
+                },
+                {
+                    "legs": [
+                        {"path": [[200, -60], [200, -10]], "wait": 0.4},
+                        {"path": [[200, 10], [200, 400]]},
+                        {"path": [[200, 410], [200, 500]]},
+                    ],
+                    "lifts": [{"leg": 1, "gate": "second"}],
+                    "delay": 0.3,
+                },
+            ],
+        }
+        base.update(extra)
+        return base
+
+    def test_two_dots_two_barriers_one_loop(self):
+        svg = draw(self.spec(), "light")
+        self.assertEqual(svg.count('class="ticket"'), 2, "one dot for each ticket")
+        durs = set(re.findall(r'dur="([\d.]+s)"', svg))
+        self.assertEqual(len(durs), 1, "every animation runs on the same loop")
+        self.assertEqual(svg.count('attributeName="transform" type="rotate"'), 2)
+
+    def test_one_ticket_still_works(self):
+        spec = self.spec()
+        spec["ticket"] = spec.pop("tickets")[0]
+        self.assertEqual(draw(spec, "light").count('class="ticket"'), 1)
+
+    def test_a_gate_may_open_for_only_one_ticket(self):
+        spec = self.spec()
+        spec["tickets"][1]["lifts"] = [{"leg": 1, "gate": "first"}]
+        with self.assertRaises(ValueError):
+            draw(spec, "light")
+
+
+STILL_FLOW = {
+    "title": "Two steps",
+    "desc": "One step, then another.",
+    "nodes": [
+        {"id": "a", "text": "A", "col": 0, "row": 0, "kind": "you"},
+        {"id": "b", "text": "B", "col": 1, "row": 0, "kind": "server"},
+    ],
+    "edges": [{"from": "a", "to": "b"}],
+}
+
+
+class StillDiagramWarningTest(unittest.TestCase):
+    """build warns about a diagram with no motion, and stays quiet about one that moves."""
+
+    def run_build(self, spec):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "src").mkdir()
+            (Path(tmp) / "src" / "one.json").write_text(json.dumps(spec))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                build(tmp)
+            return err.getvalue()
+
+    def test_a_still_diagram_is_named(self):
+        self.assertIn("one.json has no motion", self.run_build(STILL_FLOW))
+
+    def test_packets_count_as_motion(self):
+        self.assertEqual(self.run_build(STILL_FLOW | {"packets": True}), "")
+
+    def test_a_ticket_counts_as_motion(self):
+        self.assertEqual(self.run_build(STILL_FLOW | {"ticket": {"path": [["a", "b"]]}}), "")
+
+
+class TicketGapTest(unittest.TestCase):
+    """The dot flies straight across the gap between legs, so a long diagonal gap is refused."""
+
+    def spec(self, second):
+        return {
+            "type": "scene",
+            "title": "A gap",
+            "desc": "A change moves along a lane.",
+            "lanes": [{"path": [[0, 0], [0, 100]]}],
+            "ticket": {"legs": [{"path": [[0, 0], [0, 100]]}, {"path": second}]},
+        }
+
+    def test_a_gap_along_the_lane_is_fine(self):
+        draw(self.spec([[0, 160], [0, 260]]), "light")
+
+    def test_a_long_diagonal_gap_is_refused(self):
+        with self.assertRaises(ValueError):
+            draw(self.spec([[300, 300], [300, 400]]), "light")

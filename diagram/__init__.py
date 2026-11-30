@@ -45,7 +45,8 @@ A scene spec:
                   "pin": [x, y, z], "n": 1, "kind": "ai", "drop": 60, "route": "level"}],
      "note":    {"n": 8, "head": "Always", "line": "One short line.", "kind": "neutral"},
      "ticket":  {"legs": [{"path": [[x, y], ...], "tone": "fail", "wait": 0.9}],
-                 "lift": 6},
+                 "lift": 6, "gate": "arm",
+                 "lifts": [{"leg": 1, "gate": "asset"}, {"leg": 5, "gate": "oidc"}]},
      "callouts": [{"n": 1, "head": "Plan first", "line": "One short sentence or two.",
                    "to": [x, y, z], "side": "left" | "right" | "bottom", "kind": "ai"}]}
 
@@ -69,7 +70,12 @@ icon in a ring, floating over a point. A lane's path may take [x, y, z]
 points, and its label a line break for a second line. A label with "halo" has
 a rim in the page's color, to stay clear over a line. A c4 spec with
 "style": "isometric" is drawn as a scene like this: see diagram/c4.py.
-"lift" names the ticket leg during which the gate's barrier is up.
+A ticket flies straight across the gap between two legs, so a gap that is long in both
+x and y is refused, unless the ticket sets "hops": true. "tickets" is a list of tickets, each with its own "legs", "lifts", and "delay" (seconds
+to wait before it starts): the dots run at the same time, on one shared loop. "ticket" is
+one ticket. "lift" names the ticket leg during which the gate's barrier is up. With several gates,
+give each gate its own "name" and list them in "lifts": each barrier rises at its own
+leg, one after another, on the one ticket.
 
 A label with "pin" is tied to its part: a flat ring on the point "pin" names,
 and a stem straight up or down from it, with one rounded turn, level to the
