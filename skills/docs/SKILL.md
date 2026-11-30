@@ -59,11 +59,13 @@ Done when each decision has one file with the five sections, and each superseded
 
 A document that describes one of these things gets a diagram from the `diagram` skill. Draw one idea for each picture:
 
-- The parts of a system and who uses it: a C4 context or container diagram. For the big picture in a README, add `"style": "isometric"`.
+- The parts of a system and who uses it: a C4 context or container diagram. For the big picture in a README, draw a scene with the `diagram` skill: numbered parts, gates, lanes, and a ticket. A C4 spec with `"style": "isometric"` is only a first look.
 - One request or scenario between parts: a sequence diagram.
 - The states of a thing with a lifecycle: a state machine.
 - Stored data: an ER diagram.
 - A process with choices: a flow.
+
+Every diagram moves: set `"packets": true`, and add a `ticket` for a story told in order. The `diagram` skill says how.
 
 Put each spec in `src` of the diagram folder: the folder of the project's existing diagram specs, or `docs/diagrams` when there is none. Build them with the command in the `diagram` skill. Place each picture in the markdown with the picture markup from that skill. Run `python3 -m diagram build <folder> --check` and make it end with 0.
 

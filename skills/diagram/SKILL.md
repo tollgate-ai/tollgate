@@ -23,6 +23,35 @@ The reader has never seen the project's code. Every word in the picture is for t
 - One diagram, one idea, about ten boxes at most. Split a bigger one.
 - `desc` says what the picture means, in one or two sentences, for someone who cannot see it.
 
+## Make it move
+
+Every diagram has motion on by default. A still diagram is the exception, and you say why in your final message.
+
+- A flow, a C4 diagram, a use case diagram, or a scene: set `"packets": true`.
+- A sequence diagram or a state machine with few transitions: set `"packets": true`. A sequence that tells one scenario also gets `"ticket": true`.
+- A diagram that tells one story in order (a request, a sign-in): add a `ticket`, the one dot that tells the order. In a scene, one story is one ticket. Two stories that happen at the same time are two tickets, `tickets`, so each gate opens for its own dot.
+- Leave `packets` off only when a diagram has more than about twelve arrows and the dots hide the picture. Then keep the `ticket`.
+- `python3 -m diagram build` prints a warning for each diagram with no motion. Fix the warning or say why you keep it.
+
+## Make the big picture a scene
+
+A README or a talk needs a picture that a person remembers. Do not make it a C4 diagram with `"style": "isometric"`: the layout is worked out for you, and the result is plain. Draw a **scene** instead. Copy the structure of `$TG/docs/diagrams/src/how-it-works.json`.
+
+- Give each part a real object: a `gate` where a check happens, a `room` for workers, a `database` for a store, a `vault` for secrets, a `board` for a dashboard, a `person` or `laptop` for who asks, an `external` building for a system that is not yours, a `pedestal` with an icon for a small check. One object means one thing: set `means`.
+- Number the parts with `labels` that have a `pin`, a `head`, and a short `sub`. Put the number order in the order a reader should read them.
+- Give every lane a `kind` for who acts, and a short `label` for what travels. Give each part of a story its own lane.
+- Add a `ticket` for the story, `"packets": true`, and a `note` for the one rule that always holds.
+- Space the parts out. Put objects at least about 140 ground units apart, and keep labels clear of lanes. Then trim `size` and `origin` so there is no empty margin. Render the SVG to a PNG, look at it, and move what overlaps.
+
+### Gates
+
+- A gate has a booth, a barrier, and a post. The booth stands **beside** the lane, and the barrier reaches **across** the lane. A booth on the lane, with the barrier pointing away, is wrong.
+- The lift turns the barrier clockwise on screen. A barrier that points up-left rises, and one that points down-right drops into the scene. With `"axis": "x"`, put `arm_to` below the booth's `x`. With `"axis": "y"`, put `arm_to` above the booth's `y`.
+- Give each gate its own `name`. Two gates with the same name share one pivot, and a lift turns both around it. `build` refuses a lift of a shared name.
+- The dot flies straight across the gap between two legs. Keep each gap on the lane, through an object. A leg that starts far away, in both x and y, from where the one before it ended makes the dot fly across the picture, off every line, and `build` refuses it. When a dot must go back along a lane, add a leg that follows the lane back.
+- The ticket must stop at the gate. End one leg just before the barrier, give it a `wait` of about 1 second, and start the next leg just after it. `lift` or `lifts` names the leg that starts after the stop.
+- Several gates: `lifts: [{"leg": 1, "gate": "asset"}, {"leg": 5, "gate": "oidc"}]` opens them one after another on one ticket. Gates that must open at the same time need `tickets`, one ticket for each.
+
 ## Pick the kind
 
 - A process, steps, choices: a **flow**. See below.
@@ -130,10 +159,10 @@ An entity relationship diagram: what is stored, and the keys that link it. Set `
 An isometric picture: zones on the ground, objects on them, lanes with moving dots between them, and labels. Set `"type": "scene"`. The format is at the top of `$TG/diagram/__init__.py`.
 
 - Objects: `room` (a glass room with a worker inside), `gate` (a booth with a barrier), `server`, `database`, `vault` (a locked box), `papers`, `laptop`, `board` (a chart), `house`, `wall`, `pedestal` (a stand with any icon), `aws` (an AWS icon on a stand), `person` (someone who uses the system, in the color of its kind), `external` (a system that is not ours: a gray building, gray whatever its kind), `building` (a system of ours), `container` (a box with a lid), `queue` (a pipe), `cloud` (a cloud service), `component` (a small block). A zone with `z` and `height` stands on another, as a platform; an object with `z` stands on it.
-- A C4 diagram in this look: write it as a C4 spec with `"style": "isometric"`, and the layout is worked out for you.
+- A C4 diagram in this look, for a quick first look or for detail: write it as a C4 spec with `"style": "isometric"`, and the layout is worked out for you. For the picture of a README or a talk, draw a scene by hand, as in "Make the big picture a scene".
 - Ground units: x runs down-right on the page, y runs down-left. Put things that happen first on the left.
 - Put each label beside its object, never over another object or label.
-- A `ticket` travels the lanes; `lift` names the leg during which a gate opens.
+- A `ticket` travels the lanes; `lift` names the leg during which a gate opens. Give each gate its own `name`. With several gates, `lifts` is a list such as `[{"leg": 1, "gate": "asset"}, {"leg": 5, "gate": "oidc"}]`: each barrier opens at its leg, one after another, as the one ticket passes. To open gates at the same time, use `tickets`: a list of tickets, each with its own `legs`, `lifts`, and an optional `delay` in seconds. The dots run together on one shared loop, and a gate opens for one ticket only.
 - `"packets": true` puts a small dot on every lane, so each lane shows its direction. Use it with the `ticket`: the packets show where things flow, the ticket shows the order. Give each lane a `kind` (`you`, `ai`, `server`, `check`, `advisor`, `neutral`) to color the lanes by who acts, and keep the same kind for the same group of lanes.
 - One object, one meaning. Give each object `means`: the thing it stands for, such as `"means": "the gate"`. `build` refuses a folder where one object (its type, kind, and icon) stands for two things, or one thing is drawn as two objects. `means` is not drawn.
 
