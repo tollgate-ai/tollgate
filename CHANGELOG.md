@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.2](https://github.com/tollgate-ai/tollgate/compare/v0.19.1...v0.19.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **gate:** apply the kind rules only to tickets a plan lock adds or changes ([a2905a1](https://github.com/tollgate-ai/tollgate/commit/a2905a15d0dd05d4b4eaf22993da7b3a946ab904))
+* **gate:** apply the kind rules only to tickets a plan lock adds or changes ([fa97c10](https://github.com/tollgate-ai/tollgate/commit/fa97c107f235b72c3d255b6ba3b41b33cd062e55))
+
 ## [0.19.1](https://github.com/tollgate-ai/tollgate/compare/v0.19.0...v0.19.1) (2026-11-30)
 
 
