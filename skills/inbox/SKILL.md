@@ -12,6 +12,8 @@ description: List every Tollgate question that waits for you, across all project
 3. Ask the user which option they pick for each question, and an optional hint for the role that reads it.
 4. Record each answer with their words: `PYTHONPATH="$TG" python3 -P -m setup.inbox --project <project> answer <n> <decision> [hint]`. The decision must be one of the options.
 
-Done when each answer prints `answered question <n>`, or the user has no answer yet.
+5. A parked ticket waits for no question. When the user asks to go on with one, run `PYTHONPATH="$TG" python3 -P -m setup.inbox --project <project> resume <ticket> [hint]` with their hint. The ticket goes on from where it stopped the next time its task runs, with the hint for its next role, and the count of tries or rejected tests that parked it starts again. A cost stop still holds.
+
+Done when each answer prints `answered question <n>`, each resume prints `resumed ticket <ticket>`, or the user has no answer yet.
 
 Never pick an option for the user. Record only what they said.

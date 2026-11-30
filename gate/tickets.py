@@ -184,6 +184,50 @@ def parse(text: str) -> Ticket:
     )
 
 
+LIMIT_WORDS = re.compile(
+    r"\b(?:limits?|max|maximum|min|minimum|cap|most|least|exactly|first|last|empty|full"
+    r"|bounds?|longest|shortest|largest|smallest|highest|lowest|oldest|newest|earliest|latest"
+    r"|midnight|noon|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+    r"|twenty|fifty|hundred|thousand|million|billion|half|once|twice)\b",
+    re.IGNORECASE,
+)
+CONSTANT = re.compile(r"`[^`]+`|\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b")
+ONLY_FAKES = re.compile(
+    r"(?<!not )\b(?:only|just|entirely|purely)\s+(?:on|with|through|against|uses?)?\s*"
+    r"(?:fakes|mocks|stubs|test doubles)\b|\b(?:with no|without an?|without any) real\b",
+    re.IGNORECASE,
+)
+
+
+def plan_problems(ticket: Ticket) -> list:
+    """The problems of a ticket's item texts that need no test to find, checked when the
+    plan locks, so a wrong kind costs no round of tests. parse() does not apply these
+    rules, so a ticket that an earlier plan lock holds still reads.
+
+    - A `boundary` item states the limit: a number, a word that names one, such as
+      maximum, empty, or last, or a name in backticks or a CONSTANT_NAME.
+    - An `integration` item does not say it runs only on fakes, or with no real
+      dependency: such a test crosses nothing real."""
+    problems = []
+    for item in ticket.items:
+        if item.kind == "boundary" and not (
+            re.search(r"\d", item.text)
+            or LIMIT_WORDS.search(item.text)
+            or CONSTANT.search(item.text)
+        ):
+            problems.append(
+                f"{item.id} is a boundary item, so its text needs the limit it tests: a"
+                " number, or the limit's name, such as `MAX_SIZE` or the maximum length"
+            )
+        if item.kind == "integration" and ONLY_FAKES.search(item.text):
+            problems.append(
+                f"{item.id} is an integration item, but its text says it crosses nothing"
+                " real: name the real file, process, or database it crosses, or mark it"
+                " with another kind"
+            )
+    return problems
+
+
 def check_kinds(items: list, lines: list, fixes: str) -> dict:
     """Check that each kind of test is marked or not covered. Return {kind: reason}."""
     marked = {i.kind for i in items if i.kind}

@@ -8,8 +8,11 @@ from pathlib import Path
 from driver import history, roles
 from driver.driver import Driver, Parked
 from driver.log import Log, read
+from driver.task import MAX_AMENDS
 from gate import settings as st
 from gate import state
+from gate.store import StoreError
+from setup import inbox
 from tests.test_task_steps import TaskCase
 
 CLAIM = {
@@ -84,6 +87,13 @@ class AmendCase(TaskCase):
 
         return role
 
+    def request(self):
+        caller = Roles(claim=CLAIM, decision="amend", hint=CLAIM["change"])
+        self.assertEqual(self.driver(caller).run(), 3)
+        wanted = self.task.amend_wanted("demo-1")
+        self.assertEqual(wanted["change"], "add the seam app.loud_name")
+        return wanted
+
 
 class ClaimTest(AmendCase):
     def test_a_claim_of_the_test_writer_reaches_the_advisor_at_once(self):
@@ -139,13 +149,6 @@ class ClaimTest(AmendCase):
 
 
 class AmendTest(AmendCase):
-    def request(self):
-        caller = Roles(claim=CLAIM, decision="amend", hint=CLAIM["change"])
-        self.assertEqual(self.driver(caller).run(), 3)
-        wanted = self.task.amend_wanted("demo-1")
-        self.assertEqual(wanted["change"], "add the seam app.loud_name")
-        return wanted
-
     def test_amend_changes_the_seams_and_locks_the_plan_again(self):
         wanted = self.request()
         before = self.plan_record()
@@ -283,6 +286,117 @@ class QuestionTest(AmendCase):
         with self.assertRaisesRegex(Parked, "no change to make"):
             d.ask_advisor(st_, "x", person_only=True)
         self.assertIsNone(self.task.amend_wanted("demo-1"))
+
+
+class AmendCapTest(AmendCase):
+    """Past MAX_AMENDS, a person decides on the amend, never the AI advisor."""
+
+    def at_the_cap(self):
+        wanted = self.request()
+        lock = self.events("plan_locked")[0]
+        for _ in range(MAX_AMENDS):
+            self.task.log.add(
+                "plan_amended", ticket="demo-1", commit=lock["commit"], tickets=lock["tickets"]
+            )
+        self.task.role = self.amend_role(
+            lambda: self.ticket.write_text(self.ticket.read_text().replace(SEAMS, AMENDED))
+        )
+        with self.assertRaisesRegex(Parked, "asked in question"):
+            self.task.amend_ticket("demo-1", wanted)
+        n, q = next(iter(self.store.open_questions().items()))
+        return wanted, n, q
+
+    def test_the_person_sees_the_change_and_chooses_amend_or_park(self):
+        _, _, q = self.at_the_cap()
+        self.assertEqual(q["options"], ["amend", "park"])
+        self.assertIn("add the seam app.loud_name", q["body"])
+        self.assertIn(f"was amended {MAX_AMENDS} times", q["body"])
+        # The task's AI advisor is not asked: only the planner's amend role may run.
+        self.assertEqual(self.events("advisor_decided"), [])
+
+    def test_amend_applies_the_change_by_the_planner(self):
+        wanted, n, _ = self.at_the_cap()
+        self.store.answer(n, "tollgate decide amend")
+        self.task.amend_ticket("demo-1", wanted)
+        self.assertEqual(self.planner_inputs["change"], "add the seam app.loud_name")
+        self.assertEqual(len(self.events("plan_amended")), MAX_AMENDS + 1)
+        self.assertEqual(self.events("advisor_decided")[0]["by"], "person")
+        self.assertEqual(len(self.events("amend_cap_passed")), 1)
+        self.assertIsNone(self.task.amend_wanted("demo-1"))
+
+    def test_a_replay_after_the_answer_asks_no_new_question(self):
+        # In session mode the planner's step may pause and the amend runs again: the
+        # person's answer still holds, so no new question is asked.
+        wanted, n, _ = self.at_the_cap()
+        self.store.answer(n, "tollgate decide amend")
+        planner = self.task.role
+
+        def pause(*args, **kwargs):
+            raise RuntimeError("the planner waits for the session")
+
+        self.task.role = pause
+        with self.assertRaises(RuntimeError):
+            self.task.amend_ticket("demo-1", wanted)
+        self.task.role = planner
+        self.task.amend_ticket("demo-1", wanted)
+        self.assertEqual(self.store.open_questions(), {})
+        self.assertEqual(len(self.events("waiting_for_advisor")), 1)
+        self.assertEqual(len(self.events("plan_amended")), MAX_AMENDS + 1)
+
+    def test_park_leaves_the_ticket_parked_with_no_request(self):
+        wanted, n, _ = self.at_the_cap()
+        self.store.answer(n, "tollgate decide park")
+        with self.assertRaisesRegex(Parked, "a person chose park after 2 amends"):
+            self.task.amend_ticket("demo-1", wanted)
+        self.assertIsNone(self.task.amend_wanted("demo-1"))
+        self.assertEqual(history.replay(self.s.log("demo-1")).state, "parked")
+        self.assertEqual(len(self.events("plan_amended")), MAX_AMENDS)
+
+
+class ResumeTest(AmendCase):
+    """A person resumes a parked ticket with setup.inbox resume."""
+
+    def parked(self):
+        caller = Roles(decision="park")
+        self.assertEqual(self.driver(caller).run(), 3)
+        self.assertEqual(history.replay(self.ticket_events()).state, "parked")
+        self.assertEqual(len(caller.of("test_writer")), 3)
+
+    def test_a_resumed_ticket_goes_on_with_the_hint_and_a_new_count(self):
+        self.parked()
+        argv = ["--project", str(self.s.project), "resume", "demo-1", "test", "the", "seam"]
+        self.assertEqual(inbox.main(argv), 0)
+        resumed = self.ticket_events("resumed")[0]
+        self.assertEqual((resumed["hint"], resumed["task"]), ("test the seam", "demo"))
+        caller = Roles(decision="park")
+        self.assertEqual(self.driver(caller).run(), 3)
+        # The test writer writes the tests 3 times again, the first with the hint: the
+        # rejections that parked the ticket count no more.
+        written = caller.of("test_writer")
+        self.assertEqual(len(written), 3)
+        self.assertEqual(written[0]["hint"], "test the seam")
+
+    def test_only_a_parked_ticket_can_be_resumed(self):
+        with self.assertRaisesRegex(StoreError, "ticket demo-1 has no log"):
+            inbox.resume(str(self.s.project), "demo-1")
+        with Log(str(self.ticket_log()), ticket="demo-1", task="demo") as log:
+            log.add("started")
+        with self.assertRaisesRegex(StoreError, "not parked: its state is started"):
+            inbox.resume(str(self.s.project), "demo-1")
+        with self.assertRaisesRegex(StoreError, "not a valid ticket id"):
+            inbox.resume(str(self.s.project), "../demo-1")
+
+    def test_a_ticket_that_a_driver_runs_cannot_be_resumed(self):
+        self.parked()
+        with (
+            Log(str(self.ticket_log()), ticket="demo-1", task="demo"),
+            self.assertRaisesRegex(StoreError, "a driver runs ticket demo-1 now"),
+        ):
+            inbox.resume(str(self.s.project), "demo-1")
+        self.assertEqual(self.ticket_events("resumed"), [])
+
+    def ticket_log(self):
+        return state.path(str(self.s.project), "logs", "demo-1.jsonl")
 
 
 if __name__ == "__main__":

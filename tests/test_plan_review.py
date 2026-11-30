@@ -98,6 +98,75 @@ class PlanFormatTest(unittest.TestCase):
         self.assertEqual(pl.check_tickets(p, lambda path: None), ["ticket T-1 has no file"])
 
 
+def with_item(kind, text):
+    """TICKET with one more item of the kind, which Not covered then leaves out."""
+    lines = [line for line in TICKET.splitlines(keepends=True) if not line.startswith(f"- {kind}:")]
+    out = "".join(lines)
+    return out.replace("## Not covered", f"- [C4, {kind}] {text}\n\n## Not covered", 1)
+
+
+class ItemKindsAtThePlanLockTest(unittest.TestCase):
+    """The rules of an item's text that need no test, checked when the plan locks."""
+
+    def problems(self, kind, text):
+        return pl.check_tickets(pl.parse(PLAN), lambda path: with_item(kind, text))
+
+    def test_a_boundary_item_names_its_limit(self):
+        self.assertEqual(
+            self.problems("boundary", "A long name is refused."),
+            [
+                (
+                    "ticket T-1: C4 is a boundary item, so its text needs the limit it tests: a"
+                    " number, or the limit's name, such as `MAX_SIZE` or the maximum length"
+                )
+            ],
+        )
+        for text in (
+            "A name of 64 characters is kept, and one of 65 is refused.",
+            "A name at the maximum length is kept, and a longer one is refused.",
+            "A name of `name_limit` characters is kept.",
+            "A name of MAX_NAME characters is kept, and one more is refused.",
+            "An empty queue returns nothing, and a full one refuses the next job.",
+            "A timestamp at midnight starts the new day.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.problems("boundary", text), [])
+
+    def test_an_integration_item_does_not_run_only_on_fakes(self):
+        for text in (
+            "The store saves an order, tested only with mocks.",
+            "The sweeper and the store work together, just on fakes.",
+            "The import reads a file with no real disk under it.",
+        ):
+            with self.subTest(text=text):
+                found = self.problems("integration", text)
+                self.assertEqual(len(found), 1)
+                self.assertIn("C4 is an integration item, but its text says", found[0])
+        for text in (
+            "The store saves an order in the real database, not only on mocks.",
+            "The store saves an order in sqlite; only the clock is a fake.",
+            "The import reads a real file from the disk.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.problems("integration", text), [])
+
+    def test_a_keeps_behavior_item_may_name_a_new_test(self):
+        # In a fix round, the test writer may write a new test that passes now.
+        text = TICKET.replace(
+            "- [C2, must, keeps behavior, regression] A delivery that succeeds at once is sent"
+            " one time.",
+            "- [C2, must, keeps behavior, regression] A delivery still succeeds at once.",
+        )
+        self.assertNotEqual(text, TICKET)
+        self.assertEqual(pl.check_tickets(pl.parse(PLAN), lambda path: text), [])
+
+    def test_a_ticket_that_an_earlier_lock_holds_still_reads(self):
+        # The rules hold at the plan lock only: the driver still reads such a ticket.
+        from gate import tickets
+
+        self.assertEqual(tickets.parse(with_item("boundary", "A long name.")).items[-1].id, "C4")
+
+
 class PlanLockTest(unittest.TestCase):
     def test_builds_the_plan_lock(self):
         repo = Repo()

@@ -73,6 +73,15 @@ def replay(events: list) -> Ticket:
     )
     for e in events:
         kind = e["event"]
+        if kind == "resumed":
+            if t.state == "parked":
+                # A person resumed the parked ticket: it goes on from where it stopped, the
+                # hint goes to the next role, and the count that parked it starts again.
+                # The tries count again too: see resumed_at.
+                t.state, t.hint, t.amend_wanted = "resumed", e.get("hint", ""), False
+                if not t.frozen:
+                    t.rejections, t.rejected = 0, []
+            continue
         t.state = STATES.get(kind, t.state)
         if kind in REASONS:
             t.reason = e.get("reason", "")
@@ -133,6 +142,21 @@ def replay(events: list) -> Ticket:
                     # The tests are written again with the hint: the rejections count anew.
                     t.rejections, t.rejected = 0, []
     return t
+
+
+def resumed_at(events: list) -> int:
+    """The index of the last `resumed` event that comes after a park, or -1. The stop
+    rules count only the tries after it, so the limit that parked the ticket does not
+    park it again at once."""
+    found, parked = -1, False
+    for i, e in enumerate(events):
+        if e["event"] == "parked":
+            parked = True
+        elif e["event"] == "resumed" and parked:
+            found, parked = i, False
+        elif e["event"] in STATES:
+            parked = False
+    return found
 
 
 def open_question(events: list) -> dict | None:
