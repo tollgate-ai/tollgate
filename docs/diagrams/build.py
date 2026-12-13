@@ -45,7 +45,14 @@ def assets_sheet(theme: str, projection="flat") -> str:
             w, h = assets.size(name, projection)
             width = min(cw - 24, 72 * w / 128, 80 * w / h)
             body.append(
-                assets.place(name, x + (cw - width) / 2, top + (80 - width * h / w) / 2, width, projection=projection, line=.6)
+                assets.place(
+                    name,
+                    x + (cw - width) / 2,
+                    top + (80 - width * h / w) / 2,
+                    width,
+                    projection=projection,
+                    line=0.6,
+                )
             )
             size = look.LABEL if len(name) < 18 else 9
             body.append(

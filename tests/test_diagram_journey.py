@@ -24,8 +24,9 @@ class JourneyTest(unittest.TestCase):
             svg = draw(dict(self.spec, retry=retry), theme)
             self.assertIn("Edit &lt;code&gt;", svg)
             self.assertIn("Try &amp; check", svg)
-            self.assertGreater(int(ET.fromstring(svg).get("height")),
-                               int(ET.fromstring(plain).get("height")))
+            self.assertGreater(
+                int(ET.fromstring(svg).get("height")), int(ET.fromstring(plain).get("height"))
+            )
             self.assertIn(assets.SURFACES[theme]["purple"], svg)
 
     def test_invalid_routes(self):
@@ -74,9 +75,9 @@ class JourneyTest(unittest.TestCase):
         self.assertIsNone(root.find(".//{*}g[@class='lift']"))
         _, arrows, motion, play = root.findall(".//{*}path")
         self.assertEqual(arrows.get("d"), motion.get("d"))
-        points = [tuple(map(float, pair)) for pair in re.findall(
-            r"M([\d.]+) ([\d.]+)", arrows.get("d")
-        )]
+        points = [
+            tuple(map(float, pair)) for pair in re.findall(r"M([\d.]+) ([\d.]+)", arrows.get("d"))
+        ]
         cx, cy = [(a + b) / 2 for a, b in zip(points[0], points[2])]
         self.assertEqual((cx, cy), (float(base.get("cx")), float(base.get("cy"))))
         vertices = re.findall(r"[ML]([\d.]+) ([\d.]+)", play.get("d"))
@@ -90,8 +91,11 @@ class JourneyTest(unittest.TestCase):
 
         for theme in ("light", "dark"):
             for count in (4, 5, 6):
-                stage = {"asset": "hook", "head": "Check the tool call before running it",
-                         "sub": "Make sure the changes follow project rules."}
+                stage = {
+                    "asset": "hook",
+                    "head": "Check the tool call before running it",
+                    "sub": "Make sure the changes follow project rules.",
+                }
                 spec = dict(self.spec, stages=[stage] * count, layout="snake")
                 with patch.object(assets, "connector", wraps=assets.connector) as arrow:
                     root = ET.fromstring(draw(spec, theme))

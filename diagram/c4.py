@@ -252,7 +252,18 @@ def check_types(spec):
     for part, texts, flags in (
         (
             "elements",
-            ("id", "type", "name", "tech", "description", "parent", "kind", "icon", "asset", "stereotype"),
+            (
+                "id",
+                "type",
+                "name",
+                "tech",
+                "description",
+                "parent",
+                "kind",
+                "icon",
+                "asset",
+                "stereotype",
+            ),
             ("external",),
         ),
         ("boundaries", ("id", "name", "type", "parent", "kind"), ()),

@@ -157,9 +157,7 @@ def words(n, x, y, t, anchor="middle", icon=None, color=None):
         head = (ICON + 6 if icon else 0) + text_width(brow, EYEBROW, 1.2)
         hx = x - head / 2 if anchor == "middle" else x
         if icon:
-            out.append(
-                glyph(icon, hx, y, ICON, color, n.get("animation", "default"))
-            )
+            out.append(glyph(icon, hx, y, ICON, color, n.get("animation", "default")))
         if brow:
             out.append(
                 f'<text x="{hx + (ICON + 6 if icon else 0):.1f}" y="{y + 14:.1f}" '
