@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.23.0](https://github.com/tollgate-ai/tollgate/compare/v0.22.0...v0.23.0) (2026-12-13)
+
+
+### Features
+
+* **diagram:** add a viewer and brand assets, and redraw the diagrams ([9a43efa](https://github.com/tollgate-ai/tollgate/commit/9a43efa4350e074fade5e7d50b7f0dd8368e6484))
+
+
+### Bug Fixes
+
+* **hooks:** restore the executable bit of guard.py and apply.sh ([206815f](https://github.com/tollgate-ai/tollgate/commit/206815f0ab1ab68de1842886cf339a192babe23d))
+
 ## [0.22.0](https://github.com/tollgate-ai/tollgate/compare/v0.21.0...v0.22.0) (2026-12-13)
 
 
