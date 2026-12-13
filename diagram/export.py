@@ -26,24 +26,30 @@ def standalone(name, view):
         defs = (
             f'<defs><linearGradient id="{surface}" x2="85%" y2="100%">'
             '<stop stop-color="#263655"/><stop offset="1" stop-color="#0b1226"/>'
-            '</linearGradient></defs>'
+            "</linearGradient></defs>"
         )
         light += "stop:first-child{stop-color:#fff}stop:last-child{stop-color:#d9e7fa}"
         shape = shape.replace('fill="#263655" class="surface"', f'fill="url(#{surface})"')
     return assets.sequence(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}" role="img">'
-        f'<title>{escape(assets.info(name)["purpose"])}</title>{defs}'
-        f'<style>{assets.style("dark")}@media (prefers-color-scheme:light){{{light}}}</style>'
-        f'{shape}</svg>\n'
+        f"<title>{escape(assets.info(name)['purpose'])}</title>{defs}"
+        f"<style>{assets.style('dark')}@media (prefers-color-scheme:light){{{light}}}</style>"
+        f"{shape}</svg>\n"
     )
 
 
 def export(folder):
     base = Path(folder)
-    rows = ["# Diagram assets", "", "Use an SVG as an image on a matching light or dark page.",
-            "Motion follows reduced-motion preferences. The canvas is transparent.", "",
-            "| Asset | Category | Purpose | Flat | Isometric |", "|---|---|---|---|---|"]
+    rows = [
+        "# Diagram assets",
+        "",
+        "Use an SVG as an image on a matching light or dark page.",
+        "Motion follows reduced-motion preferences. The canvas is transparent.",
+        "",
+        "| Asset | Category | Purpose | Flat | Isometric |",
+        "|---|---|---|---|---|",
+    ]
     for name, item in sorted(assets.index()["assets"].items()):
         links = []
         for view in ("flat", "isometric"):

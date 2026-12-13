@@ -124,9 +124,22 @@ SURFACES = {
 }
 # These files have a closed first contour but no surface in the source pack.
 PANELS = {
-    "activity", "use-case", "component", "note", "class", "entity",
-    "state", "lifeline", "stored-data", "display", "manual-operation",
-    "subprocess", "off-page", "loop-limit", "internal-storage", "hexagon-tall",
+    "activity",
+    "use-case",
+    "component",
+    "note",
+    "class",
+    "entity",
+    "state",
+    "lifeline",
+    "stored-data",
+    "display",
+    "manual-operation",
+    "subprocess",
+    "off-page",
+    "loop-limit",
+    "internal-storage",
+    "hexagon-tall",
 }
 
 
@@ -143,7 +156,7 @@ def _finishes(theme):
         stroke = COLORS[key]
         selector = f'[stroke="{stroke}"]'
         rules.append(f"{selector}>.surface{{fill:{fill};stroke-opacity:.92}}")
-        rules.append(f'{selector}>[data-zone]{{fill:{fill};fill-opacity:.46}}')
+        rules.append(f"{selector}>[data-zone]{{fill:{fill};fill-opacity:.46}}")
     # Keep routes legible even if animation is disabled or unsupported.
     rules.append('path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}')
     return "".join(rules)
@@ -162,16 +175,20 @@ def style(theme: str) -> str:
         )
         # A surface also holds the navy, so its own rule comes again, after the navy's.
         rules += f".surface{{fill:{colors['surface'][theme]}}}"
-    return rules + _finishes(theme) + (
-        "@keyframes blink{50%{opacity:.23}}"
-        "@keyframes lift{50%{transform:translateY(-4px)}}"
-        "@keyframes spin{to{transform:rotate(360deg)}}"
-        "@keyframes line{to{stroke-dashoffset:-100}}"
-        ".blink{animation:blink 2s ease-in-out infinite}"
-        ".lift{animation:lift 2s ease-in-out infinite}"
-        ".spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}"
-        f".line{{animation:line {RUN:g}s linear infinite}}"
-        "@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}"
+    return (
+        rules
+        + _finishes(theme)
+        + (
+            "@keyframes blink{50%{opacity:.23}}"
+            "@keyframes lift{50%{transform:translateY(-4px)}}"
+            "@keyframes spin{to{transform:rotate(360deg)}}"
+            "@keyframes line{to{stroke-dashoffset:-100}}"
+            ".blink{animation:blink 2s ease-in-out infinite}"
+            ".lift{animation:lift 2s ease-in-out infinite}"
+            ".spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}"
+            f".line{{animation:line {RUN:g}s linear infinite}}"
+            "@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}"
+        )
     )
 
 

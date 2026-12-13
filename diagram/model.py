@@ -316,9 +316,7 @@ def draw_head(b, cx, y, t, names, color):
         head = (ICON + 6 if icon else 0) + text_width(brow, EYEBROW, 1.2)
         hx = cx - head / 2
         if icon:
-            out.append(
-                look.glyph(icon, hx, y, ICON, color, b.get("animation", "default"))
-            )
+            out.append(look.glyph(icon, hx, y, ICON, color, b.get("animation", "default")))
         if brow:
             out.append(
                 f'<text x="{hx + (ICON + 6 if icon else 0):.1f}" y="{y + 14:.1f}" '

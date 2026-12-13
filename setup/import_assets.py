@@ -45,7 +45,9 @@ def drawing(text: str) -> str:
     body = re.sub(r"<defs>.*?</defs>", "", body, flags=re.DOTALL)
     body = re.sub(r'class="[\w-]+[-_](flow|blink|lift|spin)"', r'class="\1"', body)
     body = re.sub(r'fill="url\(#[\w-]+[-_]surface\)"', f'fill="{SURFACE}" class="surface"', body)
-    if re.search(r"url\(|href=|<use|<script|<image|<foreignObject|\son\w+\s*=", body, re.IGNORECASE):
+    if re.search(
+        r"url\(|href=|<use|<script|<image|<foreignObject|\son\w+\s*=", body, re.IGNORECASE
+    ):
         raise ValueError("expected a local vector drawing")
     ET.fromstring("<svg>" + body + "</svg>")
     return body
@@ -96,7 +98,11 @@ def build(pack, manifest, target):
             text = src.read_text(encoding="utf-8")
             w, h = (int(re.search(f'{k}="(\\d+)"', text)[1]) for k in ("width", "height"))
             name, category = src.stem, src.parent.name
-            if name in own and category == "Tollgate" and manifest.get(name, {}).get("source") == "tollgate":
+            if (
+                name in own
+                and category == "Tollgate"
+                and manifest.get(name, {}).get("source") == "tollgate"
+            ):
                 # A combined export includes the local designs. Keep local sources authoritative.
                 continue
             if name not in manifest:
@@ -135,7 +141,9 @@ def build(pack, manifest, target):
             root = ET.parse(source).getroot()
             index[name][projection] = [int(root.get(k)) for k in ("width", "height")]
             shutil.copyfile(source, target / projection / source.name)
-    (target / "originals.json").write_text(json.dumps(originals, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    (target / "originals.json").write_text(
+        json.dumps(originals, sort_keys=True, indent=1) + "\n", encoding="utf-8"
+    )
     shared = {
         "surface": {"dark": SURFACE, "light": "#ffffff"},
         "shadow": {"dark": SURFACE, "light": "#bdcee6"},
