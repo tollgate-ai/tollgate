@@ -388,3 +388,37 @@ class AssetsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StepBadgeTest(unittest.TestCase):
+    def test_badges_follow_lane_in_both_themes(self):
+        for theme in THEMES:
+            spec = changed()
+            spec["steps"][0]["color"] = "orange"
+            spec["steps"] *= 4
+            root = ET.fromstring(draw(spec, theme))
+            groups = root.findall(".//*[@data-step]")
+            self.assertEqual(len(groups), len(spec["steps"]))
+            for i, group in enumerate(groups, 1):
+                self.assertEqual(group.get("tabindex"), "0")
+                pair = group.findall(".//*[@data-asset='junction']")
+                self.assertEqual([stroke(g) for g in pair], [scene.color(spec["steps"][i - 1])] * 2)
+                self.assertEqual([n.text for n in group.findall(NS + "text")][:2], [str(i)] * 2)
+
+    def test_viewer_escapes_title_and_links_both_files(self):
+        import tempfile
+        from pathlib import Path
+
+        from diagram.viewer import viewer
+
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "a b.svg"
+            file.write_text(draw(changed(title="<test>"), "light"))
+            with self.assertRaises(ValueError):
+                viewer(file)
+            file.with_name("a b-dark.svg").write_text(draw(SCENE, "dark"))
+            html = viewer(file)
+            self.assertIn("&lt;test&gt;", html)
+            self.assertIn('data="a%20b.svg"', html)
+            self.assertIn('data="a%20b-dark.svg"', html)
+            self.assertNotIn("<script", html)

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Tollgate">
+<title>Tollgate — tg</title>
+<g transform="translate(17 -1) skewX(-7)">
+<path fill="#15171b" d="M18 99L78 39H79V70H143L114 99H79V127Q79 143 96 143H105V172H94Q47 172 47 128V99Z"/>
+<path fill="#15171b" fill-rule="evenodd" d="M156 70H215V164Q215 219 158 219H65L94 190H156Q184 190 184 166V161Q174 172 153 172C124 172 105 149 105 121L156 70ZM160 99C128 99 128 144 160 144C192 144 192 99 160 99Z"/>
+</g></svg>

@@ -1,3 +1,5 @@
+<img src="assets/brand/tg-splice.svg" width="72" height="72" alt="Tollgate" />
+
 # Tollgate
 
 <picture>

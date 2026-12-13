@@ -1,4 +1,5 @@
 """python3 -m diagram build <folder> [--check]: draw every spec in <folder>/src/.
+python3 -m diagram viewer <light.svg>: write a two-theme HTML viewer beside a diagram.
 python3 -m diagram export <folder>: save standalone animated assets and a catalog.
 python3 -m diagram assets [--category <name>]: list the assets a spec can name.
 
@@ -102,8 +103,16 @@ def main(argv=None) -> int:
     a.add_argument("--category", help="list one category only")
     e = sub.add_parser("export", help="write standalone SVGs and README.md to a dedicated folder")
     e.add_argument("folder")
+    v = sub.add_parser("viewer", help="write an HTML viewer for a pair of diagrams")
+    v.add_argument("svg", type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == "viewer":
+            from diagram.viewer import viewer
+
+            html = viewer(args.svg)
+            args.svg.with_suffix(".viewer.html").write_text(html, encoding="utf-8")
+            return 0
         if args.command == "assets":
             sys.stdout.write(catalog(args.category))
             return 0
