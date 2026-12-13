@@ -1,4 +1,4 @@
-"""Draw a UML state machine as SVG, in a light and a dark theme: the flat blueprint style.
+"""Draw a UML state machine as SVG, in a light and a dark theme, from the files of diagram/assets.
 
     from diagram import draw
     svg = draw(spec, "light")   # or "dark"
@@ -12,7 +12,8 @@ A spec is a dict, often read from JSON:
      "states": [{"id": "start", "initial": true, "col": 0, "row": 0},
                 {"id": "a", "text": "Title\\nOne line under it", "col": 1, "row": 0,
                  "kind": "you" | "ai" | "server" | "check" | "advisor",
-                 "icon": "plan", "parent": "p"},
+                 "color": "blue", "icon": "clipboard", "animation": "default",
+                 "parent": "p"},
                 {"id": "p", "text": "Title\\nOne line under it", "col": 2, "row": 0,
                  "kind": "ai"},
                 {"id": "done", "final": true, "col": 3, "row": 0}],
@@ -20,30 +21,31 @@ A spec is a dict, often read from JSON:
                      {"from": "a", "to": "b", "event": "plan approved",
                       "guard": "no question is open", "tone": "pass" | "fail",
                       "loop": "left" | "right" | "above" | "below",
-                      "route": "vhv" | "vh" | "hv", "shift": 12}],
-     "ticket": {"path": [["start", "a"], ["a", "b"]], "wait": {"b": 1.2}}}
+                      "route": "vhv" | "vh" | "hv", "shift": 12}]}
 
-The design follows UML, drawn in Tollgate's style:
-- A fine grid behind everything, monospace type, the same colors as a flow.
-- A state is a box with round corners. It has an icon, a small label over the
-  title, the title, and at most two short lines under it. "kind" says who acts
-  in that state. It sets the color, the icon, and the small label (YOU, AI,
-  SERVER, CHECK, ADVISOR). "names" renames those labels for the whole diagram,
-  such as {"server": "Your machine"}. "icon" picks another icon from
-  diagram/icons.py. A state with no kind is neutral slate.
-- "initial": true is where the machine starts: a small filled dot. There is
-  at most one in the top level and one in each state with children.
-  "final": true is where it ends: a ring with a dot inside. Neither has a text.
+The design follows UML, drawn with the files of the asset pack:
+- A state is the "state" file: a box with round corners and a band at the top.
+  The icon and the title sit in the band; the small label and at most two short
+  lines sit under it. "kind" says who acts in that state. It sets the accent,
+  the icon, and the small label (YOU, AI, SERVER, CHECK, ADVISOR). "names"
+  renames those labels for the whole diagram, such as {"server": "Your
+  machine"}. "color" sets the accent by name, "icon" picks another icon from
+  the assets, and "animation" works as in a flow.
+- "initial": true is where the machine starts: the "initial-state" file, a
+  filled dot. There is at most one in the top level and one in each state with
+  children. "final": true is where it ends: the "final-state" file, a ring with
+  a dot inside. Neither has a text.
 - States sit on a grid of columns and rows. All states share one width. Each
   column is as wide as its widest state, and each row as tall as its tallest.
 - "parent" puts a state inside another one, one level deep. The outer state is
-  a larger box with its title in a band at the top, and its children sit inside
+  the frame "frame-rounded-wide" with its title at the top, and its children sit inside
   on their own grid of "col" and "row". The outer state starts at the left edge
   of its own column and reaches right as far as it needs: keep the cells it
   covers empty. A transition may start or end at the outer box or at a child.
 - A transition is an arrow with a label: the event, then the guard in square
   brackets, as in "plan approved [no question is open]". Both are optional.
-  "tone" colors the arrow and its label: green for pass, red for fail.
+  An arrow is the "straight-pulse" connector, in the accent of the state it
+  leaves. "tone" gives an arrow that passes the cyan accent, one that fails the pink.
 - An arrow between two states that face each other is straight. Otherwise it
   bends at right angles with round corners: "route" picks the bends. "vhv" (the
   default) goes down, across, down; "vh" goes up or down, then across; "hv"
@@ -56,12 +58,8 @@ The design follows UML, drawn in Tollgate's style:
   [from, to] moves the first leg and the last leg on their own. Two straight
   arrows that go both ways between two states take a shift each, such as -12
   and 12, and their labels then sit beside them.
-- Transitions are solid lines, as in UML. Only the ticket's dot moves, unless
-  the spec sets "packets": true: then a small dot also runs along every
-  transition. With "reduce motion" set, the dots are hidden.
-- "ticket" sends one dot along the transitions named in "path", in order. It
-  waits where an arrow meets a state, and takes each arrow's tone as it goes.
-  "wait" adds seconds at a state.
+- The arrows run their dash all the time. The states run their file's dash one
+  after another. With "reduce motion" set, nothing moves.
 
 The output is plain SVG: real text, a viewBox, role="img" with a title and a
 description named by aria-labelledby, no scripts, and no external files.
@@ -69,31 +67,21 @@ description named by aria-labelledby, no scripts, and no external files.
 
 from xml.sax.saxutils import escape
 
-from diagram import flow
-from diagram.flow import (
-    EYEBROW,
-    ICON,
-    KIND_NAMES,
-    LABEL,
-    MARGIN,
-    MIN_W,
-    MONO,
-    PAD_X,
-    PAD_Y,
-    SUB,
-    THEMES,
-    TITLE,
-    motion,
-    packet,
-    rounded,
-    text_width,
-)
-from diagram.icons import FOR_KIND, ICONS, icon
+from diagram import assets, look
+from diagram.look import EYEBROW, ICON, KIND_NAMES, LABEL, SUB, THEMES, TITLE, text_width
 
-RADIUS, PARENT_RADIUS = 12, 16  # rounder than a flow step: the UML state look
 GAP_X, GAP_Y = 56, 48
 PAD = 20  # room inside a state with children, around them
-DOT, RING = 7, 11  # the initial dot and the final ring
+MARGIN = 24
+PSEUDO = 24  # the width of the drawing of an initial or a final state on the page
+# The files of the initial and final states, and the width of their drawing in the file.
+PSEUDO_FILE = {"initial": ("initial-state", 48 + 3), "final": ("final-state", 68 + 3)}
+PAD_X, PAD_Y = 14, 12  # room inside a state with children, round its words
+# The UML state file: its name compartment runs from y=10 to its line at y=43, and its
+# body from there to y=118, between x=16 and x=176.
+BAND, BODY, SIDE = (10, 43), (43, 118), (16, 176)
+PARENT = "frame-rounded-wide"
+ARROW = 0.5
 LOOP, LOOP_HALF = 26, 14  # how far a self-transition reaches out, and half its width
 SIDES = ("left", "right", "above", "below")
 ROUTES = ("vhv", "vh", "hv")
@@ -123,11 +111,29 @@ def eyebrow(s, names):
 
 
 def content_size(s, names):
+    """The words of a state with children: the icon row, the title, and the lines under it."""
     title, *sub = s["text"].split("\n")
     brow = eyebrow(s, names)
     head = ICON + (8 + text_width(brow, EYEBROW, 1.2) if brow else 0)
     w = max(head, text_width(title, TITLE), *(text_width(x, SUB) for x in sub))
     return w, ICON + 9 + 16 + 17 * len(sub)
+
+
+def state_scale(leaves, names):
+    """The one scale of the state file at which every state's words fit it: the icon and the
+    title in its name compartment, the small label and the lines in its body."""
+    scale = 0.8
+    room = SIDE[1] - SIDE[0] - 16
+    for s in leaves:
+        title, *sub = s["text"].split("\n")
+        wide = max(
+            ICON + 6 + text_width(title, TITLE),
+            text_width(eyebrow(s, names), EYEBROW, 1.2),
+            *(text_width(x, SUB) for x in sub),
+        )
+        tall = 16 + 17 * len(sub) + 10
+        scale = max(scale, wide / room, 28 / (BAND[1] - BAND[0]), tall / (BODY[1] - BODY[0]))
+    return scale
 
 
 def box(lft, t, w, h):
@@ -217,15 +223,14 @@ def layout(spec, names):
     by_id = {s["id"]: s for s in states}
     parents = list(dict.fromkeys(s["parent"] for s in states if s.get("parent")))
     leaves = [s for s in states if not pseudo(s) and s["id"] not in parents]
-    width = max([MIN_W] + [content_size(s, names)[0] + 2 * PAD_X for s in leaves])
+    sw, sh = assets.size("state")
+    scale = state_scale(leaves, names)
     sizes = {}
     for s in states:
-        if pseudo(s) == "initial":
-            sizes[s["id"]] = (2 * DOT, 2 * DOT)
-        elif pseudo(s) == "final":
-            sizes[s["id"]] = (2 * RING + 2, 2 * RING + 2)
+        if pseudo(s):
+            sizes[s["id"]] = (PSEUDO, PSEUDO)
         elif s["id"] not in parents:
-            sizes[s["id"]] = (width, content_size(s, names)[1] + 2 * PAD_Y + 2)
+            sizes[s["id"]] = (sw * scale, sh * scale)
     inner = {}
     for p in parents:
         kids = [s for s in states if s.get("parent") == p]
@@ -373,91 +378,49 @@ def route(tr, boxes, lane):
     return pts, ((a["x"] + sf + b["x"] + st) / 2, mid)
 
 
-def travel(spec, boxes, lanes, t):
-    """One dot that follows the ticket's path of transitions: the flow's dot."""
-    trs = spec["transitions"]
-    index = {}
-    for i, tr in enumerate(trs):
-        index.setdefault((tr["from"], tr["to"]), i)
-
-    def arrow(a, b):
-        i = index[(a, b)]
-        return route(trs[i], boxes, lanes.get(i))[0], trs[i].get("tone")
-
-    return flow.travel(spec, boxes, lanes, t, arrow)
-
-
 # Drawing.
 
 
-def words(s, names, x, y, t, accent):
-    """The icon, the small label, the title, and the lines under it, from x, y."""
+def draw_state(s, bx, t, names):
+    """A state: the initial-state or final-state file for a pseudo state, the state file
+    for a state, and a frame for a state with children."""
+    lft, top, r, b = bx["l"], bx["t"], bx["r"], bx["b"]
+    color = look.accent(s)
+    kind = pseudo(s)
+    if kind:
+        name, art = PSEUDO_FILE[kind]
+        w = (r - lft) * assets.size(name)[0] / art  # the drawing fills the box; the file is wider
+        cx, cy = (lft + r) / 2, (top + b) / 2
+        return [assets.place(name, cx - w / 2, cy - w / 2, w, color, s.get("animation", "default"))]
     title, *sub = s["text"].split("\n")
-    name = s.get("icon") or FOR_KIND.get(s.get("kind"), "ticket")
+    icon = s.get("icon") or look.FOR_KIND.get(s.get("kind"), "file")
     brow = eyebrow(s, names)
-    out = [icon(name, x, y, ICON, accent)]
-    if brow:
-        out.append(
-            f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
-            f'font-weight="700" letter-spacing="1.2" fill="{accent}">{escape(brow)}</text>'
+    if "band" in bx:
+        out = [assets.frame(PARENT, lft - 4, top - 4, r - lft + 8, b - top + 8, color, line=0.4)]
+        node = dict(s, tag=brow) if brow else dict(s)
+        node.pop("kind", None)
+        return out + look.words(
+            node, lft + PAD_X, top + PAD_Y, t, anchor="start", icon=icon, color=color
         )
-    y += ICON + 9
+    scale = (r - lft) / assets.size("state")[0]
+    out = [assets.place("state", lft, top, r - lft, color, s.get("animation", "default"))]
+    head = text_width(title, TITLE) + ICON + 6
+    hx, hy = (lft + r) / 2 - head / 2, top + scale * sum(BAND) / 2
+    out.append(look.glyph(icon, hx, hy - ICON / 2, ICON, color, s.get("animation", "default")))
     out.append(
-        f'<text x="{x:.1f}" y="{y + 13:.1f}" font-size="{TITLE}" font-weight="700" '
+        f'<text x="{hx + ICON + 6:.1f}" y="{hy + 5:.1f}" font-size="{TITLE}" font-weight="700" '
         f'fill="{t["text"]}">{escape(title)}</text>'
     )
-    for j, line in enumerate(sub):
+    y = top + scale * BODY[0] + 8
+    lines = ([(brow, EYEBROW, ' font-weight="700" letter-spacing="1.2"')] if brow else []) + [
+        (line, SUB, "") for line in sub
+    ]
+    for j, (line, size, extra) in enumerate(lines):
         out.append(
-            f'<text x="{x:.1f}" y="{y + 31 + 17 * j:.1f}" font-size="{SUB}" '
-            f'fill="{t["sub"]}">{escape(line)}</text>'
+            f'<text x="{(lft + r) / 2:.1f}" y="{y + 14 + 17 * j:.1f}" text-anchor="middle" '
+            f'font-size="{size}"{extra} fill="{t["sub"]}">{escape(line)}</text>'
         )
     return out
-
-
-def draw_state(s, bx, t, names):
-    kind = pseudo(s)
-    if kind == "initial":
-        return [
-            (
-                f'<g class="initial"><circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="{DOT}" '
-                f'fill="{t["text"]}"/></g>'
-            )
-        ]
-    if kind == "final":
-        return [
-            (
-                f'<g class="final"><circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="{RING}" '
-                f'fill="{t["page"]}" stroke="{t["text"]}" stroke-width="2"/>'
-                f'<circle cx="{bx["x"]:.1f}" cy="{bx["y"]:.1f}" r="6" fill="{t["text"]}"/></g>'
-            )
-        ]
-    accent, tint = t["kinds"][s.get("kind", "neutral")]
-    lft, top, r, b = bx["l"], bx["t"], bx["r"], bx["b"]
-    if "band" in bx:
-        k, band = PARENT_RADIUS, top + bx["band"]
-        return [
-            f'<g class="parent" data-state="{escape(s["id"])}">',
-            (
-                f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{b - top:.1f}" '
-                f'rx="{k}" fill="{tint}" fill-opacity="0.35" stroke="{accent}" stroke-width="1.3"/>'
-            ),
-            (
-                f'<path d="M{lft:.1f},{band:.1f} V{top + k:.1f} Q{lft:.1f},{top:.1f} {lft + k:.1f},{top:.1f} '
-                f'H{r - k:.1f} Q{r:.1f},{top:.1f} {r:.1f},{top + k:.1f} V{band:.1f} Z" fill="{tint}" '
-                f'stroke="{accent}" stroke-width="1.3" stroke-linejoin="round"/>'
-            ),
-            *words(s, names, lft + PAD_X, top + PAD_Y, t, accent),
-            "</g>",
-        ]
-    return [
-        f'<g class="state" data-state="{escape(s["id"])}">',
-        (
-            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{b - top:.1f}" '
-            f'rx="{RADIUS}" fill="{tint}" stroke="{accent}" stroke-width="1.3"/>'
-        ),
-        *words(s, names, lft + PAD_X, top + PAD_Y + 1, t, accent),
-        "</g>",
-    ]
 
 
 def whole(v):
@@ -510,20 +473,6 @@ def check_types(spec):
             or (isinstance(shift, list) and len(shift) == 2 and all(number(v) for v in shift))
         ):
             raise ValueError("a transition's shift is a number, or a pair [from, to]")
-    ticket = spec.get("ticket")
-    if ticket is None:
-        return
-    if not isinstance(ticket, dict):
-        raise ValueError("the ticket must be an object with a path")  # noqa: TRY004
-    path = ticket.get("path", [])
-    if not isinstance(path, list) or not all(
-        isinstance(step, list) and len(step) == 2 and all(isinstance(v, str) for v in step)
-        for step in path
-    ):
-        raise ValueError("the ticket's path must be a list of [from, to] pairs")
-    wait = ticket.get("wait", {})
-    if not isinstance(wait, dict) or not all(number(v) for v in wait.values()):
-        raise ValueError("the ticket's wait must be an object of state: seconds")
 
 
 def check(spec):
@@ -543,7 +492,7 @@ def check(spec):
             raise ValueError(f"two states share the id '{s['id']}'")
         seen.add(s["id"])
     by_id = {s["id"]: s for s in states}
-    kinds = set(THEMES["light"]["kinds"])
+    kinds = set(look.KINDS)
     for s in states:
         sid = s["id"]
         if s.get("initial") and s.get("final"):
@@ -552,8 +501,10 @@ def check(spec):
             raise ValueError(f"state '{sid}' needs a 'text'")
         if s.get("kind", "neutral") not in kinds:
             raise ValueError(f"state '{sid}': kind must be one of {', '.join(sorted(kinds))}")
-        if s.get("icon") and s["icon"] not in ICONS:
-            raise ValueError(f"state '{sid}': no icon named '{s['icon']}'")
+        if s.get("icon"):
+            assets.size(s["icon"])
+        if s.get("color"):
+            assets.color_of(s["color"])
         p = s.get("parent")
         if p is None:
             continue
@@ -595,22 +546,12 @@ def check(spec):
             raise ValueError(f"a transition goes into the initial state '{tr['to']}'")
         if by_id[tr["from"]].get("final"):
             raise ValueError(f"a transition leaves the final state '{tr['from']}'")
-        if tr.get("tone") not in (None, "pass", "fail"):
-            raise ValueError("a transition's tone must be 'pass' or 'fail'")
+        if tr.get("tone") not in (None, *look.TONES):
+            raise ValueError(f"a transition's tone must be one of {', '.join(look.TONES)}")
         if tr.get("loop") not in (None, *SIDES):
             raise ValueError(f"a transition's loop must be one of {', '.join(SIDES)}")
         if tr.get("route") not in (None, *ROUTES):
             raise ValueError(f"a transition's route must be one of {', '.join(ROUTES)}")
-    ticket = spec.get("ticket")
-    if ticket is not None:
-        if not ticket.get("path"):
-            raise ValueError("the ticket has an empty path")
-        drawn = {(tr["from"], tr["to"]) for tr in spec.get("transitions", [])}
-        for a, b in ticket["path"]:
-            if (a, b) not in drawn:
-                raise ValueError(
-                    f"the ticket's path uses a transition {a} -> {b} that is not drawn"
-                )
 
 
 def draw(spec, theme):
@@ -620,86 +561,42 @@ def draw(spec, theme):
     boxes = layout(spec, names)
     trs = spec.get("transitions", [])
     lanes = loop_lanes(spec, boxes, range(len(trs)))
+    by_id = {s["id"]: s for s in spec["states"]}
     seen = []
     for bx in boxes.values():
         seen += [(bx["l"], bx["t"]), (bx["r"], bx["b"])]
 
-    edges, labels = [], []
+    arrows, labels = [], []
     for i, tr in enumerate(trs):
         pts, mid = route(tr, boxes, lanes.get(i))
         seen += pts
-        tone = tr.get("tone")
-        color = t["tones"].get(tone, t["edge"])
-        edges.append(
-            f'<path class="transition" d="{rounded(pts)}" fill="none" '
-            f'stroke="{color}" stroke-width="1.6" '
-            f'stroke-linecap="round" stroke-linejoin="round" '
-            f'marker-end="url(#arrow-{tone or "plain"})"/>'
-        )
-        if spec.get("packets"):
-            edges.append(packet(rounded(pts), pts, color, t["page"], i))
+        if tr.get("tone"):
+            color = assets.color_of(look.TONES[tr["tone"]])
+        else:
+            color = look.accent(by_id[tr["from"]])
+        arrows.append(assets.connector(pts, color, "straight-pulse", None, ARROW))
         text = label_of(tr)
         if text:
-            w, h = label_size(text)
-            ink = t["tones"].get(tone, t["sub"])
-            frame = t["tones"].get(tone, t["border"])
+            out, (w, h) = look.label(text, *mid, t)
             seen += [(mid[0] - w / 2, mid[1] - h / 2), (mid[0] + w / 2, mid[1] + h / 2)]
-            labels.append(
-                f'<rect x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
-                f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
-                f'stroke="{frame}" stroke-width="1"/>'
-            )
-            labels.append(
-                f'<text x="{mid[0]:.1f}" y="{mid[1] + 3.8:.1f}" text-anchor="middle" '
-                f'font-size="{LABEL}" fill="{ink}">{escape(text)}</text>'
-            )
+            labels += out
 
     # Outer states first, so their children and arrows sit on top of them.
     order = sorted(spec["states"], key=lambda s: "band" not in boxes[s["id"]])
     outer = [
-        part
+        p
         for s in order
         if "band" in boxes[s["id"]]
-        for part in draw_state(s, boxes[s["id"]], t, names)
+        for p in draw_state(s, boxes[s["id"]], t, names)
     ]
     body = [
-        part
+        p
         for s in order
         if "band" not in boxes[s["id"]]
-        for part in draw_state(s, boxes[s["id"]], t, names)
+        for p in draw_state(s, boxes[s["id"]], t, names)
     ]
-    ticket = travel(spec, boxes, lanes, t) if spec.get("ticket") else []
-
     x0 = min(p[0] for p in seen) - MARGIN
     y0 = min(p[1] for p in seen) - MARGIN
     x1 = max(p[0] for p in seen) + MARGIN
     y1 = max(p[1] for p in seen) + MARGIN
-    w, h = x1 - x0, y1 - y0
-    markers = []
-    for name, color in [("plain", t["edge"])] + list(t["tones"].items()):
-        markers.append(
-            f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-            f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
-            f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" '
-            f'fill="{color}"/></marker>'
-        )
-    grid_ = (
-        f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
-        f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
-        f'stroke="{t["grid"]}" stroke-width="1"/></pattern>'
-    )
-    head = [
-        (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
-            f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
-            f'font-family="{MONO}">'
-        ),
-        f'<title id="title">{escape(spec["title"])}</title>',
-        f'<desc id="desc">{escape(spec["desc"])}</desc>',
-        f"<defs>{''.join(markers)}{grid_}</defs>",
-        f"<style>{motion(spec.get('packets'))}</style>",
-        # A full square: no corner is see-through, whatever the page behind it.
-        f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="{t["page"]}"/>',
-        f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="url(#grid)"/>',
-    ]
-    return "\n".join(head + outer + edges + body + labels + ticket + ["</svg>"]) + "\n"
+    return look.page(spec, theme, x0, y0, x1 - x0, y1 - y0, outer + arrows + body + labels)

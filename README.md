@@ -5,6 +5,8 @@
   <img alt="Tollgate: let AI write your code, merge only what works" src="docs/diagrams/hero.svg">
 </picture>
 
+[Create your own diagram](docs/diagrams/README.md#create-a-walkthrough) · [Browse isometric assets](docs/diagrams/README.md#isometric-reference)
+
 Tollgate is a Claude Code plugin that lets an AI write your code, and merges only what works.
 
 You ask for a change in plain words. Tollgate plans it and cuts it into small tickets. For each ticket, it writes the tests first and locks them. The AI then builds until the locked tests pass and the score reaches 70%. Everything runs on your machine. Tollgate calls no outside service except the AI model.
@@ -37,7 +39,7 @@ Each number on the picture marks the part where that rule holds.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/how-it-works-dark.svg">
-  <img alt="How Tollgate works, with each rule numbered where it holds: 1 the analysis of the code, 2 the locked tests, 3 the AI builds from its best try, 4 the gate opens at 70%, 5 the advisor decides after 3 tries, 6 you merge tiers 3 and 4 into main, 7 at most 3 lessons become rules, 8 code enforces every rule, in plain words" src="docs/diagrams/how-it-works.svg">
+  <img alt="You ask in plain words. The AI reads the project first, and each fact cites the code. It writes a plan of small tickets, and fresh AIs review it; when they find problems, it goes back to the plan. The tests are locked before any code. The AI builds in its own copy, from its best try. The gate has no AI inside and opens at a score of 70%; below 70%, the AI tries again. After 3 tries, the advisor decides: a second AI, or you. A change that passes goes into main, and you merge tiers 3 and 4. After the task, at most 3 lessons become rules, and rules never get looser." src="docs/diagrams/how-it-works.svg">
 </picture>
 
 [docs/principles.md](docs/principles.md) explains each rule: what it means, why, how Tollgate does it, and where it stops.

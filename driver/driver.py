@@ -195,7 +195,6 @@ def draw_diagrams(copy: str) -> tuple:
     <folder>/src/, or an SVG file in a folder that has specs. The builder writes
     the spec; Tollgate's own code draws the SVG files, so they always match it.
     Return (folders, problem); problem is empty when every folder was drawn."""
-    from diagram import aws
     from diagram.__main__ import build
 
     folders = set()
@@ -211,7 +210,6 @@ def draw_diagrams(copy: str) -> tuple:
         try:
             build(str(Path(copy, folder)))
         except (
-            aws.Missing,
             ValueError,
             KeyError,
             TypeError,

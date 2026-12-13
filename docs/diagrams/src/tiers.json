@@ -1,60 +1,71 @@
 {
  "title": "The four tiers",
  "desc": "Each change gets a tier from the files it touches. Tier 1, a small fix, needs locked tests. Tier 2, a normal change, adds an approved plan and a review. Tollgate can merge tiers 1 and 2 itself. Tier 3, login, payments, or user data, and tier 4, the test setup, the settings, or production, add a security review, and you merge them.",
- "packets": true,
- "nodes": [
+ "caption": [
+  "The four tiers",
+  "the files a change touches set how much checking it gets"
+ ],
+ "objects": [
   {
-   "id": "t1",
-   "text": "A small fix\nLocked tests.\nTollgate merges it.",
-   "col": 0,
-   "row": 0,
-   "kind": "ai",
-   "icon": "test",
-   "tag": "TIER 1"
+   "id": "a",
+   "asset": "success",
+   "at": [
+    0,
+    0
+   ],
+   "head": "A small fix",
+   "sub": "tests locked; Tollgate merges it"
   },
   {
-   "id": "t2",
-   "text": "A normal change\n+ a plan and a review.\nTollgate merges it.",
-   "col": 1,
-   "row": 0,
-   "kind": "check",
-   "icon": "plan",
-   "tag": "TIER 2"
+   "id": "b",
+   "asset": "clipboard",
+   "at": [
+    330,
+    0
+   ],
+   "head": "A normal change",
+   "sub": "plan and review; Tollgate merges it"
   },
   {
-   "id": "t3",
-   "text": "Login, payments, data\n+ a security review.\nYou merge it.",
-   "col": 2,
-   "row": 0,
-   "kind": "server",
-   "icon": "check",
-   "tag": "TIER 3"
+   "id": "c",
+   "asset": "shield",
+   "at": [
+    660,
+    0
+   ],
+   "head": "Login, payments, data",
+   "sub": "security review; you merge it"
   },
   {
-   "id": "t4",
-   "text": "Test setup, settings\n+ a security review.\nYou merge it.",
-   "col": 3,
-   "row": 0,
-   "kind": "you",
-   "icon": "person",
-   "tag": "TIER 4"
+   "id": "d",
+   "asset": "firewall",
+   "at": [
+    990,
+    0
+   ],
+   "head": "Test setup, settings",
+   "sub": "security review; you merge it"
   }
  ],
- "edges": [
+ "steps": [
   {
-   "from": "t1",
-   "to": "t2"
+   "from": "a",
+   "to": "b",
+   "text": "Tier 2 adds an approved plan and a review",
+   "kind": "server"
   },
   {
-   "from": "t2",
-   "to": "t3"
+   "from": "b",
+   "to": "c",
+   "text": "Tier 3 adds a security review, and you merge",
+   "kind": "check"
   },
   {
-   "from": "t3",
-   "to": "t4"
+   "from": "c",
+   "to": "d",
+   "text": "Tier 4 covers the harness and production settings",
+   "kind": "advisor"
   }
  ],
- "names": {
-  "server": "STORE"
- }
+ "type": "scene"
 }

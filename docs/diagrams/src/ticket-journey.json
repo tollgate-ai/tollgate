@@ -1,0 +1,14 @@
+{
+ "type": "journey",
+ "layout": "snake",
+ "title": "A ticket through Tollgate",
+ "desc": "The driver starts a ticket, locks tests and builds in isolation. Hooks check tool calls. Passing the gate creates a record before merge.",
+ "stages": [
+  {"asset": "driver-loop", "head": "Start a ticket", "sub": "The driver chooses the next step."},
+  {"asset": "test-lock", "head": "Lock the tests", "sub": "Freeze the checks before coding.", "color":"blue"},
+  {"asset": "worktree", "head": "Build separately", "sub": "Edit a private copy of the project."},
+  {"asset": "hook", "head": "Check tool calls", "sub": "Hooks enforce rules as the AI works.", "color":"pink"},
+  {"asset": "quality-gate", "head": "Verify the change", "sub": "Pass locked tests and score at least 70%."},
+  {"asset": "pass-record", "head": "Record the pass", "sub": "You merge changes in tiers 3 and 4."}
+ ]
+}

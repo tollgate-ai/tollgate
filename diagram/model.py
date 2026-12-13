@@ -1,5 +1,5 @@
 """Draw a UML class diagram or an entity relationship (ER) diagram as SVG, in a
-light and a dark theme: the flat blueprint style.
+light and a dark theme, from the files of diagram/assets only.
 
     from diagram import draw
     svg = draw(spec, "light")   # or "dark"
@@ -15,7 +15,8 @@ A class diagram is a dict, often read from JSON:
                   "fields": ["id: str", "tickets: list"],
                   "methods": ["parse(text) Plan"],
                   "kind": "you" | "ai" | "server" | "check" | "advisor",
-                  "icon": "plan"}],
+                  "color": "blue" | "purple" | "cyan" | "orange" | "pink",
+                  "icon": "clipboard", "animation": "default"}],
      "relations": [{"from": "plan", "to": "ticket",
                     "type": "inherits" | "implements" | "owns" | "composition" |
                             "has" | "aggregation" | "association" | "uses" | "dependency",
@@ -37,47 +38,43 @@ An ER diagram:
                     "label": "made under",
                     "loop": "...", "route": "...", "shift": 12}]}
 
-The design follows UML and the crow's foot notation, drawn in Tollgate's style:
-- A fine grid behind everything, monospace type, the same colors as a flow.
-  "kind" sets a box's color, its icon, and the small label over its name (YOU,
+The design follows UML, drawn with the files of the asset pack:
+- "kind" sets a box's accent, its icon, and the small label over its name (YOU,
   AI, SERVER, CHECK, ADVISOR); "names" renames those labels for the whole
-  diagram. "icon" picks another icon from diagram/icons.py. A box with no kind
-  is neutral slate and has no icon unless "icon" names one; a table's icon is
-  a database by default.
-- A class is a box in three compartments: its name, its fields, its methods.
-  Leave out "fields" or "methods" and that compartment is not drawn; an empty
-  list draws it empty. "stereotype" goes over the name in guillemets, such as
-  «interface». "abstract": true sets the name in italics. Write each field and
-  method as the reader would type it.
-- A table is a box with its name, then one row for each column: its name, and
-  its type on the right. "key" marks a primary key PK, a foreign key FK, or
-  both ("pk fk") with small tags on the left.
+  diagram. "color" sets the accent by name instead. "icon" picks another icon
+  from the pack: run `python3 -m diagram assets` for the names.
+- A class is the "class" file: a box in three compartments, for its name, its
+  fields, and its methods. Each compartment grows to fit its lines, and the
+  file keeps its corners and its line width. A class with no "fields" or no
+  "methods" shows that compartment empty. "stereotype" goes over the name in
+  guillemets, such as «interface». "abstract": true sets the name in italics.
+- A table is the "entity" file: a band for its name, then one row for each
+  column, with PK or FK in the key column on the left and the type on the right.
+  The bands and the key column grow to fit, and the file keeps its line width.
 - Boxes sit on a grid of columns and rows. The boxes of a column share its
-  width, and each row is as tall as its tallest box. The gaps grow to fit the
-  labels and the ends.
-- A relation is a line between two boxes: straight when they face each other,
-  otherwise it bends at right angles with round corners. "route", "loop", and
-  "shift" work as in a state machine (diagram/state.py): "route" picks the
-  bends, "loop" sends the line out to one side in its own lane, and "shift"
-  moves its ends along the sides, so two lines can share a side. A relation
-  from a box to itself is a small loop. "label" sits in the middle of the line.
+  width, and each row is as tall as its tallest box.
+- A relation is a line between two boxes, made of the parts of a UML relation
+  file: straight when the boxes face each other, otherwise it bends at right
+  angles with round corners. "route", "loop", and "shift" work as in a state
+  machine (diagram/state.py). A relation from a box to itself is a small loop.
+  "label" sits in the middle of the line.
 - Read a class relation as a sentence, "from" first: a circle inherits a
-  shape, a canvas owns its layers. The ends follow UML:
-  inherits      solid line, a hollow triangle at "to" (the parent)
-  implements    dashed line, a hollow triangle at "to" (the interface)
-  owns          solid line, a filled diamond at "from" (the whole), also
-                called composition: the parts live and die with it
-  has           solid line, a hollow diamond at "from" (the whole), also
-                called aggregation: the parts live on their own
-  association   solid line, no end; "arrow": true adds an open arrow at "to"
-  uses          dashed line, an open arrow at "to", also called dependency
+  shape, a canvas owns its layers. The files:
+  inherits      "inheritance": a hollow triangle at "to" (the parent)
+  implements    "realization": a dashed line, a hollow triangle at "to"
+  owns          "composition": a filled diamond at "from" (the whole)
+  has           "aggregation": a hollow diamond at "from" (the whole)
+  association   "association": no end; "arrow": true uses "directed", an
+                open arrow at "to"
+  uses          "dependency": a dashed line, an open arrow at "to"
   "ends" puts the multiplicity by each end, such as ["1", "0..*"], and
   "roles" a role name before it, such as ["", "layers"]. Either may be "".
-- An ER relation has a crow's foot end at each box. "ends" names them, the
-  end at "from" first: "exactly one" (two bars), "zero or one" (a ring and a
-  bar), "one or many" (a bar and a crow's foot), "zero or many" (a ring and a
-  crow's foot). "one" and "many" are short for "exactly one" and "zero or many".
-- Lines are still: nothing moves.
+- An ER relation has a crow's foot end at each box, from the files "one",
+  "zero-or-one", "one-or-many", and "zero-or-many". "ends" names them, the end
+  at "from" first: "exactly one" (two bars), "zero or one" (a ring and a bar),
+  "one or many" (a bar and a crow's foot), "zero or many" (a ring and a crow's
+  foot). "one" and "many" are short for "exactly one" and "zero or many".
+- The lines run their dash. The boxes run their file's dash, one after another.
 
 The output is plain SVG: real text, a viewBox, role="img" with a title and a
 description named by aria-labelledby, no scripts, and no external files.
@@ -85,145 +82,56 @@ description named by aria-labelledby, no scripts, and no external files.
 
 from xml.sax.saxutils import escape
 
-from diagram import state
-from diagram.flow import (
-    EYEBROW,
-    ICON,
-    KIND_NAMES,
-    LABEL,
-    MARGIN,
-    MONO,
-    PAD_X,
-    PAD_Y,
-    SUB,
-    THEMES,
-    TITLE,
-    rounded,
-    text_width,
-)
-from diagram.icons import FOR_KIND, ICONS, icon
+from diagram import assets, look, state
+from diagram.look import EYEBROW, ICON, LABEL, SUB, THEMES, TITLE, text_width
 
+MARGIN = 24
+PAD_X, PAD_Y = 14, 10
 GAP_X, GAP_Y = 72, 64
 MIN_W = 150
-PITCH, ROW = 17, 20  # a field or method line; a table's row
-TAG_W, TAG_H, TAG = 21, 14, 9  # a PK or FK tag, and its font size
+PITCH = 17  # a field, a method, or a column
 END_GAP = 6  # from a box's side to the words by an end
 SELF, SELF_HALF = 44, 30  # a relation to its own box: how far out, half its width
+ARROW = 0.5  # the size of a relation file on the page
+BOX = "class"
+RECT = (26, 8, 166, 120)  # the outline of the class file: left, top, right, bottom
+BANDS = (40, 80)  # where its compartments meet
+TABLE = "entity"
+KEY_LINE = 58  # where the key column of the entity file ends
+ROW = 20  # a column of a table
 
-
-# The ends of a line, shared by both kinds: name -> (length along the line,
-# height, the drawing). Each is drawn pointing right, into a box whose side is
-# at x = length; the marker turns it to fit the line at either end. In a
-# drawing, {ink} is the line's color and {page} the page, which hides the line
-# under a hollow shape.
-ENDS = {
-    "triangle": (
-        16,
-        14,
-        (
-            '<path d="M1,1 L15,7 L1,13 Z" fill="{page}" stroke="{ink}" '
-            'stroke-width="1.4" stroke-linejoin="round"/>'
-        ),
-    ),
-    "arrow": (
-        14,
-        14,
-        (
-            '<path d="M2,2 L13,7 L2,12" fill="none" stroke="{ink}" stroke-width="1.6" '
-            'stroke-linecap="round" stroke-linejoin="round"/>'
-        ),
-    ),
-    "diamond": (
-        22,
-        12,
-        (
-            '<path d="M1,6 L11,1 L21,6 L11,11 Z" fill="{ink}" stroke="{ink}" '
-            'stroke-width="1.4" stroke-linejoin="round"/>'
-        ),
-    ),
-    "open diamond": (
-        22,
-        12,
-        (
-            '<path d="M1,6 L11,1 L21,6 L11,11 Z" fill="{page}" stroke="{ink}" '
-            'stroke-width="1.4" stroke-linejoin="round"/>'
-        ),
-    ),
-    "exactly one": (
-        26,
-        18,
-        ('<path d="M14,2 V16 M19,2 V16" fill="none" stroke="{ink}" stroke-width="1.5"/>'),
-    ),
-    "zero or one": (
-        26,
-        18,
-        (
-            '<circle cx="9" cy="9" r="4" fill="{page}" stroke="{ink}" '
-            'stroke-width="1.5"/><path d="M19,2 V16" fill="none" stroke="{ink}" '
-            'stroke-width="1.5"/>'
-        ),
-    ),
-    "one or many": (
-        26,
-        18,
-        (
-            '<path d="M8,2 V16 M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" '
-            'stroke="{ink}" stroke-width="1.5"/>'
-        ),
-    ),
-    "zero or many": (
-        26,
-        18,
-        (
-            '<circle cx="6" cy="9" r="4" fill="{page}" stroke="{ink}" '
-            'stroke-width="1.5"/><path d="M13,9 L26,2 M13,9 L26,16 M13,9 H26" '
-            'fill="none" stroke="{ink}" stroke-width="1.5"/>'
-        ),
-    ),
+CARDINALITY = {
+    "exactly one": "one",
+    "zero or one": "zero-or-one",
+    "one or many": "one-or-many",
+    "zero or many": "zero-or-many",
 }
-CROWS_FEET = ("exactly one", "zero or one", "one or many", "zero or many")
 SHORT = {"one": "exactly one", "many": "zero or many"}
 
-# A class relation -> (dashed, the end at "from", the end at "to").
+# A class relation -> (the file of its line and the end at "to", the file of the end at "from").
 RELATIONS = {
-    "inherits": (False, None, "triangle"),
-    "implements": (True, None, "triangle"),
-    "owns": (False, "diamond", None),
-    "composition": (False, "diamond", None),
-    "has": (False, "open diamond", None),
-    "aggregation": (False, "open diamond", None),
-    "association": (False, None, None),
-    "uses": (True, None, "arrow"),
-    "dependency": (True, None, "arrow"),
+    "inherits": ("inheritance", None),
+    "implements": ("realization", None),
+    "owns": ("association", "composition"),
+    "composition": ("association", "composition"),
+    "has": ("association", "aggregation"),
+    "aggregation": ("association", "aggregation"),
+    "association": ("association", None),
+    "uses": ("dependency", None),
+    "dependency": ("dependency", None),
 }
 
 
-def marker_id(name):
-    return "end-" + name.replace(" ", "-")
-
-
-def markers(t):
-    out = []
-    for name, (length, height, art) in ENDS.items():
-        out.append(
-            f'<marker id="{marker_id(name)}" data-end="{name}" '
-            f'viewBox="0 0 {length} {height}" refX="{length}" refY="{height / 2:g}" '
-            f'markerWidth="{length}" markerHeight="{height}" markerUnits="userSpaceOnUse" '
-            f'orient="auto-start-reverse">'
-            f"{art.format(ink=t['edge'], page=t['page'])}</marker>"
-        )
-    return out
-
-
-def line_style(spec, rel):
-    """(dashed, end at "from", end at "to") of one relation."""
+def files(spec, rel):
+    """(the file of the line and its end at "to", the file of the end at "from")."""
     if spec["type"] == "er":
-        a, b = (SHORT.get(e, e) for e in rel["ends"])
-        return False, a, b
-    dashed, a, b = RELATIONS[rel.get("type", "association")]
-    if rel.get("type", "association") == "association" and rel.get("arrow"):
-        b = "arrow"
-    return dashed, a, b
+        start, end = (CARDINALITY[SHORT.get(e, e)] for e in rel["ends"])
+        return end, start
+    kind = rel.get("type", "association")
+    end, start = RELATIONS[kind]
+    if kind == "association" and rel.get("arrow"):
+        end = "directed"
+    return end, start
 
 
 def end_words(spec, rel):
@@ -244,60 +152,61 @@ def boxes_of(spec):
 
 def eyebrow(b, names):
     kind = b.get("kind")
-    return names.get(kind) or KIND_NAMES.get(kind, "")
+    return names.get(kind) or look.KIND_NAMES.get(kind, "")
 
 
-def icon_of(spec, b):
-    if b.get("icon"):
-        return b["icon"]
-    if spec["type"] == "er":
-        return "database"
-    return FOR_KIND.get(b.get("kind"))
+def icon_of(b):
+    return b.get("icon") or look.FOR_KIND.get(b.get("kind"))
 
 
 def stereotype(b):
     return f"«{b['stereotype']}»" if b.get("stereotype") else ""
 
 
-def tags(col):
-    return [k.upper() for k in (col.get("key") or "").split()]
+def keys(col):
+    return " ".join(k.upper() for k in (col.get("key") or "").split())
 
 
-def tag_room(table):
-    most = max((len(tags(c)) for c in table["columns"]), default=0)
-    return most * (TAG_W + 4) + (4 if most else 0)
+def key_room(table):
+    """The width of the key column: room for the longest key, such as PK FK."""
+    return (
+        max([text_width("PK", SUB)] + [text_width(keys(c), SUB) for c in table["columns"]]) + 2 * 8
+    )
 
 
-def head_size(spec, b, names):
-    """The width and height of the words in a box's top compartment."""
+def head_size(b, names):
+    """The width and height of the words in a box's head: the icon row, the stereotype, the name."""
     w, h = text_width(b["name"], TITLE), 18
     brow = eyebrow(b, names)
-    if icon_of(spec, b):
-        w = max(w, ICON + (8 + text_width(brow, EYEBROW, 1.2) if brow else 0))
-        h += ICON + 8
+    if icon_of(b) or brow:
+        w = max(w, ICON + (6 + text_width(brow, EYEBROW, 1.2) if brow else 0))
+        h += ICON + 6
     if stereotype(b):
         w, h = max(w, text_width(stereotype(b), SUB)), h + PITCH
     return w, h
 
 
+def band(lines):
+    return 8 + PITCH * max(len(lines), 1) + 4
+
+
 def compartments(b):
-    return [b[k] for k in ("fields", "methods") if k in b]
+    return [b.get("fields", []), b.get("methods", [])]
 
 
 def size(spec, b, names):
-    w, h = head_size(spec, b, names)
-    h += 2 * PAD_Y
+    w, h = head_size(b, names)
     if spec["type"] == "class":
+        h += 2 * PAD_Y
         for lines in compartments(b):
             w = max([w] + [text_width(x, SUB) for x in lines])
-            h += 8 + PITCH * len(lines) + 6
-    else:
-        cols = b["columns"]
-        names_w = max((text_width(c["name"], SUB) for c in cols), default=0)
-        types_w = max((text_width(c.get("type", ""), SUB) for c in cols), default=0)
-        w = max(w, tag_room(b) + names_w + (24 + types_w if types_w else 0))
-        h += 6 + ROW * len(cols) + 4
-    return max(MIN_W, w + 2 * PAD_X), h
+            h += band(lines)
+        return max(MIN_W, w + 2 * PAD_X), h
+    cols = b["columns"]
+    names_w = max(text_width(c["name"], SUB) for c in cols)
+    types_w = max((text_width(c.get("type", ""), SUB) for c in cols), default=0)
+    w = max(w + 2 * PAD_X, key_room(b) + PAD_X + names_w + (24 + types_w if types_w else 0) + PAD_X)
+    return max(MIN_W, w), h + 2 * PAD_Y + 6 + ROW * len(cols) + 4
 
 
 def rel_of(rel):
@@ -309,12 +218,9 @@ def rel_of(rel):
 
 
 def end_room(spec, rel, which):
-    """How far an end reaches along its line: its marker, and the words beside it."""
-    i = 0 if which == "from" else 1
-    _, *ends = line_style(spec, rel)
-    marker = ENDS[ends[i]][0] if ends[i] else 0
-    words = end_words(spec, rel)[i]
-    return max(marker + 8, END_GAP + text_width(words, LABEL) + 6 if words else 0, 18)
+    """How far an end reaches along its line: its head, and the words beside it."""
+    words = end_words(spec, rel)[0 if which == "from" else 1]
+    return max(24, END_GAP + text_width(words, LABEL) + 6 if words else 0)
 
 
 def layout(spec, names):
@@ -362,8 +268,9 @@ def layout(spec, names):
     out = {}
     for b in items:
         c, r = b["col"], b["row"]
-        h = sizes[b["id"]][1]
-        out[b["id"]] = state.box(xs[c], ys[r] + (rowh[r] - h) / 2, colw[c], h)
+        w, h = sizes[b["id"]]
+        w = colw[c]  # the boxes of a column share its width
+        out[b["id"]] = state.box(xs[c] + (colw[c] - w) / 2, ys[r] + (rowh[r] - h) / 2, w, h)
     return out
 
 
@@ -401,93 +308,101 @@ def route(rel, tr, boxes, lane):
 # Drawing.
 
 
-def draw_head(spec, b, bx, t, names, accent):
-    x, y = bx["l"] + PAD_X, bx["t"] + PAD_Y
+def draw_head(b, cx, y, t, names, color):
+    """The icon row, the stereotype, and the name, centred on cx from the top at y."""
     out = []
-    name = icon_of(spec, b)
-    if name:
-        out.append(icon(name, x, y, ICON, accent))
-        brow = eyebrow(b, names)
+    icon, brow = icon_of(b), eyebrow(b, names)
+    if icon or brow:
+        head = (ICON + 6 if icon else 0) + text_width(brow, EYEBROW, 1.2)
+        hx = cx - head / 2
+        if icon:
+            out.append(
+                look.glyph(icon, hx, y, ICON, color, b.get("animation", "default"))
+            )
         if brow:
             out.append(
-                f'<text x="{x + ICON + 8:.1f}" y="{y + 13:.1f}" font-size="{EYEBROW}" '
-                f'font-weight="700" letter-spacing="1.2" fill="{accent}">'
-                f"{escape(brow)}</text>"
+                f'<text x="{hx + (ICON + 6 if icon else 0):.1f}" y="{y + 14:.1f}" '
+                f'font-size="{EYEBROW}" font-weight="700" letter-spacing="1.2" '
+                f'fill="{t["sub"]}">{escape(brow)}</text>'
             )
-        y += ICON + 8
+        y += ICON + 6
     if stereotype(b):
         out.append(
-            f'<text x="{x:.1f}" y="{y + 12:.1f}" font-size="{SUB}" fill="{accent}">'
-            f"{escape(stereotype(b))}</text>"
+            f'<text x="{cx:.1f}" y="{y + 12:.1f}" text-anchor="middle" font-size="{SUB}" '
+            f'fill="{t["sub"]}">{escape(stereotype(b))}</text>'
         )
         y += PITCH
     italic = ' font-style="italic"' if b.get("abstract") else ""
     out.append(
-        f'<text x="{x:.1f}" y="{y + 14:.1f}" font-size="{TITLE}" font-weight="700"'
-        f'{italic} fill="{t["text"]}">{escape(b["name"])}</text>'
+        f'<text x="{cx:.1f}" y="{y + 14:.1f}" text-anchor="middle" font-size="{TITLE}" '
+        f'font-weight="700"{italic} fill="{t["text"]}">{escape(b["name"])}</text>'
     )
-    return out, y + 18 + PAD_Y
+    return out, y + 18
 
 
-def divider(bx, y, accent):
-    return (
-        f'<line x1="{bx["l"]:.1f}" y1="{y:.1f}" x2="{bx["r"]:.1f}" y2="{y:.1f}" '
-        f'stroke="{accent}" stroke-width="1" stroke-opacity="0.6"/>'
-    )
-
-
-def draw_box(spec, b, bx, t, names):
-    accent, tint = t["kinds"][b.get("kind", "neutral")]
+def draw_class(b, bx, t, names):
+    color = look.accent(b)
     lft, top, r, bot = bx["l"], bx["t"], bx["r"], bx["b"]
+    _, head = head_size(b, names)
+    fields, methods = compartments(b)
+    y1 = top + head + 2 * PAD_Y
+    y2 = y1 + band(fields)
+    left, upper, right, lower = RECT
     out = [
-        f'<g class="{spec["type"]}-box" data-box="{escape(b["id"])}">',
-        (
-            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{bot - top:.1f}" '
-            f'rx="4" fill="{tint}" stroke="{accent}" stroke-width="1.3"/>'
-        ),
+        assets.stretch(
+            BOX,
+            [(left, lft), (right, r)],
+            [(upper, top), (BANDS[0], y1), (BANDS[1], y2), (lower, bot)],
+            color,
+            b.get("animation", "default"),
+        )
     ]
-    head, y = draw_head(spec, b, bx, t, names, accent)
-    out += head
-    x = lft + PAD_X
-    if spec["type"] == "class":
-        for lines in compartments(b):
-            out.append(divider(bx, y, accent))
-            for j, line in enumerate(lines):
-                out.append(
-                    f'<text x="{x:.1f}" y="{y + 8 + 11 + PITCH * j:.1f}" '
-                    f'font-size="{SUB}" fill="{t["text"]}">{escape(line)}</text>'
-                )
-            y += 8 + PITCH * len(lines) + 6
-    else:
-        out.append(divider(bx, y, accent))
-        y += 6
-        room = tag_room(b)
-        for col in b["columns"]:
-            for k, tag in enumerate(tags(col)):
-                tx = x + k * (TAG_W + 4)
-                out.append(
-                    f'<rect class="tag" x="{tx:.1f}" y="{y + 3:.1f}" width="{TAG_W}" '
-                    f'height="{TAG_H}" rx="2" fill="none" stroke="{accent}" '
-                    f'stroke-width="1"/>'
-                )
-                out.append(
-                    f'<text x="{tx + (TAG_W - text_width(tag, TAG, 0.5)) / 2:.1f}" '
-                    f'y="{y + 13.2:.1f}" font-size="{TAG}" font-weight="700" '
-                    f'letter-spacing="0.5" fill="{accent}">{tag}</text>'
-                )
+    words, _ = draw_head(b, (lft + r) / 2, top + PAD_Y, t, names, color)
+    out += words
+    for y, lines in ((y1, fields), (y2, methods)):
+        for j, line in enumerate(lines):
             out.append(
-                f'<text x="{x + room:.1f}" y="{y + 14:.1f}" font-size="{SUB}" '
-                f'fill="{t["text"]}">{escape(col["name"])}</text>'
+                f'<text x="{lft + PAD_X:.1f}" y="{y + 8 + 11 + PITCH * j:.1f}" '
+                f'font-size="{SUB}" fill="{t["text"]}">{escape(line)}</text>'
             )
-            kind = col.get("type", "")
-            if kind:
-                out.append(
-                    f'<text x="{r - PAD_X - text_width(kind, SUB):.1f}" '
-                    f'y="{y + 14:.1f}" font-size="{SUB}" fill="{t["sub"]}">'
-                    f"{escape(kind)}</text>"
-                )
-            y += ROW
-    return [*out, "</g>"]
+    return out
+
+
+def draw_table(b, bx, t, names):
+    color = look.accent(b)
+    lft, top, r, bot = bx["l"], bx["t"], bx["r"], bx["b"]
+    _, head = head_size(b, names)
+    y1 = top + head + 2 * PAD_Y
+    key = lft + key_room(b)
+    left, upper, right, lower = RECT
+    out = [
+        assets.stretch(
+            TABLE,
+            [(left, lft), (KEY_LINE, key), (right, r)],
+            [(upper, top), (BANDS[0], y1), (lower, bot)],
+            color,
+            b.get("animation", "default"),
+        )
+    ]
+    words, _ = draw_head(b, (lft + r) / 2, top + PAD_Y, t, names, color)
+    out += words
+    for j, col in enumerate(b["columns"]):
+        cy = y1 + 6 + 14 + ROW * j
+        if keys(col):
+            out.append(
+                f'<text x="{(lft + key) / 2:.1f}" y="{cy:.1f}" text-anchor="middle" '
+                f'font-size="{SUB}" font-weight="700" fill="{t["sub"]}">{keys(col)}</text>'
+            )
+        out.append(
+            f'<text x="{key + PAD_X:.1f}" y="{cy:.1f}" font-size="{SUB}" '
+            f'fill="{t["text"]}">{escape(col["name"])}</text>'
+        )
+        if col.get("type"):
+            out.append(
+                f'<text x="{r - PAD_X:.1f}" y="{cy:.1f}" text-anchor="end" font-size="{SUB}" '
+                f'fill="{t["sub"]}">{escape(col["type"])}</text>'
+            )
+    return out
 
 
 def end_place(pts, which, words):
@@ -536,7 +451,7 @@ def check_types(spec):
             raise ValueError(f"every box in '{what}' needs an 'id' that is text")  # noqa: TRY004
         if not whole(b.get("col")) or not whole(b.get("row")):
             raise ValueError(f"'{bid}' needs a whole number for 'col' and 'row'")
-        for key in ("name", "kind", "icon", "stereotype"):
+        for key in ("name", "kind", "icon", "color", "stereotype", "animation"):
             if key in b and not isinstance(b[key], str):
                 raise ValueError(f"'{bid}': '{key}' must be text")
         if "abstract" in b and not isinstance(b["abstract"], bool):
@@ -584,7 +499,7 @@ def check(spec):
     if not items:
         raise ValueError(f"the diagram has no {what}")
     seen, cells = set(), {}
-    kinds = set(THEMES["light"]["kinds"])
+    kinds = set(look.KINDS)
     for b in items:
         bid = b["id"]
         if not bid:
@@ -596,8 +511,10 @@ def check(spec):
             raise ValueError(f"{noun} '{bid}' needs a 'name'")
         if b.get("kind", "neutral") not in kinds:
             raise ValueError(f"{noun} '{bid}': kind must be one of {', '.join(sorted(kinds))}")
-        if b.get("icon") and b["icon"] not in ICONS:
-            raise ValueError(f"{noun} '{bid}': no icon named '{b['icon']}'")
+        if b.get("icon"):
+            assets.size(b["icon"])
+        if b.get("color"):
+            assets.color_of(b["color"])
         where = (b["col"], b["row"])
         if where in cells:
             raise ValueError(f"'{cells[where]}' and '{bid}' share col {b['col']}, row {b['row']}")
@@ -627,7 +544,7 @@ def check(spec):
                 raise ValueError(f"class '{rel['from']}' {rel['type']} itself")
         else:
             ends = rel.get("ends")
-            known = (*CROWS_FEET, *SHORT)
+            known = (*CARDINALITY, *SHORT)
             if not ends or any(e not in known for e in ends):
                 raise ValueError(
                     f"an ER relation {rel['from']} -> {rel['to']} needs 'ends', a "
@@ -672,6 +589,7 @@ def draw(spec, theme):
     t = THEMES[theme]
     names = {k: v.upper() for k, v in (spec.get("names") or {}).items()}
     boxes = layout(spec, names)
+    by_id = {b["id"]: b for b in boxes_of(spec)}
     rels = spec.get("relations", [])
     fake = {"states": [{"id": k} for k in boxes], "transitions": [rel_of(r) for r in rels]}
     lanes = state.loop_lanes(fake, boxes, range(len(rels)))
@@ -683,15 +601,8 @@ def draw(spec, theme):
     for i, rel in enumerate(rels):
         pts, mid = route(rel, fake["transitions"][i], boxes, lanes.get(i))
         seen += pts
-        dashed, start, end = line_style(spec, rel)
-        attrs = ' stroke-dasharray="6 4"' if dashed else ""
-        attrs += f' marker-start="url(#{marker_id(start)})"' if start else ""
-        attrs += f' marker-end="url(#{marker_id(end)})"' if end else ""
-        lines.append(
-            f'<path class="relation" data-from="{escape(rel["from"])}" '
-            f'data-to="{escape(rel["to"])}" d="{rounded(pts)}" fill="none" '
-            f'stroke="{t["edge"]}" stroke-width="1.5" stroke-linejoin="round"{attrs}/>'
-        )
+        end, start = files(spec, rel)
+        lines.append(assets.connector(pts, look.accent(by_id[rel["from"]]), end, start, ARROW))
         for which, text in zip(("from", "to"), end_words(spec, rel), strict=True):
             if not text:
                 continue
@@ -701,42 +612,14 @@ def draw(spec, theme):
                 f'<text class="end" x="{x:.1f}" y="{y:.1f}" font-size="{LABEL}" '
                 f'fill="{t["sub"]}">{escape(text)}</text>'
             )
-        label = rel.get("label")
-        if label:
-            w, h = state.label_size(label)
+        if rel.get("label"):
+            out, (w, h) = look.label(rel["label"], *mid, t)
             seen += [(mid[0] - w / 2, mid[1] - h / 2), (mid[0] + w / 2, mid[1] + h / 2)]
-            words.append(
-                f'<rect class="label" x="{mid[0] - w / 2:.1f}" y="{mid[1] - h / 2:.1f}" '
-                f'width="{w:.1f}" height="{h}" rx="3" fill="{t["page"]}" '
-                f'stroke="{t["border"]}" stroke-width="1"/>'
-            )
-            words.append(
-                f'<text x="{mid[0]:.1f}" y="{mid[1] + 3.8:.1f}" text-anchor="middle" '
-                f'font-size="{LABEL}" fill="{t["sub"]}">{escape(label)}</text>'
-            )
-    body = [part for b in boxes_of(spec) for part in draw_box(spec, b, boxes[b["id"]], t, names)]
-
+            words += out
+    one = draw_class if spec["type"] == "class" else draw_table
+    body = [part for b in boxes_of(spec) for part in one(b, boxes[b["id"]], t, names)]
     x0 = min(p[0] for p in seen) - MARGIN
     y0 = min(p[1] for p in seen) - MARGIN
     x1 = max(p[0] for p in seen) + MARGIN
     y1 = max(p[1] for p in seen) + MARGIN
-    w, h = x1 - x0, y1 - y0
-    grid_ = (
-        f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
-        f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
-        f'stroke="{t["grid"]}" stroke-width="1"/></pattern>'
-    )
-    head = [
-        (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
-            f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
-            f'font-family="{MONO}">'
-        ),
-        f'<title id="title">{escape(spec["title"])}</title>',
-        f'<desc id="desc">{escape(spec["desc"])}</desc>',
-        f"<defs>{''.join(markers(t))}{grid_}</defs>",
-        # A full square: no corner is see-through, whatever the page behind it.
-        f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="{t["page"]}"/>',
-        f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="url(#grid)"/>',
-    ]
-    return "\n".join(head + lines + body + words + ["</svg>"]) + "\n"
+    return look.page(spec, theme, x0, y0, x1 - x0, y1 - y0, lines + body + words)

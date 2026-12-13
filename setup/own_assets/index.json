@@ -1,0 +1,158 @@
+{
+ "activation": {
+  "accent": "#a78bfa",
+  "category": "uml",
+  "keywords": "uml sequence activation",
+  "purpose": "Show a UML activation on a lifeline"
+ },
+ "advice": {
+  "accent": "#f472b6",
+  "category": "tollgate",
+  "keywords": "tollgate advice",
+  "purpose": "Ask the advisor for a decision"
+ },
+ "driver-loop": {
+  "accent": "#2dd4bf",
+  "category": "tollgate",
+  "keywords": "tollgate driver loop",
+  "purpose": "Choose and run the next step"
+ },
+ "entity": {
+  "accent": "#f472b6",
+  "category": "data",
+  "keywords": "er entity table",
+  "purpose": "Show an ER entity: its name, its key column, and its columns"
+ },
+ "final-state": {
+  "accent": "#f472b6",
+  "category": "uml",
+  "keywords": "uml state end",
+  "purpose": "Show a UML final state"
+ },
+ "hook": {
+  "accent": "#fb923c",
+  "category": "tollgate",
+  "keywords": "tollgate hook",
+  "purpose": "Check a tool call before it runs"
+ },
+ "human-approval": {
+  "accent": "#2dd4bf",
+  "category": "tollgate",
+  "keywords": "human approval",
+  "purpose": "Ask a person to approve a merge"
+ },
+ "initial-state": {
+  "accent": "#2dd4bf",
+  "category": "uml",
+  "keywords": "uml state start",
+  "purpose": "Show a UML initial state"
+ },
+ "main-branch": {
+  "accent": "#2dd4bf",
+  "category": "tollgate",
+  "keywords": "tollgate main branch",
+  "purpose": "Merge an approved change into the main branch"
+ },
+ "one": {
+  "accent": "#2dd4bf",
+  "category": "uml",
+  "keywords": "er crow foot one",
+  "purpose": "Show an ER end: exactly one"
+ },
+ "one-or-many": {
+  "accent": "#fb923c",
+  "category": "uml",
+  "keywords": "er crow foot many",
+  "purpose": "Show an ER end: one or many"
+ },
+ "pass-record": {
+  "accent": "#2dd4bf",
+  "category": "tollgate",
+  "keywords": "tollgate pass record",
+  "purpose": "Record a verified result"
+ },
+ "pre-commit": {
+  "accent": "#fb923c",
+  "category": "tollgate",
+  "keywords": "pre commit",
+  "purpose": "Check the staged changes before a commit"
+ },
+ "quality-gate": {
+  "accent": "#fb923c",
+  "category": "tollgate",
+  "keywords": "tollgate quality gate",
+  "purpose": "Check the locked tests and acceptance score"
+ },
+ "review-code": {
+  "accent": "#fb923c",
+  "category": "tollgate",
+  "keywords": "tollgate review code",
+  "purpose": "Review a proposed change"
+ },
+ "rule-book": {
+  "accent": "#38bdf8",
+  "category": "tollgate",
+  "keywords": "tollgate rule book",
+  "purpose": "Turn a lesson into a reusable rule"
+ },
+ "state-store": {
+  "accent": "#2dd4bf",
+  "category": "tollgate",
+  "keywords": "state store",
+  "purpose": "Keep test locks and pass records"
+ },
+ "stop-rule": {
+  "accent": "#f472b6",
+  "category": "tollgate",
+  "keywords": "stop rule",
+  "purpose": "Stop when the attempt budget is exhausted"
+ },
+ "task-plan": {
+  "accent": "#a78bfa",
+  "category": "tollgate",
+  "keywords": "tollgate task plan",
+  "purpose": "Plan the work and its acceptance checks"
+ },
+ "task-report": {
+  "accent": "#38bdf8",
+  "category": "tollgate",
+  "keywords": "task report",
+  "purpose": "Summarize a task and its results"
+ },
+ "test-lock": {
+  "accent": "#fb923c",
+  "category": "tollgate",
+  "keywords": "tollgate test lock",
+  "purpose": "Freeze the tests before implementation"
+ },
+ "test-writer": {
+  "accent": "#38bdf8",
+  "category": "tollgate",
+  "keywords": "test writer",
+  "purpose": "Write a test before implementation"
+ },
+ "ticket": {
+  "accent": "#38bdf8",
+  "category": "tollgate",
+  "keywords": "tollgate ticket",
+  "purpose": "A small unit of work"
+ },
+ "worktree": {
+  "accent": "#a78bfa",
+  "category": "tollgate",
+  "keywords": "tollgate worktree",
+  "purpose": "Build in a separate working copy"
+ },
+ "zero-or-many": {
+  "accent": "#38bdf8",
+  "category": "uml",
+  "keywords": "er crow foot many optional",
+  "purpose": "Show an ER end: zero or many"
+ },
+ "zero-or-one": {
+  "accent": "#a78bfa",
+  "category": "uml",
+  "keywords": "er crow foot optional",
+  "purpose": "Show an ER end: zero or one"
+ }
+}

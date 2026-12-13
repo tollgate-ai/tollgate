@@ -20,20 +20,20 @@ A spec is a dict, often read from JSON:
                 "loop": "left" | "right" | "above" | "below",
                 "route": "vhv" | "vh" | "hv"}]}
 
-The design follows UML, drawn in Tollgate's style:
-- An actor is a person: a head over a box with round shoulders, with its name
-  and an optional short description. Put actors outside the system, in their
-  own columns, to its left or right; an actor in the system's box is an error.
-- A use case is an oval with its name, a goal in a few words, such as
-  "Approve a change". Every use case sits inside the system's border, a plain
-  box with "system" as its name in bold.
+The design follows UML, drawn with the files of the asset pack:
+- An actor is the "actor" file, over its name and an optional short
+  description. Put actors outside the system, in their own columns, to its left
+  or right; an actor in the system's box is an error.
+- A use case is the "use-case" file, an oval with its name inside: a goal in a
+  few words, such as "Approve a change". Every use case sits inside the
+  system's border, the frame "frame-box-wide", with "system" as its name in bold.
 - "kind" says who acts, as in a flow: it sets the color, the icon, and the
   small label; "names" renames the labels. By default an actor is "you" and a
   use case "server".
 - Actors and use cases sit on a grid of "col" and "row", as in a flow.
 - A link of "type" "association", the default, joins an actor and a use case:
-  a plain line with no head. "include" and "extend" join two use cases: a
-  dashed arrow labeled «include» or «extend». "include" points from the use
+  the "association" connector, with no head. "include" and "extend" join two
+  use cases: the "dependency" connector, dashed, labeled «include» or «extend». "include" points from the use
   case to the one it always includes; "extend" points from the extra use case
   to the one it extends. "loop" and "route" work as in a flow.
 
@@ -69,17 +69,17 @@ def node_of(item, shape, kind):
 def to_flow(spec):
     """The use case spec as a flow spec."""
     check(spec)
-    nodes = [node_of(a, "person", "you") for a in spec.get("actors", [])] + [
-        node_of(c, "oval", "server") for c in spec["cases"]
+    nodes = [node_of(a, "actor", "you") for a in spec.get("actors", [])] + [
+        node_of(c, "use-case", "server") for c in spec["cases"]
     ]
     edges = []
     for link in spec.get("links", []):
         kind = link.get("type", "association")
         e = {"from": link["from"], "to": link["to"]}
         if kind == "association":
-            e["arrow"] = False
+            e["end"] = "association"
         else:
-            e.update(dashed=True, label=f"«{kind}»")
+            e.update(end="dependency", label=f"«{kind}»")
         e.update({k: link[k] for k in ("loop", "route") if k in link})
         edges.append(e)
     out = {
@@ -88,13 +88,15 @@ def to_flow(spec):
         "nodes": nodes,
         "edges": edges,
         "groups": [
-            {"label": spec["system"], "style": "system", "nodes": [c["id"] for c in spec["cases"]]}
+            {
+                "label": spec["system"],
+                "frame": "frame-box-wide",
+                "nodes": [c["id"] for c in spec["cases"]],
+            }
         ],
     }
     if spec.get("names"):
         out["names"] = spec["names"]
-    if spec.get("packets"):
-        out["packets"] = True
     return out
 
 

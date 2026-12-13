@@ -1,0 +1,2493 @@
+{
+ "assets": {
+  "activation": {
+   "accent": "#a78bfa",
+   "category": "uml",
+   "flat": [
+    64,
+    128
+   ],
+   "keywords": "uml sequence activation",
+   "purpose": "Show a UML activation on a lifeline",
+   "source": "tollgate"
+  },
+  "activity": {
+   "accent": "#2dd4bf",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml activity",
+   "purpose": "Show UML activity"
+  },
+  "actor": {
+   "accent": "#a78bfa",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "uml actor",
+   "purpose": "Show UML actor"
+  },
+  "advice": {
+   "accent": "#f472b6",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate advice",
+   "purpose": "Ask the advisor for a decision",
+   "source": "tollgate"
+  },
+  "agent": {
+   "accent": "#38bdf8",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "icons agent",
+   "purpose": "Show a system participant \u2014 agent"
+  },
+  "aggregation": {
+   "accent": "#a78bfa",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml aggregation",
+   "purpose": "Show UML aggregation"
+  },
+  "airplane": {
+   "accent": "#38bdf8",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport airplane",
+   "purpose": "Mark a site or route \u2014 airplane"
+  },
+  "analytics": {
+   "accent": "#f472b6",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "data analytics",
+   "purpose": "Identify a data resource \u2014 analytics"
+  },
+  "antenna": {
+   "accent": "#fb923c",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport antenna",
+   "purpose": "Mark a site or route \u2014 antenna"
+  },
+  "apartment": {
+   "accent": "#fb923c",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure apartment",
+   "purpose": "Locate a service or team \u2014 apartment"
+  },
+  "association": {
+   "accent": "#a78bfa",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml association",
+   "purpose": "Show UML association"
+  },
+  "audio": {
+   "accent": "#38bdf8",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai audio",
+   "purpose": "Show a model capability \u2014 audio"
+  },
+  "backup": {
+   "accent": "#a78bfa",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "data backup",
+   "purpose": "Identify a data resource \u2014 backup"
+  },
+  "bank": {
+   "accent": "#2dd4bf",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure bank",
+   "purpose": "Locate a service or team \u2014 bank"
+  },
+  "bridge": {
+   "accent": "#f472b6",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport bridge",
+   "purpose": "Mark a site or route \u2014 bridge"
+  },
+  "bridge-pulse": {
+   "accent": "#fb923c",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal bridge pulse",
+   "purpose": "Route bridge traffic"
+  },
+  "briefcase": {
+   "accent": "#f472b6",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance briefcase",
+   "purpose": "Represent a business step \u2014 briefcase"
+  },
+  "browser": {
+   "accent": "#a78bfa",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "infrastructure browser",
+   "purpose": "Identify a deployment component \u2014 browser"
+  },
+  "building": {
+   "accent": "#2dd4bf",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure building",
+   "purpose": "Locate a service or team \u2014 building"
+  },
+  "bypass-pulse": {
+   "accent": "#38bdf8",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal bypass pulse",
+   "purpose": "Route bypass traffic"
+  },
+  "cache": {
+   "accent": "#a78bfa",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "data cache",
+   "purpose": "Identify a data resource \u2014 cache"
+  },
+  "calendar": {
+   "accent": "#a78bfa",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance calendar",
+   "purpose": "Represent a business step \u2014 calendar"
+  },
+  "campus": {
+   "accent": "#2dd4bf",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure campus",
+   "purpose": "Locate a service or team \u2014 campus"
+  },
+  "car": {
+   "accent": "#fb923c",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport car",
+   "purpose": "Mark a site or route \u2014 car"
+  },
+  "cart": {
+   "accent": "#a78bfa",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance cart",
+   "purpose": "Represent a business step \u2014 cart"
+  },
+  "certificate": {
+   "accent": "#fb923c",
+   "category": "security",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "security certificate",
+   "purpose": "Indicate a security control \u2014 certificate"
+  },
+  "chat": {
+   "accent": "#f472b6",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance chat",
+   "purpose": "Represent a business step \u2014 chat"
+  },
+  "city": {
+   "accent": "#38bdf8",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure city",
+   "purpose": "Locate a service or team \u2014 city"
+  },
+  "class": {
+   "accent": "#2dd4bf",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml class",
+   "purpose": "Show UML class"
+  },
+  "clipboard": {
+   "accent": "#fb923c",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow clipboard",
+   "purpose": "Mark a workflow step \u2014 clipboard"
+  },
+  "cloud-download": {
+   "accent": "#2dd4bf",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "infrastructure cloud download",
+   "purpose": "Identify a deployment component \u2014 cloud download"
+  },
+  "cloud-upload": {
+   "accent": "#2dd4bf",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "icons cloud upload",
+   "purpose": "Show a system participant \u2014 cloud upload"
+  },
+  "cluster": {
+   "accent": "#f472b6",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "infrastructure cluster",
+   "purpose": "Identify a deployment component \u2014 cluster"
+  },
+  "code": {
+   "accent": "#a78bfa",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons code",
+   "purpose": "Show a system participant \u2014 code"
+  },
+  "compass": {
+   "accent": "#2dd4bf",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport compass",
+   "purpose": "Mark a site or route \u2014 compass"
+  },
+  "component": {
+   "accent": "#f472b6",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml component",
+   "purpose": "Show UML component"
+  },
+  "composition": {
+   "accent": "#2dd4bf",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml composition",
+   "purpose": "Show UML composition"
+  },
+  "container": {
+   "accent": "#2dd4bf",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "infrastructure container",
+   "purpose": "Identify a deployment component \u2014 container"
+  },
+  "context-window": {
+   "accent": "#a78bfa",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai context window",
+   "purpose": "Show a model capability \u2014 context window"
+  },
+  "contract": {
+   "accent": "#f472b6",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance contract",
+   "purpose": "Represent a business step \u2014 contract"
+  },
+  "courthouse": {
+   "accent": "#fb923c",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure courthouse",
+   "purpose": "Locate a service or team \u2014 courthouse"
+  },
+  "credit-card": {
+   "accent": "#fb923c",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance credit card",
+   "purpose": "Represent a business step \u2014 credit card"
+  },
+  "curve-pulse": {
+   "accent": "#f472b6",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal curve pulse",
+   "purpose": "Route curve traffic"
+  },
+  "customer-support": {
+   "accent": "#f472b6",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role customer support",
+   "purpose": "Identify the role or action \u2014 customer support"
+  },
+  "data": {
+   "accent": "#2dd4bf",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes data",
+   "purpose": "Label a data flowchart element"
+  },
+  "data-center": {
+   "accent": "#f472b6",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure data center",
+   "purpose": "Locate a service or team \u2014 data center"
+  },
+  "database": {
+   "accent": "#38bdf8",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons database",
+   "purpose": "Show a system participant \u2014 database"
+  },
+  "decision": {
+   "accent": "#38bdf8",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes decision",
+   "purpose": "Label a decision flowchart element"
+  },
+  "delay": {
+   "accent": "#a78bfa",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes delay",
+   "purpose": "Label a delay flowchart element"
+  },
+  "dependency": {
+   "accent": "#fb923c",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml dependency",
+   "purpose": "Show UML dependency"
+  },
+  "deploy": {
+   "accent": "#f472b6",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow deploy",
+   "purpose": "Mark a workflow step \u2014 deploy"
+  },
+  "developer": {
+   "accent": "#fb923c",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role developer",
+   "purpose": "Identify the role or action \u2014 developer"
+  },
+  "directed": {
+   "accent": "#2dd4bf",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml directed",
+   "purpose": "Show UML directed"
+  },
+  "display": {
+   "accent": "#a78bfa",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes display",
+   "purpose": "Label a display flowchart element"
+  },
+  "document": {
+   "accent": "#fb923c",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes document",
+   "purpose": "Label a document flowchart element"
+  },
+  "down-pulse": {
+   "accent": "#38bdf8",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical down pulse",
+   "purpose": "Route down traffic"
+  },
+  "down-s-pulse": {
+   "accent": "#a78bfa",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical down s pulse",
+   "purpose": "Route down s traffic"
+  },
+  "driver-loop": {
+   "accent": "#2dd4bf",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate driver loop",
+   "purpose": "Choose and run the next step",
+   "source": "tollgate"
+  },
+  "duplex-pulse": {
+   "accent": "#fb923c",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal duplex pulse",
+   "purpose": "Route duplex traffic"
+  },
+  "edge-network": {
+   "accent": "#38bdf8",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "infrastructure edge network",
+   "purpose": "Identify a deployment component \u2014 edge network"
+  },
+  "elbow-pulse": {
+   "accent": "#a78bfa",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal elbow pulse",
+   "purpose": "Route elbow traffic"
+  },
+  "embeddings": {
+   "accent": "#2dd4bf",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai embeddings",
+   "purpose": "Show a model capability \u2014 embeddings"
+  },
+  "employee-badge": {
+   "accent": "#38bdf8",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role employee badge",
+   "purpose": "Identify the role or action \u2014 employee badge"
+  },
+  "entity": {
+   "accent": "#f472b6",
+   "category": "data",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "er entity table",
+   "purpose": "Show an ER entity: its name, its key column, and its columns",
+   "source": "tollgate"
+  },
+  "factory": {
+   "accent": "#38bdf8",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure factory",
+   "purpose": "Locate a service or team \u2014 factory"
+  },
+  "failure": {
+   "accent": "#fb923c",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow failure",
+   "purpose": "Mark a workflow step \u2014 failure"
+  },
+  "fan-out-pulse": {
+   "accent": "#a78bfa",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical fan out pulse",
+   "purpose": "Route fan out traffic"
+  },
+  "file": {
+   "accent": "#a78bfa",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "data file",
+   "purpose": "Identify a data resource \u2014 file"
+  },
+  "filter": {
+   "accent": "#38bdf8",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "data filter",
+   "purpose": "Identify a data resource \u2014 filter"
+  },
+  "final-state": {
+   "accent": "#f472b6",
+   "category": "uml",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "uml state end",
+   "purpose": "Show a UML final state",
+   "source": "tollgate"
+  },
+  "firewall": {
+   "accent": "#f472b6",
+   "category": "security",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "security firewall",
+   "purpose": "Indicate a security control \u2014 firewall"
+  },
+  "flag": {
+   "accent": "#f472b6",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport flag",
+   "purpose": "Mark a site or route \u2014 flag"
+  },
+  "folder": {
+   "accent": "#fb923c",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "data folder",
+   "purpose": "Identify a data resource \u2014 folder"
+  },
+  "frame-box-wide": {
+   "accent": "#fb923c",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame box wide",
+   "purpose": "Mark a subsystem boundary"
+  },
+  "frame-columns-wide": {
+   "accent": "#2dd4bf",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame columns wide",
+   "purpose": "Separate three stages or tiers"
+  },
+  "frame-corners-wide": {
+   "accent": "#38bdf8",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame corners wide",
+   "purpose": "Highlight an area without closing its sides"
+  },
+  "frame-cut-wide": {
+   "accent": "#f472b6",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame cut wide",
+   "purpose": "Mark a deployment region"
+  },
+  "frame-dashed-wide": {
+   "accent": "#f472b6",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame dashed wide",
+   "purpose": "Mark a logical or optional scope"
+  },
+  "frame-double-wide": {
+   "accent": "#38bdf8",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame double wide",
+   "purpose": "Outline a protected zone"
+  },
+  "frame-grid-wide": {
+   "accent": "#fb923c",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame grid wide",
+   "purpose": "Compare four groups"
+  },
+  "frame-header-wide": {
+   "accent": "#a78bfa",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame header wide",
+   "purpose": "Reserve a title strip above the group"
+  },
+  "frame-rounded-wide": {
+   "accent": "#2dd4bf",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame rounded wide",
+   "purpose": "Group related components"
+  },
+  "frame-rows-wide": {
+   "accent": "#a78bfa",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame rows wide",
+   "purpose": "Divide a process into three swimlanes"
+  },
+  "frame-sidebar-wide": {
+   "accent": "#2dd4bf",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame sidebar wide",
+   "purpose": "Reserve a lane label at the left"
+  },
+  "frame-tab-wide": {
+   "accent": "#fb923c",
+   "category": "containers",
+   "flat": [
+    640,
+    320
+   ],
+   "keywords": "block border frame container group grouping boundary zone frame tab wide",
+   "purpose": "Name a group on a raised tab"
+  },
+  "function": {
+   "accent": "#f472b6",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "infrastructure function",
+   "purpose": "Identify a deployment component \u2014 function"
+  },
+  "garage": {
+   "accent": "#a78bfa",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure garage",
+   "purpose": "Locate a service or team \u2014 garage"
+  },
+  "gateway": {
+   "accent": "#a78bfa",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons gateway",
+   "purpose": "Show a system participant \u2014 gateway"
+  },
+  "git-branch": {
+   "accent": "#38bdf8",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow git branch",
+   "purpose": "Mark a workflow step \u2014 git branch"
+  },
+  "globe": {
+   "accent": "#fb923c",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "infrastructure globe",
+   "purpose": "Identify a deployment component \u2014 globe"
+  },
+  "growth": {
+   "accent": "#38bdf8",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance growth",
+   "purpose": "Represent a business step \u2014 growth"
+  },
+  "hexagon-tall": {
+   "accent": "#38bdf8",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes hexagon tall",
+   "purpose": "Label a hexagon tall flowchart element"
+  },
+  "home": {
+   "accent": "#a78bfa",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure home",
+   "purpose": "Locate a service or team \u2014 home"
+  },
+  "hook": {
+   "accent": "#fb923c",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate hook",
+   "purpose": "Check a tool call before it runs",
+   "source": "tollgate"
+  },
+  "hospital": {
+   "accent": "#f472b6",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure hospital",
+   "purpose": "Locate a service or team \u2014 hospital"
+  },
+  "hotel": {
+   "accent": "#2dd4bf",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure hotel",
+   "purpose": "Locate a service or team \u2014 hotel"
+  },
+  "human-approval": {
+   "accent": "#2dd4bf",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "human approval",
+   "purpose": "Ask a person to approve a merge",
+   "source": "tollgate"
+  },
+  "identity": {
+   "accent": "#a78bfa",
+   "category": "security",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "security identity",
+   "purpose": "Indicate a security control \u2014 identity"
+  },
+  "inheritance": {
+   "accent": "#f472b6",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml inheritance",
+   "purpose": "Show UML inheritance"
+  },
+  "initial-state": {
+   "accent": "#2dd4bf",
+   "category": "uml",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "uml state start",
+   "purpose": "Show a UML initial state",
+   "source": "tollgate"
+  },
+  "interface": {
+   "accent": "#38bdf8",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml interface",
+   "purpose": "Show UML interface"
+  },
+  "internal-storage": {
+   "accent": "#f472b6",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes internal storage",
+   "purpose": "Label a internal storage flowchart element"
+  },
+  "invoice": {
+   "accent": "#2dd4bf",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance invoice",
+   "purpose": "Represent a business step \u2014 invoice"
+  },
+  "junction": {
+   "accent": "#fb923c",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes junction",
+   "purpose": "Label a junction flowchart element"
+  },
+  "key": {
+   "accent": "#2dd4bf",
+   "category": "security",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "security key",
+   "purpose": "Indicate a security control \u2014 key"
+  },
+  "knowledge-book": {
+   "accent": "#2dd4bf",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai knowledge book",
+   "purpose": "Show a model capability \u2014 knowledge book"
+  },
+  "laptop": {
+   "accent": "#2dd4bf",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "infrastructure laptop",
+   "purpose": "Identify a deployment component \u2014 laptop"
+  },
+  "layers": {
+   "accent": "#2dd4bf",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "data layers",
+   "purpose": "Identify a data resource \u2014 layers"
+  },
+  "left-down-pulse": {
+   "accent": "#f472b6",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical left down pulse",
+   "purpose": "Route left down traffic"
+  },
+  "lifeline": {
+   "accent": "#a78bfa",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml lifeline",
+   "purpose": "Show UML lifeline"
+  },
+  "load-balancer": {
+   "accent": "#38bdf8",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "infrastructure load balancer",
+   "purpose": "Identify a deployment component \u2014 load balancer"
+  },
+  "location": {
+   "accent": "#fb923c",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport location",
+   "purpose": "Mark a site or route \u2014 location"
+  },
+  "lock": {
+   "accent": "#38bdf8",
+   "category": "security",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "security lock",
+   "purpose": "Indicate a security control \u2014 lock"
+  },
+  "loop-limit": {
+   "accent": "#fb923c",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes loop limit",
+   "purpose": "Label a loop limit flowchart element"
+  },
+  "mail": {
+   "accent": "#f472b6",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow mail",
+   "purpose": "Mark a workflow step \u2014 mail"
+  },
+  "main-branch": {
+   "accent": "#2dd4bf",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate main branch",
+   "purpose": "Merge an approved change into the main branch",
+   "source": "tollgate"
+  },
+  "manager": {
+   "accent": "#2dd4bf",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role manager",
+   "purpose": "Identify the role or action \u2014 manager"
+  },
+  "manual": {
+   "accent": "#38bdf8",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes manual",
+   "purpose": "Label a manual flowchart element"
+  },
+  "manual-operation": {
+   "accent": "#2dd4bf",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes manual operation",
+   "purpose": "Label a manual operation flowchart element"
+  },
+  "map": {
+   "accent": "#38bdf8",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport map",
+   "purpose": "Mark a site or route \u2014 map"
+  },
+  "meeting": {
+   "accent": "#2dd4bf",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance meeting",
+   "purpose": "Represent a business step \u2014 meeting"
+  },
+  "merge-pulse": {
+   "accent": "#2dd4bf",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal merge pulse",
+   "purpose": "Route merge traffic"
+  },
+  "merge-triangle": {
+   "accent": "#2dd4bf",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes merge triangle",
+   "purpose": "Label a merge triangle flowchart element"
+  },
+  "message": {
+   "accent": "#fb923c",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml message",
+   "purpose": "Show UML message"
+  },
+  "mobile": {
+   "accent": "#f472b6",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "infrastructure mobile",
+   "purpose": "Identify a deployment component \u2014 mobile"
+  },
+  "model-routing": {
+   "accent": "#fb923c",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai model routing",
+   "purpose": "Show a model capability \u2014 model routing"
+  },
+  "monitor": {
+   "accent": "#fb923c",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons monitor",
+   "purpose": "Show a system participant \u2014 monitor"
+  },
+  "neural-network": {
+   "accent": "#38bdf8",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai neural network",
+   "purpose": "Show a model capability \u2014 neural network"
+  },
+  "note": {
+   "accent": "#f472b6",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml note",
+   "purpose": "Show UML note"
+  },
+  "notification": {
+   "accent": "#a78bfa",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow notification",
+   "purpose": "Mark a workflow step \u2014 notification"
+  },
+  "object-storage": {
+   "accent": "#fb923c",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "data object storage",
+   "purpose": "Identify a data resource \u2014 object storage"
+  },
+  "off-page": {
+   "accent": "#f472b6",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes off page",
+   "purpose": "Label a off page flowchart element"
+  },
+  "office": {
+   "accent": "#f472b6",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure office",
+   "purpose": "Locate a service or team \u2014 office"
+  },
+  "one": {
+   "accent": "#2dd4bf",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "er crow foot one",
+   "purpose": "Show an ER end: exactly one",
+   "source": "tollgate"
+  },
+  "one-or-many": {
+   "accent": "#fb923c",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "er crow foot many",
+   "purpose": "Show an ER end: one or many",
+   "source": "tollgate"
+  },
+  "organization-chart": {
+   "accent": "#a78bfa",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role organization chart",
+   "purpose": "Identify the role or action \u2014 organization chart"
+  },
+  "package": {
+   "accent": "#2dd4bf",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons package",
+   "purpose": "Show a system participant \u2014 package"
+  },
+  "package-frame": {
+   "accent": "#fb923c",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml package frame",
+   "purpose": "Show UML package frame"
+  },
+  "parking": {
+   "accent": "#38bdf8",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport parking",
+   "purpose": "Mark a site or route \u2014 parking"
+  },
+  "pass-record": {
+   "accent": "#2dd4bf",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate pass record",
+   "purpose": "Record a verified result",
+   "source": "tollgate"
+  },
+  "pause": {
+   "accent": "#f472b6",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow pause",
+   "purpose": "Mark a workflow step \u2014 pause"
+  },
+  "person": {
+   "accent": "#38bdf8",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role person",
+   "purpose": "Identify the role or action \u2014 person"
+  },
+  "phone": {
+   "accent": "#a78bfa",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance phone",
+   "purpose": "Represent a business step \u2014 phone"
+  },
+  "power-plant": {
+   "accent": "#38bdf8",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure power plant",
+   "purpose": "Locate a service or team \u2014 power plant"
+  },
+  "pre-commit": {
+   "accent": "#fb923c",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "pre commit",
+   "purpose": "Check the staged changes before a commit",
+   "source": "tollgate"
+  },
+  "preparation": {
+   "accent": "#f472b6",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes preparation",
+   "purpose": "Label a preparation flowchart element"
+  },
+  "presenter": {
+   "accent": "#a78bfa",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role presenter",
+   "purpose": "Identify the role or action \u2014 presenter"
+  },
+  "process": {
+   "accent": "#f472b6",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes process",
+   "purpose": "Label a process flowchart element"
+  },
+  "processor": {
+   "accent": "#fb923c",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons processor",
+   "purpose": "Show a system participant \u2014 processor"
+  },
+  "prompt": {
+   "accent": "#f472b6",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "ai prompt",
+   "purpose": "Show a model capability \u2014 prompt"
+  },
+  "quality-gate": {
+   "accent": "#fb923c",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate quality gate",
+   "purpose": "Check the locked tests and acceptance score",
+   "source": "tollgate"
+  },
+  "queue": {
+   "accent": "#f472b6",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons queue",
+   "purpose": "Show a system participant \u2014 queue"
+  },
+  "realization": {
+   "accent": "#38bdf8",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml realization",
+   "purpose": "Show UML realization"
+  },
+  "reply": {
+   "accent": "#f472b6",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "uml reply",
+   "purpose": "Show UML reply"
+  },
+  "retry": {
+   "accent": "#2dd4bf",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow retry",
+   "purpose": "Mark a workflow step \u2014 retry"
+  },
+  "return-pulse": {
+   "accent": "#a78bfa",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal return pulse",
+   "purpose": "Route return traffic"
+  },
+  "review-code": {
+   "accent": "#fb923c",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate review code",
+   "purpose": "Review a proposed change",
+   "source": "tollgate"
+  },
+  "right-down-pulse": {
+   "accent": "#2dd4bf",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical right down pulse",
+   "purpose": "Route right down traffic"
+  },
+  "router": {
+   "accent": "#fb923c",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "infrastructure router",
+   "purpose": "Identify a deployment component \u2014 router"
+  },
+  "rule-book": {
+   "accent": "#38bdf8",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate rule book",
+   "purpose": "Turn a lesson into a reusable rule",
+   "source": "tollgate"
+  },
+  "scan": {
+   "accent": "#38bdf8",
+   "category": "security",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "security scan",
+   "purpose": "Indicate a security control \u2014 scan"
+  },
+  "school": {
+   "accent": "#a78bfa",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure school",
+   "purpose": "Locate a service or team \u2014 school"
+  },
+  "search": {
+   "accent": "#fb923c",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "data search",
+   "purpose": "Identify a data resource \u2014 search"
+  },
+  "server": {
+   "accent": "#f472b6",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons server",
+   "purpose": "Show a system participant \u2014 server"
+  },
+  "shield": {
+   "accent": "#2dd4bf",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "icons shield",
+   "purpose": "Show a system participant \u2014 shield"
+  },
+  "ship": {
+   "accent": "#2dd4bf",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport ship",
+   "purpose": "Mark a site or route \u2014 ship"
+  },
+  "sparkles": {
+   "accent": "#a78bfa",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai sparkles",
+   "purpose": "Show a model capability \u2014 sparkles"
+  },
+  "split-pulse": {
+   "accent": "#38bdf8",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal split pulse",
+   "purpose": "Route split traffic"
+  },
+  "start": {
+   "accent": "#2dd4bf",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow start",
+   "purpose": "Mark a workflow step \u2014 start"
+  },
+  "state": {
+   "accent": "#38bdf8",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml state",
+   "purpose": "Show UML state"
+  },
+  "state-store": {
+   "accent": "#2dd4bf",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "state store",
+   "purpose": "Keep test locks and pass records",
+   "source": "tollgate"
+  },
+  "stop-rule": {
+   "accent": "#f472b6",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "stop rule",
+   "purpose": "Stop when the attempt budget is exhausted",
+   "source": "tollgate"
+  },
+  "store": {
+   "accent": "#fb923c",
+   "category": "buildings",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "building architecture facility premises structure store",
+   "purpose": "Locate a service or team \u2014 store"
+  },
+  "stored-data": {
+   "accent": "#38bdf8",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes stored data",
+   "purpose": "Label a stored data flowchart element"
+  },
+  "straight-pulse": {
+   "accent": "#2dd4bf",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal straight pulse",
+   "purpose": "Route straight traffic"
+  },
+  "stream": {
+   "accent": "#2dd4bf",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "data stream",
+   "purpose": "Identify a data resource \u2014 stream"
+  },
+  "subprocess": {
+   "accent": "#a78bfa",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes subprocess",
+   "purpose": "Label a subprocess flowchart element"
+  },
+  "success": {
+   "accent": "#a78bfa",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow success",
+   "purpose": "Mark a workflow step \u2014 success"
+  },
+  "table": {
+   "accent": "#f472b6",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "data table",
+   "purpose": "Identify a data resource \u2014 table"
+  },
+  "target": {
+   "accent": "#fb923c",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance target",
+   "purpose": "Represent a business step \u2014 target"
+  },
+  "task-plan": {
+   "accent": "#a78bfa",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate task plan",
+   "purpose": "Plan the work and its acceptance checks",
+   "source": "tollgate"
+  },
+  "task-report": {
+   "accent": "#38bdf8",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "task report",
+   "purpose": "Summarize a task and its results",
+   "source": "tollgate"
+  },
+  "team": {
+   "accent": "#f472b6",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role team",
+   "purpose": "Identify the role or action \u2014 team"
+  },
+  "terminal": {
+   "accent": "#a78bfa",
+   "category": "shapes",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "shapes terminal",
+   "purpose": "Label a terminal flowchart element"
+  },
+  "test-lock": {
+   "accent": "#fb923c",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate test lock",
+   "purpose": "Freeze the tests before implementation",
+   "source": "tollgate"
+  },
+  "test-writer": {
+   "accent": "#38bdf8",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "test writer",
+   "purpose": "Write a test before implementation",
+   "source": "tollgate"
+  },
+  "ticket": {
+   "accent": "#38bdf8",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate ticket",
+   "purpose": "A small unit of work",
+   "source": "tollgate"
+  },
+  "timer": {
+   "accent": "#2dd4bf",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow timer",
+   "purpose": "Mark a workflow step \u2014 timer"
+  },
+  "training": {
+   "accent": "#f472b6",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai training",
+   "purpose": "Show a model capability \u2014 training"
+  },
+  "tree": {
+   "accent": "#a78bfa",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport tree",
+   "purpose": "Mark a site or route \u2014 tree"
+  },
+  "truck": {
+   "accent": "#a78bfa",
+   "category": "places",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "places travel logistics transport truck",
+   "purpose": "Mark a site or route \u2014 truck"
+  },
+  "up-pulse": {
+   "accent": "#2dd4bf",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical up pulse",
+   "purpose": "Route up traffic"
+  },
+  "use-case": {
+   "accent": "#fb923c",
+   "category": "uml",
+   "flat": [
+    192,
+    128
+   ],
+   "keywords": "uml use case",
+   "purpose": "Show UML use case"
+  },
+  "user": {
+   "accent": "#38bdf8",
+   "category": "icons",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "icons user person people",
+   "purpose": "Show a system participant \u2014 user"
+  },
+  "user-add": {
+   "accent": "#fb923c",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role user add",
+   "purpose": "Identify the role or action \u2014 user add"
+  },
+  "user-admin": {
+   "accent": "#a78bfa",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role user admin",
+   "purpose": "Identify the role or action \u2014 user admin"
+  },
+  "user-approved": {
+   "accent": "#2dd4bf",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role user approved",
+   "purpose": "Identify the role or action \u2014 user approved"
+  },
+  "user-blocked": {
+   "accent": "#f472b6",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role user blocked",
+   "purpose": "Identify the role or action \u2014 user blocked"
+  },
+  "user-private": {
+   "accent": "#fb923c",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role user private",
+   "purpose": "Identify the role or action \u2014 user private"
+  },
+  "user-remove": {
+   "accent": "#38bdf8",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role user remove",
+   "purpose": "Identify the role or action \u2014 user remove"
+  },
+  "user-star": {
+   "accent": "#38bdf8",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role user star",
+   "purpose": "Identify the role or action \u2014 user star"
+  },
+  "users": {
+   "accent": "#2dd4bf",
+   "category": "people",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "people user person human actor staff role users",
+   "purpose": "Identify the role or action \u2014 users"
+  },
+  "vertical-duplex-pulse": {
+   "accent": "#f472b6",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical vertical duplex pulse",
+   "purpose": "Route vertical duplex traffic"
+  },
+  "vertical-merge-pulse": {
+   "accent": "#38bdf8",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical vertical merge pulse",
+   "purpose": "Route vertical merge traffic"
+  },
+  "vertical-return-pulse": {
+   "accent": "#fb923c",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical vertical return pulse",
+   "purpose": "Route vertical return traffic"
+  },
+  "vertical-split-pulse": {
+   "accent": "#fb923c",
+   "category": "vertical",
+   "flat": [
+    128,
+    256
+   ],
+   "keywords": "connector arrow vertical vertical split pulse",
+   "purpose": "Route vertical split traffic"
+  },
+  "virtual-machine": {
+   "accent": "#a78bfa",
+   "category": "infrastructure",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "infrastructure virtual machine",
+   "purpose": "Identify a deployment component \u2014 virtual machine"
+  },
+  "vision": {
+   "accent": "#fb923c",
+   "category": "ai",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "ai vision",
+   "purpose": "Show a model capability \u2014 vision"
+  },
+  "wallet": {
+   "accent": "#38bdf8",
+   "category": "business",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "business commerce company finance wallet",
+   "purpose": "Represent a business step \u2014 wallet"
+  },
+  "warehouse": {
+   "accent": "#38bdf8",
+   "category": "data",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "data warehouse",
+   "purpose": "Identify a data resource \u2014 warehouse"
+  },
+  "warning": {
+   "accent": "#38bdf8",
+   "category": "workflow",
+   "flat": [
+    128,
+    128
+   ],
+   "keywords": "workflow warning",
+   "purpose": "Mark a workflow step \u2014 warning"
+  },
+  "wave-pulse": {
+   "accent": "#f472b6",
+   "category": "connectors",
+   "flat": [
+    320,
+    128
+   ],
+   "keywords": "connector arrow horizontal wave pulse",
+   "purpose": "Route wave traffic"
+  },
+  "worktree": {
+   "accent": "#a78bfa",
+   "category": "tollgate",
+   "flat": [
+    128,
+    128
+   ],
+   "isometric": [
+    256,
+    256
+   ],
+   "keywords": "tollgate worktree",
+   "purpose": "Build in a separate working copy",
+   "source": "tollgate"
+  },
+  "zero-or-many": {
+   "accent": "#38bdf8",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "er crow foot many optional",
+   "purpose": "Show an ER end: zero or many",
+   "source": "tollgate"
+  },
+  "zero-or-one": {
+   "accent": "#a78bfa",
+   "category": "uml",
+   "flat": [
+    304,
+    64
+   ],
+   "keywords": "er crow foot optional",
+   "purpose": "Show an ER end: zero or one",
+   "source": "tollgate"
+  }
+ },
+ "colors": {
+  "light": {
+   "#2dd4bf": "#08786e",
+   "#38bdf8": "#0369a1",
+   "#a78bfa": "#6941bb",
+   "#f472b6": "#b91c73",
+   "#fb923c": "#b54c0c"
+  },
+  "shadow": {
+   "dark": "#263655",
+   "light": "#bdcee6"
+  },
+  "surface": {
+   "dark": "#263655",
+   "light": "#ffffff"
+  }
+ }
+}

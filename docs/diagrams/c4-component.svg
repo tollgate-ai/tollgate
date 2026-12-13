@@ -1,144 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -54 1104 1027" width="1104" height="1027" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-46 -54 1348 1405" width="1348" height="1405" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">Component diagram for The driver</title>
 <desc id="desc">Inside the driver: the step commands run the task loop up to the next step. The task loop runs each ticket in plan order. The ticket loop asks the role caller for each role, asks the stop rules whether to stop, and runs the gate on each try. When the tries stop, the stop rules hand the stop to the part that asks the advisor, who decides.</desc>
-<defs><marker id="arrow-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#818b98"/></marker><marker id="arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#cf222e"/></marker><marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#1a7f37"/></marker><pattern id="grid" x="-40" y="-54" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#eef1f4" stroke-width="1"/></pattern></defs>
-<style>.main{stroke-width:2.6;stroke-dasharray:0 7;animation:flow 0.8s linear infinite}.side{stroke-width:1.6;stroke-dasharray:6 5;animation:side 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-7}}@keyframes side{to{stroke-dashoffset:-11}}@media (prefers-reduced-motion:reduce){.main,.side{animation:none}.ticket,.packet{display:none}}</style>
-<rect x="-40" y="-54" width="1104" height="1027" fill="#ffffff"/>
-<rect x="-40" y="-54" width="1104" height="1027" fill="url(#grid)"/>
-<g class="boundary">
-<rect x="-16.0" y="230.0" width="1055.6" height="559.0" rx="6" fill="none" stroke="#59636e" stroke-width="1.4" stroke-dasharray="7 5"/>
-</g>
-<path class="main" d="M114.8,120.0 L114.8,268.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M114.8,120.0 L114.8,268.0" dur="1.35s" begin="-0.37s" repeatCount="indefinite"/></circle>
-<path class="main" d="M229.6,328.0 L403.6,328.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M229.6,328.0 L403.6,328.0" dur="1.58s" begin="-1.11s" repeatCount="indefinite"/></circle>
-<path class="main" d="M518.4,388.0 L518.4,452.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M518.4,388.0 L518.4,452.0" dur="1.20s" begin="-0.65s" repeatCount="indefinite"/></circle>
-<path class="main" d="M403.6,520.5 L229.6,520.5" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M403.6,520.5 L229.6,520.5" dur="1.58s" begin="-1.01s" repeatCount="indefinite"/></circle>
-<path class="main" d="M633.2,520.5 L794.0,520.5" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M633.2,520.5 L794.0,520.5" dur="1.46s" begin="-0.41s" repeatCount="indefinite"/></circle>
-<path class="main" d="M114.8,589.0 L114.8,653.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M114.8,589.0 L114.8,653.0" dur="1.20s" begin="-0.47s" repeatCount="indefinite"/></circle>
-<path class="main" d="M518.4,589.0 L518.4,813.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M518.4,589.0 L518.4,813.0" dur="2.04s" begin="-0.74s" repeatCount="indefinite"/></circle>
-<path class="main" d="M908.8,589.0 L908.8,813.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M908.8,589.0 L908.8,813.0" dur="2.04s" begin="-1.48s" repeatCount="indefinite"/></circle>
-<g class="boundary-label">
-<rect x="-10.0" y="234.0" width="217.4" height="19" fill="#ffffff"/>
-<text x="-4.0" y="248.0" font-size="13" font-weight="700" fill="#1f2328">The driver</text>
-<text x="82.0" y="248.0" font-size="11" fill="#59636e">[Container: Python]</text>
-</g>
-<g class="step">
-<rect x="0.0" y="0.0" width="229.6" height="120.0" rx="4" fill="#f6f8fa" stroke="#59636e" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M9.0,-4.0 H-4.0 V9.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<path d="M220.6,124.0 H233.6 V111.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<g transform="translate(14.0,12.0) scale(0.7500)" fill="none" stroke="#59636e" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z"/></g>
-<text x="14.0" y="52.0" font-size="14" font-weight="700" fill="#1f2328">Your Claude Code session</text>
-<text x="14.0" y="70.0" font-size="12" fill="#59636e">[External System]</text>
-<text x="14.0" y="87.0" font-size="12" fill="#59636e">Runs each role as a</text>
-<text x="14.0" y="104.0" font-size="12" fill="#59636e">subagent</text>
-</g>
-<g class="step">
-<rect x="0.0" y="268.0" width="229.6" height="120.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M9.0,264.0 H-4.0 V277.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<path d="M220.6,392.0 H233.6 V379.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<g transform="translate(14.0,280.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h17v15h-17z"/><path d="M7 9l3 3l-3 3"/><path d="M12.5 15H17"/></g>
-<text x="40.0" y="293.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">YOUR MACHINE</text>
-<text x="14.0" y="320.0" font-size="14" font-weight="700" fill="#1f2328">The step commands</text>
-<text x="14.0" y="338.0" font-size="12" fill="#59636e">[Component: Python]</text>
-<text x="14.0" y="355.0" font-size="12" fill="#59636e">Next step, and hand back</text>
-<text x="14.0" y="372.0" font-size="12" fill="#59636e">an answer</text>
-</g>
-<g class="step">
-<rect x="403.6" y="268.0" width="229.6" height="120.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M412.6,264.0 H399.6 V277.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<path d="M624.2,392.0 H637.2 V379.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<g transform="translate(417.6,280.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"/><path d="M10 8.5v7l6-3.5z"/></g>
-<text x="443.6" y="293.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">YOUR MACHINE</text>
-<text x="417.6" y="320.0" font-size="14" font-weight="700" fill="#1f2328">The task loop</text>
-<text x="417.6" y="338.0" font-size="12" fill="#59636e">[Component: Python]</text>
-<text x="417.6" y="355.0" font-size="12" fill="#59636e">Runs the tickets in plan</text>
-<text x="417.6" y="372.0" font-size="12" fill="#59636e">order</text>
-</g>
-<g class="step">
-<rect x="0.0" y="452.0" width="229.6" height="137.0" rx="4" fill="#fff9e5" stroke="#9a6700" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M9.0,448.0 H-4.0 V461.0" fill="none" stroke="#9a6700" stroke-width="1.2"/>
-<path d="M220.6,593.0 H233.6 V580.0" fill="none" stroke="#9a6700" stroke-width="1.2"/>
-<g transform="translate(14.0,464.0) scale(0.7500)" fill="none" stroke="#9a6700" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z"/><path d="M12 7.5V12l3 2"/></g>
-<text x="40.0" y="477.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#9a6700">CHECK</text>
-<text x="14.0" y="504.0" font-size="14" font-weight="700" fill="#1f2328">The stop rules</text>
-<text x="14.0" y="522.0" font-size="12" fill="#59636e">[Component: Python]</text>
-<text x="14.0" y="539.0" font-size="12" fill="#59636e">Tries, time, and cost</text>
-</g>
-<g class="step">
-<rect x="403.6" y="452.0" width="229.6" height="137.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M412.6,448.0 H399.6 V461.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<path d="M624.2,593.0 H637.2 V580.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<g transform="translate(417.6,464.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M15 7v2M15 11v2M15 15v2"/></g>
-<text x="443.6" y="477.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">YOUR MACHINE</text>
-<text x="417.6" y="504.0" font-size="14" font-weight="700" fill="#1f2328">The ticket loop</text>
-<text x="417.6" y="522.0" font-size="12" fill="#59636e">[Component: Python]</text>
-<text x="417.6" y="539.0" font-size="12" fill="#59636e">Tests first, then tries</text>
-</g>
-<g class="step">
-<rect x="794.0" y="452.0" width="229.6" height="137.0" rx="4" fill="#f9f6ff" stroke="#8250df" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M803.0,448.0 H790.0 V461.0" fill="none" stroke="#8250df" stroke-width="1.2"/>
-<path d="M1014.6,593.0 H1027.6 V580.0" fill="none" stroke="#8250df" stroke-width="1.2"/>
-<g transform="translate(808.0,464.0) scale(0.7500)" fill="none" stroke="#8250df" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15l.8 2.2l2.2.8l-2.2.8l-.8 2.2l-.8-2.2l-2.2-.8l2.2-.8z"/></g>
-<text x="834.0" y="477.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#8250df">AI</text>
-<text x="808.0" y="504.0" font-size="14" font-weight="700" fill="#1f2328">The role caller</text>
-<text x="808.0" y="522.0" font-size="12" fill="#59636e">[Component: Python]</text>
-<text x="808.0" y="539.0" font-size="12" fill="#59636e">A step in session mode,</text>
-<text x="808.0" y="556.0" font-size="12" fill="#59636e">a process in background</text>
-<text x="808.0" y="573.0" font-size="12" fill="#59636e">mode</text>
-</g>
-<g class="step">
-<rect x="0.0" y="653.0" width="229.6" height="120.0" rx="4" fill="#fff5ee" stroke="#bc4c00" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M9.0,649.0 H-4.0 V662.0" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
-<path d="M220.6,777.0 H233.6 V764.0" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
-<g transform="translate(14.0,665.0) scale(0.7500)" fill="none" stroke="#bc4c00" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16v11H10l-4.5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/></g>
-<text x="40.0" y="678.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#bc4c00">ADVISOR</text>
-<text x="14.0" y="705.0" font-size="14" font-weight="700" fill="#1f2328">Asking the advisor</text>
-<text x="14.0" y="723.0" font-size="12" fill="#59636e">[Component: Python]</text>
-<text x="14.0" y="740.0" font-size="12" fill="#59636e">Asks who decides when</text>
-<text x="14.0" y="757.0" font-size="12" fill="#59636e">the tries stop</text>
-</g>
-<g class="step">
-<rect x="403.6" y="813.0" width="229.6" height="136.0" rx="4" fill="#fff9e5" stroke="#9a6700" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M412.6,809.0 H399.6 V822.0" fill="none" stroke="#9a6700" stroke-width="1.2"/>
-<path d="M624.2,953.0 H637.2 V940.0" fill="none" stroke="#9a6700" stroke-width="1.2"/>
-<g transform="translate(417.6,825.0) scale(0.7500)" fill="none" stroke="#9a6700" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3v12.5h-3z"/><path d="M6.5 10h14v3h-14z"/><path d="M10 10l-2 3M14 10l-2 3M18 10l-2 3"/><path d="M2 20.5h20"/></g>
-<text x="443.6" y="838.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#9a6700">CHECK</text>
-<text x="417.6" y="865.0" font-size="14" font-weight="700" fill="#1f2328">The gate</text>
-<text x="417.6" y="883.0" font-size="12" fill="#59636e">[Container: Python]</text>
-<text x="417.6" y="900.0" font-size="12" fill="#59636e">Decides whether a try</text>
-<text x="417.6" y="917.0" font-size="12" fill="#59636e">passes</text>
-</g>
-<g class="data">
-<path d="M794.0,821.0 A114.8,8 0 0 1 1023.6,821.0 V941.0 A114.8,8 0 0 1 794.0,941.0 Z" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/><path d="M794.0,821.0 A114.8,8 0 0 0 1023.6,821.0" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(808.0,837.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c4.1 0 7.5 1.3 7.5 3s-3.4 3-7.5 3s-7.5-1.3-7.5-3s3.4-3 7.5-3z"/><path d="M4.5 7v10c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V7"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></g>
-<text x="834.0" y="850.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">YOUR MACHINE</text>
-<text x="808.0" y="877.0" font-size="14" font-weight="700" fill="#1f2328">The state folder</text>
-<text x="808.0" y="895.0" font-size="12" fill="#59636e">[Container: files]</text>
-<text x="808.0" y="912.0" font-size="12" fill="#59636e">The step file and the</text>
-<text x="808.0" y="929.0" font-size="12" fill="#59636e">saved answers</text>
-</g>
-<rect class="label" x="35.2" y="184.0" width="159.2" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="114.8" y="197.8" text-anchor="middle" font-size="11" fill="#59636e">Asks for the next step</text>
-<rect class="label" x="266.7" y="318.0" width="99.8" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="316.6" y="331.8" text-anchor="middle" font-size="11" fill="#59636e">Runs the task</text>
-<rect class="label" x="458.6" y="410.0" width="119.6" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="518.4" y="423.8" text-anchor="middle" font-size="11" fill="#59636e">Runs each ticket</text>
-<rect class="label" x="243.6" y="510.5" width="146.0" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="316.6" y="524.3" text-anchor="middle" font-size="11" fill="#59636e">Asks whether to stop</text>
-<rect class="label" x="647.2" y="510.5" width="132.8" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="713.6" y="524.3" text-anchor="middle" font-size="11" fill="#59636e">Asks for each role</text>
-<rect class="label" x="58.3" y="611.0" width="113.0" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="114.8" y="624.8" text-anchor="middle" font-size="11" fill="#59636e">Hands a stop to</text>
-<rect class="label" x="448.7" y="691.0" width="139.4" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="518.4" y="704.8" text-anchor="middle" font-size="11" fill="#59636e">Runs after each try</text>
-<rect class="label" x="802.8" y="691.0" width="212.0" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="908.8" y="704.8" text-anchor="middle" font-size="11" fill="#59636e">Writes the step, reads answers</text>
-<text x="-16.0" y="-16.0" font-size="16" font-weight="700" fill="#1f2328">Component diagram for The driver</text>
+<style>.surface{fill:#ffffff}[stroke="#2dd4bf"]{stroke:#08786e}[fill="#2dd4bf"]{fill:#08786e}[stroke="#38bdf8"]{stroke:#0369a1}[fill="#38bdf8"]{fill:#0369a1}[stroke="#a78bfa"]{stroke:#6941bb}[fill="#a78bfa"]{fill:#6941bb}[stroke="#f472b6"]{stroke:#b91c73}[fill="#f472b6"]{fill:#b91c73}[stroke="#fb923c"]{stroke:#b54c0c}[fill="#fb923c"]{fill:#b54c0c}[stroke="#263655"]{stroke:#bdcee6}[fill="#263655"]{fill:#bdcee6}.surface{fill:#ffffff}[stroke="#38bdf8"]>.surface{fill:#e6f2ff;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#e6f2ff;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#f0eafe;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#f0eafe;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#def6f1;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#def6f1;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#fff0d9;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#fff0d9;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#ffe7f1;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#ffe7f1;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-46" y="-54" width="1348" height="1405" fill="#ffffff"/>
+<g data-asset="frame-dashed-wide"><g fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M12.0 301.2L1244.4 301.2Q1272.4 301.2 1272.4 329.2L1272.4 1077.6Q1272.4 1105.6 1244.4 1105.6L12.0 1105.6Q-16.0 1105.6 -16.0 1077.6L-16.0 329.2Q-16.0 301.2 12.0 301.2Z" class="line" stroke-dasharray="12 8"/></g></g>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M153.6 179.2L153.6 347.2" stroke-opacity=".42" stroke-width="2.5"/><path d="M153.6 179.2L153.6 347.2" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M157.6 342.2L153.6 347.2L149.6 342.2" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M307.2 449.6L481.2 449.6" stroke-opacity=".42" stroke-width="2.5"/><path d="M307.2 449.6L481.2 449.6" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M476.2 445.6L481.2 449.6L476.2 453.6" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M634.8 552.0L634.8 616.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M634.8 552.0L634.8 616.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M638.8 611.0L634.8 616.0L630.8 611.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M481.2 718.4L307.2 718.4" stroke-opacity=".42" stroke-width="2.5"/><path d="M481.2 718.4L307.2 718.4" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M312.2 722.4L307.2 718.4L312.2 714.4" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M788.4 718.4L949.2 718.4" stroke-opacity=".42" stroke-width="2.5"/><path d="M788.4 718.4L949.2 718.4" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M944.2 714.4L949.2 718.4L944.2 722.4" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M153.6 820.8L153.6 884.8" stroke-opacity=".42" stroke-width="2.5"/><path d="M153.6 820.8L153.6 884.8" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M157.6 879.8L153.6 884.8L149.6 879.8" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M634.8 820.8L634.8 1142.9" stroke-opacity=".42" stroke-width="2.5"/><path d="M634.8 820.8L634.8 1142.9" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M638.8 1137.9L634.8 1142.9L630.8 1137.9" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1102.8 820.8L1102.8 1137.6" stroke-opacity=".42" stroke-width="2.5"/><path d="M1102.8 820.8L1102.8 1137.6" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1106.8 1132.6L1102.8 1137.6L1098.8 1132.6" /></g>
+<g data-asset="process" transform="translate(19.2 0.0) scale(1.4000)"><g fill="none" stroke="#38bdf8" stroke-width="2.14" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-22.74s" stroke-width="2.86" stroke="#38bdf8"/></g></g>
+<g data-asset="laptop" transform="translate(135.4 36.9) scale(0.2375)"><g fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M40 39H88V78H40ZM40 78 31 88H97L88 78M59 83H69" stroke-opacity=".68"/><path d="M40 39H88V78H40ZM40 78 31 88H97L88 78M59 83H69" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-21.47s" stroke-width="8.08"/></g></g>
+<text x="153.6" y="83.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Your Claude Code session</text>
+<text x="153.6" y="101.1" text-anchor="middle" font-size="12" fill="#405470">[External System]</text>
+<text x="153.6" y="118.1" text-anchor="middle" font-size="12" fill="#405470">Runs each role as a</text>
+<text x="153.6" y="135.1" text-anchor="middle" font-size="12" fill="#405470">subagent</text>
+<g data-asset="component" transform="translate(0.0 347.2) scale(1.6000)"><g fill="none" stroke="#2dd4bf" stroke-width="1.88" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" stroke-opacity=".65"/><path d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-20.21s" stroke-width="2.5"/></g></g>
+<g data-asset="monitor" transform="translate(116.0 396.9) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M33 40H95V81H33ZM64 81V92M50 92H78" /><path d="M41 63H52L58 51 68 72 74 61H87" class="blink"/></g></g>
+<text x="147.2" y="416.1" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOUR MACHINE</text>
+<text x="179.2" y="443.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The step commands</text>
+<text x="179.2" y="461.1" text-anchor="middle" font-size="12" fill="#405470">[Component: Python]</text>
+<text x="179.2" y="478.1" text-anchor="middle" font-size="12" fill="#405470">Next step, and hand back</text>
+<text x="179.2" y="495.1" text-anchor="middle" font-size="12" fill="#405470">an answer</text>
+<g data-asset="component" transform="translate(481.2 347.2) scale(1.6000)"><g fill="none" stroke="#2dd4bf" stroke-width="1.88" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" stroke-opacity=".65"/><path d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-17.68s" stroke-width="2.5"/></g></g>
+<g data-asset="task-plan" transform="translate(597.2 396.9) scale(0.2375)"><g transform="translate(0.0 -1.0)" fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M27 107V23H101V107ZM41 45L47 51 57 37M68 45H86M41 76L47 82 57 68M68 76H86" stroke-opacity=".9"/><path d="M27 107V23H101V107ZM41 45L47 51 57 37M68 45H86M41 76L47 82 57 68M68 76H86" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-16.42s" stroke-width="8.08"/></g></g>
+<text x="628.4" y="416.1" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOUR MACHINE</text>
+<text x="660.4" y="443.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The task loop</text>
+<text x="660.4" y="461.1" text-anchor="middle" font-size="12" fill="#405470">[Component: Python]</text>
+<text x="660.4" y="478.1" text-anchor="middle" font-size="12" fill="#405470">Runs the tickets in plan</text>
+<text x="660.4" y="495.1" text-anchor="middle" font-size="12" fill="#405470">order</text>
+<g data-asset="component" transform="translate(0.0 616.0) scale(1.6000)"><g fill="none" stroke="#fb923c" stroke-width="1.88" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" stroke-opacity=".65"/><path d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-15.16s" stroke-width="2.5"/></g></g>
+<g data-asset="stop-rule" transform="translate(142.2 674.2) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M43 15H85L113 43V85L85 113H43L15 85V43ZM51 44V84M77 44V84" stroke-opacity=".8"/><path d="M43 15H85L113 43V85L85 113H43L15 85V43ZM51 44V84M77 44V84" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-13.89s"/></g></g>
+<text x="173.4" y="693.4" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">CHECK</text>
+<text x="179.2" y="720.4" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The stop rules</text>
+<text x="179.2" y="738.4" text-anchor="middle" font-size="12" fill="#405470">[Component: Python]</text>
+<text x="179.2" y="755.4" text-anchor="middle" font-size="12" fill="#405470">Tries, time, and cost</text>
+<g data-asset="component" transform="translate(481.2 616.0) scale(1.6000)"><g fill="none" stroke="#2dd4bf" stroke-width="1.88" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" stroke-opacity=".65"/><path d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-12.63s" stroke-width="2.5"/></g></g>
+<g data-asset="ticket" transform="translate(597.2 674.2) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M15 31H113V52A12 12 0 0 0 113 76V97H15V76A12 12 0 0 0 15 52ZM82 32V44M82 57V71M82 84V96M34 63L45 74 65 51" stroke-opacity=".9"/><path d="M15 31H113V52A12 12 0 0 0 113 76V97H15V76A12 12 0 0 0 15 52ZM82 32V44M82 57V71M82 84V96M34 63L45 74 65 51" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-11.37s" stroke-width="8.08"/></g></g>
+<text x="628.4" y="693.4" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOUR MACHINE</text>
+<text x="660.4" y="720.4" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The ticket loop</text>
+<text x="660.4" y="738.4" text-anchor="middle" font-size="12" fill="#405470">[Component: Python]</text>
+<text x="660.4" y="755.4" text-anchor="middle" font-size="12" fill="#405470">Tests first, then tries</text>
+<g data-asset="component" transform="translate(949.2 616.0) scale(1.6000)"><g fill="none" stroke="#a78bfa" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" stroke-opacity=".65"/><path d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-10.11s" stroke-width="2.5"/></g></g>
+<g data-asset="agent" transform="translate(1102.7 657.2) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M35 59Q35 46 48 46H80Q93 46 93 59V76Q93 89 80 89H48Q35 89 35 76ZM64 46V35M55 78H73" /><circle cx="64" cy="33" r="4" class="blink" stroke-width="12.1"/><path d="M51 60v6M77 60v6" class="blink"/></g></g>
+<text x="1133.9" y="676.4" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">AI</text>
+<text x="1128.4" y="703.4" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The role caller</text>
+<text x="1128.4" y="721.4" text-anchor="middle" font-size="12" fill="#405470">[Component: Python]</text>
+<text x="1128.4" y="738.4" text-anchor="middle" font-size="12" fill="#405470">A step in session mode,</text>
+<text x="1128.4" y="755.4" text-anchor="middle" font-size="12" fill="#405470">a process in background</text>
+<text x="1128.4" y="772.4" text-anchor="middle" font-size="12" fill="#405470">mode</text>
+<g data-asset="component" transform="translate(0.0 884.8) scale(1.6000)"><g fill="none" stroke="#f472b6" stroke-width="1.88" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" stroke-opacity=".65"/><path d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-7.58s" stroke-width="2.5"/></g></g>
+<g data-asset="advice" transform="translate(134.8 934.5) scale(0.2375)"><g transform="translate(1.0 -0.75)" fill="none" stroke="#f472b6" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M17 23H109V87H62L34 107V87H17ZM49 47C49 26 81 30 79 48Q79 56 64 62V66M64 76V77" stroke-opacity=".9"/><path d="M17 23H109V87H62L34 107V87H17ZM49 47C49 26 81 30 79 48Q79 56 64 62V66M64 76V77" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-6.32s" stroke-width="8.08"/></g></g>
+<text x="165.9" y="953.7" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">ADVISOR</text>
+<text x="179.2" y="980.7" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Asking the advisor</text>
+<text x="179.2" y="998.7" text-anchor="middle" font-size="12" fill="#405470">[Component: Python]</text>
+<text x="179.2" y="1015.7" text-anchor="middle" font-size="12" fill="#405470">Asks who decides when</text>
+<text x="179.2" y="1032.7" text-anchor="middle" font-size="12" fill="#405470">the tries stop</text>
+<g data-asset="process" transform="translate(500.4 1142.9) scale(1.4000)"><g fill="none" stroke="#fb923c" stroke-width="2.14" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-5.05s" stroke-width="2.86" stroke="#fb923c"/></g></g>
+<g data-asset="quality-gate" transform="translate(597.8 1179.8) scale(0.2375)"><g transform="translate(10.24 10.24) scale(.84)" fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M25 58L105 12L113 26L33 72Z" fill="#263655" class="surface"/><path d="M46 46L60 56M66 35L80 45M86 23L100 33"/><path d="M15 103V56Q15 49 22 49H32Q39 49 39 56V103ZM10 103H44V116H10Z" fill="#263655" class="surface"/><circle cx="27" cy="63" r="5"/><circle cx="85" cy="85" r="29" fill="#263655" class="surface"/><path d="M70 85L80 95L100 75" stroke-width="10.1"/><path d="M70 85L80 95L100 75" stroke-width="14.1" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-3.79s"/></g></g>
+<text x="629.0" y="1199.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">CHECK</text>
+<text x="634.8" y="1226.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The gate</text>
+<text x="634.8" y="1244.0" text-anchor="middle" font-size="12" fill="#405470">[Container: Python]</text>
+<text x="634.8" y="1261.0" text-anchor="middle" font-size="12" fill="#405470">Decides whether a try</text>
+<text x="634.8" y="1278.0" text-anchor="middle" font-size="12" fill="#405470">passes</text>
+<g data-asset="stored-data" transform="translate(960.5 1137.6) scale(1.4824)"><g fill="none" stroke="#2dd4bf" stroke-width="2.02" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M33 16H166Q126 64 166 112H33Q-7 64 33 16Z" stroke-opacity=".65"/><path d="M33 16H166Q126 64 166 112H33Q-7 64 33 16Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-2.53s" stroke-width="2.7"/></g></g>
+<g data-asset="state-store" transform="translate(1026.3 1179.8) scale(0.2375)"><g transform="translate(0.0 1.5)" fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M17 39H111V105H17ZM17 39L32 20H96L111 39M17 72H111M53 52H75M53 85H75" stroke-opacity=".8"/><path d="M17 39H111V105H17ZM17 39L32 20H96L111 39M17 72H111M53 52H75M53 85H75" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-1.26s"/></g></g>
+<text x="1057.5" y="1199.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOUR MACHINE</text>
+<text x="1089.5" y="1226.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The state folder</text>
+<text x="1089.5" y="1244.0" text-anchor="middle" font-size="12" fill="#405470">[Container: files]</text>
+<text x="1089.5" y="1261.0" text-anchor="middle" font-size="12" fill="#405470">The step file and the</text>
+<text x="1089.5" y="1278.0" text-anchor="middle" font-size="12" fill="#405470">saved answers</text>
+<text x="-2.0" y="319.2" font-size="13" font-weight="700" fill="#15283f">The driver</text>
+<text x="84.0" y="319.2" font-size="11" fill="#405470">[Container: Python]</text>
+<rect x="74.0" y="253.2" width="159.2" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="153.6" y="267.0" text-anchor="middle" font-size="11" fill="#405470">Asks for the next step</text>
+<rect x="344.3" y="439.6" width="99.8" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="394.2" y="453.4" text-anchor="middle" font-size="11" fill="#405470">Runs the task</text>
+<rect x="575.0" y="574.0" width="119.6" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="634.8" y="587.8" text-anchor="middle" font-size="11" fill="#405470">Runs each ticket</text>
+<rect x="321.2" y="708.4" width="146.0" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="394.2" y="722.2" text-anchor="middle" font-size="11" fill="#405470">Asks whether to stop</text>
+<rect x="802.4" y="708.4" width="132.8" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="868.8" y="722.2" text-anchor="middle" font-size="11" fill="#405470">Asks for each role</text>
+<rect x="97.1" y="842.8" width="113.0" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="153.6" y="856.6" text-anchor="middle" font-size="11" fill="#405470">Hands a stop to</text>
+<rect x="565.1" y="971.8" width="139.4" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="634.8" y="985.6" text-anchor="middle" font-size="11" fill="#405470">Runs after each try</text>
+<rect x="996.8" y="969.2" width="212.0" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="1102.8" y="983.0" text-anchor="middle" font-size="11" fill="#405470">Writes the step, reads answers</text>
+<text x="-22.0" y="-16.0" font-size="16" font-weight="700" fill="#15283f">Component diagram for The driver</text>
+<style>.run{opacity:0;animation:run 24s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}8.333%{opacity:1;stroke-dashoffset:-100}8.334%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

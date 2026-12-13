@@ -7,9 +7,8 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from diagram import draw
-from diagram.flow import THEMES
-from tests.test_diagram_c4 import assert_clean, rect_of, where, words
+from diagram import assets, draw, look
+from tests.test_diagram_c4 import assert_clean, box_of, drawn, holding, stroke_of, where, words
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src" / "usecase.json"
 NS = "{http://www.w3.org/2000/svg}"
@@ -67,15 +66,24 @@ class UseCaseTest(unittest.TestCase):
             self.assertIn(text, words(svg))
         root = ET.fromstring(svg)
         self.assertEqual(root.find(f"{NS}title").text, "A library")
-        self.assertEqual(len(root.findall(f".//{NS}g[@class='person']")), 2, "actors are people")
-        self.assertEqual(len(root.findall(f".//{NS}g[@class='oval']")), 4)
-        for oval in root.findall(f".//{NS}g[@class='oval']"):
-            self.assertIsNotNone(oval.find(f"{NS}ellipse"), "a use case is an oval")
+        self.assertEqual(len(drawn(svg, "actor")), 2, "an actor is the actor file")
+        self.assertEqual(len(drawn(svg, "use-case")), 4, "a use case is the use-case file")
+        for case in ("Borrow a book", "Show a card", "Pay a fine", "Add a book"):
+            holding(svg, "use-case", case)
+        for actor in ("Reader", "Clerk"):
+            x, y = where(svg, actor)
+            self.assertTrue(
+                any(
+                    box_of(g)[0] < x < box_of(g)[2] and box_of(g)[3] < y
+                    for g in drawn(svg, "actor")
+                ),
+                f"{actor} stands under its actor file",
+            )
 
     def test_the_cases_sit_in_the_system_and_the_actors_outside(self):
         svg = draw(SPEC, "dark")
-        (border,) = ET.fromstring(svg).findall(f".//{NS}g[@class='system']")
-        lft, t, r, b = rect_of(border.find(f"{NS}rect"))
+        (border,) = drawn(svg, "frame-box-wide")
+        lft, t, r, b = box_of(border)
         for case in ("Borrow a book", "Show a card", "Pay a fine", "Add a book"):
             x, y = where(svg, case)
             self.assertTrue(lft < x < r and t < y < b, case)
@@ -85,24 +93,33 @@ class UseCaseTest(unittest.TestCase):
 
     def test_a_link_is_a_plain_line_and_include_and_extend_are_dashed_arrows(self):
         svg = draw(SPEC, "light")
-        root = ET.fromstring(svg)
-        lines = [p for p in root.iter(f"{NS}path") if p.get("class") == "line"]
-        self.assertEqual(len(lines), 2)
-        for line in lines:
-            self.assertIsNone(line.get("marker-end"), "a link has no head")
-        dashed = [p for p in root.iter(f"{NS}path") if p.get("class") == "side"]
-        self.assertEqual(len(dashed), 2)
-        for arrow in dashed:
-            self.assertTrue(arrow.get("marker-end"))
+        links = drawn(svg, "association")
+        self.assertEqual(len(links), 2, "a link is the association file")
+        for link in links:
+            self.assertEqual(len(link.findall(f"{NS}path")), 2, "a line and its dash: no head")
+        arrows = drawn(svg, "dependency")
+        self.assertEqual(len(arrows), 2, "include and extend are the dependency file")
+        for arrow in arrows:
+            paths = arrow.findall(f"{NS}path")
+            self.assertTrue(paths[0].get("stroke-dasharray"), "dashed")
+            self.assertGreater(len(paths), 1, "with a head")
+        self.assertNotIn("marker", svg)
         self.assertIn("«include»", words(svg))
         self.assertIn("«extend»", words(svg))
 
-    def test_every_case_and_actor_is_colored(self):
-        neutral = THEMES["light"]["kinds"]["neutral"][0]
-        root = ET.fromstring(draw(SPEC, "light"))
-        for g in root.iter(f"{NS}g"):
-            if g.get("class") in ("person", "oval"):
-                self.assertNotEqual(g[0].get("stroke"), neutral)
+    def test_every_case_and_actor_takes_its_kind(self):
+        svg = draw(SPEC, "light")
+        accent = {k: assets.color_of(v) for k, v in look.KINDS.items()}
+        for case, kind in (
+            ("Borrow a book", "server"),
+            ("Show a card", "check"),
+            ("Pay a fine", "advisor"),
+            ("Add a book", "server"),
+        ):
+            self.assertEqual(stroke_of(holding(svg, "use-case", case)), accent[kind], case)
+        reader, clerk = sorted(drawn(svg, "actor"), key=lambda g: box_of(g)[1])
+        self.assertEqual(stroke_of(reader), accent["you"], "an actor is you by default")
+        self.assertEqual(stroke_of(clerk), accent["advisor"])
 
     def test_light_and_dark_both_draw(self):
         light, dark = draw(SPEC, "light"), draw(SPEC, "dark")

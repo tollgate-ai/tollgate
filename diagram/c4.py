@@ -20,11 +20,11 @@ A spec is a dict, often read from JSON:
                    "parent": "tg", "kind": "you" | "ai" | "server" | "check" | "advisor",
                    "icon": "lock"}],
      "relations": [{"from": "you", "to": "tg", "label": "Gives a task", "tech": "a skill",
-                    "tone": "pass" | "fail", "dashed": true,
+                    "tone": "pass" | "fail", "dashed": true, "end": "directed",
                     "loop": "left" | "right" | "above" | "below",
                     "route": "vhv" | "vh" | "hv"}]}
 
-The design follows C4 (c4model.com), drawn in Tollgate's style:
+The design follows C4 (c4model.com), drawn with the files of the asset pack:
 - "level" says which C4 diagram this is. It names the diagram, as in
   "Container diagram for Tollgate", over its top left and in its title for a
   screen reader, and it decides which elements may appear:
@@ -41,44 +41,33 @@ The design follows C4 (c4model.com), drawn in Tollgate's style:
   "[Person]", "[Software System]", "[Container: Python]",
   "[Component: Python]". A "node" shows its "stereotype" in guillemets, such
   as «device», or "[Node]".
-- The shape follows the type: a "person" is a head over a box with round
-  shoulders, a "database" is a cylinder, a "queue" is a pipe on its side, a
-  "node" is a box in three dimensions, and the rest are boxes.
+- The asset follows the type: a "person" is "actor", a "database" is
+  "stored-data", a "queue" is "queue", a "node" is "server", a "component" is
+  "component", and the rest are "process".
 - "external": true marks an element outside the thing the diagram is about.
-  It is gray, and its type says "External", as in "[External System]". It
-  takes no "kind".
+  It takes the neutral accent, and its type says "External", as in
+  "[External System]". It takes no "kind".
 - "kind" says who acts, as in a flow. It sets the color, the icon, and the
   small label over the name; "names" renames those labels. By default a person
   is "you" and every other element "server". "icon" picks another icon.
 - Elements sit on a grid of "col" and "row", as in a flow.
-- "boundaries" are dashed boxes around the elements whose "parent" names them,
+- "boundaries" are the frame "frame-dashed-wide" around the elements whose "parent" names them,
   with the name in bold and the type in brackets, as in
   "Tollgate [Software System]". A boundary may sit in another one: give it a
   "parent" too. At the deployment level a boundary is a node that holds
-  others: a box in three dimensions with its type as a stereotype, as in
-  "Your machine «device»", nested as deep as you need.
+  others, with its type as a stereotype, as in "Your machine «device»", nested
+  as deep as you need: the outermost is "frame-double-wide", and a node in a
+  node is "frame-rounded-wide".
 - A relation is an arrow with a label: what happens, then on a second line
   how, in brackets, from "tech". Every relation needs a "label". "tone",
-  "dashed", "loop", and "route" work as in a flow.
-- "style": "isometric" draws the same spec, at any level, as an isometric
-  scene, in the look of the hero pictures; "flat", the default, draws boxes
-  and arrows. The layout is worked out from the grid: "col" runs down to the
-  right, "row" down to the left, and the grid spreads out until no label
-  covers another or a part. A boundary is a raised zone in its kind's color;
-  one with no kind takes the kind of what it holds when all of it is one kind.
-  A boundary inside another stands on it, one level higher, so nested
-  deployment nodes stack. Each type has its object: a person, a building for a
-  system (gray when external), a box with a lid for a container, a cylinder
-  for a database, a pipe for a queue, a small block for a component, a cloud
-  for a node whose stereotype says cloud, and a server for any other node. At
-  the context level the system the diagram is about stands on its own zone.
-  "icon" floats over the object. A relation is a lane with dots that move; at
-  the dynamic level one dot follows the steps in order, and rests at the
-  first step's start when nothing moves. Each name sits next to its part, and
-  no lane and no edge of a zone runs through a label. A relation with "loop",
-  or from an element to itself, is refused: draw that diagram flat.
-  Pick isometric for the big picture: a README, a talk, a first look. Pick
-  flat for detail a reader studies.
+  "end", "loop", and "route" work as in a flow. "dashed": true is the
+  "dependency" connector.
+- "style": "isometric" draws the same spec, at any level, as an isometric scene (see
+  diagram/scene.py): each element is an asset standing on the floor, each boundary a
+  zone under its elements, and each relation a numbered lane, in the order listed.
+  A relation with "loop", or from an element to itself, is refused.
+  Pick isometric for the big picture: a README, a talk, a first look. Pick flat for
+  detail a reader studies.
 
 The output is plain SVG: real text, a viewBox, role="img" with a title and a
 description named by aria-labelledby, no scripts, and no external files.
@@ -86,8 +75,7 @@ description named by aria-labelledby, no scripts, and no external files.
 
 import textwrap
 
-from diagram import flow
-from diagram.icons import ICONS
+from diagram import assets, flow
 
 LEVELS = {
     "context": ("System Context", ("person", "system")),
@@ -97,8 +85,15 @@ LEVELS = {
     "deployment": ("Deployment", ("node", "system", "container", "database", "queue")),
 }
 TYPES = ("person", "system", "container", "database", "queue", "component", "node")
-SHAPE = {"person": "person", "database": "data", "queue": "queue", "node": "node"}
-ICON = {"person": "person", "database": "database", "queue": "queue", "node": "server"}
+# The asset of each type. A person, a queue, and a node stand over their words.
+SHAPE = {
+    "person": "actor",
+    "database": "stored-data",
+    "queue": "queue",
+    "node": "server",
+    "component": "component",
+}
+ICON = {"database": "database"}
 WRAP = 24  # characters on a line of a description
 
 
@@ -131,7 +126,7 @@ def node_of(e):
         "text": "\n".join(lines),
         "col": e["col"],
         "row": e["row"],
-        "shape": SHAPE.get(e["type"], "step"),
+        "shape": SHAPE.get(e["type"], "process"),
     }
     if e.get("external"):
         out["kind"] = "neutral"
@@ -168,7 +163,7 @@ def groups(spec):
                 mine += inside(b["id"])
         return mine
 
-    style = "node" if spec["level"] == "deployment" else "boundary"
+    deployment = spec["level"] == "deployment"
     out = []
     cells = {e["id"]: (e["col"], e["row"]) for e in spec["elements"]}
     for b in sorted(bounds, key=lambda b: depth(b, by_id)):
@@ -183,9 +178,19 @@ def groups(spec):
                     f"element '{other}' sits in the box of boundary '{b['id']}' but "
                     "is not inside it: move it to another col or row"
                 )
-        g = {"label": b["name"], "nodes": nodes, "style": style, "kind": b.get("kind", "neutral")}
+        g = {
+            "label": b["name"],
+            "nodes": nodes,
+            # A node in a node is drawn with one line: nested double frames are hard to read.
+            "frame": (
+                ("frame-rounded-wide" if b.get("parent") else "frame-double-wide")
+                if deployment
+                else "frame-dashed-wide"
+            ),
+            "kind": b.get("kind", "neutral"),
+        }
         if b.get("type"):
-            g["type"] = b["type"]
+            g["type"] = f"«{b['type']}»" if deployment else f"[{b['type']}]"
         out.append(g)
     return out
 
@@ -199,7 +204,9 @@ def to_flow(spec):
     edges = []
     for n, r in enumerate(spec.get("relations", []), start=1):
         e = {"from": r["from"], "to": r["to"], "label": label_of(r, n, dynamic)}
-        e.update({k: r[k] for k in ("tone", "dashed", "loop", "route") if k in r})
+        e.update({k: r[k] for k in ("tone", "loop", "route", "end") if k in r})
+        if r.get("dashed"):
+            e["end"] = "dependency"
         edges.append(e)
     out = {
         "title": title,
@@ -211,17 +218,15 @@ def to_flow(spec):
     }
     if spec.get("names"):
         out["names"] = spec["names"]
-    if spec.get("packets"):
-        out["packets"] = True
     return out
 
 
 def draw(spec, theme):
     style = spec.get("style", "flat") if isinstance(spec, dict) else "flat"
     if style == "isometric":
-        from diagram import c4iso
+        from diagram import scene
 
-        return c4iso.draw(spec, theme)
+        return scene.draw(scene.from_c4(spec), theme)
     if style != "flat":
         raise ValueError("the style must be flat or isometric")
     return flow.draw(to_flow(spec), theme)
@@ -247,11 +252,11 @@ def check_types(spec):
     for part, texts, flags in (
         (
             "elements",
-            ("id", "type", "name", "tech", "description", "parent", "kind", "icon", "stereotype"),
+            ("id", "type", "name", "tech", "description", "parent", "kind", "icon", "asset", "stereotype"),
             ("external",),
         ),
         ("boundaries", ("id", "name", "type", "parent", "kind"), ()),
-        ("relations", ("from", "to", "label", "tech", "tone", "loop", "route"), ("dashed",)),
+        ("relations", ("from", "to", "label", "tech", "tone", "loop", "route", "end"), ("dashed",)),
     ):
         items = spec.get(part, [])
         if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
@@ -312,10 +317,14 @@ def check(spec):
         if not e.get("name"):
             raise ValueError(f"element '{eid}' needs a 'name'")
         if e.get("external") and e.get("kind"):
-            raise ValueError(f"element '{eid}' is external, so it is gray: drop its kind")
+            raise ValueError(
+                f"element '{eid}' is external, so it takes the neutral accent: drop its kind"
+            )
         if e.get("parent") and e["parent"] not in bounds:
             raise ValueError(f"element '{eid}' is inside '{e['parent']}', which is not a boundary")
-        if e.get("icon") and e["icon"] not in ICONS:
+        if e.get("asset") and e["asset"] not in assets.names("flat"):
+            raise ValueError(f"element '{eid}': unknown scene asset")
+        if e.get("icon") and e["icon"] not in assets.names("flat"):
             raise ValueError(f"element '{eid}': no icon named '{e['icon']}'")
     for r in spec.get("relations", []):
         for end in ("from", "to"):

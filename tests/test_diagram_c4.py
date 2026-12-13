@@ -8,8 +8,8 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from diagram import draw
-from diagram.flow import THEMES, text_width
+from diagram import assets, draw, look
+from diagram.flow import text_width
 
 SRC = Path(__file__).resolve().parent.parent / "docs" / "diagrams" / "src"
 NS = "{http://www.w3.org/2000/svg}"
@@ -30,6 +30,50 @@ def where(svg, text):
 def rect_of(e):
     x, y = float(e.get("x")), float(e.get("y"))
     return x, y, x + float(e.get("width")), y + float(e.get("height"))
+
+
+def drawn(svg, name):
+    """Every group that draws the asset `name`."""
+    return ET.fromstring(svg).findall(f".//{NS}g[@data-asset='{name}']")
+
+
+def box_of(g):
+    """The box an asset group covers: its file at its place and scale, or the points of a
+    frame that was redrawn point by point."""
+    move = re.search(
+        r"translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)", g.get("transform") or ""
+    )
+    if move:
+        x, y, s = (float(v) for v in move.groups())
+        w, h = assets.size(g.get("data-asset"))
+        return x, y, x + w * s, y + h * s
+    pts = []
+    for path in g.iter(f"{NS}path"):
+        n = [float(v) for v in re.findall(r"-?\d+\.?\d*", path.get("d"))]
+        pts += list(zip(n[::2], n[1::2], strict=True))
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def stroke_of(g):
+    """The accent an asset group is drawn in: the first stroke in it."""
+    for e in g.iter():
+        if e.get("stroke"):
+            return e.get("stroke")
+    raise AssertionError(f"{g.get('data-asset')} has no stroke")
+
+
+def holding(svg, name, text):
+    """The group of asset `name` whose box holds the words `text`."""
+    x, y = where(svg, text)
+    found = [
+        g
+        for g in drawn(svg, name)
+        if box_of(g)[0] < x < box_of(g)[2] and box_of(g)[1] < y < box_of(g)[3]
+    ]
+    if not found:
+        raise AssertionError(f"no {name} holds '{text}'")
+    return min(found, key=lambda g: box_of(g)[2] - box_of(g)[0])
 
 
 CONTEXT = {
@@ -232,35 +276,48 @@ class C4Test(unittest.TestCase):
         for text in ("[Container: Python]", "[Container: SQLite]", "[Container: Files]"):
             self.assertIn(text, found)
 
-    def test_a_person_has_a_head_over_its_shoulders(self):
-        root = ET.fromstring(draw(CONTEXT, "light"))
-        (person,) = root.findall(f".//{NS}g[@class='person']")
-        head = person.find(f"{NS}circle")
-        body = person.find(f"{NS}rect")
-        _, top, _, _ = rect_of(body)
-        self.assertLess(float(head.get("cy")), top, "the head sits on top of the body")
+    def test_a_person_is_the_actor_file_over_its_words(self):
+        svg = draw(CONTEXT, "light")
+        (person,) = drawn(svg, "actor")
+        _, _, _, bottom = box_of(person)
+        self.assertLess(bottom, where(svg, "Buyer")[1], "the actor stands over its name")
 
-    def test_a_database_is_a_cylinder_and_a_queue_is_a_pipe(self):
-        root = ET.fromstring(draw(CONTAINER, "light"))
-        self.assertEqual(len(root.findall(f".//{NS}g[@class='data']")), 1)
-        self.assertEqual(len(root.findall(f".//{NS}g[@class='queue']")), 1)
+    def test_each_type_is_drawn_with_its_own_file(self):
+        svg = draw(CONTAINER, "light")
+        self.assertEqual(len(drawn(svg, "stored-data")), 1, "a database")
+        self.assertEqual(len(drawn(svg, "queue")), 1, "a queue")
+        self.assertEqual(len(drawn(svg, "actor")), 1, "a person")
+        holding(svg, "stored-data", "Orders")
+        holding(svg, "process", "Web app")
+        holding(svg, "process", "The bank")
+        part = {
+            "id": "cart",
+            "type": "component",
+            "name": "Cart",
+            "col": 2,
+            "row": 0,
+            "parent": "shop",
+        }
+        svg = draw(
+            spec(CONTAINER, level="component", elements=[*CONTAINER["elements"], part]), "light"
+        )
+        holding(svg, "component", "Cart")
+        self.assertEqual(len(drawn(draw(DEPLOYMENT, "light"), "server")), 1, "a node on its own")
 
     def test_a_boundary_holds_its_elements_and_says_what_it_is(self):
         svg = draw(CONTAINER, "light")
-        root = ET.fromstring(svg)
-        (border,) = root.findall(f".//{NS}g[@class='boundary']")
-        lft, t, r, b = rect_of(border.find(f"{NS}rect"))
-        self.assertTrue(border.find(f"{NS}rect").get("stroke-dasharray"), "it is dashed")
+        (border,) = drawn(svg, "frame-dashed-wide")
+        lft, t, r, b = box_of(border)
+        self.assertIn("stroke-dasharray", ET.tostring(border, encoding="unicode"), "it is dashed")
         for inside in ("Web app", "Orders", "To ship"):
             x, y = where(svg, inside)
             self.assertTrue(lft < x < r and t < y < b, inside)
         for outside in ("Buyer", "The bank"):
             x, y = where(svg, outside)
             self.assertFalse(lft < x < r and t < y < b, outside)
-        (label,) = root.findall(f".//{NS}g[@class='boundary-label']")
-        self.assertEqual(
-            [e.text for e in label.iter(f"{NS}text")], ["The shop", "[Software System]"]
-        )
+        name, kind = where(svg, "The shop"), where(svg, "[Software System]")
+        self.assertEqual(name[1], kind[1], "the type sits on the line of the name")
+        self.assertLess(name[0], kind[0], "after the name")
         x, y = where(svg, "The shop")
         self.assertTrue(lft < x < r and t < y < b, "the name sits in the box, at its top")
 
@@ -269,21 +326,22 @@ class C4Test(unittest.TestCase):
         for text in ("1. Orders", "2. Saves it", "3. Asks for payment", "[SQL]"):
             self.assertIn(text, found)
 
-    def test_a_deployment_node_is_a_box_in_three_dimensions_that_nests(self):
+    def test_a_deployment_node_is_a_frame_that_nests(self):
         svg = draw(DEPLOYMENT, "light")
-        root = ET.fromstring(svg)
-        nodes = root.findall(f".//{NS}g[@class='node']")
-        self.assertEqual(len(nodes), 3, "two that hold others and one on its own")
-        for n in nodes:
-            self.assertEqual(len(n.findall(f"{NS}polygon")), 2, "a top face and a side face")
+        frames = drawn(svg, "frame-double-wide") + drawn(svg, "frame-rounded-wide")
+        self.assertEqual(len(drawn(svg, "frame-double-wide")), 1, "the outermost node: two lines")
+        self.assertEqual(len(drawn(svg, "frame-rounded-wide")), 1, "a node in a node: one line")
+        self.assertEqual(
+            len(drawn(svg, "server")), 1, "a node that holds nothing is the server file"
+        )
         found = words(svg)
         for text in ("«device»", "«execution environment»", "A server", "Docker", "The bank"):
             self.assertIn(text, found)
-        boxes = [rect_of(n.find(f"{NS}rect")) for n in nodes]
+        boxes = [box_of(n) for n in frames]
 
         def named(name):
             x, y = where(svg, name)
-            (found,) = [b for b in boxes if b[0] < x < b[2] and b[1] < y < b[1] + 24]
+            (found,) = [b for b in boxes if b[0] < x < b[2] and b[1] < y < b[1] + 48]
             return found
 
         outer, inner = named("A server"), named("Docker")
@@ -297,24 +355,59 @@ class C4Test(unittest.TestCase):
         x, y = where(svg, "Web app")
         self.assertTrue(inner[0] < x < inner[2] and inner[1] < y < inner[3])
 
-    def test_every_box_is_colored_but_what_is_outside(self):
-        neutral = THEMES["light"]["kinds"]["neutral"][0]
-        for base in (CONTAINER, DEPLOYMENT):
-            no_external = spec(
-                base,
-                elements=[e for e in base["elements"] if not e.get("external")],
-                relations=[r for r in base["relations"] if r["to"] != "bank"],
-            )
-            root = ET.fromstring(draw(no_external, "light"))
-            for g in root.iter(f"{NS}g"):
-                if g.get("class") in ("boundary", "node"):
-                    continue
-                for shape in g:
-                    with self.subTest(diagram=base["level"], shape=shape.tag):
-                        self.assertNotEqual(shape.get("stroke"), neutral)
-        root = ET.fromstring(draw(CONTEXT, "light"))
-        strokes = [s.get("stroke") for g in root.iter(f"{NS}g") for s in g]
-        self.assertIn(neutral, strokes, "an external system is gray")
+    def test_every_box_takes_its_kind_and_what_is_outside_is_neutral(self):
+        neutral = assets.color_of(look.KINDS["neutral"])
+        server = assets.color_of(look.KINDS["server"])
+        you = assets.color_of(look.KINDS["you"])
+        svg = draw(CONTAINER, "light")
+        self.assertEqual(stroke_of(holding(svg, "process", "Web app")), server)
+        self.assertEqual(stroke_of(holding(svg, "stored-data", "Orders")), server)
+        self.assertEqual(stroke_of(drawn(svg, "queue")[0]), server)
+        self.assertEqual(stroke_of(drawn(svg, "actor")[0]), you, "a person is you")
+        self.assertEqual(stroke_of(holding(svg, "process", "The bank")), neutral, "outside")
+        kinded = spec(
+            CONTAINER,
+            elements=[dict(e, kind="ai") if e["id"] == "web" else e for e in CONTAINER["elements"]],
+        )
+        self.assertEqual(
+            stroke_of(holding(draw(kinded, "light"), "process", "Web app")),
+            assets.color_of(look.KINDS["ai"]),
+            "kind sets the accent",
+        )
+        svg = draw(DEPLOYMENT, "light")
+        self.assertEqual(stroke_of(drawn(svg, "server")[0]), neutral, "an external node")
+
+    def test_a_relation_takes_its_connector_file(self):
+        svg = draw(CONTAINER, "light")
+        self.assertEqual(
+            len(drawn(svg, "straight-pulse")), 4, "a relation is straight-pulse by default"
+        )
+        rels = [dict(r, dashed=True) if r["to"] == "db" else r for r in CONTAINER["relations"]]
+        rels = [dict(r, end="directed") if r["to"] == "q" else r for r in rels]
+        svg = draw(spec(CONTAINER, relations=rels), "light")
+        self.assertEqual(len(drawn(svg, "dependency")), 1, "dashed is the dependency file")
+        self.assertEqual(len(drawn(svg, "directed")), 1, "end names the file")
+        self.assertEqual(len(drawn(svg, "straight-pulse")), 2)
+        with self.assertRaisesRegex(ValueError, "end"):
+            draw(spec(CONTAINER, relations=[dict(CONTAINER["relations"][0], end="nope")]), "light")
+
+    def test_the_isometric_style_draws_a_scene_of_the_same_spec(self):
+        svg = draw(spec(CONTAINER, style="isometric"), "light")
+        for name in ("person", "server", "database", "queue", "data-center"):
+            self.assertEqual(len(drawn(svg, name)), 1, f"each element stands on the floor: {name}")
+        self.assertEqual(len(drawn(svg, "straight-pulse")), 4, "each relation is a lane")
+        found = words(svg)
+        for text in ("Web app", "Orders", "To ship", "The bank", "Buys from (HTTPS)", "Sends on"):
+            self.assertIn(text, found)
+        for n in ("1", "2", "3", "4"):
+            self.assertIn(n, found, "the relations are numbered in order")
+        loop = spec(
+            CONTAINER, style="isometric", relations=[{"from": "web", "to": "web", "label": "x"}]
+        )
+        with self.assertRaisesRegex(ValueError, "loop"):
+            draw(loop, "light")
+        with self.assertRaisesRegex(ValueError, "flat or isometric"):
+            draw(spec(CONTAINER, style="round"), "light")
 
     def test_light_and_dark_both_draw(self):
         light, dark = draw(CONTAINER, "light"), draw(CONTAINER, "dark")

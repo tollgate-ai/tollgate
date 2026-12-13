@@ -1,77 +1,116 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-17 -24 751 474" width="751" height="474" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
-<title id="title">The flowchart shapes</title>
-<desc id="desc">The nine shapes a flow can use, each with what it means: start or end, step, decision, in or out, document, stored data, sub-process, wait, and by hand.</desc>
-<defs><marker id="arrow-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#818b98"/></marker><marker id="arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#cf222e"/></marker><marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#1a7f37"/></marker><pattern id="grid" x="-17" y="-24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#eef1f4" stroke-width="1"/></pattern></defs>
-<style>.main{stroke-width:2.6;stroke-dasharray:0 7;animation:flow 0.8s linear infinite}.side{stroke-width:1.6;stroke-dasharray:6 5;animation:side 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-7}}@keyframes side{to{stroke-dashoffset:-11}}@media (prefers-reduced-motion:reduce){.main,.side{animation:none}.ticket{display:none}}</style>
-<rect x="-17" y="-24" width="751" height="474" fill="#ffffff"/>
-<rect x="-17" y="-24" width="751" height="474" fill="url(#grid)"/>
-<g class="start">
-<rect x="7.4" y="10.5" width="190.0" height="103.0" rx="51.5" fill="#f3f8ff" stroke="#0969da" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(63.1,23.5) scale(0.7500)" fill="none" stroke="#0969da" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/><path d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7"/></g>
-<text x="89.1" y="36.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#0969da">"start"</text>
-<text x="102.4" y="63.5" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Start or end</text>
-<text x="102.4" y="81.5" text-anchor="middle" font-size="12" fill="#59636e">where the flow</text>
-<text x="102.4" y="98.5" text-anchor="middle" font-size="12" fill="#59636e">begins and ends</text>
-</g>
-<g class="step">
-<rect x="260.1" y="10.5" width="190.0" height="103.0" rx="4" fill="#f9f6ff" stroke="#8250df" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M269.1,6.5 H256.1 V19.5" fill="none" stroke="#8250df" stroke-width="1.2"/>
-<path d="M441.1,117.5 H454.1 V104.5" fill="none" stroke="#8250df" stroke-width="1.2"/>
-<g transform="translate(274.1,22.5) scale(0.7500)" fill="none" stroke="#8250df" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15l.8 2.2l2.2.8l-2.2.8l-.8 2.2l-.8-2.2l-2.2-.8l2.2-.8z"/></g>
-<text x="300.1" y="35.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#8250df">"step"</text>
-<text x="274.1" y="62.5" font-size="14" font-weight="700" fill="#1f2328">Step</text>
-<text x="274.1" y="80.5" font-size="12" fill="#59636e">something is done</text>
-</g>
-<g class="decision">
-<polygon points="607.9,0.0 710.2,62.0 607.9,124.0 505.5,62.0" fill="#fff9e5" stroke="#9a6700" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(557.4,32.0) scale(0.7500)" fill="none" stroke="#9a6700" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.4-3.2 8.2-7.5 9.5c-4.3-1.3-7.5-5.1-7.5-9.5V6z"/><path d="M8.8 12l2.2 2.2l4.3-4.4"/></g>
-<text x="583.4" y="45.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#9a6700">"decision"</text>
-<text x="607.9" y="72.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Decision</text>
-<text x="607.9" y="90.0" text-anchor="middle" font-size="12" fill="#59636e">yes or no?</text>
-</g>
-<g class="io">
-<polygon points="21.4,164.0 197.4,164.0 183.4,283.0 7.4,283.0" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(37.4,176.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M4.5 13h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11.5 7.5h5M11.5 16.5h5"/></g>
-<text x="63.4" y="189.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">"io"</text>
-<text x="37.4" y="216.0" font-size="14" font-weight="700" fill="#1f2328">In or out</text>
-<text x="37.4" y="234.0" font-size="12" fill="#59636e">something comes in</text>
-<text x="37.4" y="251.0" font-size="12" fill="#59636e">or goes out</text>
-</g>
-<g class="document">
-<path d="M260.1,164.0 H450.1 V275.0 C402.6,267.0 374.1,291.0 260.1,279.0 Z" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(274.1,176.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M4.5 13h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11.5 7.5h5M11.5 16.5h5"/></g>
-<text x="300.1" y="189.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">"document"</text>
-<text x="274.1" y="216.0" font-size="14" font-weight="700" fill="#1f2328">Document</text>
-<text x="274.1" y="234.0" font-size="12" fill="#59636e">a page a person reads</text>
-</g>
-<g class="data">
-<path d="M512.9,172.0 A95.0,8 0 0 1 702.9,172.0 V275.0 A95.0,8 0 0 1 512.9,275.0 Z" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/><path d="M512.9,172.0 A95.0,8 0 0 0 702.9,172.0" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(526.9,188.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M4.5 13h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11.5 7.5h5M11.5 16.5h5"/></g>
-<text x="552.9" y="201.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">"data"</text>
-<text x="526.9" y="228.0" font-size="14" font-weight="700" fill="#1f2328">Stored data</text>
-<text x="526.9" y="246.0" font-size="12" fill="#59636e">a database,</text>
-<text x="526.9" y="263.0" font-size="12" fill="#59636e">locked tests</text>
-</g>
-<g class="subprocess">
-<rect x="7.4" y="323.0" width="190.0" height="103.0" rx="2" fill="#f9f6ff" stroke="#8250df" stroke-width="1.3" stroke-linejoin="round"/><path d="M15.4,323.0 V426.0 M189.4,323.0 V426.0" stroke="#8250df" stroke-width="1.3"/>
-<g transform="translate(31.4,335.0) scale(0.7500)" fill="none" stroke="#8250df" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15l.8 2.2l2.2.8l-2.2.8l-.8 2.2l-.8-2.2l-2.2-.8l2.2-.8z"/></g>
-<text x="57.4" y="348.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#8250df">"subprocess"</text>
-<text x="31.4" y="375.0" font-size="14" font-weight="700" fill="#1f2328">Sub-process</text>
-<text x="31.4" y="393.0" font-size="12" fill="#59636e">a step with its</text>
-<text x="31.4" y="410.0" font-size="12" fill="#59636e">own diagram</text>
-</g>
-<g class="wait">
-<path d="M260.1,323.0 H398.6 A51.5,51.5 0 0 1 398.6,426.0 H260.1 Z" fill="#fff5ee" stroke="#bc4c00" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(274.1,335.0) scale(0.7500)" fill="none" stroke="#bc4c00" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16v11H10l-4.5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/></g>
-<text x="300.1" y="348.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#bc4c00">"wait"</text>
-<text x="274.1" y="375.0" font-size="14" font-weight="700" fill="#1f2328">Wait</text>
-<text x="274.1" y="393.0" font-size="12" fill="#59636e">for a person or time</text>
-</g>
-<g class="manual">
-<polygon points="512.9,323.0 702.9,323.0 688.9,426.0 526.9,426.0" fill="#f3f8ff" stroke="#0969da" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(542.9,335.0) scale(0.7500)" fill="none" stroke="#0969da" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/><path d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7"/></g>
-<text x="568.9" y="348.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#0969da">"manual"</text>
-<text x="542.9" y="375.0" font-size="14" font-weight="700" fill="#1f2328">By hand</text>
-<text x="542.9" y="393.0" font-size="12" fill="#59636e">a person does it</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 1464 1054" width="1464" height="1054" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<title id="title">The shapes that hold words</title>
+<desc id="desc">The twenty asset shapes a flow can use for a node with words inside, each with what it means: process, terminal, decision, data, document, stored data, subprocess, delay, manual operation, manual, display, preparation, internal storage, loop limit, off page, hexagon tall, activity, use case, component, note.</desc>
+<style>.surface{fill:#ffffff}[stroke="#2dd4bf"]{stroke:#08786e}[fill="#2dd4bf"]{fill:#08786e}[stroke="#38bdf8"]{stroke:#0369a1}[fill="#38bdf8"]{fill:#0369a1}[stroke="#a78bfa"]{stroke:#6941bb}[fill="#a78bfa"]{fill:#6941bb}[stroke="#f472b6"]{stroke:#b91c73}[fill="#f472b6"]{fill:#b91c73}[stroke="#fb923c"]{stroke:#b54c0c}[fill="#fb923c"]{fill:#b54c0c}[stroke="#263655"]{stroke:#bdcee6}[fill="#263655"]{fill:#bdcee6}.surface{fill:#ffffff}[stroke="#38bdf8"]>.surface{fill:#e6f2ff;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#e6f2ff;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#f0eafe;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#f0eafe;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#def6f1;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#def6f1;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#fff0d9;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#fff0d9;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#ffe7f1;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#ffe7f1;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-24" y="-24" width="1464" height="1054" fill="#ffffff"/>
+<g data-asset="process" transform="translate(36.0 0.0) scale(1.2500)"><g fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-0.00s" stroke-width="3.2" stroke="#38bdf8"/></g></g>
+<g data-asset="person" transform="translate(115.3 48.1) scale(0.1781)"><g fill="none" stroke="#38bdf8" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" stroke-opacity=".8"/><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-23.40s" stroke-width="2.96"/></g></g></g>
+<text x="142.8" y="63.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">process</text>
+<text x="156.0" y="90.5" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Process</text>
+<text x="156.0" y="108.5" text-anchor="middle" font-size="12" fill="#405470">a step: something is done</text>
+<g data-asset="terminal" transform="translate(420.0 10.7) scale(1.0833)"><g fill="none" stroke="#a78bfa" stroke-width="2.77" stroke-linecap="round" stroke-linejoin="round"><path d="M56 22H136a42 42 0 0 1 0 84H56a42 42 0 0 1 0-84Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M56 22H136a42 42 0 0 1 0 84H56a42 42 0 0 1 0-84Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-22.80s" stroke-width="3.69" stroke="#a78bfa"/></g></g>
+<g data-asset="agent" transform="translate(475.8 35.8) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M35 59Q35 46 48 46H80Q93 46 93 59V76Q93 89 80 89H48Q35 89 35 76ZM64 46V35M55 78H73" /><circle cx="64" cy="33" r="4" class="blink" stroke-width="12.1"/><path d="M51 60v6M77 60v6" class="blink"/></g></g>
+<text x="507.0" y="55.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">terminal</text>
+<text x="524.0" y="82.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Terminal</text>
+<text x="524.0" y="100.0" text-anchor="middle" font-size="12" fill="#405470">where the flow</text>
+<text x="524.0" y="117.0" text-anchor="middle" font-size="12" fill="#405470">starts or ends</text>
+<g data-asset="decision" transform="translate(779.4 4.9) scale(1.1731)"><g fill="none" stroke="#fb923c" stroke-width="2.56" stroke-linecap="round" stroke-linejoin="round"><path d="M96 7 185 64 96 121 7 64Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M96 7 185 64 96 121 7 64Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-21.60s" stroke-width="3.41" stroke="#fb923c"/></g></g>
+<g data-asset="success" transform="translate(843.8 44.3) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 63 55 84 94 43" stroke-opacity=".68"/><path d="M34 63 55 84 94 43" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-21.00s" stroke-width="8.08"/></g></g>
+<text x="875.0" y="63.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">decision</text>
+<text x="892.0" y="90.5" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Decision</text>
+<text x="892.0" y="108.5" text-anchor="middle" font-size="12" fill="#405470">yes or no?</text>
+<g data-asset="data" transform="translate(1148.9 5.9) scale(1.1571)"><g fill="none" stroke="#2dd4bf" stroke-width="2.59" stroke-linecap="round" stroke-linejoin="round"><path d="M38 20H184L154 108H8Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M38 20H184L154 108H8Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-20.40s" stroke-width="3.46" stroke="#2dd4bf"/></g></g>
+<g data-asset="server" transform="translate(1226.8 35.8) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M39 38h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 49h14" /><circle cx="82" cy="49" r="4" class="blink" stroke-width="12.1"/><path d="M39 68h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 79h14" /><circle cx="82" cy="79" r="4" class="blink" stroke-width="12.1"/></g></g>
+<text x="1258.0" y="55.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">data</text>
+<text x="1260.0" y="82.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Data</text>
+<text x="1260.0" y="100.0" text-anchor="middle" font-size="12" fill="#405470">something comes in</text>
+<text x="1260.0" y="117.0" text-anchor="middle" font-size="12" fill="#405470">or goes out</text>
+<g data-asset="document" transform="translate(52.3 208.0) scale(1.0800)"><g fill="none" stroke="#f472b6" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H178V99C120 66 72 137 14 104Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M14 16H178V99C120 66 72 137 14 104Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-19.20s" stroke-width="3.7" stroke="#f472b6"/></g></g>
+<g data-asset="chat" transform="translate(111.6 234.4) scale(0.1781)"><g fill="none" stroke="#f472b6" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" stroke-opacity=".8"/><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-18.60s" stroke-width="2.96"/></g></g></g>
+<text x="139.0" y="249.8" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">document</text>
+<text x="156.0" y="276.8" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Document</text>
+<text x="156.0" y="294.8" text-anchor="middle" font-size="12" fill="#405470">a page a person reads</text>
+<g data-asset="stored-data" transform="translate(421.9 209.0) scale(1.0637)"><g fill="none" stroke="#38bdf8" stroke-width="2.82" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M33 16H166Q126 64 166 112H33Q-7 64 33 16Z" stroke-opacity=".65"/><path d="M33 16H166Q126 64 166 112H33Q-7 64 33 16Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-18.00s" stroke-width="3.76"/></g></g>
+<g data-asset="person" transform="translate(458.8 236.7) scale(0.1781)"><g fill="none" stroke="#38bdf8" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" stroke-opacity=".8"/><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-17.40s" stroke-width="2.96"/></g></g></g>
+<text x="486.2" y="252.1" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">stored-data</text>
+<text x="514.4" y="279.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Stored data</text>
+<text x="514.4" y="297.1" text-anchor="middle" font-size="12" fill="#405470">a database,</text>
+<text x="514.4" y="314.1" text-anchor="middle" font-size="12" fill="#405470">locked tests</text>
+<g data-asset="subprocess" transform="translate(793.5 211.4) scale(1.0263)"><g fill="none" stroke="#a78bfa" stroke-width="2.92" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M12 20H180V108H12ZM29 20V108M163 20V108" stroke-opacity=".65"/><path d="M12 20H180V108H12ZM29 20V108M163 20V108" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-16.80s" stroke-width="3.9"/></g></g>
+<g data-asset="agent" transform="translate(836.3 232.9) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M35 59Q35 46 48 46H80Q93 46 93 59V76Q93 89 80 89H48Q35 89 35 76ZM64 46V35M55 78H73" /><circle cx="64" cy="33" r="4" class="blink" stroke-width="12.1"/><path d="M51 60v6M77 60v6" class="blink"/></g></g>
+<text x="867.5" y="252.1" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">subprocess</text>
+<text x="892.0" y="279.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Subprocess</text>
+<text x="892.0" y="297.1" text-anchor="middle" font-size="12" fill="#405470">a step with its</text>
+<text x="892.0" y="314.1" text-anchor="middle" font-size="12" fill="#405470">own diagram</text>
+<g data-asset="delay" transform="translate(1161.5 211.4) scale(1.0263)"><g fill="none" stroke="#fb923c" stroke-width="2.92" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19H132a45 45 0 0 1 0 90H16Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M16 19H132a45 45 0 0 1 0 90H16Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-15.60s" stroke-width="3.9" stroke="#fb923c"/></g></g>
+<g data-asset="success" transform="translate(1213.8 232.9) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 63 55 84 94 43" stroke-opacity=".68"/><path d="M34 63 55 84 94 43" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-15.00s" stroke-width="8.08"/></g></g>
+<text x="1245.0" y="252.1" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">delay</text>
+<text x="1250.8" y="279.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Delay</text>
+<text x="1250.8" y="297.1" text-anchor="middle" font-size="12" fill="#405470">wait for a person</text>
+<text x="1250.8" y="314.1" text-anchor="middle" font-size="12" fill="#405470">or for time</text>
+<g data-asset="manual-operation" transform="translate(21.2 394.2) scale(1.4038)"><g fill="none" stroke="#2dd4bf" stroke-width="2.14" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M10 20H182L152 108H40Z" stroke-opacity=".65"/><path d="M10 20H182L152 108H40Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-14.40s" stroke-width="2.85"/></g></g>
+<g data-asset="server" transform="translate(77.8 448.4) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M39 38h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 49h14" /><circle cx="82" cy="49" r="4" class="blink" stroke-width="12.1"/><path d="M39 68h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 79h14" /><circle cx="82" cy="79" r="4" class="blink" stroke-width="12.1"/></g></g>
+<text x="109.0" y="467.6" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">manual-operation</text>
+<text x="156.0" y="494.6" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Manual operation</text>
+<text x="156.0" y="512.6" text-anchor="middle" font-size="12" fill="#405470">a person does it</text>
+<g data-asset="manual" transform="translate(426.4 419.0) scale(1.0167)"><g fill="none" stroke="#f472b6" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round"><path d="M14 42 178 14V110H14Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M14 42 178 14V110H14Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-13.20s" stroke-width="3.93" stroke="#f472b6"/></g></g>
+<g data-asset="chat" transform="translate(487.1 462.4) scale(0.1781)"><g fill="none" stroke="#f472b6" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" stroke-opacity=".8"/><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-12.60s" stroke-width="2.96"/></g></g></g>
+<text x="514.5" y="477.8" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">manual</text>
+<text x="524.0" y="504.8" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Manual</text>
+<text x="524.0" y="522.8" text-anchor="middle" font-size="12" fill="#405470">a person types it in</text>
+<g data-asset="display" transform="translate(779.0 408.8) scale(1.1769)"><g fill="none" stroke="#38bdf8" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M38 16H141Q209 64 141 112H38L8 64Z" stroke-opacity=".65"/><path d="M38 16H141Q209 64 141 112H38L8 64Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-12.00s" stroke-width="3.4"/></g></g>
+<g data-asset="person" transform="translate(851.4 452.2) scale(0.1781)"><g fill="none" stroke="#38bdf8" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" stroke-opacity=".8"/><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-11.40s" stroke-width="2.96"/></g></g></g>
+<text x="878.8" y="467.6" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">display</text>
+<text x="892.0" y="494.6" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Display</text>
+<text x="892.0" y="512.6" text-anchor="middle" font-size="12" fill="#405470">shown on a screen</text>
+<g data-asset="preparation" transform="translate(1159.8 417.3) scale(1.0433)"><g fill="none" stroke="#a78bfa" stroke-width="2.88" stroke-linecap="round" stroke-linejoin="round"><path d="M39 20H153L184 64 153 108H39L8 64Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M39 20H153L184 64 153 108H39L8 64Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-10.80s" stroke-width="3.83" stroke="#a78bfa"/></g></g>
+<g data-asset="agent" transform="translate(1200.5 439.9) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M35 59Q35 46 48 46H80Q93 46 93 59V76Q93 89 80 89H48Q35 89 35 76ZM64 46V35M55 78H73" /><circle cx="64" cy="33" r="4" class="blink" stroke-width="12.1"/><path d="M51 60v6M77 60v6" class="blink"/></g></g>
+<text x="1231.8" y="459.1" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">preparation</text>
+<text x="1260.0" y="486.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Preparation</text>
+<text x="1260.0" y="504.1" text-anchor="middle" font-size="12" fill="#405470">set up before</text>
+<text x="1260.0" y="521.1" text-anchor="middle" font-size="12" fill="#405470">the work</text>
+<g data-asset="internal-storage" transform="translate(43.0 650.6) scale(1.1774)"><g fill="none" stroke="#fb923c" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M14 14H178V114H14ZM38 14V114M14 37H178" stroke-opacity=".65"/><path d="M14 14H178V114H14ZM38 14V114M14 37H178" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-9.60s" stroke-width="3.4"/></g></g>
+<g data-asset="success" transform="translate(91.9 704.4) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 63 55 84 94 43" stroke-opacity=".68"/><path d="M34 63 55 84 94 43" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-9.00s" stroke-width="8.08"/></g></g>
+<text x="123.1" y="723.6" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">internal-storage</text>
+<text x="170.1" y="750.6" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Internal storage</text>
+<text x="170.1" y="768.6" text-anchor="middle" font-size="12" fill="#405470">kept in memory</text>
+<g data-asset="loop-limit" transform="translate(410.5 650.3) scale(1.1818)"><g fill="none" stroke="#2dd4bf" stroke-width="2.54" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M14 38L38 14H154L178 38V114H14Z" stroke-opacity=".65"/><path d="M14 38L38 14H154L178 38V114H14Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-8.40s" stroke-width="3.38"/></g></g>
+<g data-asset="server" transform="translate(468.3 694.7) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M39 38h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 49h14" /><circle cx="82" cy="49" r="4" class="blink" stroke-width="12.1"/><path d="M39 68h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 79h14" /><circle cx="82" cy="79" r="4" class="blink" stroke-width="12.1"/></g></g>
+<text x="499.5" y="713.9" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">loop-limit</text>
+<text x="524.0" y="740.9" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Loop limit</text>
+<text x="524.0" y="758.9" text-anchor="middle" font-size="12" fill="#405470">where a loop</text>
+<text x="524.0" y="775.9" text-anchor="middle" font-size="12" fill="#405470">starts and ends</text>
+<g data-asset="off-page" transform="translate(762.9 639.9) scale(1.3448)"><g fill="none" stroke="#f472b6" stroke-width="2.23" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 12H156V80L96 118 36 80Z" stroke-opacity=".65"/><path d="M36 12H156V80L96 118 36 80Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-7.20s" stroke-width="2.97"/></g></g>
+<g data-asset="chat" transform="translate(847.6 662.7) scale(0.1781)"><g fill="none" stroke="#f472b6" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" stroke-opacity=".8"/><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-6.60s" stroke-width="2.96"/></g></g></g>
+<text x="875.0" y="678.1" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">off-page</text>
+<text x="892.0" y="705.1" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Off page</text>
+<text x="892.0" y="723.1" text-anchor="middle" font-size="12" fill="#405470">goes on in</text>
+<text x="892.0" y="740.1" text-anchor="middle" font-size="12" fill="#405470">another diagram</text>
+<g data-asset="hexagon-tall" transform="translate(1104.0 621.9) scale(1.6250)"><g fill="none" stroke="#38bdf8" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M96 6 151 35V93L96 122 41 93V35Z" stroke-opacity=".65"/><path d="M96 6 151 35V93L96 122 41 93V35Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-6.00s" stroke-width="2.46"/></g></g>
+<g data-asset="person" transform="translate(1200.6 685.5) scale(0.1781)"><g fill="none" stroke="#38bdf8" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" stroke-opacity=".8"/><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-5.40s" stroke-width="2.96"/></g></g></g>
+<text x="1228.0" y="700.9" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">hexagon-tall</text>
+<text x="1260.0" y="727.9" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Hexagon tall</text>
+<text x="1260.0" y="745.9" text-anchor="middle" font-size="12" fill="#405470">a condition</text>
+<text x="1260.0" y="762.9" text-anchor="middle" font-size="12" fill="#405470">that is set</text>
+<g data-asset="activity" transform="translate(69.9 884.5) scale(0.8971)"><g fill="none" stroke="#a78bfa" stroke-width="3.34" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M40 24H152Q178 24 178 50V78Q178 104 152 104H40Q14 104 14 78V50Q14 24 40 24Z" stroke-opacity=".65"/><path d="M40 24H152Q178 24 178 50V78Q178 104 152 104H40Q14 104 14 78V50Q14 24 40 24Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-4.80s" stroke-width="4.46"/></g></g>
+<g data-asset="agent" transform="translate(107.8 906.2) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M35 59Q35 46 48 46H80Q93 46 93 59V76Q93 89 80 89H48Q35 89 35 76ZM64 46V35M55 78H73" /><circle cx="64" cy="33" r="4" class="blink" stroke-width="12.1"/><path d="M51 60v6M77 60v6" class="blink"/></g></g>
+<text x="139.0" y="925.4" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">activity</text>
+<text x="156.0" y="952.4" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Activity</text>
+<text x="156.0" y="970.4" text-anchor="middle" font-size="12" fill="#405470">a UML activity</text>
+<g data-asset="use-case" transform="translate(432.5 880.9) scale(0.9531)"><g fill="none" stroke="#fb923c" stroke-width="3.15" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M10 64a86 50 0 1 0 172 0a86 50 0 1 0-172 0" stroke-opacity=".65"/><path d="M10 64a86 50 0 1 0 172 0a86 50 0 1 0-172 0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-3.60s" stroke-width="4.2"/></g></g>
+<g data-asset="success" transform="translate(475.8 906.2) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 63 55 84 94 43" stroke-opacity=".68"/><path d="M34 63 55 84 94 43" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-3.00s" stroke-width="8.08"/></g></g>
+<text x="507.0" y="925.4" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">use-case</text>
+<text x="524.0" y="952.4" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Use case</text>
+<text x="524.0" y="970.4" text-anchor="middle" font-size="12" fill="#405470">a UML use case</text>
+<g data-asset="component" transform="translate(796.0 877.9) scale(1.0000)"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" stroke-opacity=".65"/><path d="M34 14H174V114H34ZM18 34H51V50H18ZM18 78H51V94H18Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-2.40s" stroke-width="4"/></g></g>
+<g data-asset="server" transform="translate(856.0 906.2) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M39 38h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 49h14" /><circle cx="82" cy="49" r="4" class="blink" stroke-width="12.1"/><path d="M39 68h50q4 0 4 4v14q0 4-4 4H39q-4 0-4-4v-14q0-4 4-4zM45 79h14" /><circle cx="82" cy="79" r="4" class="blink" stroke-width="12.1"/></g></g>
+<text x="887.2" y="925.4" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">component</text>
+<text x="908.0" y="952.4" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Component</text>
+<text x="908.0" y="970.4" text-anchor="middle" font-size="12" fill="#405470">a UML component</text>
+<g data-asset="note" transform="translate(1171.3 882.8) scale(0.9242)"><g fill="none" stroke="#f472b6" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M26 10H136L166 40V118H26ZM136 10V40H166" stroke-opacity=".65"/><path d="M26 10H136L166 40V118H26ZM136 10V40H166" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-1.20s" stroke-width="4.33"/></g></g>
+<g data-asset="chat" transform="translate(1230.6 923.9) scale(0.1781)"><g fill="none" stroke="#f472b6" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" stroke-opacity=".8"/><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-0.60s" stroke-width="2.96"/></g></g></g>
+<text x="1258.0" y="939.3" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">note</text>
+<text x="1260.0" y="966.3" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Note</text>
+<text x="1260.0" y="984.3" text-anchor="middle" font-size="12" fill="#405470">a remark</text>
+<style>.run{opacity:0;animation:run 24s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}8.333%{opacity:1;stroke-dashoffset:-100}8.334%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

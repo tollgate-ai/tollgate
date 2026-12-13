@@ -3,19 +3,18 @@
  "level": "component",
  "title": "The driver",
  "desc": "Inside the driver: the step commands run the task loop up to the next step. The task loop runs each ticket in plan order. The ticket loop asks the role caller for each role, asks the stop rules whether to stop, and runs the gate on each try. When the tries stop, the stop rules hand the stop to the part that asks the advisor, who decides.",
- "packets": true,
  "names": {"server": "Your machine"},
  "boundaries": [{"id": "driver", "name": "The driver", "type": "Container: Python"}],
  "elements": [
-  {"id": "session", "type": "system", "external": true, "name": "Your Claude Code session", "description": "Runs each role as a subagent", "col": 0, "row": 0},
-  {"id": "step", "type": "component", "name": "The step commands", "tech": "Python", "description": "Next step, and hand back an answer", "col": 0, "row": 1, "parent": "driver", "icon": "terminal"},
-  {"id": "task", "type": "component", "name": "The task loop", "tech": "Python", "description": "Runs the tickets in plan order", "col": 1, "row": 1, "parent": "driver", "icon": "workflow"},
-  {"id": "stop", "type": "component", "kind": "check", "name": "The stop rules", "tech": "Python", "description": "Tries, time, and cost", "col": 0, "row": 2, "parent": "driver", "icon": "clock"},
-  {"id": "ticket", "type": "component", "name": "The ticket loop", "tech": "Python", "description": "Tests first, then tries", "col": 1, "row": 2, "parent": "driver", "icon": "ticket"},
-  {"id": "caller", "type": "component", "kind": "ai", "name": "The role caller", "tech": "Python", "description": "A step in session mode, a process in background mode", "col": 2, "row": 2, "parent": "driver", "icon": "ai"},
-  {"id": "advisor", "type": "component", "kind": "advisor", "name": "Asking the advisor", "tech": "Python", "description": "Asks who decides when the tries stop", "col": 0, "row": 3, "parent": "driver"},
-  {"id": "gate", "type": "container", "kind": "check", "name": "The gate", "tech": "Python", "description": "Decides whether a try passes", "col": 1, "row": 4, "icon": "gate"},
-  {"id": "state", "type": "database", "name": "The state folder", "tech": "files", "description": "The step file and the saved answers", "col": 2, "row": 4}
+  {"id": "session", "type": "system", "external": true, "icon": "laptop", "asset": "laptop", "name": "Your Claude Code session", "description": "Runs each role as a subagent", "col": 0, "row": 0},
+  {"id": "step", "type": "component", "name": "The step commands", "tech": "Python", "description": "Next step, and hand back an answer", "col": 0, "row": 1, "parent": "driver", "icon": "monitor"},
+  {"id": "task", "type": "component", "name": "The task loop", "tech": "Python", "description": "Runs the tickets in plan order", "col": 1, "row": 1, "parent": "driver", "icon": "task-plan", "asset": "task-plan"},
+  {"id": "stop", "type": "component", "kind": "check", "name": "The stop rules", "tech": "Python", "description": "Tries, time, and cost", "col": 0, "row": 2, "parent": "driver", "icon": "stop-rule", "asset": "stop-rule"},
+  {"id": "ticket", "type": "component", "name": "The ticket loop", "tech": "Python", "description": "Tests first, then tries", "col": 1, "row": 2, "parent": "driver", "icon": "ticket", "asset": "ticket"},
+  {"id": "caller", "type": "component", "kind": "ai", "name": "The role caller", "tech": "Python", "description": "A step in session mode, a process in background mode", "col": 2, "row": 2, "parent": "driver", "icon": "agent"},
+  {"id": "advisor", "type": "component", "kind": "advisor", "name": "Asking the advisor", "tech": "Python", "description": "Asks who decides when the tries stop", "col": 0, "row": 3, "parent": "driver", "icon": "advice", "asset": "advice"},
+  {"id": "gate", "type": "container", "kind": "check", "name": "The gate", "tech": "Python", "description": "Decides whether a try passes", "col": 1, "row": 4, "icon": "quality-gate", "asset": "quality-gate"},
+  {"id": "state", "type": "database", "name": "The state folder", "tech": "files", "description": "The step file and the saved answers", "col": 2, "row": 4, "icon": "state-store", "asset": "state-store"}
  ],
  "relations": [
   {"from": "session", "to": "step", "label": "Asks for the next step"},
