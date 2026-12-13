@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/tollgate-ai/tollgate/compare/v0.21.0...v0.22.0) (2026-12-13)
+
+
+### Features
+
+* **diagram:** draw every diagram from one asset pack ([c091e0f](https://github.com/tollgate-ai/tollgate/commit/c091e0f92d427ef2043539f951848b0d504c928f))
+
 ## [0.21.0](https://github.com/tollgate-ai/tollgate/compare/v0.20.2...v0.21.0) (2026-11-30)
 
 
