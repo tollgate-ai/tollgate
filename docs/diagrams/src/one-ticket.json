@@ -1,7 +1,6 @@
 {
  "title": "How one ticket is built",
  "desc": "The AI builds from its best try. First the locked tests must pass; then the reviewers check the rest, and the try needs a score of 70% or more. Then the change gets a pass record and waits to merge. When a try fails, the AI tries again with the reasons. After 3 tries, it asks the advisor: a second AI, or you.",
- "packets": true,
  "nodes": [
   {
    "id": "b",
@@ -9,7 +8,8 @@
    "col": 0,
    "row": 0,
    "kind": "ai",
-   "shape": "start"
+   "shape": "terminal",
+   "icon": "worktree"
   },
   {
    "id": "q",
@@ -17,7 +17,7 @@
    "col": 1,
    "row": 0,
    "kind": "check",
-   "icon": "test",
+   "icon": "test-lock",
    "shape": "decision"
   },
   {
@@ -26,7 +26,8 @@
    "col": 2,
    "row": 0,
    "kind": "check",
-   "shape": "decision"
+   "shape": "decision",
+   "icon": "quality-gate"
   },
   {
    "id": "s",
@@ -34,8 +35,8 @@
    "col": 3,
    "row": 0,
    "kind": "server",
-   "icon": "merge",
-   "shape": "end"
+   "icon": "pass-record",
+   "shape": "terminal"
   },
   {
    "id": "t",
@@ -43,7 +44,8 @@
    "col": 1,
    "row": 1,
    "kind": "check",
-   "shape": "decision"
+   "shape": "decision",
+   "icon": "driver-loop"
   },
   {
    "id": "a",
@@ -51,7 +53,8 @@
    "col": 1,
    "row": 2,
    "kind": "advisor",
-   "shape": "wait"
+   "shape": "delay",
+   "icon": "advice"
   }
  ],
  "edges": [
@@ -98,21 +101,5 @@
  ],
  "names": {
   "server": "STORE"
- },
- "ticket": {
-  "path": [
-   [
-    "b",
-    "q"
-   ],
-   [
-    "q",
-    "sc"
-   ],
-   [
-    "sc",
-    "s"
-   ]
-  ]
  }
 }

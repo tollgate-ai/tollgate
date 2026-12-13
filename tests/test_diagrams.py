@@ -7,12 +7,13 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from diagram.flow import THEMES
+from diagram import assets
+from diagram.look import THEMES
 
 ROOT = Path(__file__).resolve().parent.parent
 DIAGRAMS = ROOT / "docs" / "diagrams"
 NS = "{http://www.w3.org/2000/svg}"
-SKIP = {".git", "node_modules", "dist", ".tollgate", "fixtures"}
+SKIP = {".git", "node_modules", "dist", ".tollgate", "fixtures", "assets", "own_assets"}
 
 
 def files(pattern):
@@ -31,17 +32,20 @@ def contrast(a, b):
 
 
 class TestDiagrams(unittest.TestCase):
-    def test_each_object_in_a_scene_says_what_it_means(self):
-        # The build keeps one meaning for each object only where objects say what they mean.
+    def test_each_object_in_a_scene_names_itself(self):
+        # A scene is read through its words: each object has a head, and each step says its text.
         import json
+
+        from diagram import assets
 
         for src in sorted((DIAGRAMS / "src").glob("*.json")):
             spec = json.loads(src.read_text())
             if spec.get("type") != "scene":
                 continue
             for o in spec["objects"]:
-                with self.subTest(file=src.name, object=o["type"]):
-                    self.assertTrue(o.get("means"), "give the object 'means'")
+                with self.subTest(file=src.name, object=o["id"]):
+                    self.assertTrue(o.get("head"), "give the object a 'head'")
+                    self.assertIn(o["asset"], assets.names())
 
     def test_no_mermaid_in_markdown(self):
         found = [
@@ -82,8 +86,6 @@ class TestDiagrams(unittest.TestCase):
     def test_words_are_for_people(self):
         """No internal names in a picture: tag names, long hex ids, file paths."""
         for path in files("*.svg"):
-            if "icons" in path.name:
-                continue
             words = " ".join(
                 e.text or ""
                 for e in ET.fromstring(path.read_text()).iter()
@@ -100,7 +102,7 @@ class TestDiagrams(unittest.TestCase):
             data = json.loads(spec.read_text())
             if data.get("type") == "scene" or "nodes" not in data:
                 continue  # a scene, or the callouts of a view drawn by build.py
-            kinds = {n.get("kind", "neutral") for n in data["nodes"] if not n.get("aws")}
+            kinds = {n.get("kind", "neutral") for n in data["nodes"]}
             with self.subTest(diagram=spec.stem):
                 self.assertNotEqual(kinds, {"neutral"}, "give the boxes the kind that drives them")
 
@@ -123,20 +125,50 @@ class TestDiagrams(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_theme_colors_meet_contrast(self):
+        colors = assets.index()["colors"]
         for name, t in THEMES.items():
-            fills = [t["box"]] + [tint for _, tint in t["kinds"].values()]
-            for fill in fills:
-                with self.subTest(theme=name, fill=fill):
-                    self.assertGreaterEqual(contrast(t["text"], fill), 4.5)
-                    self.assertGreaterEqual(contrast(t["sub"], fill), 4.5)
-            for kind, (accent, tint) in t["kinds"].items():
-                with self.subTest(theme=name, kind=kind):
-                    self.assertGreaterEqual(contrast(accent, tint), 4.5)
-            for tone, color in t["tones"].items():
-                with self.subTest(theme=name, tone=tone):
-                    self.assertGreaterEqual(contrast(color, t["page"]), 4.5)
-            self.assertGreaterEqual(contrast(t["edge"], t["page"]), 3.0, name)
-            self.assertGreaterEqual(contrast(t["sub"], t["page"]), 4.5, name)
+            # Words sit on the page, or on the solid surface of a shape.
+            for ground in (t["page"], colors["surface"][name]):
+                with self.subTest(theme=name, ground=ground):
+                    self.assertGreaterEqual(contrast(t["text"], ground), 4.5)
+                    self.assertGreaterEqual(contrast(t["sub"], ground), 4.5)
+            # An accent is a line: 3 to 1 against the page, as for any shape that is not text.
+            for accent in assets.COLORS.values():
+                value = accent if name == "dark" else colors["light"][accent]
+                with self.subTest(theme=name, accent=value):
+                    self.assertGreaterEqual(contrast(value, t["page"]), 3.0)
+
+    def test_no_words_in_an_accent(self):
+        light = assets.index()["colors"]["light"]
+        accents = {*assets.COLORS.values(), *(light[a] for a in assets.COLORS.values())}
+        for path in DIAGRAMS.glob("*.svg"):
+            root = ET.fromstring(path.read_text())
+            with self.subTest(path=path.name):
+                for e in root.iter(f"{NS}text"):
+                    self.assertNotIn(e.get("fill"), accents, e.text)
+
+    def test_every_shape_and_arrow_is_an_asset(self):
+        """Only the files of diagram/assets draw: the rest of a drawing is words, the patch
+        under them, and the page."""
+        known = set(assets.names())
+        for path in DIAGRAMS.glob("*.svg"):
+            root = ET.fromstring(path.read_text())
+            with self.subTest(path=path.name):
+                for bad in ("linearGradient", "radialGradient", "marker", "pattern"):
+                    self.assertEqual(root.findall(f".//{NS}{bad}"), [], bad)
+                for g in root.iter(f"{NS}g"):
+                    if g.get("data-asset"):
+                        self.assertIn(g.get("data-asset"), known)
+                inside = {
+                    id(e) for g in root.iter(f"{NS}g") if g.get("data-asset") for e in g.iter()
+                }
+                for e in root.iter():
+                    tag = e.tag.removeprefix(NS)
+                    if tag in ("path", "circle", "ellipse", "polygon", "polyline", "line"):
+                        self.assertIn(id(e), inside, f"a {tag} outside an asset")
+                    if tag == "rect" and id(e) not in inside:
+                        # The page, or the patch of page under a label.
+                        self.assertIn(e.get("fill"), {t["page"] for t in THEMES.values()})
 
     def test_every_diagram_is_used(self):
         markdown = "".join(p.read_text(errors="ignore") for p in files("*.md"))

@@ -1,173 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 868 794" width="868" height="794" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 849 782" width="849" height="782" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">The records the store keeps, and the keys that link them</title>
 <desc id="desc">The store keeps records as files in the state folder, not in a database. A plan lock lists the tickets of a task; each ticket has a lock of its tests, and at most one older lock it replaced. A pass record names its ticket and the fingerprint of the lock, and the commit it started from, which has its own pass record unless it is main. A ready change and your approval name the commit of a pass record.</desc>
-<defs><marker id="end-triangle" data-end="triangle" viewBox="0 0 16 14" refX="16" refY="7" markerWidth="16" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L15,7 L1,13 Z" fill="#ffffff" stroke="#818b98" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-arrow" data-end="arrow" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2,2 L13,7 L2,12" fill="none" stroke="#818b98" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="end-diamond" data-end="diamond" viewBox="0 0 22 12" refX="22" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L11,1 L21,6 L11,11 Z" fill="#818b98" stroke="#818b98" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-open-diamond" data-end="open diamond" viewBox="0 0 22 12" refX="22" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L11,1 L21,6 L11,11 Z" fill="#ffffff" stroke="#818b98" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-exactly-one" data-end="exactly one" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M14,2 V16 M19,2 V16" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><marker id="end-zero-or-one" data-end="zero or one" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle cx="9" cy="9" r="4" fill="#ffffff" stroke="#818b98" stroke-width="1.5"/><path d="M19,2 V16" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><marker id="end-one-or-many" data-end="one or many" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8,2 V16 M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><marker id="end-zero-or-many" data-end="zero or many" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle cx="6" cy="9" r="4" fill="#ffffff" stroke="#818b98" stroke-width="1.5"/><path d="M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><pattern id="grid" x="-24" y="-24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#eef1f4" stroke-width="1"/></pattern></defs>
-<rect x="-24" y="-24" width="868" height="794" fill="#ffffff"/>
-<rect x="-24" y="-24" width="868" height="794" fill="url(#grid)"/>
-<path class="relation" data-from="plans" data-to="oldplans" d="M206.8,89.0 L377.4,89.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-exactly-one)" marker-end="url(#end-zero-or-many)"/>
-<path class="relation" data-from="plans" data-to="locks" d="M103.4,178.0 L103.4,286.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-zero-or-one)" marker-end="url(#end-zero-or-many)"/>
-<path class="relation" data-from="locks" data-to="oldlocks" d="M103.4,484.0 L103.4,588.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-exactly-one)" marker-end="url(#end-zero-or-one)"/>
-<path class="relation" data-from="locks" data-to="passes" d="M206.8,385.0 L377.4,385.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-exactly-one)" marker-end="url(#end-zero-or-many)"/>
-<path class="relation" data-from="passes" data-to="passes" d="M449.1,266.0 L449.1,234.0 Q449.1,222.0 461.1,222.0 L497.1,222.0 Q509.1,222.0 509.1,234.0 L509.1,266.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-zero-or-one)" marker-end="url(#end-zero-or-many)"/>
-<path class="relation" data-from="passes" data-to="ready" d="M580.8,385.0 L652.8,385.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-exactly-one)" marker-end="url(#end-zero-or-one)"/>
-<path class="relation" data-from="passes" data-to="approvals" d="M479.1,504.0 L479.1,588.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-zero-or-one)" marker-end="url(#end-zero-or-one)"/>
-<g class="er-box" data-box="plans">
-<rect x="0.0" y="0.0" width="206.8" height="178.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(14.0,12.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h7M9 15.5h7M9 19h4"/></g>
-<text x="40.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">STORE</text>
-<text x="14.0" y="52.0" font-size="14" font-weight="700" fill="#1f2328">plan locks</text>
-<line x1="0.0" y1="68.0" x2="206.8" y2="68.0" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.6"/>
-<rect class="tag" x="14.0" y="77.0" width="21" height="14" rx="2" fill="none" stroke="#1a7f37" stroke-width="1"/>
-<text x="18.6" y="87.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#1a7f37">PK</text>
-<text x="43.0" y="88.0" font-size="12" fill="#1f2328">task</text>
-<text x="164.0" y="88.0" font-size="12" fill="#59636e">text</text>
-<text x="43.0" y="108.0" font-size="12" fill="#1f2328">commit</text>
-<text x="149.6" y="108.0" font-size="12" fill="#59636e">commit</text>
-<text x="43.0" y="128.0" font-size="12" fill="#1f2328">files</text>
-<text x="149.6" y="128.0" font-size="12" fill="#59636e">object</text>
-<text x="43.0" y="148.0" font-size="12" fill="#1f2328">version</text>
-<text x="171.2" y="148.0" font-size="12" fill="#59636e">int</text>
-<text x="43.0" y="168.0" font-size="12" fill="#1f2328">at</text>
-<text x="164.0" y="168.0" font-size="12" fill="#59636e">time</text>
-</g>
-<g class="er-box" data-box="oldplans">
-<rect x="377.4" y="10.0" width="203.4" height="158.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(391.4,22.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h7M9 15.5h7M9 19h4"/></g>
-<text x="417.4" y="35.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">STORE</text>
-<text x="391.4" y="62.0" font-size="14" font-weight="700" fill="#1f2328">replaced plan locks</text>
-<line x1="377.4" y1="78.0" x2="580.8" y2="78.0" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.6"/>
-<rect class="tag" x="391.4" y="87.0" width="21" height="14" rx="2" fill="none" stroke="#1a7f37" stroke-width="1"/>
-<text x="396.0" y="97.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#1a7f37">PK</text>
-<rect class="tag" x="416.4" y="87.0" width="21" height="14" rx="2" fill="none" stroke="#1a7f37" stroke-width="1"/>
-<text x="421.0" y="97.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#1a7f37">FK</text>
-<text x="445.4" y="98.0" font-size="12" fill="#1f2328">task</text>
-<text x="538.0" y="98.0" font-size="12" fill="#59636e">text</text>
-<rect class="tag" x="391.4" y="107.0" width="21" height="14" rx="2" fill="none" stroke="#1a7f37" stroke-width="1"/>
-<text x="396.0" y="117.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#1a7f37">PK</text>
-<text x="445.4" y="118.0" font-size="12" fill="#1f2328">version</text>
-<text x="545.2" y="118.0" font-size="12" fill="#59636e">int</text>
-<text x="445.4" y="138.0" font-size="12" fill="#1f2328">commit</text>
-<text x="523.6" y="138.0" font-size="12" fill="#59636e">commit</text>
-<text x="445.4" y="158.0" font-size="12" fill="#1f2328">files</text>
-<text x="523.6" y="158.0" font-size="12" fill="#59636e">object</text>
-</g>
-<g class="er-box" data-box="locks">
-<rect x="0.0" y="286.0" width="206.8" height="198.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(14.0,298.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2.5"/></g>
-<text x="40.0" y="311.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">STORE</text>
-<text x="14.0" y="338.0" font-size="14" font-weight="700" fill="#1f2328">locks</text>
-<line x1="0.0" y1="354.0" x2="206.8" y2="354.0" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.6"/>
-<rect class="tag" x="14.0" y="363.0" width="21" height="14" rx="2" fill="none" stroke="#1a7f37" stroke-width="1"/>
-<text x="18.6" y="373.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#1a7f37">PK</text>
-<text x="43.0" y="374.0" font-size="12" fill="#1f2328">ticket</text>
-<text x="164.0" y="374.0" font-size="12" fill="#59636e">text</text>
-<text x="43.0" y="394.0" font-size="12" fill="#1f2328">base_commit</text>
-<text x="149.6" y="394.0" font-size="12" fill="#59636e">commit</text>
-<text x="43.0" y="414.0" font-size="12" fill="#1f2328">commit</text>
-<text x="149.6" y="414.0" font-size="12" fill="#59636e">commit</text>
-<text x="43.0" y="434.0" font-size="12" fill="#1f2328">manifest</text>
-<text x="149.6" y="434.0" font-size="12" fill="#59636e">object</text>
-<text x="43.0" y="454.0" font-size="12" fill="#1f2328">number</text>
-<text x="149.6" y="454.0" font-size="12" fill="#59636e">1 or 2</text>
-<text x="43.0" y="474.0" font-size="12" fill="#1f2328">at</text>
-<text x="164.0" y="474.0" font-size="12" fill="#59636e">time</text>
-</g>
-<g class="er-box" data-box="passes">
-<rect x="377.4" y="266.0" width="203.4" height="238.0" rx="4" fill="#fff9e5" stroke="#9a6700" stroke-width="1.3"/>
-<g transform="translate(391.4,278.0) scale(0.7500)" fill="none" stroke="#9a6700" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3v12.5h-3z"/><path d="M6.5 10h14v3h-14z"/><path d="M10 10l-2 3M14 10l-2 3M18 10l-2 3"/><path d="M2 20.5h20"/></g>
-<text x="417.4" y="291.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#9a6700">GATE</text>
-<text x="391.4" y="318.0" font-size="14" font-weight="700" fill="#1f2328">pass records</text>
-<line x1="377.4" y1="334.0" x2="580.8" y2="334.0" stroke="#9a6700" stroke-width="1" stroke-opacity="0.6"/>
-<rect class="tag" x="391.4" y="343.0" width="21" height="14" rx="2" fill="none" stroke="#9a6700" stroke-width="1"/>
-<text x="396.0" y="353.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#9a6700">PK</text>
-<text x="420.4" y="354.0" font-size="12" fill="#1f2328">commit</text>
-<text x="523.6" y="354.0" font-size="12" fill="#59636e">commit</text>
-<rect class="tag" x="391.4" y="363.0" width="21" height="14" rx="2" fill="none" stroke="#9a6700" stroke-width="1"/>
-<text x="396.0" y="373.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#9a6700">FK</text>
-<text x="420.4" y="374.0" font-size="12" fill="#1f2328">ticket</text>
-<text x="538.0" y="374.0" font-size="12" fill="#59636e">text</text>
-<rect class="tag" x="391.4" y="383.0" width="21" height="14" rx="2" fill="none" stroke="#9a6700" stroke-width="1"/>
-<text x="396.0" y="393.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#9a6700">FK</text>
-<text x="420.4" y="394.0" font-size="12" fill="#1f2328">lock_sha256</text>
-<text x="538.0" y="394.0" font-size="12" fill="#59636e">text</text>
-<rect class="tag" x="391.4" y="403.0" width="21" height="14" rx="2" fill="none" stroke="#9a6700" stroke-width="1"/>
-<text x="396.0" y="413.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#9a6700">FK</text>
-<text x="420.4" y="414.0" font-size="12" fill="#1f2328">base_commit</text>
-<text x="523.6" y="414.0" font-size="12" fill="#59636e">commit</text>
-<text x="420.4" y="434.0" font-size="12" fill="#1f2328">tier</text>
-<text x="523.6" y="434.0" font-size="12" fill="#59636e">1 to 4</text>
-<text x="420.4" y="454.0" font-size="12" fill="#1f2328">checks</text>
-<text x="523.6" y="454.0" font-size="12" fill="#59636e">object</text>
-<text x="420.4" y="474.0" font-size="12" fill="#1f2328">score</text>
-<text x="545.2" y="474.0" font-size="12" fill="#59636e">int</text>
-<text x="420.4" y="494.0" font-size="12" fill="#1f2328">at</text>
-<text x="538.0" y="494.0" font-size="12" fill="#59636e">time</text>
-</g>
-<g class="er-box" data-box="ready">
-<rect x="652.8" y="306.0" width="167.4" height="158.0" rx="4" fill="#fff9e5" stroke="#9a6700" stroke-width="1.3"/>
-<g transform="translate(666.8,318.0) scale(0.7500)" fill="none" stroke="#9a6700" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M6 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M18 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M6 8v8"/><path d="M6 8c0 3 4 4 10 4"/></g>
-<text x="692.8" y="331.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#9a6700">GATE</text>
-<text x="666.8" y="358.0" font-size="14" font-weight="700" fill="#1f2328">ready changes</text>
-<line x1="652.8" y1="374.0" x2="820.2" y2="374.0" stroke="#9a6700" stroke-width="1" stroke-opacity="0.6"/>
-<rect class="tag" x="666.8" y="383.0" width="21" height="14" rx="2" fill="none" stroke="#9a6700" stroke-width="1"/>
-<text x="671.4" y="393.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#9a6700">PK</text>
-<text x="695.8" y="394.0" font-size="12" fill="#1f2328">ticket</text>
-<text x="777.4" y="394.0" font-size="12" fill="#59636e">text</text>
-<rect class="tag" x="666.8" y="403.0" width="21" height="14" rx="2" fill="none" stroke="#9a6700" stroke-width="1"/>
-<text x="671.4" y="413.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#9a6700">FK</text>
-<text x="695.8" y="414.0" font-size="12" fill="#1f2328">commit</text>
-<text x="763.0" y="414.0" font-size="12" fill="#59636e">commit</text>
-<text x="695.8" y="434.0" font-size="12" fill="#1f2328">branch</text>
-<text x="777.4" y="434.0" font-size="12" fill="#59636e">text</text>
-<text x="695.8" y="454.0" font-size="12" fill="#1f2328">at</text>
-<text x="777.4" y="454.0" font-size="12" fill="#59636e">time</text>
-</g>
-<g class="er-box" data-box="oldlocks">
-<rect x="0.0" y="588.0" width="206.8" height="158.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(14.0,600.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2.5"/></g>
-<text x="40.0" y="613.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">STORE</text>
-<text x="14.0" y="640.0" font-size="14" font-weight="700" fill="#1f2328">replaced locks</text>
-<line x1="0.0" y1="656.0" x2="206.8" y2="656.0" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.6"/>
-<rect class="tag" x="14.0" y="665.0" width="21" height="14" rx="2" fill="none" stroke="#1a7f37" stroke-width="1"/>
-<text x="18.6" y="675.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#1a7f37">PK</text>
-<rect class="tag" x="39.0" y="665.0" width="21" height="14" rx="2" fill="none" stroke="#1a7f37" stroke-width="1"/>
-<text x="43.6" y="675.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#1a7f37">FK</text>
-<text x="68.0" y="676.0" font-size="12" fill="#1f2328">ticket</text>
-<text x="164.0" y="676.0" font-size="12" fill="#59636e">text</text>
-<text x="68.0" y="696.0" font-size="12" fill="#1f2328">commit</text>
-<text x="149.6" y="696.0" font-size="12" fill="#59636e">commit</text>
-<text x="68.0" y="716.0" font-size="12" fill="#1f2328">manifest</text>
-<text x="149.6" y="716.0" font-size="12" fill="#59636e">object</text>
-<text x="68.0" y="736.0" font-size="12" fill="#1f2328">number</text>
-<text x="185.6" y="736.0" font-size="12" fill="#59636e">1</text>
-</g>
-<g class="er-box" data-box="approvals">
-<rect x="377.4" y="588.0" width="203.4" height="158.0" rx="4" fill="#f3f8ff" stroke="#0969da" stroke-width="1.3"/>
-<g transform="translate(391.4,600.0) scale(0.7500)" fill="none" stroke="#0969da" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h17v15h-17z"/><path d="M7 9l3 3l-3 3"/><path d="M12.5 15H17"/></g>
-<text x="417.4" y="613.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#0969da">YOU</text>
-<text x="391.4" y="640.0" font-size="14" font-weight="700" fill="#1f2328">approvals</text>
-<line x1="377.4" y1="656.0" x2="580.8" y2="656.0" stroke="#0969da" stroke-width="1" stroke-opacity="0.6"/>
-<rect class="tag" x="391.4" y="665.0" width="21" height="14" rx="2" fill="none" stroke="#0969da" stroke-width="1"/>
-<text x="396.0" y="675.2" font-size="9" font-weight="700" letter-spacing="0.5" fill="#0969da">PK</text>
-<text x="420.4" y="676.0" font-size="12" fill="#1f2328">commit</text>
-<text x="523.6" y="676.0" font-size="12" fill="#59636e">commit</text>
-<text x="420.4" y="696.0" font-size="12" fill="#1f2328">ticket</text>
-<text x="538.0" y="696.0" font-size="12" fill="#59636e">text</text>
-<text x="420.4" y="716.0" font-size="12" fill="#1f2328">approver</text>
-<text x="538.0" y="716.0" font-size="12" fill="#59636e">text</text>
-<text x="420.4" y="736.0" font-size="12" fill="#1f2328">at</text>
-<text x="538.0" y="736.0" font-size="12" fill="#59636e">time</text>
-</g>
-<rect class="label" x="258.7" y="79.0" width="66.8" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="292.1" y="92.8" text-anchor="middle" font-size="11" fill="#59636e">replaced</text>
-<rect class="label" x="43.6" y="222.0" width="119.6" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="103.4" y="235.8" text-anchor="middle" font-size="11" fill="#59636e">lists the ticket</text>
-<rect class="label" x="70.0" y="526.0" width="66.8" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="103.4" y="539.8" text-anchor="middle" font-size="11" fill="#59636e">replaced</text>
-<rect class="label" x="248.8" y="375.0" width="86.6" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="292.1" y="388.8" text-anchor="middle" font-size="11" fill="#59636e">fingerprint</text>
-<rect class="label" x="432.5" y="198.0" width="93.2" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="479.1" y="211.8" text-anchor="middle" font-size="11" fill="#59636e">started from</text>
-<rect class="label" x="422.6" y="536.0" width="113.0" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="479.1" y="549.8" text-anchor="middle" font-size="11" fill="#59636e">the same commit</text>
+<style>.surface{fill:#ffffff}[stroke="#2dd4bf"]{stroke:#08786e}[fill="#2dd4bf"]{fill:#08786e}[stroke="#38bdf8"]{stroke:#0369a1}[fill="#38bdf8"]{fill:#0369a1}[stroke="#a78bfa"]{stroke:#6941bb}[fill="#a78bfa"]{fill:#6941bb}[stroke="#f472b6"]{stroke:#b91c73}[fill="#f472b6"]{fill:#b91c73}[stroke="#fb923c"]{stroke:#b54c0c}[fill="#fb923c"]{fill:#b54c0c}[stroke="#263655"]{stroke:#bdcee6}[fill="#263655"]{fill:#bdcee6}.surface{fill:#ffffff}[stroke="#38bdf8"]>.surface{fill:#e6f2ff;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#e6f2ff;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#f0eafe;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#f0eafe;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#def6f1;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#def6f1;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#fff0d9;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#fff0d9;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#ffe7f1;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#ffe7f1;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-24" y="-24" width="849" height="782" fill="#ffffff"/>
+<g data-asset="zero-or-many" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M204.8 87.0L329.4 87.0" stroke-opacity=".65"/><path d="M204.8 87.0L329.4 87.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M329.4 87.0C329.4 84.8 331.2 83.0 333.4 83.0C335.6 83.0 337.4 84.8 337.4 87.0C337.4 89.2 335.6 91.0 333.4 91.0C331.2 91.0 329.4 89.2 329.4 87.0Z" /><path d="M337.4 87.0L355.4 87.0" /><path d="M345.4 87.0L355.4 80.0M345.4 87.0L355.4 94.0" /><path d="M217.8 93.0L217.8 81.0M211.8 93.0L211.8 81.0" /></g>
+<g data-asset="zero-or-many" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M102.4 196.0L102.4 256.0" stroke-opacity=".65"/><path d="M102.4 196.0L102.4 256.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M102.4 256.0C104.6 256.0 106.4 257.8 106.4 260.0C106.4 262.2 104.6 264.0 102.4 264.0C100.2 264.0 98.4 262.2 98.4 260.0C98.4 257.8 100.2 256.0 102.4 256.0Z" /><path d="M102.4 264.0L102.4 282.0" /><path d="M102.4 272.0L109.4 282.0M102.4 272.0L95.4 282.0" /><path d="M102.4 196.0C100.2 196.0 98.4 194.2 98.4 192.0C98.4 189.8 100.2 188.0 102.4 188.0C104.6 188.0 106.4 189.8 106.4 192.0C106.4 194.2 104.6 196.0 102.4 196.0Z" /><path d="M102.4 188.0L102.4 174.0M96.4 181.0L108.4 181.0" /></g>
+<g data-asset="zero-or-one" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M102.4 476.0L102.4 558.0" stroke-opacity=".65"/><path d="M102.4 476.0L102.4 558.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M102.4 558.0C104.6 558.0 106.4 559.8 106.4 562.0C106.4 564.2 104.6 566.0 102.4 566.0C100.2 566.0 98.4 564.2 98.4 562.0C98.4 559.8 100.2 558.0 102.4 558.0Z" /><path d="M102.4 566.0L102.4 580.0M108.4 573.0L96.4 573.0" /><path d="M96.4 489.0L108.4 489.0M96.4 483.0L108.4 483.0" /></g>
+<g data-asset="zero-or-many" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M204.8 379.0L329.4 379.0" stroke-opacity=".65"/><path d="M204.8 379.0L329.4 379.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M329.4 379.0C329.4 376.8 331.2 375.0 333.4 375.0C335.6 375.0 337.4 376.8 337.4 379.0C337.4 381.2 335.6 383.0 333.4 383.0C331.2 383.0 329.4 381.2 329.4 379.0Z" /><path d="M337.4 379.0L355.4 379.0" /><path d="M345.4 379.0L355.4 372.0M345.4 379.0L355.4 386.0" /><path d="M217.8 385.0L217.8 373.0M211.8 385.0L211.8 373.0" /></g>
+<g data-asset="zero-or-many" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M427.8 240.0L427.8 226.0Q427.8 218.0 435.8 218.0L479.8 218.0Q487.8 218.0 487.8 226.0L487.8 236.0" stroke-opacity=".65"/><path d="M427.8 240.0L427.8 226.0Q427.8 218.0 435.8 218.0L479.8 218.0Q487.8 218.0 487.8 226.0L487.8 236.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M487.8 236.0C490.0 236.0 491.8 237.8 491.8 240.0C491.8 242.2 490.0 244.0 487.8 244.0C485.6 244.0 483.8 242.2 483.8 240.0C483.8 237.8 485.6 236.0 487.8 236.0Z" /><path d="M487.8 244.0L487.8 262.0" /><path d="M487.8 252.0L494.8 262.0M487.8 252.0L480.8 262.0" /><path d="M427.8 240.0C430.0 240.0 431.8 241.8 431.8 244.0C431.8 246.2 430.0 248.0 427.8 248.0C425.6 248.0 423.8 246.2 423.8 244.0C423.8 241.8 425.6 240.0 427.8 240.0Z" /><path d="M427.8 248.0L427.8 262.0M433.8 255.0L421.8 255.0" /></g>
+<g data-asset="zero-or-one" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M560.2 379.0L610.2 379.0" stroke-opacity=".65"/><path d="M560.2 379.0L610.2 379.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M610.2 379.0C610.2 376.8 612.0 375.0 614.2 375.0C616.4 375.0 618.2 376.8 618.2 379.0C618.2 381.2 616.4 383.0 614.2 383.0C612.0 383.0 610.2 381.2 610.2 379.0Z" /><path d="M618.2 379.0L632.2 379.0M625.2 373.0L625.2 385.0" /><path d="M573.2 385.0L573.2 373.0M567.2 385.0L567.2 373.0" /></g>
+<g data-asset="zero-or-one" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M457.8 518.0L457.8 558.0" stroke-opacity=".65"/><path d="M457.8 518.0L457.8 558.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M457.8 558.0C460.0 558.0 461.8 559.8 461.8 562.0C461.8 564.2 460.0 566.0 457.8 566.0C455.6 566.0 453.8 564.2 453.8 562.0C453.8 559.8 455.6 558.0 457.8 558.0Z" /><path d="M457.8 566.0L457.8 580.0M463.8 573.0L451.8 573.0" /><path d="M457.8 518.0C455.6 518.0 453.8 516.2 453.8 514.0C453.8 511.8 455.6 510.0 457.8 510.0C460.0 510.0 461.8 511.8 461.8 514.0C461.8 516.2 460.0 518.0 457.8 518.0Z" /><path d="M457.8 510.0L457.8 496.0M451.8 503.0L463.8 503.0" /></g>
+<g data-asset="entity"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M0.0 0.0L204.8 0.0L204.8 174.0L0.0 174.0ZM0.0 64.0L204.8 64.0M30.4 64.0L30.4 174.0" stroke-opacity=".65"/><path d="M0.0 0.0L204.8 0.0L204.8 174.0L0.0 174.0ZM0.0 64.0L204.8 64.0M30.4 64.0L30.4 174.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-0.00s" stroke-width="4"/></g></g>
+<g data-asset="clipboard" transform="translate(65.4 4.8) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" stroke-opacity=".68"/><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-22.29s" stroke-width="8.08"/></g></g>
+<text x="96.6" y="24.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">STORE</text>
+<text x="102.4" y="50.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">plan locks</text>
+<text x="15.2" y="84.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK</text>
+<text x="44.4" y="84.0" font-size="12" fill="#15283f">task</text>
+<text x="190.8" y="84.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="44.4" y="104.0" font-size="12" fill="#15283f">commit</text>
+<text x="190.8" y="104.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="44.4" y="124.0" font-size="12" fill="#15283f">files</text>
+<text x="190.8" y="124.0" text-anchor="end" font-size="12" fill="#405470">object</text>
+<text x="44.4" y="144.0" font-size="12" fill="#15283f">version</text>
+<text x="190.8" y="144.0" text-anchor="end" font-size="12" fill="#405470">int</text>
+<text x="44.4" y="164.0" font-size="12" fill="#15283f">at</text>
+<text x="190.8" y="164.0" text-anchor="end" font-size="12" fill="#405470">time</text>
+<g data-asset="entity"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M355.4 10.0L560.2 10.0L560.2 164.0L355.4 164.0ZM355.4 74.0L560.2 74.0M407.4 74.0L407.4 164.0" stroke-opacity=".65"/><path d="M355.4 10.0L560.2 10.0L560.2 164.0L355.4 164.0ZM355.4 74.0L560.2 74.0M407.4 74.0L407.4 164.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-20.57s" stroke-width="4"/></g></g>
+<g data-asset="clipboard" transform="translate(420.8 14.8) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" stroke-opacity=".68"/><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-18.86s" stroke-width="8.08"/></g></g>
+<text x="452.0" y="34.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">STORE</text>
+<text x="457.8" y="60.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">replaced plan locks</text>
+<text x="381.4" y="94.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK FK</text>
+<text x="421.4" y="94.0" font-size="12" fill="#15283f">task</text>
+<text x="546.2" y="94.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="381.4" y="114.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK</text>
+<text x="421.4" y="114.0" font-size="12" fill="#15283f">version</text>
+<text x="546.2" y="114.0" text-anchor="end" font-size="12" fill="#405470">int</text>
+<text x="421.4" y="134.0" font-size="12" fill="#15283f">commit</text>
+<text x="546.2" y="134.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="421.4" y="154.0" font-size="12" fill="#15283f">files</text>
+<text x="546.2" y="154.0" text-anchor="end" font-size="12" fill="#405470">object</text>
+<g data-asset="entity"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M0.0 282.0L204.8 282.0L204.8 476.0L0.0 476.0ZM0.0 346.0L204.8 346.0M30.4 346.0L30.4 476.0" stroke-opacity=".65"/><path d="M0.0 282.0L204.8 282.0L204.8 476.0L0.0 476.0ZM0.0 346.0L204.8 346.0M30.4 346.0L30.4 476.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-17.14s" stroke-width="4"/></g></g>
+<g data-asset="lock" transform="translate(65.4 286.8) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" stroke-opacity=".68"/><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-15.43s" stroke-width="8.08"/></g></g>
+<text x="96.6" y="306.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">STORE</text>
+<text x="102.4" y="332.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">locks</text>
+<text x="15.2" y="366.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK</text>
+<text x="44.4" y="366.0" font-size="12" fill="#15283f">ticket</text>
+<text x="190.8" y="366.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="44.4" y="386.0" font-size="12" fill="#15283f">base_commit</text>
+<text x="190.8" y="386.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="44.4" y="406.0" font-size="12" fill="#15283f">commit</text>
+<text x="190.8" y="406.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="44.4" y="426.0" font-size="12" fill="#15283f">manifest</text>
+<text x="190.8" y="426.0" text-anchor="end" font-size="12" fill="#405470">object</text>
+<text x="44.4" y="446.0" font-size="12" fill="#15283f">number</text>
+<text x="190.8" y="446.0" text-anchor="end" font-size="12" fill="#405470">1 or 2</text>
+<text x="44.4" y="466.0" font-size="12" fill="#15283f">at</text>
+<text x="190.8" y="466.0" text-anchor="end" font-size="12" fill="#405470">time</text>
+<g data-asset="entity"><g fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M355.4 262.0L560.2 262.0L560.2 496.0L355.4 496.0ZM355.4 326.0L560.2 326.0M385.8 326.0L385.8 496.0" stroke-opacity=".65"/><path d="M355.4 262.0L560.2 262.0L560.2 496.0L355.4 496.0ZM355.4 326.0L560.2 326.0M385.8 326.0L385.8 496.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-13.71s" stroke-width="4"/></g></g>
+<g data-asset="firewall" transform="translate(424.6 266.8) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M32 40H96V88H32ZM32 56H96M32 72H96M54 40V56M77 40V56M43 56V72M65 56V72M87 56V72M54 72V88M77 72V88" stroke-opacity=".68"/><path d="M32 40H96V88H32ZM32 56H96M32 72H96M54 40V56M77 40V56M43 56V72M65 56V72M87 56V72M54 72V88M77 72V88" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-12.00s" stroke-width="8.08"/></g></g>
+<text x="455.8" y="286.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">GATE</text>
+<text x="457.8" y="312.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">pass records</text>
+<text x="370.6" y="346.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK</text>
+<text x="399.8" y="346.0" font-size="12" fill="#15283f">commit</text>
+<text x="546.2" y="346.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="370.6" y="366.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">FK</text>
+<text x="399.8" y="366.0" font-size="12" fill="#15283f">ticket</text>
+<text x="546.2" y="366.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="370.6" y="386.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">FK</text>
+<text x="399.8" y="386.0" font-size="12" fill="#15283f">lock_sha256</text>
+<text x="546.2" y="386.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="370.6" y="406.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">FK</text>
+<text x="399.8" y="406.0" font-size="12" fill="#15283f">base_commit</text>
+<text x="546.2" y="406.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="399.8" y="426.0" font-size="12" fill="#15283f">tier</text>
+<text x="546.2" y="426.0" text-anchor="end" font-size="12" fill="#405470">1 to 4</text>
+<text x="399.8" y="446.0" font-size="12" fill="#15283f">checks</text>
+<text x="546.2" y="446.0" text-anchor="end" font-size="12" fill="#405470">object</text>
+<text x="399.8" y="466.0" font-size="12" fill="#15283f">score</text>
+<text x="546.2" y="466.0" text-anchor="end" font-size="12" fill="#405470">int</text>
+<text x="399.8" y="486.0" font-size="12" fill="#15283f">at</text>
+<text x="546.2" y="486.0" text-anchor="end" font-size="12" fill="#405470">time</text>
+<g data-asset="entity"><g fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M632.2 302.0L801.0 302.0L801.0 456.0L632.2 456.0ZM632.2 366.0L801.0 366.0M662.6 366.0L662.6 456.0" stroke-opacity=".65"/><path d="M632.2 302.0L801.0 302.0L801.0 456.0L632.2 456.0ZM632.2 366.0L801.0 366.0M662.6 366.0L662.6 456.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-10.29s" stroke-width="4"/></g></g>
+<g data-asset="git-branch" transform="translate(683.4 306.8) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M46 46V80M46 80Q46 62 64 62T82 46M39 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M75 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M39 87a7 7 0 1 0 14 0a7 7 0 1 0-14 0" stroke-opacity=".68"/><path d="M46 46V80M46 80Q46 62 64 62T82 46M39 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M75 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M39 87a7 7 0 1 0 14 0a7 7 0 1 0-14 0" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-8.57s" stroke-width="8.08"/></g></g>
+<text x="714.6" y="326.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">GATE</text>
+<text x="716.6" y="352.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">ready changes</text>
+<text x="647.4" y="386.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK</text>
+<text x="676.6" y="386.0" font-size="12" fill="#15283f">ticket</text>
+<text x="787.0" y="386.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="647.4" y="406.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">FK</text>
+<text x="676.6" y="406.0" font-size="12" fill="#15283f">commit</text>
+<text x="787.0" y="406.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="676.6" y="426.0" font-size="12" fill="#15283f">branch</text>
+<text x="787.0" y="426.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="676.6" y="446.0" font-size="12" fill="#15283f">at</text>
+<text x="787.0" y="446.0" text-anchor="end" font-size="12" fill="#405470">time</text>
+<g data-asset="entity"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M0.0 580.0L204.8 580.0L204.8 734.0L0.0 734.0ZM0.0 644.0L204.8 644.0M52.0 644.0L52.0 734.0" stroke-opacity=".65"/><path d="M0.0 580.0L204.8 580.0L204.8 734.0L0.0 734.0ZM0.0 644.0L204.8 644.0M52.0 644.0L52.0 734.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-6.86s" stroke-width="4"/></g></g>
+<g data-asset="lock" transform="translate(65.4 584.8) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" stroke-opacity=".68"/><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-5.14s" stroke-width="8.08"/></g></g>
+<text x="96.6" y="604.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">STORE</text>
+<text x="102.4" y="630.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">replaced locks</text>
+<text x="26.0" y="664.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK FK</text>
+<text x="66.0" y="664.0" font-size="12" fill="#15283f">ticket</text>
+<text x="190.8" y="664.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="66.0" y="684.0" font-size="12" fill="#15283f">commit</text>
+<text x="190.8" y="684.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="66.0" y="704.0" font-size="12" fill="#15283f">manifest</text>
+<text x="190.8" y="704.0" text-anchor="end" font-size="12" fill="#405470">object</text>
+<text x="66.0" y="724.0" font-size="12" fill="#15283f">number</text>
+<text x="190.8" y="724.0" text-anchor="end" font-size="12" fill="#405470">1</text>
+<g data-asset="entity"><g fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M355.4 580.0L560.2 580.0L560.2 734.0L355.4 734.0ZM355.4 644.0L560.2 644.0M385.8 644.0L385.8 734.0" stroke-opacity=".65"/><path d="M355.4 580.0L560.2 580.0L560.2 734.0L355.4 734.0ZM355.4 644.0L560.2 644.0M385.8 644.0L385.8 734.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-3.43s" stroke-width="4"/></g></g>
+<g data-asset="monitor" transform="translate(428.3 584.8) scale(0.2375)"><g fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M33 40H95V81H33ZM64 81V92M50 92H78" /><path d="M41 63H52L58 51 68 72 74 61H87" class="blink"/></g></g>
+<text x="459.5" y="604.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOU</text>
+<text x="457.8" y="630.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">approvals</text>
+<text x="370.6" y="664.0" text-anchor="middle" font-size="12" font-weight="700" fill="#405470">PK</text>
+<text x="399.8" y="664.0" font-size="12" fill="#15283f">commit</text>
+<text x="546.2" y="664.0" text-anchor="end" font-size="12" fill="#405470">commit</text>
+<text x="399.8" y="684.0" font-size="12" fill="#15283f">ticket</text>
+<text x="546.2" y="684.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="399.8" y="704.0" font-size="12" fill="#15283f">approver</text>
+<text x="546.2" y="704.0" text-anchor="end" font-size="12" fill="#405470">text</text>
+<text x="399.8" y="724.0" font-size="12" fill="#15283f">at</text>
+<text x="546.2" y="724.0" text-anchor="end" font-size="12" fill="#405470">time</text>
+<rect x="246.7" y="77.0" width="66.8" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="280.1" y="90.8" text-anchor="middle" font-size="11" fill="#405470">replaced</text>
+<rect x="42.6" y="218.0" width="119.6" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="102.4" y="231.8" text-anchor="middle" font-size="11" fill="#405470">lists the ticket</text>
+<rect x="69.0" y="518.0" width="66.8" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="102.4" y="531.8" text-anchor="middle" font-size="11" fill="#405470">replaced</text>
+<rect x="236.8" y="369.0" width="86.6" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="280.1" y="382.8" text-anchor="middle" font-size="11" fill="#405470">fingerprint</text>
+<rect x="411.2" y="194.0" width="93.2" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="457.8" y="207.8" text-anchor="middle" font-size="11" fill="#405470">started from</text>
+<rect x="401.3" y="528.0" width="113.0" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="457.8" y="541.8" text-anchor="middle" font-size="11" fill="#405470">the same commit</text>
+<style>.run{opacity:0;animation:run 24s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}8.333%{opacity:1;stroke-dashoffset:-100}8.334%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

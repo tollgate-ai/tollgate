@@ -2,7 +2,6 @@
  "type": "usecase",
  "title": "Who does what with Tollgate",
  "desc": "You give a task, merge a ready change, and approve a change of tier 3 or 4, which extends the merge. The advisor answers questions. The builder builds a ticket, which always includes passing the gate; the reviewer reviews a try; the test writer writes the locked tests.",
- "packets": true,
  "names": {"server": "The store"},
  "system": "Tollgate",
  "actors": [
@@ -15,12 +14,12 @@
  "cases": [
   {"id": "task", "name": "Give a task", "col": 1, "row": 0, "kind": "you"},
   {"id": "merge", "name": "Merge a ready change", "col": 1, "row": 1},
-  {"id": "approve", "name": "Approve a change", "description": "Tier 3 or 4", "col": 1, "row": 2, "kind": "you", "icon": "terminal"},
+  {"id": "approve", "name": "Approve a change", "description": "Tier 3 or 4", "col": 1, "row": 2, "kind": "you", "icon": "monitor"},
   {"id": "answer", "name": "Answer a question", "col": 1, "row": 3, "kind": "advisor"},
   {"id": "build", "name": "Build a ticket", "col": 2, "row": 0, "kind": "ai"},
-  {"id": "gate", "name": "Pass the gate", "col": 2, "row": 1, "kind": "check", "icon": "gate"},
+  {"id": "gate", "name": "Pass the gate", "col": 2, "row": 1, "kind": "check", "icon": "firewall"},
   {"id": "review", "name": "Review a try", "col": 2, "row": 2, "kind": "ai"},
-  {"id": "tests", "name": "Write the tests", "col": 2, "row": 3, "kind": "ai", "icon": "test"}
+  {"id": "tests", "name": "Write the tests", "col": 2, "row": 3, "kind": "ai", "icon": "scan"}
  ],
  "links": [
   {"from": "owner", "to": "task"},

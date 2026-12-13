@@ -1,191 +1,207 @@
 {
  "title": "A task from start to finish",
  "desc": "You say what you want. The AI reads the project first, and each fact cites the code. It writes a plan, which fresh AIs check; an assumption in the plan goes to the advisor. It cuts the plan into small tickets. For each ticket: the tests are written and locked first, and the AI builds until it scores 70%, each time from its best try. After 3 tries, it asks the advisor: a second AI, or you. The gate passes the change, and it is merged; you merge the risky ones. After the last ticket, a review reads the whole task. You read the report, and up to 3 lessons become rules for the next task.",
- "packets": true,
- "nodes": [
-  {
-   "id": "s1",
-   "text": "You say what you want\nIn plain words",
-   "col": 0,
-   "row": 0,
-   "kind": "you",
-   "icon": "person",
-   "step": 1,
-   "shape": "start"
-  },
-  {
-   "id": "s2",
-   "text": "The AI reads the project\nEach fact cites the code",
-   "col": 0,
-   "row": 1,
-   "kind": "ai",
-   "icon": "search",
-   "step": 2
-  },
-  {
-   "id": "s3",
-   "text": "The AI writes a plan\nFresh AIs check it",
-   "col": 0,
-   "row": 2,
-   "kind": "ai",
-   "icon": "plan",
-   "step": 3,
-   "shape": "document"
-  },
-  {
-   "id": "s4",
-   "text": "It cuts the plan into tickets\nEach one small",
-   "col": 0,
-   "row": 3,
-   "kind": "ai",
-   "icon": "ticket",
-   "step": 4
-  },
-  {
-   "id": "s5",
-   "text": "Tests are written, then locked\nBefore any code",
-   "col": 0,
-   "row": 4,
-   "kind": "server",
-   "icon": "lock",
-   "step": 5,
-   "shape": "data"
-  },
-  {
-   "id": "s6",
-   "text": "The AI builds\nUntil it scores 70%,\nfrom its best try",
-   "col": 0,
-   "row": 5,
-   "kind": "ai",
-   "icon": "ai",
-   "step": 6,
-   "shape": "subprocess"
-  },
-  {
-   "id": "s7",
-   "text": "The gate passes it\nThen it is merged.\nYou merge the risky ones.",
-   "col": 0,
-   "row": 6,
-   "kind": "server",
-   "icon": "merge",
-   "step": 7
-  },
-  {
-   "id": "s8",
-   "text": "A review reads the whole task\nThen the advisor decides",
-   "col": 0,
-   "row": 7,
-   "kind": "check",
-   "icon": "check",
-   "step": 8
-  },
-  {
-   "id": "s9",
-   "text": "You read the report\nDone, and still to do",
-   "col": 0,
-   "row": 8,
-   "kind": "you",
-   "icon": "retro",
-   "step": 9,
-   "shape": "end"
-  },
-  {
-   "id": "ask",
-   "text": "Ask the advisor\nThe plan's assumptions",
-   "col": 1,
-   "row": 2,
-   "kind": "advisor",
-   "shape": "wait"
-  },
-  {
-   "id": "adv",
-   "text": "Ask the advisor\nA second AI, or you",
-   "col": 1,
-   "row": 5,
-   "kind": "advisor",
-   "shape": "wait"
-  },
-  {
-   "id": "learn",
-   "text": "Mistakes become rules\nUp to 3 lessons,\nfor the next task",
-   "col": 1,
-   "row": 8,
-   "kind": "check",
-   "icon": "retry",
-   "shape": "document"
-  }
+ "caption": [
+  "A task from start to finish",
+  "steps 5 to 7 repeat for each ticket"
  ],
- "edges": [
+ "objects": [
   {
-   "from": "s1",
-   "to": "s2"
-  },
-  {
-   "from": "s2",
-   "to": "s3"
-  },
-  {
-   "from": "s3",
-   "to": "s4"
-  },
-  {
-   "from": "s4",
-   "to": "s5"
-  },
-  {
-   "from": "s5",
-   "to": "s6"
-  },
-  {
-   "from": "s6",
-   "to": "s7"
-  },
-  {
-   "from": "s7",
-   "to": "s8"
-  },
-  {
-   "from": "s8",
-   "to": "s9"
-  },
-  {
-   "from": "s7",
-   "to": "s5",
-   "label": "next ticket",
-   "loop": "left"
-  },
-  {
-   "from": "s3",
-   "to": "ask",
-   "label": "an assumption",
-   "dashed": true
-  },
-  {
-   "from": "s6",
-   "to": "adv",
-   "label": "after 3 tries",
-   "dashed": true
-  },
-  {
-   "from": "s9",
-   "to": "learn",
-   "label": "after the task",
-   "dashed": true
-  }
- ],
- "groups": [
-  {
-   "label": "For each ticket",
-   "nodes": [
-    "s5",
-    "s6",
-    "s7"
+   "id": "1",
+   "asset": "laptop",
+   "at": [
+    0,
+    0
    ],
-   "kind": "neutral",
-   "icon": "retry"
+   "head": "You say what you want",
+   "sub": "in plain words"
+  },
+  {
+   "id": "2",
+   "asset": "search",
+   "at": [
+    330,
+    0
+   ],
+   "head": "The AI reads the project",
+   "sub": "each fact cites the code"
+  },
+  {
+   "id": "3",
+   "asset": "task-plan",
+   "at": [
+    660,
+    0
+   ],
+   "head": "The AI writes a plan",
+   "sub": "fresh AIs check it"
+  },
+  {
+   "id": "4",
+   "asset": "ticket",
+   "at": [
+    660,
+    330
+   ],
+   "head": "Small tickets",
+   "sub": "each one small"
+  },
+  {
+   "id": "5",
+   "asset": "test-lock",
+   "at": [
+    330,
+    330
+   ],
+   "head": "Tests, then the lock",
+   "sub": "before any code"
+  },
+  {
+   "id": "6",
+   "asset": "worktree",
+   "at": [
+    0,
+    330
+   ],
+   "head": "The AI builds",
+   "sub": "until it scores 70%"
+  },
+  {
+   "id": "7",
+   "asset": "quality-gate",
+   "at": [
+    0,
+    660
+   ],
+   "head": "The gate",
+   "sub": "then it is merged"
+  },
+  {
+   "id": "8",
+   "asset": "review-code",
+   "at": [
+    0,
+    990
+   ],
+   "head": "A review of the task",
+   "sub": "then the advisor decides"
+  },
+  {
+   "id": "9",
+   "asset": "task-report",
+   "at": [
+    330,
+    990
+   ],
+   "head": "You read the report",
+   "sub": "up to 3 lessons become rules"
+  },
+  {
+   "id": "a",
+   "asset": "advice",
+   "at": [
+    990,
+    0
+   ],
+   "head": "The advisor",
+   "sub": "decides what an assumption needs"
+  },
+  {
+   "id": "b",
+   "asset": "advice",
+   "at": [
+    -330,
+    330
+   ],
+   "head": "The advisor again",
+   "sub": "a second AI, or you"
+  },
+  {
+   "id": "r",
+   "asset": "rule-book",
+   "at": [
+    660,
+    990
+   ],
+   "head": "New rules",
+   "sub": "for the next task"
   }
  ],
- "names": {
-  "server": "STORE"
- }
+ "steps": [
+  {
+   "from": "1",
+   "to": "2",
+   "text": "You ask; the AI reads the project first",
+   "kind": "you"
+  },
+  {
+   "from": "2",
+   "to": "3",
+   "text": "It writes a plan, which fresh AIs check",
+   "kind": "ai"
+  },
+  {
+   "from": "3",
+   "to": "a",
+   "text": "An assumption in the plan goes to the advisor",
+   "kind": "advisor"
+  },
+  {
+   "from": "3",
+   "to": "4",
+   "text": "It cuts the plan into small tickets",
+   "kind": "ai"
+  },
+  {
+   "from": "4",
+   "to": "5",
+   "text": "For each ticket, the tests are written and locked",
+   "kind": "server"
+  },
+  {
+   "from": "5",
+   "to": "6",
+   "text": "The AI builds, each try from its best one",
+   "kind": "ai"
+  },
+  {
+   "from": "6",
+   "to": "b",
+   "text": "After 3 tries it asks the advisor: a second AI, or you",
+   "kind": "advisor"
+  },
+  {
+   "from": "6",
+   "to": "7",
+   "text": "The gate passes the change; you merge the risky ones",
+   "kind": "check"
+  },
+  {
+   "from": "7",
+   "to": "5",
+   "text": "Next ticket: steps 5 to 7 start again",
+   "kind": "check",
+   "at": 0.3
+  },
+  {
+   "from": "7",
+   "to": "8",
+   "text": "After the last ticket, a review reads the whole task",
+   "kind": "check",
+   "at": 0.5
+  },
+  {
+   "from": "8",
+   "to": "9",
+   "text": "You read the report: done, and still to do",
+   "kind": "you"
+  },
+  {
+   "from": "9",
+   "to": "r",
+   "text": "Up to 3 lessons become rules",
+   "kind": "advisor"
+  }
+ ],
+ "type": "scene"
 }

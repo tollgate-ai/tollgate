@@ -2,7 +2,6 @@
  "type": "state",
  "title": "The life of a task",
  "desc": "A task is analyzed, planned, and approved, then each ticket is built in order, each from the ready change before it: tests first, then tries at the gate until one passes or a stop sends it to the advisor. Every ready change is held. When every ticket is ready, a reviewer reads the whole task. Problems in the first review start one fix round: the plan gets new tickets, is approved and locked again, and the new tickets are built. Problems in the second review park the task with no merge. Once the review passes, the tickets merge in plan order. A question, a parked ticket, a send-back, or a stop at a checkpoint makes the task wait for you; when it runs again, it skips every finished step.",
- "packets": true,
  "names": {
   "server": "Store"
  },
@@ -27,7 +26,7 @@
    "col": 2,
    "row": 0,
    "kind": "ai",
-   "icon": "plan"
+   "icon": "clipboard"
   },
   {
    "id": "approval",
@@ -42,7 +41,7 @@
    "col": 4,
    "row": 0,
    "kind": "you",
-   "icon": "bell"
+   "icon": "notification"
   },
   {
    "id": "tickets",
@@ -50,7 +49,7 @@
    "col": 0,
    "row": 1,
    "kind": "ai",
-   "icon": "ticket"
+   "icon": "file"
   },
   {
    "id": "ticket_start",
@@ -65,7 +64,7 @@
    "col": 1,
    "row": 0,
    "kind": "ai",
-   "icon": "test",
+   "icon": "scan",
    "parent": "tickets"
   },
   {
@@ -83,7 +82,7 @@
    "col": 3,
    "row": 0,
    "kind": "check",
-   "icon": "gate",
+   "icon": "firewall",
    "parent": "tickets"
   },
   {
@@ -92,7 +91,7 @@
    "col": 4,
    "row": 0,
    "kind": "server",
-   "icon": "merge",
+   "icon": "git-branch",
    "parent": "tickets"
   },
   {
@@ -125,7 +124,7 @@
    "col": 2,
    "row": 2,
    "kind": "ai",
-   "icon": "plan"
+   "icon": "clipboard"
   },
   {
    "id": "merging",
@@ -133,7 +132,7 @@
    "col": 1,
    "row": 2,
    "kind": "server",
-   "icon": "merge"
+   "icon": "git-branch"
   },
   {
    "id": "done",
@@ -351,53 +350,5 @@
    "event": "reported",
    "tone": "pass"
   }
- ],
- "ticket": {
-  "path": [
-   [
-    "start",
-    "analyzing"
-   ],
-   [
-    "analyzing",
-    "planning"
-   ],
-   [
-    "planning",
-    "approval"
-   ],
-   [
-    "approval",
-    "tickets"
-   ],
-   [
-    "ticket_start",
-    "tests"
-   ],
-   [
-    "tests",
-    "building"
-   ],
-   [
-    "building",
-    "gate"
-   ],
-   [
-    "gate",
-    "ready"
-   ],
-   [
-    "tickets",
-    "reviewing"
-   ],
-   [
-    "reviewing",
-    "merging"
-   ],
-   [
-    "merging",
-    "done"
-   ]
-  ]
- }
+ ]
 }

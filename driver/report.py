@@ -143,17 +143,17 @@ def _analysis_line(task_events: list) -> str:
 
 # How each state looks in the picture: who acts, and the label over the title.
 LOOKS = {
-    "merged": ("server", "MERGED", "merge"),
-    "done by a hand merge": ("server", "DONE BY A HAND MERGE", "merge"),
-    "ready to merge": ("check", "READY TO MERGE", "pull-request"),
-    "building": ("ai", "BUILDING", "ai"),
-    "tests written": ("ai", "TESTS WRITTEN", "test"),
+    "merged": ("server", "MERGED", "git-branch"),
+    "done by a hand merge": ("server", "DONE BY A HAND MERGE", "git-branch"),
+    "ready to merge": ("check", "READY TO MERGE", "git-branch"),
+    "building": ("ai", "BUILDING", "agent"),
+    "tests written": ("ai", "TESTS WRITTEN", "scan"),
     "frozen": ("server", "TESTS LOCKED", "lock"),
-    "started": ("ai", "STARTED", "ai"),
-    "waits for a person": ("advisor", "WAITS FOR YOU", "advisor"),
+    "started": ("ai", "STARTED", "agent"),
+    "waits for a person": ("advisor", "WAITS FOR YOU", "chat"),
     "parked": ("advisor", "PARKED", "warning"),
     "stopped": ("advisor", "STOPPED", "warning"),
-    "not started": ("neutral", "NOT STARTED", "ticket"),
+    "not started": ("neutral", "NOT STARTED", "file"),
 }
 
 
@@ -177,7 +177,7 @@ def picture(project: str, task: str) -> dict:
             "row": 0,
             "kind": "server" if locked else "ai",
             "tag": "PLAN · LOCKED" if locked else "PLAN · IN REVIEW",
-            "icon": "plan",
+            "icon": "clipboard",
         }
     ]
     counts = {}
@@ -190,7 +190,7 @@ def picture(project: str, task: str) -> dict:
             "ready": None,
             "reason": "",
         }
-        kind, tag, mark = LOOKS.get(r["state"], ("neutral", r["state"].upper(), "ticket"))
+        kind, tag, mark = LOOKS.get(r["state"], ("neutral", r["state"].upper(), "file"))
         counts[r["state"]] = counts.get(r["state"], 0) + 1
         if r["state"] == "building":
             tag += f" · TRY {r['attempts'] + 1}"
@@ -224,7 +224,6 @@ def picture(project: str, task: str) -> dict:
             {
                 "label": "Tickets, in build order",
                 "kind": "neutral",
-                "icon": "ticket",
                 "nodes": [n["id"] for n in nodes[1:]],
             }
         ]

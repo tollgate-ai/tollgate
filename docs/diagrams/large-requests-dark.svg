@@ -1,42 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 684 151" width="684" height="151" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 751 179" width="751" height="179" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">A large request in three parts</title>
 <desc id="desc">First the base: the project can be built, tested, and run. Then the skeleton: the shared rules, and one thin path that works from end to end. Then the features, one at a time, each proven from end to end.</desc>
-<defs><marker id="arrow-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#656c76"/></marker><marker id="arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#f85149"/></marker><marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#3fb950"/></marker><pattern id="grid" x="-24" y="-24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#161b22" stroke-width="1"/></pattern></defs>
-<style>.main{stroke-width:2.6;stroke-dasharray:0 7;animation:flow 0.8s linear infinite}.side{stroke-width:1.6;stroke-dasharray:6 5;animation:side 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-7}}@keyframes side{to{stroke-dashoffset:-11}}@media (prefers-reduced-motion:reduce){.main,.side{animation:none}.ticket,.packet{display:none}}</style>
-<rect x="-24" y="-24" width="684" height="151" fill="#0d1117"/>
-<rect x="-24" y="-24" width="684" height="151" fill="url(#grid)"/>
-<path class="main" d="M180.0,51.5 L228.0,51.5" fill="none" stroke="#656c76" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M180.0,51.5 L228.0,51.5" dur="1.20s" begin="-0.37s" repeatCount="indefinite"/></circle>
-<path class="main" d="M408.0,51.5 L456.0,51.5" fill="none" stroke="#656c76" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M408.0,51.5 L456.0,51.5" dur="1.20s" begin="-1.11s" repeatCount="indefinite"/></circle>
-<g class="step">
-<rect x="0.0" y="0.0" width="180.0" height="103.0" rx="4" fill="#0c2114" stroke="#3fb950" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M9.0,-4.0 H-4.0 V9.0" fill="none" stroke="#3fb950" stroke-width="1.2"/>
-<path d="M171.0,107.0 H184.0 V94.0" fill="none" stroke="#3fb950" stroke-width="1.2"/>
-<g transform="translate(14.0,12.0) scale(0.7500)" fill="none" stroke="#3fb950" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5l8-4.5"/><path d="M12 12v9"/></g>
-<text x="40.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#3fb950">PART 1</text>
-<text x="14.0" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">The base</text>
-<text x="14.0" y="70.0" font-size="12" fill="#9198a1">It builds, tests,</text>
-<text x="14.0" y="87.0" font-size="12" fill="#9198a1">and runs</text>
-</g>
-<g class="step">
-<rect x="228.0" y="0.0" width="180.0" height="103.0" rx="4" fill="#221a08" stroke="#d29922" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M237.0,-4.0 H224.0 V9.0" fill="none" stroke="#d29922" stroke-width="1.2"/>
-<path d="M399.0,107.0 H412.0 V94.0" fill="none" stroke="#d29922" stroke-width="1.2"/>
-<g transform="translate(242.0,12.0) scale(0.7500)" fill="none" stroke="#d29922" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"/><path d="M10 8.5v7l6-3.5z"/></g>
-<text x="268.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#d29922">PART 2</text>
-<text x="242.0" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">The skeleton</text>
-<text x="242.0" y="70.0" font-size="12" fill="#9198a1">Shared rules, one</text>
-<text x="242.0" y="87.0" font-size="12" fill="#9198a1">thin path that works</text>
-</g>
-<g class="step">
-<rect x="456.0" y="0.0" width="180.0" height="103.0" rx="4" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M465.0,-4.0 H452.0 V9.0" fill="none" stroke="#ab7df8" stroke-width="1.2"/>
-<path d="M627.0,107.0 H640.0 V94.0" fill="none" stroke="#ab7df8" stroke-width="1.2"/>
-<g transform="translate(470.0,12.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M15 7v2M15 11v2M15 15v2"/></g>
-<text x="496.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">PART 3</text>
-<text x="470.0" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">The features</text>
-<text x="470.0" y="70.0" font-size="12" fill="#9198a1">One at a time,</text>
-<text x="470.0" y="87.0" font-size="12" fill="#9198a1">end to end</text>
-</g>
+<style>.surface{fill:#263655}[stroke="#38bdf8"]>.surface{fill:#122c46;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#122c46;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#292343;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#292343;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#103330;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#103330;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#37291d;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#37291d;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#392036;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#392036;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-24" y="-24" width="751" height="179" fill="#0d1117"/>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M197.1 65.7L253.1 65.7" stroke-opacity=".42" stroke-width="2.5"/><path d="M197.1 65.7L253.1 65.7" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M248.1 61.7L253.1 65.7L248.1 69.7" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M450.1 65.7L506.1 65.7" stroke-opacity=".42" stroke-width="2.5"/><path d="M450.1 65.7L506.1 65.7" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M501.1 61.7L506.1 65.7L501.1 69.7" /></g>
+<g data-asset="process" transform="translate(0.0 0.0) scale(1.0263)"><g fill="none" stroke="#2dd4bf" stroke-width="2.92" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-0.00s" stroke-width="3.9" stroke="#2dd4bf"/></g></g>
+<g data-asset="package" transform="translate(57.8 21.5) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M64 33 92 48V80L64 96 36 80V48ZM36 48 64 64 92 48M64 64V96M50 41 78 56" class="lift"/></g></g>
+<text x="89.0" y="40.7" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">PART 1</text>
+<text x="98.5" y="67.7" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">The base</text>
+<text x="98.5" y="85.7" text-anchor="middle" font-size="12" fill="#c2cee1">It builds, tests,</text>
+<text x="98.5" y="102.7" text-anchor="middle" font-size="12" fill="#c2cee1">and runs</text>
+<g data-asset="process" transform="translate(253.1 0.0) scale(1.0263)"><g fill="none" stroke="#fb923c" stroke-width="2.92" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-8.00s" stroke-width="3.9" stroke="#fb923c"/></g></g>
+<g data-asset="deploy" transform="translate(310.9 21.5) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M46 69Q64 32 96 32Q96 64 59 82ZM50 60 35 62 30 76 46 69M68 78 66 93 52 98 59 82M44 81 33 92M71 51a5 5 0 1 0 10 0a5 5 0 1 0-10 0" stroke-opacity=".68"/><path d="M46 69Q64 32 96 32Q96 64 59 82ZM50 60 35 62 30 76 46 69M68 78 66 93 52 98 59 82M44 81 33 92M71 51a5 5 0 1 0 10 0a5 5 0 1 0-10 0" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-6.00s" stroke-width="8.08"/></g></g>
+<text x="342.1" y="40.7" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">PART 2</text>
+<text x="351.6" y="67.7" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">The skeleton</text>
+<text x="351.6" y="85.7" text-anchor="middle" font-size="12" fill="#c2cee1">Shared rules, one</text>
+<text x="351.6" y="102.7" text-anchor="middle" font-size="12" fill="#c2cee1">thin path that works</text>
+<g data-asset="process" transform="translate(506.1 0.0) scale(1.0263)"><g fill="none" stroke="#a78bfa" stroke-width="2.92" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-4.00s" stroke-width="3.9" stroke="#a78bfa"/></g></g>
+<g data-asset="file" transform="translate(563.9 21.5) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M43 31H71L87 47V97H43ZM71 31V47H87M53 61H77M53 73H77M53 85H67" stroke-opacity=".68"/><path d="M43 31H71L87 47V97H43ZM71 31V47H87M53 61H77M53 73H77M53 85H67" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-2.00s" stroke-width="8.08"/></g></g>
+<text x="595.1" y="40.7" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">PART 3</text>
+<text x="604.6" y="67.7" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">The features</text>
+<text x="604.6" y="85.7" text-anchor="middle" font-size="12" fill="#c2cee1">One at a time,</text>
+<text x="604.6" y="102.7" text-anchor="middle" font-size="12" fill="#c2cee1">end to end</text>
+<style>.run{opacity:0;animation:run 12s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}16.667%{opacity:1;stroke-dashoffset:-100}16.668%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

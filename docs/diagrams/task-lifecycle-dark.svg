@@ -1,241 +1,177 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -134 1898 1043" width="1898" height="1043" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -134 2084 1293" width="2084" height="1293" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">The life of a task</title>
 <desc id="desc">A task is analyzed, planned, and approved, then each ticket is built in order, each from the ready change before it: tests first, then tries at the gate until one passes or a stop sends it to the advisor. Every ready change is held. When every ticket is ready, a reviewer reads the whole task. Problems in the first review start one fix round: the plan gets new tickets, is approved and locked again, and the new tickets are built. Problems in the second review park the task with no merge. Once the review passes, the tickets merge in plan order. A question, a parked ticket, a send-back, or a stop at a checkpoint makes the task wait for you; when it runs again, it skips every finished step.</desc>
-<defs><marker id="arrow-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#656c76"/></marker><marker id="arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#f85149"/></marker><marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#3fb950"/></marker><pattern id="grid" x="-24" y="-134" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#161b22" stroke-width="1"/></pattern></defs>
-<style>.main{stroke-width:2.6;stroke-dasharray:0 7;animation:flow 0.8s linear infinite}.side{stroke-width:1.6;stroke-dasharray:6 5;animation:side 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-7}}@keyframes side{to{stroke-dashoffset:-11}}@media (prefers-reduced-motion:reduce){.main,.side{animation:none}.ticket,.packet{display:none}}</style>
-<rect x="-24" y="-134" width="1898" height="1043" fill="#0d1117"/>
-<rect x="-24" y="-134" width="1898" height="1043" fill="url(#grid)"/>
-<g class="parent" data-state="tickets">
-<rect x="0.0" y="173.0" width="1435.2" height="503.0" rx="16" fill="#1b1430" fill-opacity="0.35" stroke="#ab7df8" stroke-width="1.3"/>
-<path d="M0.0,274.0 V189.0 Q0.0,173.0 16.0,173.0 H1419.2 Q1435.2,173.0 1435.2,189.0 V274.0 Z" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(14.0,185.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M15 7v2M15 11v2M15 15v2"/></g>
-<text x="40.0" y="198.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
-<text x="14.0" y="225.0" font-size="14" font-weight="700" fill="#f0f6fc">Building the tickets</text>
-<text x="14.0" y="243.0" font-size="12" fill="#9198a1">In plan order, each from</text>
-<text x="14.0" y="260.0" font-size="12" fill="#9198a1">the ready change before it</text>
-</g>
-<path class="transition" d="M19.0,51.5 L118.8,51.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M19.0,51.5 L118.8,51.5" dur="1.20s" begin="-0.00s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M233.2,103.0 L233.2,117.0 Q233.2,129.0 221.2,129.0 L217.2,129.0 Q205.2,129.0 205.2,117.0 L205.2,103.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M233.2,103.0 L233.2,117.0 Q233.2,129.0 221.2,129.0 L217.2,129.0 Q205.2,129.0 205.2,117.0 L205.2,103.0" dur="1.20s" begin="-0.37s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M319.6,51.5 L467.2,51.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M319.6,51.5 L467.2,51.5" dur="1.34s" begin="-0.74s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M581.6,103.0 L581.6,117.0 Q581.6,129.0 569.6,129.0 L565.6,129.0 Q553.6,129.0 553.6,117.0 L553.6,103.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M581.6,103.0 L581.6,117.0 Q581.6,129.0 569.6,129.0 L565.6,129.0 Q553.6,129.0 553.6,117.0 L553.6,103.0" dur="1.20s" begin="-1.11s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M668.0,41.5 L901.4,41.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M668.0,41.5 L901.4,41.5" dur="2.12s" begin="-1.48s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M901.4,61.5 L668.0,61.5" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M901.4,61.5 L668.0,61.5" dur="2.12s" begin="-1.85s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M567.6,0.0 L567.6,-20.0 Q567.6,-32.0 579.6,-32.0 L1433.6,-32.0 Q1445.6,-32.0 1445.6,-20.0 L1445.6,0.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M567.6,0.0 L567.6,-20.0 Q567.6,-32.0 579.6,-32.0 L1433.6,-32.0 Q1445.6,-32.0 1445.6,-20.0 L1445.6,0.0" dur="8.56s" begin="-2.22s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M239.2,0.0 L239.2,-54.0 Q239.2,-66.0 251.2,-66.0 L1463.6,-66.0 Q1475.6,-66.0 1475.6,-54.0 L1475.6,0.0" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M239.2,0.0 L239.2,-54.0 Q239.2,-66.0 251.2,-66.0 L1463.6,-66.0 Q1475.6,-66.0 1475.6,-54.0 L1475.6,0.0" dur="12.44s" begin="-2.59s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1505.6,0.0 L1505.6,-88.0 Q1505.6,-100.0 1493.6,-100.0 L211.2,-100.0 Q199.2,-100.0 199.2,-88.0 L199.2,0.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1505.6,0.0 L1505.6,-88.0 Q1505.6,-100.0 1493.6,-100.0 L211.2,-100.0 Q199.2,-100.0 199.2,-88.0 L199.2,0.0" dur="13.69s" begin="-2.96s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1102.2,51.5 L1375.2,51.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1102.2,51.5 L1375.2,51.5" dur="2.48s" begin="-0.85s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1001.8,103.0 L1001.8,173.0" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pass)"/>
-<circle class="packet" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1001.8,103.0 L1001.8,173.0" dur="1.20s" begin="-0.10s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M34.0,395.5 L90.0,395.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M34.0,395.5 L90.0,395.5" dur="1.20s" begin="-0.47s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M176.4,344.0 L176.4,330.0 Q176.4,318.0 188.4,318.0 L192.4,318.0 Q204.4,318.0 204.4,330.0 L204.4,344.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M176.4,344.0 L176.4,330.0 Q176.4,318.0 188.4,318.0 L192.4,318.0 Q204.4,318.0 204.4,330.0 L204.4,344.0" dur="1.20s" begin="-0.84s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M290.8,395.5 L412.0,395.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M290.8,395.5 L412.0,395.5" dur="1.20s" begin="-0.01s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M190.4,447.0 L190.4,634.0 Q190.4,646.0 202.4,646.0 L895.0,646.0 Q907.0,646.0 907.0,634.0 L907.0,614.0" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M190.4,447.0 L190.4,634.0 Q190.4,646.0 202.4,646.0 L895.0,646.0 Q907.0,646.0 907.0,634.0 L907.0,614.0" dur="8.61s" begin="-5.18s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M612.8,395.5 L806.6,395.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M612.8,395.5 L806.6,395.5" dur="1.76s" begin="-0.26s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M907.0,344.0 L907.0,324.0 Q907.0,312.0 895.0,312.0 L524.4,312.0 Q512.4,312.0 512.4,324.0 L512.4,344.0" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M907.0,344.0 L907.0,324.0 Q907.0,312.0 895.0,312.0 L524.4,312.0 Q512.4,312.0 512.4,324.0 L512.4,344.0" dur="4.17s" begin="-1.75s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1007.4,395.5 L1214.4,395.5" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pass)"/>
-<circle class="packet" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1007.4,395.5 L1214.4,395.5" dur="1.88s" begin="-0.64s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M921.0,447.0 L921.0,511.0" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M921.0,447.0 L921.0,511.0" dur="1.20s" begin="-0.66s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M867.0,511.0 L867.0,491.0 Q867.0,479.0 855.0,479.0 L564.4,479.0 Q552.4,479.0 552.4,467.0 L552.4,447.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M867.0,511.0 L867.0,491.0 Q867.0,479.0 855.0,479.0 L564.4,479.0 Q552.4,479.0 552.4,467.0 L552.4,447.0" dur="3.44s" begin="-0.15s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M806.6,562.5 L612.8,562.5" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M806.6,562.5 L612.8,562.5" dur="1.76s" begin="-0.35s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M498.4,447.0 L498.4,511.0" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M498.4,447.0 L498.4,511.0" dur="1.20s" begin="-0.57s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1435.2,244.5 L1463.6,244.5 Q1475.6,244.5 1475.6,232.5 L1475.6,103.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1435.2,244.5 L1463.6,244.5 Q1475.6,244.5 1475.6,232.5 L1475.6,103.0" dur="1.65s" begin="-1.53s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1001.8,676.0 L1001.8,740.0" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pass)"/>
-<circle class="packet" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1001.8,676.0 L1001.8,740.0" dur="1.20s" begin="-0.11s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1102.2,791.5 L1711.8,791.5 Q1723.8,791.5 1723.8,779.5 L1723.8,63.5 Q1723.8,51.5 1711.8,51.5 L1576.0,51.5" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1102.2,791.5 L1711.8,791.5 Q1723.8,791.5 1723.8,779.5 L1723.8,63.5 Q1723.8,51.5 1711.8,51.5 L1576.0,51.5" dur="13.72s" begin="-8.88s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M901.4,791.5 L668.0,791.5" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fail)"/>
-<circle class="packet" r="3.8" fill="#f85149" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M901.4,791.5 L668.0,791.5" dur="2.12s" begin="-0.76s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M567.6,740.0 L567.6,676.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M567.6,740.0 L567.6,676.0" dur="1.20s" begin="-0.02s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M1001.8,843.0 L1001.8,863.0 Q1001.8,875.0 989.8,875.0 L231.2,875.0 Q219.2,875.0 219.2,863.0 L219.2,843.0" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pass)"/>
-<circle class="packet" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M1001.8,843.0 L1001.8,863.0 Q1001.8,875.0 989.8,875.0 L231.2,875.0 Q219.2,875.0 219.2,863.0 L219.2,843.0" dur="7.70s" begin="-2.29s" repeatCount="indefinite"/></circle>
-<path class="transition" d="M118.8,791.5 L24.0,791.5" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pass)"/>
-<circle class="packet" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M118.8,791.5 L24.0,791.5" dur="1.20s" begin="-0.76s" repeatCount="indefinite"/></circle>
-<g class="initial"><circle cx="12.0" cy="51.5" r="7" fill="#f0f6fc"/></g>
-<g class="state" data-state="analyzing">
-<rect x="118.8" y="0.0" width="200.8" height="103.0" rx="12" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
-<g transform="translate(132.8,13.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z"/><path d="M15.5 15.5l5 5"/></g>
-<text x="158.8" y="26.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
-<text x="132.8" y="53.0" font-size="14" font-weight="700" fill="#f0f6fc">Analyzing</text>
-<text x="132.8" y="71.0" font-size="12" fill="#9198a1">The analyst reads</text>
-<text x="132.8" y="88.0" font-size="12" fill="#9198a1">the project</text>
-</g>
-<g class="state" data-state="planning">
-<rect x="467.2" y="0.0" width="200.8" height="103.0" rx="12" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
-<g transform="translate(481.2,13.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h7M9 15.5h7M9 19h4"/></g>
-<text x="507.2" y="26.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
-<text x="481.2" y="53.0" font-size="14" font-weight="700" fill="#f0f6fc">Planning</text>
-<text x="481.2" y="71.0" font-size="12" fill="#9198a1">The builder writes it,</text>
-<text x="481.2" y="88.0" font-size="12" fill="#9198a1">reviewers check it</text>
-</g>
-<g class="state" data-state="approval">
-<rect x="901.4" y="0.0" width="200.8" height="103.0" rx="12" fill="#271608" stroke="#f0883e" stroke-width="1.3"/>
-<g transform="translate(915.4,13.0) scale(0.7500)" fill="none" stroke="#f0883e" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16v11H10l-4.5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/></g>
-<text x="941.4" y="26.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#f0883e">ADVISOR</text>
-<text x="915.4" y="53.0" font-size="14" font-weight="700" fill="#f0f6fc">Plan approval</text>
-<text x="915.4" y="71.0" font-size="12" fill="#9198a1">The advisor approves</text>
-<text x="915.4" y="88.0" font-size="12" fill="#9198a1">or sends it back</text>
-</g>
-<g class="state" data-state="waits">
-<rect x="1375.2" y="0.0" width="200.8" height="103.0" rx="12" fill="#0d1d35" stroke="#4493f8" stroke-width="1.3"/>
-<g transform="translate(1389.2,13.0) scale(0.7500)" fill="none" stroke="#4493f8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g>
-<text x="1415.2" y="26.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#4493f8">YOU</text>
-<text x="1389.2" y="53.0" font-size="14" font-weight="700" fill="#f0f6fc">The task waits</text>
-<text x="1389.2" y="71.0" font-size="12" fill="#9198a1">For you; it starts again</text>
-<text x="1389.2" y="88.0" font-size="12" fill="#9198a1">where it stopped</text>
-</g>
-<g class="initial"><circle cx="27.0" cy="395.5" r="7" fill="#f0f6fc"/></g>
-<g class="state" data-state="tests">
-<rect x="90.0" y="344.0" width="200.8" height="103.0" rx="12" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
-<g transform="translate(104.0,357.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5l-5.2 8.7A1.9 1.9 0 0 0 6.4 21h11.2a1.9 1.9 0 0 0 1.6-2.8L14 9.5V3"/><path d="M7.4 15h9.2"/></g>
-<text x="130.0" y="370.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
-<text x="104.0" y="397.0" font-size="14" font-weight="700" fill="#f0f6fc">Writing the tests</text>
-<text x="104.0" y="415.0" font-size="12" fill="#9198a1">One for each</text>
-<text x="104.0" y="432.0" font-size="12" fill="#9198a1">must-have item</text>
-</g>
-<g class="state" data-state="building">
-<rect x="412.0" y="344.0" width="200.8" height="103.0" rx="12" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
-<g transform="translate(426.0,357.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8l-4 4l4 4"/><path d="M15.5 8l4 4l-4 4"/><path d="M13.5 5.5l-3 13"/></g>
-<text x="452.0" y="370.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
-<text x="426.0" y="397.0" font-size="14" font-weight="700" fill="#f0f6fc">Building</text>
-<text x="426.0" y="415.0" font-size="12" fill="#9198a1">The builder builds</text>
-<text x="426.0" y="432.0" font-size="12" fill="#9198a1">from the best try</text>
-</g>
-<g class="state" data-state="gate">
-<rect x="806.6" y="344.0" width="200.8" height="103.0" rx="12" fill="#221a08" stroke="#d29922" stroke-width="1.3"/>
-<g transform="translate(820.6,357.0) scale(0.7500)" fill="none" stroke="#d29922" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3v12.5h-3z"/><path d="M6.5 10h14v3h-14z"/><path d="M10 10l-2 3M14 10l-2 3M18 10l-2 3"/><path d="M2 20.5h20"/></g>
-<text x="846.6" y="370.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#d29922">CHECK</text>
-<text x="820.6" y="397.0" font-size="14" font-weight="700" fill="#f0f6fc">At the gate</text>
-<text x="820.6" y="415.0" font-size="12" fill="#9198a1">The checks run,</text>
-<text x="820.6" y="432.0" font-size="12" fill="#9198a1">the gate judges</text>
-</g>
-<g class="state" data-state="ready">
-<rect x="1214.4" y="344.0" width="200.8" height="103.0" rx="12" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
-<g transform="translate(1228.4,357.0) scale(0.7500)" fill="none" stroke="#3fb950" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M6 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M18 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M6 8v8"/><path d="M6 8c0 3 4 4 10 4"/></g>
-<text x="1254.4" y="370.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#3fb950">STORE</text>
-<text x="1228.4" y="397.0" font-size="14" font-weight="700" fill="#f0f6fc">A ready change</text>
-<text x="1228.4" y="415.0" font-size="12" fill="#9198a1">A pass record;</text>
-<text x="1228.4" y="432.0" font-size="12" fill="#9198a1">held for the task</text>
-</g>
-<g class="state" data-state="ticket_waits">
-<rect x="412.0" y="511.0" width="200.8" height="103.0" rx="12" fill="#0d1d35" stroke="#4493f8" stroke-width="1.3"/>
-<g transform="translate(426.0,524.0) scale(0.7500)" fill="none" stroke="#4493f8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/><path d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7"/></g>
-<text x="452.0" y="537.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#4493f8">YOU</text>
-<text x="426.0" y="564.0" font-size="14" font-weight="700" fill="#f0f6fc">The ticket waits</text>
-<text x="426.0" y="582.0" font-size="12" fill="#9198a1">Parked, or a question;</text>
-<text x="426.0" y="599.0" font-size="12" fill="#9198a1">the next one goes on</text>
-</g>
-<g class="state" data-state="advisor">
-<rect x="806.6" y="511.0" width="200.8" height="103.0" rx="12" fill="#271608" stroke="#f0883e" stroke-width="1.3"/>
-<g transform="translate(820.6,524.0) scale(0.7500)" fill="none" stroke="#f0883e" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16v11H10l-4.5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/></g>
-<text x="846.6" y="537.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#f0883e">ADVISOR</text>
-<text x="820.6" y="564.0" font-size="14" font-weight="700" fill="#f0f6fc">The advisor decides</text>
-<text x="820.6" y="582.0" font-size="12" fill="#9198a1">After a stop: retry,</text>
-<text x="820.6" y="599.0" font-size="12" fill="#9198a1">stronger, split, or park</text>
-</g>
-<g class="state" data-state="reviewing">
-<rect x="901.4" y="740.0" width="200.8" height="103.0" rx="12" fill="#221a08" stroke="#d29922" stroke-width="1.3"/>
-<g transform="translate(915.4,753.0) scale(0.7500)" fill="none" stroke="#d29922" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z"/><path d="M15.5 15.5l5 5"/></g>
-<text x="941.4" y="766.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#d29922">CHECK</text>
-<text x="915.4" y="793.0" font-size="14" font-weight="700" fill="#f0f6fc">Reviewing the task</text>
-<text x="915.4" y="811.0" font-size="12" fill="#9198a1">A reviewer reads every</text>
-<text x="915.4" y="828.0" font-size="12" fill="#9198a1">ticket's change together</text>
-</g>
-<g class="state" data-state="fixing">
-<rect x="467.2" y="740.0" width="200.8" height="103.0" rx="12" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
-<g transform="translate(481.2,753.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h7M9 15.5h7M9 19h4"/></g>
-<text x="507.2" y="766.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
-<text x="481.2" y="793.0" font-size="14" font-weight="700" fill="#f0f6fc">The fix round</text>
-<text x="481.2" y="811.0" font-size="12" fill="#9198a1">Once: the plan gets</text>
-<text x="481.2" y="828.0" font-size="12" fill="#9198a1">tickets for the problems</text>
-</g>
-<g class="state" data-state="merging">
-<rect x="118.8" y="740.0" width="200.8" height="103.0" rx="12" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
-<g transform="translate(132.8,753.0) scale(0.7500)" fill="none" stroke="#3fb950" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M6 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M18 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"/><path d="M6 8v8"/><path d="M6 8c0 3 4 4 10 4"/></g>
-<text x="158.8" y="766.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#3fb950">STORE</text>
-<text x="132.8" y="793.0" font-size="14" font-weight="700" fill="#f0f6fc">Merging</text>
-<text x="132.8" y="811.0" font-size="12" fill="#9198a1">In plan order, as auto</text>
-<text x="132.8" y="828.0" font-size="12" fill="#9198a1">merge and tiers allow</text>
-</g>
-<g class="final"><circle cx="12.0" cy="791.5" r="11" fill="#0d1117" stroke="#f0f6fc" stroke-width="2"/><circle cx="12.0" cy="791.5" r="6" fill="#f0f6fc"/></g>
-<rect x="109.9" y="133.0" width="218.6" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="219.2" y="146.8" text-anchor="middle" font-size="11" fill="#9198a1">unreadable [fewer than 3 reads]</text>
-<rect x="333.6" y="41.5" width="119.6" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="393.4" y="55.3" text-anchor="middle" font-size="11" fill="#9198a1">analysis written</text>
-<rect x="448.4" y="133.0" width="238.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="567.6" y="146.8" text-anchor="middle" font-size="11" fill="#9198a1">findings answered [under 4 rounds]</text>
-<rect x="741.4" y="17.5" width="86.6" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="784.7" y="31.3" text-anchor="middle" font-size="11" fill="#9198a1">review done</text>
-<rect x="748.0" y="65.5" width="73.4" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="784.7" y="79.3" text-anchor="middle" font-size="11" fill="#f85149">sent back</text>
-<rect x="902.4" y="-42.0" width="238.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="1021.6" y="-28.2" text-anchor="middle" font-size="11" fill="#9198a1">plan rewritten [after a send-back]</text>
-<rect x="774.4" y="-76.0" width="146.0" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="847.4" y="-62.2" text-anchor="middle" font-size="11" fill="#f85149">unreadable [3 times]</text>
-<rect x="721.6" y="-110.0" width="251.6" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="847.4" y="-96.2" text-anchor="middle" font-size="11" fill="#9198a1">it runs again [skips finished steps]</text>
-<rect x="1116.2" y="41.5" width="245.0" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="1238.7" y="55.3" text-anchor="middle" font-size="11" fill="#9198a1">asked you [the advisor is a person]</text>
-<rect x="968.4" y="128.0" width="66.8" height="20" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-<text x="1001.8" y="141.8" text-anchor="middle" font-size="11" fill="#3fb950">approved</text>
-<rect x="87.7" y="294.0" width="205.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="190.4" y="307.8" text-anchor="middle" font-size="11" fill="#9198a1">rejected [fewer than 3 times]</text>
-<rect x="304.8" y="385.5" width="93.2" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="351.4" y="399.3" text-anchor="middle" font-size="11" fill="#9198a1">tests locked</text>
-<rect x="455.9" y="636.0" width="185.6" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="548.7" y="649.8" text-anchor="middle" font-size="11" fill="#f85149">stopped [rejected 3 times]</text>
-<rect x="663.1" y="385.5" width="93.2" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="709.7" y="399.3" text-anchor="middle" font-size="11" fill="#9198a1">builder done</text>
-<rect x="649.9" y="302.0" width="119.6" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="709.7" y="315.8" text-anchor="middle" font-size="11" fill="#f85149">failed [no stop]</text>
-<rect x="1021.4" y="385.5" width="179.0" height="20" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-<text x="1110.9" y="399.3" text-anchor="middle" font-size="11" fill="#3fb950">passed [score 70 or more]</text>
-<rect x="927.0" y="469.0" width="113.0" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="983.5" y="482.8" text-anchor="middle" font-size="11" fill="#f85149">failed [a stop]</text>
-<rect x="636.7" y="469.0" width="146.0" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="709.7" y="482.8" text-anchor="middle" font-size="11" fill="#9198a1">retry [tests locked]</text>
-<rect x="626.8" y="552.5" width="165.8" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="709.7" y="566.3" text-anchor="middle" font-size="11" fill="#9198a1">park, split, or ask you</text>
-<rect x="293.6" y="469.0" width="198.8" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="393.0" y="482.8" text-anchor="middle" font-size="11" fill="#f85149">stopped [cost limit reached]</text>
-<rect x="1389.4" y="163.8" width="172.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="1475.6" y="177.6" text-anchor="middle" font-size="11" fill="#9198a1">tickets done [one waits]</text>
-<rect x="895.8" y="698.0" width="212.0" height="20" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-<text x="1001.8" y="711.8" text-anchor="middle" font-size="11" fill="#3fb950">tickets done [every one ready]</text>
-<rect x="1598.0" y="411.5" width="251.6" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="1723.8" y="425.3" text-anchor="middle" font-size="11" fill="#f85149">still problems [after the fix round]</text>
-<rect x="682.0" y="781.5" width="205.4" height="20" rx="3" fill="#0d1117" stroke="#f85149" stroke-width="1"/>
-<text x="784.7" y="795.3" text-anchor="middle" font-size="11" fill="#f85149">problems found [first review]</text>
-<rect x="504.5" y="698.0" width="126.2" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="567.6" y="711.8" text-anchor="middle" font-size="11" fill="#9198a1">plan locked again</text>
-<rect x="478.1" y="865.0" width="264.8" height="20" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-<text x="610.5" y="878.8" text-anchor="middle" font-size="11" fill="#3fb950">passed [and the checkpoint says go on]</text>
-<rect x="38.0" y="781.5" width="66.8" height="20" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-<text x="71.4" y="795.3" text-anchor="middle" font-size="11" fill="#3fb950">reported</text>
-<g class="ticket">
-<circle r="13" fill="#ab7df8" opacity="0.2"><animate attributeName="fill" values="#ab7df8;#ab7df8;#ab7df8;#3fb950;#ab7df8;#ab7df8;#ab7df8;#3fb950;#3fb950;#3fb950;#3fb950" keyTimes="0.0000;0.0770;0.1436;0.2348;0.2791;0.3194;0.3784;0.4582;0.5419;0.5844;0.8520" calcMode="discrete" dur="14.49s" repeatCount="indefinite"/></circle>
-<circle r="6.5" fill="#ab7df8" stroke="#0d1117" stroke-width="2"><animate attributeName="fill" values="#ab7df8;#ab7df8;#ab7df8;#3fb950;#ab7df8;#ab7df8;#ab7df8;#3fb950;#3fb950;#3fb950;#3fb950" keyTimes="0.0000;0.0770;0.1436;0.2348;0.2791;0.3194;0.3784;0.4582;0.5419;0.5844;0.8520" calcMode="discrete" dur="14.49s" repeatCount="indefinite"/></circle>
-<animateMotion path="M19.0,51.5 L118.8,51.5 L319.6,51.5 L467.2,51.5 L668.0,41.5 L901.4,41.5 L1001.8,103.0 L1001.8,173.0 L34.0,395.5 L90.0,395.5 L290.8,395.5 L412.0,395.5 L612.8,395.5 L806.6,395.5 L1007.4,395.5 L1214.4,395.5 L1001.8,676.0 L1001.8,740.0 L1001.8,843.0 L1001.8,875.0 L219.2,875.0 L219.2,843.0 L118.8,791.5 L24.0,791.5" keyPoints="0.0000;0.0000;0.0190;0.0190;0.0573;0.0854;0.0854;0.1256;0.1700;0.1700;0.2009;0.2142;0.2142;0.4410;0.4517;0.4517;0.4899;0.5130;0.5130;0.5513;0.5882;0.5882;0.6265;0.6659;0.6659;0.7599;0.7721;0.7721;0.7917;0.7978;0.9469;0.9530;0.9530;0.9819;1.0000;1.0000;1.0000" keyTimes="0.0000;0.0242;0.0528;0.0770;0.0770;0.1194;0.1436;0.1436;0.2107;0.2348;0.2348;0.2550;0.2791;0.2791;0.2952;0.3194;0.3194;0.3542;0.3784;0.3784;0.4341;0.4582;0.4582;0.5177;0.5419;0.5419;0.5603;0.5844;0.5844;0.5936;0.8186;0.8278;0.8520;0.8520;0.8792;0.9034;1.0000" calcMode="linear" dur="14.49s" repeatCount="indefinite"/>
-</g>
+<style>.surface{fill:#263655}[stroke="#38bdf8"]>.surface{fill:#122c46;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#122c46;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#292343;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#292343;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#103330;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#103330;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#37291d;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#37291d;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#392036;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#392036;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-24" y="-134" width="2084" height="1293" fill="#0d1117"/>
+<g data-asset="frame-rounded-wide"><g fill="none" stroke="#a78bfa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M34.0 241.0L1597.9 241.0Q1625.9 241.0 1625.9 269.0L1625.9 829.9Q1625.9 857.9 1597.9 857.9L34.0 857.9Q6.0 857.9 6.0 829.9L6.0 269.0Q6.0 241.0 34.0 241.0Z" stroke-opacity=".7"/><path d="M34.0 241.0L1597.9 241.0Q1625.9 241.0 1625.9 269.0L1625.9 829.9Q1625.9 857.9 1597.9 857.9L34.0 857.9Q6.0 857.9 6.0 829.9L6.0 269.0Q6.0 241.0 34.0 241.0Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-0.00s"/></g></g>
+<g data-asset="file" transform="translate(8.8 241.8) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M43 31H71L87 47V97H43ZM71 31V47H87M53 61H77M53 73H77M53 85H67" stroke-opacity=".68"/><path d="M43 31H71L87 47V97H43ZM71 31V47H87M53 61H77M53 73H77M53 85H67" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-23.23s" stroke-width="8.08"/></g></g>
+<text x="40.0" y="261.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">AI</text>
+<text x="14.0" y="288.0" text-anchor="start" font-size="14" font-weight="700" fill="#f0f6fc">Building the tickets</text>
+<text x="14.0" y="306.0" text-anchor="start" font-size="12" fill="#c2cee1">In plan order, each from</text>
+<text x="14.0" y="323.0" text-anchor="start" font-size="12" fill="#c2cee1">the ready change before it</text>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24.0 82.5L118.8 82.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M24.0 82.5L118.8 82.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M113.8 78.5L118.8 82.5L113.8 86.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M256.5 165.0L256.5 183.0Q256.5 191.0 248.5 191.0L236.5 191.0Q228.5 191.0 228.5 183.0L228.5 165.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M256.5 165.0L256.5 183.0Q256.5 191.0 248.5 191.0L236.5 191.0Q228.5 191.0 228.5 183.0L228.5 165.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M224.5 170.0L228.5 165.0L232.5 170.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M366.3 82.5L513.9 82.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M366.3 82.5L513.9 82.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M508.9 78.5L513.9 82.5L508.9 86.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M651.6 165.0L651.6 183.0Q651.6 191.0 643.6 191.0L631.6 191.0Q623.6 191.0 623.6 183.0L623.6 165.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M651.6 165.0L651.6 183.0Q651.6 191.0 643.6 191.0L631.6 191.0Q623.6 191.0 623.6 183.0L623.6 165.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M619.6 170.0L623.6 165.0L627.6 170.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M761.3 72.5L994.7 72.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M761.3 72.5L994.7 72.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M989.7 68.5L994.7 72.5L989.7 76.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M994.7 92.5L761.3 92.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M994.7 92.5L761.3 92.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M766.3 96.5L761.3 92.5L766.3 88.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M637.6 0.0L637.6 -24.0Q637.6 -32.0 645.6 -32.0L1600.9 -32.0Q1608.9 -32.0 1608.9 -24.0L1608.9 0.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M637.6 0.0L637.6 -24.0Q637.6 -32.0 645.6 -32.0L1600.9 -32.0Q1608.9 -32.0 1608.9 -24.0L1608.9 0.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1612.9 -5.0L1608.9 0.0L1604.9 -5.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M262.5 0.0L262.5 -58.0Q262.5 -66.0 270.5 -66.0L1630.9 -66.0Q1638.9 -66.0 1638.9 -58.0L1638.9 0.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M262.5 0.0L262.5 -58.0Q262.5 -66.0 270.5 -66.0L1630.9 -66.0Q1638.9 -66.0 1638.9 -58.0L1638.9 0.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1642.9 -5.0L1638.9 0.0L1634.9 -5.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1668.9 0.0L1668.9 -92.0Q1668.9 -100.0 1660.9 -100.0L230.5 -100.0Q222.5 -100.0 222.5 -92.0L222.5 0.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M1668.9 0.0L1668.9 -92.0Q1668.9 -100.0 1660.9 -100.0L230.5 -100.0Q222.5 -100.0 222.5 -92.0L222.5 0.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M226.5 -5.0L222.5 0.0L218.5 -5.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1242.2 82.5L1515.2 82.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M1242.2 82.5L1515.2 82.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1510.2 78.5L1515.2 82.5L1510.2 86.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1118.5 165.0L1118.5 235.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M1118.5 165.0L1118.5 235.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1122.5 230.0L1118.5 235.0L1114.5 230.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44.0 490.5L100.0 490.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M44.0 490.5L100.0 490.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M95.0 486.5L100.0 490.5L95.0 494.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M209.7 408.0L209.7 390.0Q209.7 382.0 217.7 382.0L229.7 382.0Q237.7 382.0 237.7 390.0L237.7 408.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M209.7 408.0L209.7 390.0Q209.7 382.0 217.7 382.0L229.7 382.0Q237.7 382.0 237.7 390.0L237.7 408.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M241.7 403.0L237.7 408.0L233.7 403.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M347.5 490.5L468.7 490.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M347.5 490.5L468.7 490.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M463.7 486.5L468.7 490.5L463.7 494.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M223.7 573.0L223.7 825.9Q223.7 833.9 231.7 833.9L1025.7 833.9Q1033.7 833.9 1033.7 825.9L1033.7 801.9" stroke-opacity=".42" stroke-width="2.5"/><path d="M223.7 573.0L223.7 825.9Q223.7 833.9 231.7 833.9L1025.7 833.9Q1033.7 833.9 1033.7 825.9L1033.7 801.9" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1029.7 806.9L1033.7 801.9L1037.7 806.9" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M716.1 490.5L909.9 490.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M716.1 490.5L909.9 490.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M904.9 486.5L909.9 490.5L904.9 494.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1033.7 408.0L1033.7 384.0Q1033.7 376.0 1025.7 376.0L600.4 376.0Q592.4 376.0 592.4 384.0L592.4 408.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M1033.7 408.0L1033.7 384.0Q1033.7 376.0 1025.7 376.0L600.4 376.0Q592.4 376.0 592.4 384.0L592.4 408.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M596.4 403.0L592.4 408.0L588.4 403.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1157.4 490.5L1364.4 490.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M1157.4 490.5L1364.4 490.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1359.4 486.5L1364.4 490.5L1359.4 494.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1047.7 573.0L1047.7 637.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M1047.7 573.0L1047.7 637.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1051.7 632.0L1047.7 637.0L1043.7 632.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M993.7 637.0L993.7 613.0Q993.7 605.0 985.7 605.0L640.4 605.0Q632.4 605.0 632.4 597.0L632.4 573.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M993.7 637.0L993.7 613.0Q993.7 605.0 985.7 605.0L640.4 605.0Q632.4 605.0 632.4 597.0L632.4 573.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M628.4 578.0L632.4 573.0L636.4 578.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M909.9 719.4L716.1 719.4" stroke-opacity=".42" stroke-width="2.5"/><path d="M909.9 719.4L716.1 719.4" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M721.1 723.4L716.1 719.4L721.1 715.4" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M578.4 573.0L578.4 637.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M578.4 573.0L578.4 637.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M582.4 632.0L578.4 637.0L574.4 632.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1631.9 369.5L1635.4 369.5Q1638.9 369.5 1638.9 365.9L1638.9 165.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M1631.9 369.5L1635.4 369.5Q1638.9 369.5 1638.9 365.9L1638.9 165.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1634.9 170.0L1638.9 165.0L1642.9 170.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1118.5 863.9L1118.5 927.9" stroke-opacity=".42" stroke-width="2.5"/><path d="M1118.5 863.9L1118.5 927.9" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1122.5 922.9L1118.5 927.9L1114.5 922.9" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1242.2 1010.4L1902.5 1010.4Q1910.5 1010.4 1910.5 1002.4L1910.5 90.5Q1910.5 82.5 1902.5 82.5L1762.7 82.5" stroke-opacity=".42" stroke-width="2.5"/><path d="M1242.2 1010.4L1902.5 1010.4Q1910.5 1010.4 1910.5 1002.4L1910.5 90.5Q1910.5 82.5 1902.5 82.5L1762.7 82.5" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1767.7 86.5L1762.7 82.5L1767.7 78.5" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M994.7 1010.4L761.3 1010.4" stroke-opacity=".42" stroke-width="2.5"/><path d="M994.7 1010.4L761.3 1010.4" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M766.3 1014.4L761.3 1010.4L766.3 1006.4" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M637.6 927.9L637.6 863.9" stroke-opacity=".42" stroke-width="2.5"/><path d="M637.6 927.9L637.6 863.9" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M633.6 868.9L637.6 863.9L641.6 868.9" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1118.5 1092.9L1118.5 1116.9Q1118.5 1124.9 1110.5 1124.9L250.5 1124.9Q242.5 1124.9 242.5 1116.9L242.5 1092.9" stroke-opacity=".42" stroke-width="2.5"/><path d="M1118.5 1092.9L1118.5 1116.9Q1118.5 1124.9 1110.5 1124.9L250.5 1124.9Q242.5 1124.9 242.5 1116.9L242.5 1092.9" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M238.5 1097.9L242.5 1092.9L246.5 1097.9" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M118.8 1010.4L24.0 1010.4" stroke-opacity=".42" stroke-width="2.5"/><path d="M118.8 1010.4L24.0 1010.4" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M29.0 1014.4L24.0 1010.4L29.0 1006.4" /></g>
+<g data-asset="initial-state" transform="translate(-18.1 52.4) scale(0.4706)"><g fill="none" stroke="#38bdf8" stroke-width="6.38" stroke-linecap="round" stroke-linejoin="round"><path d="M40 64C40 50.7448 50.7448 40 64 40C77.2552 40 88 50.7448 88 64C88 77.2552 77.2552 88 64 88C50.7448 88 40 77.2552 40 64Z" fill="#38bdf8" stroke-opacity=".68"/><path d="M40 64C40 50.7448 50.7448 40 64 40C77.2552 40 88 50.7448 88 64C88 77.2552 77.2552 88 64 88C50.7448 88 40 77.2552 40 64Z" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-22.45s" stroke-width="8.5"/></g></g>
+<g data-asset="state" transform="translate(118.8 0.0) scale(1.2889)"><g fill="none" stroke="#a78bfa" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-21.68s" stroke-width="3.1"/></g></g>
+<g data-asset="search" transform="translate(186.5 19.0) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 58a24 24 0 1 0 48 0a24 24 0 1 0-48 0M75 75 96 96" stroke-opacity=".68"/><path d="M34 58a24 24 0 1 0 48 0a24 24 0 1 0-48 0M75 75 96 96" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-20.90s" stroke-width="8.08"/></g></g>
+<text x="217.7" y="39.2" font-size="14" font-weight="700" fill="#f0f6fc">Analyzing</text>
+<text x="242.5" y="77.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">AI</text>
+<text x="242.5" y="94.4" text-anchor="middle" font-size="12" fill="#c2cee1">The analyst reads</text>
+<text x="242.5" y="111.4" text-anchor="middle" font-size="12" fill="#c2cee1">the project</text>
+<g data-asset="state" transform="translate(513.9 0.0) scale(1.2889)"><g fill="none" stroke="#a78bfa" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-20.13s" stroke-width="3.1"/></g></g>
+<g data-asset="clipboard" transform="translate(585.8 19.0) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" stroke-opacity=".68"/><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-19.35s" stroke-width="8.08"/></g></g>
+<text x="617.0" y="39.2" font-size="14" font-weight="700" fill="#f0f6fc">Planning</text>
+<text x="637.6" y="77.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">AI</text>
+<text x="637.6" y="94.4" text-anchor="middle" font-size="12" fill="#c2cee1">The builder writes it,</text>
+<text x="637.6" y="111.4" text-anchor="middle" font-size="12" fill="#c2cee1">reviewers check it</text>
+<g data-asset="state" transform="translate(994.7 0.0) scale(1.2889)"><g fill="none" stroke="#f472b6" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-18.58s" stroke-width="3.1"/></g></g>
+<g data-asset="chat" transform="translate(1049.5 22.8) scale(0.1781)"><g fill="none" stroke="#f472b6" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" stroke-opacity=".8"/><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-17.81s" stroke-width="2.96"/></g></g></g>
+<text x="1076.9" y="39.2" font-size="14" font-weight="700" fill="#f0f6fc">Plan approval</text>
+<text x="1118.5" y="77.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">ADVISOR</text>
+<text x="1118.5" y="94.4" text-anchor="middle" font-size="12" fill="#c2cee1">The advisor approves</text>
+<text x="1118.5" y="111.4" text-anchor="middle" font-size="12" fill="#c2cee1">or sends it back</text>
+<g data-asset="state" transform="translate(1515.2 0.0) scale(1.2889)"><g fill="none" stroke="#38bdf8" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-17.03s" stroke-width="3.1"/></g></g>
+<g data-asset="notification" transform="translate(1561.9 19.0) scale(0.2375)"><g fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M37 79Q46 72 46 54a18 18 0 0 1 36 0Q82 72 91 79ZM55 88Q64 101 73 88" stroke-opacity=".68"/><path d="M37 79Q46 72 46 54a18 18 0 0 1 36 0Q82 72 91 79ZM55 88Q64 101 73 88" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-16.26s" stroke-width="8.08"/></g></g>
+<text x="1593.1" y="39.2" font-size="14" font-weight="700" fill="#f0f6fc">The task waits</text>
+<text x="1638.9" y="77.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">YOU</text>
+<text x="1638.9" y="94.4" text-anchor="middle" font-size="12" fill="#c2cee1">For you; it starts again</text>
+<text x="1638.9" y="111.4" text-anchor="middle" font-size="12" fill="#c2cee1">where it stopped</text>
+<g data-asset="initial-state" transform="translate(1.9 460.3) scale(0.4706)"><g fill="none" stroke="#38bdf8" stroke-width="6.38" stroke-linecap="round" stroke-linejoin="round"><path d="M40 64C40 50.7448 50.7448 40 64 40C77.2552 40 88 50.7448 88 64C88 77.2552 77.2552 88 64 88C50.7448 88 40 77.2552 40 64Z" fill="#38bdf8" stroke-opacity=".68"/><path d="M40 64C40 50.7448 50.7448 40 64 40C77.2552 40 88 50.7448 88 64C88 77.2552 77.2552 88 64 88C50.7448 88 40 77.2552 40 64Z" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-15.48s" stroke-width="8.5"/></g></g>
+<g data-asset="state" transform="translate(100.0 408.0) scale(1.2889)"><g fill="none" stroke="#a78bfa" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-14.71s" stroke-width="3.1"/></g></g>
+<g data-asset="scan" transform="translate(134.1 426.9) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 51V34H51M77 34H94V51M34 77V94H51M77 94H94V77M32 64H96M47 47V57M58 47V57M70 47V57M81 47V57M47 71V81M58 71V81M70 71V81M81 71V81" stroke-opacity=".68"/><path d="M34 51V34H51M77 34H94V51M34 77V94H51M77 94H94V77M32 64H96M47 47V57M58 47V57M70 47V57M81 47V57M47 71V81M58 71V81M70 71V81M81 71V81" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-13.94s" stroke-width="8.08"/></g></g>
+<text x="165.3" y="447.1" font-size="14" font-weight="700" fill="#f0f6fc">Writing the tests</text>
+<text x="223.7" y="485.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">AI</text>
+<text x="223.7" y="502.4" text-anchor="middle" font-size="12" fill="#c2cee1">One for each</text>
+<text x="223.7" y="519.4" text-anchor="middle" font-size="12" fill="#c2cee1">must-have item</text>
+<g data-asset="state" transform="translate(468.7 408.0) scale(1.2889)"><g fill="none" stroke="#a78bfa" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-13.16s" stroke-width="3.1"/></g></g>
+<g data-asset="code" transform="translate(540.6 426.9) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M48 48 31 64 48 80M80 48 97 64 80 80" /><path d="M70 40 58 88" class="blink"/></g></g>
+<text x="571.8" y="447.1" font-size="14" font-weight="700" fill="#f0f6fc">Building</text>
+<text x="592.4" y="485.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">AI</text>
+<text x="592.4" y="502.4" text-anchor="middle" font-size="12" fill="#c2cee1">The builder builds</text>
+<text x="592.4" y="519.4" text-anchor="middle" font-size="12" fill="#c2cee1">from the best try</text>
+<g data-asset="state" transform="translate(909.9 408.0) scale(1.2889)"><g fill="none" stroke="#fb923c" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-11.61s" stroke-width="3.1"/></g></g>
+<g data-asset="firewall" transform="translate(969.3 426.9) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M32 40H96V88H32ZM32 56H96M32 72H96M54 40V56M77 40V56M43 56V72M65 56V72M87 56V72M54 72V88M77 72V88" stroke-opacity=".68"/><path d="M32 40H96V88H32ZM32 56H96M32 72H96M54 40V56M77 40V56M43 56V72M65 56V72M87 56V72M54 72V88M77 72V88" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-10.84s" stroke-width="8.08"/></g></g>
+<text x="1000.5" y="447.1" font-size="14" font-weight="700" fill="#f0f6fc">At the gate</text>
+<text x="1033.7" y="485.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">CHECK</text>
+<text x="1033.7" y="502.4" text-anchor="middle" font-size="12" fill="#c2cee1">The checks run,</text>
+<text x="1033.7" y="519.4" text-anchor="middle" font-size="12" fill="#c2cee1">the gate judges</text>
+<g data-asset="state" transform="translate(1364.4 408.0) scale(1.2889)"><g fill="none" stroke="#2dd4bf" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-10.06s" stroke-width="3.1"/></g></g>
+<g data-asset="git-branch" transform="translate(1411.1 426.9) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M46 46V80M46 80Q46 62 64 62T82 46M39 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M75 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M39 87a7 7 0 1 0 14 0a7 7 0 1 0-14 0" stroke-opacity=".68"/><path d="M46 46V80M46 80Q46 62 64 62T82 46M39 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M75 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M39 87a7 7 0 1 0 14 0a7 7 0 1 0-14 0" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-9.29s" stroke-width="8.08"/></g></g>
+<text x="1442.3" y="447.1" font-size="14" font-weight="700" fill="#f0f6fc">A ready change</text>
+<text x="1488.1" y="485.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">STORE</text>
+<text x="1488.1" y="502.4" text-anchor="middle" font-size="12" fill="#c2cee1">A pass record;</text>
+<text x="1488.1" y="519.4" text-anchor="middle" font-size="12" fill="#c2cee1">held for the task</text>
+<g data-asset="state" transform="translate(468.7 637.0) scale(1.2889)"><g fill="none" stroke="#38bdf8" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-8.52s" stroke-width="3.1"/></g></g>
+<g data-asset="person" transform="translate(510.8 659.7) scale(0.1781)"><g fill="none" stroke="#38bdf8" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" stroke-opacity=".8"/><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20a8 6.0 0 0 1 16 0Z" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-7.74s" stroke-width="2.96"/></g></g></g>
+<text x="538.2" y="676.1" font-size="14" font-weight="700" fill="#f0f6fc">The ticket waits</text>
+<text x="592.4" y="714.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">YOU</text>
+<text x="592.4" y="731.4" text-anchor="middle" font-size="12" fill="#c2cee1">Parked, or a question;</text>
+<text x="592.4" y="748.4" text-anchor="middle" font-size="12" fill="#c2cee1">the next one goes on</text>
+<g data-asset="state" transform="translate(909.9 637.0) scale(1.2889)"><g fill="none" stroke="#f472b6" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-6.97s" stroke-width="3.1"/></g></g>
+<g data-asset="chat" transform="translate(939.5 659.7) scale(0.1781)"><g fill="none" stroke="#f472b6" stroke-width="6.57" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(4)" stroke-width="2.3"><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" stroke-opacity=".8"/><path d="M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H14" pathLength="100" stroke-dasharray="22 78" class="run" style="animation-delay:-6.19s" stroke-width="2.96"/></g></g></g>
+<text x="966.9" y="676.1" font-size="14" font-weight="700" fill="#f0f6fc">The advisor decides</text>
+<text x="1033.7" y="714.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">ADVISOR</text>
+<text x="1033.7" y="731.4" text-anchor="middle" font-size="12" fill="#c2cee1">After a stop: retry,</text>
+<text x="1033.7" y="748.4" text-anchor="middle" font-size="12" fill="#c2cee1">stronger, split, or park</text>
+<g data-asset="state" transform="translate(994.7 927.9) scale(1.2889)"><g fill="none" stroke="#fb923c" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-5.42s" stroke-width="3.1"/></g></g>
+<g data-asset="search" transform="translate(1024.7 946.9) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 58a24 24 0 1 0 48 0a24 24 0 1 0-48 0M75 75 96 96" stroke-opacity=".68"/><path d="M34 58a24 24 0 1 0 48 0a24 24 0 1 0-48 0M75 75 96 96" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-4.65s" stroke-width="8.08"/></g></g>
+<text x="1055.9" y="967.1" font-size="14" font-weight="700" fill="#f0f6fc">Reviewing the task</text>
+<text x="1118.5" y="1005.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">CHECK</text>
+<text x="1118.5" y="1022.4" text-anchor="middle" font-size="12" fill="#c2cee1">A reviewer reads every</text>
+<text x="1118.5" y="1039.4" text-anchor="middle" font-size="12" fill="#c2cee1">ticket's change together</text>
+<g data-asset="state" transform="translate(513.9 927.9) scale(1.2889)"><g fill="none" stroke="#a78bfa" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-3.87s" stroke-width="3.1"/></g></g>
+<g data-asset="clipboard" transform="translate(564.8 946.9) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" stroke-opacity=".68"/><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-3.10s" stroke-width="8.08"/></g></g>
+<text x="596.0" y="967.1" font-size="14" font-weight="700" fill="#f0f6fc">The fix round</text>
+<text x="637.6" y="1005.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">AI</text>
+<text x="637.6" y="1022.4" text-anchor="middle" font-size="12" fill="#c2cee1">Once: the plan gets</text>
+<text x="637.6" y="1039.4" text-anchor="middle" font-size="12" fill="#c2cee1">tickets for the problems</text>
+<g data-asset="state" transform="translate(118.8 927.9) scale(1.2889)"><g fill="none" stroke="#2dd4bf" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" stroke-opacity=".65"/><path d="M36 10H156Q176 10 176 30V98Q176 118 156 118H36Q16 118 16 98V30Q16 10 36 10ZM16 43H176" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-2.32s" stroke-width="3.1"/></g></g>
+<g data-asset="git-branch" transform="translate(194.9 946.9) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M46 46V80M46 80Q46 62 64 62T82 46M39 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M75 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M39 87a7 7 0 1 0 14 0a7 7 0 1 0-14 0" stroke-opacity=".68"/><path d="M46 46V80M46 80Q46 62 64 62T82 46M39 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M75 39a7 7 0 1 0 14 0a7 7 0 1 0-14 0M39 87a7 7 0 1 0 14 0a7 7 0 1 0-14 0" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-1.55s" stroke-width="8.08"/></g></g>
+<text x="226.1" y="967.1" font-size="14" font-weight="700" fill="#f0f6fc">Merging</text>
+<text x="242.5" y="1005.4" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">STORE</text>
+<text x="242.5" y="1022.4" text-anchor="middle" font-size="12" fill="#c2cee1">In plan order, as auto</text>
+<text x="242.5" y="1039.4" text-anchor="middle" font-size="12" fill="#c2cee1">merge and tiers allow</text>
+<g data-asset="final-state" transform="translate(-9.6 988.8) scale(0.3380)"><g fill="none" stroke="#38bdf8" stroke-width="8.88" stroke-linecap="round" stroke-linejoin="round"><path d="M30 64C30 45.2218 45.2218 30 64 30C82.7782 30 98 45.2218 98 64C98 82.7782 82.7782 98 64 98C45.2218 98 30 82.7782 30 64Z" stroke-opacity=".68"/><path d="M30 64C30 45.2218 45.2218 30 64 30C82.7782 30 98 45.2218 98 64C98 82.7782 82.7782 98 64 98C45.2218 98 30 82.7782 30 64Z" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-0.77s" stroke-width="11.8"/><path d="M44 64C44 52.954 52.954 44 64 44C75.046 44 84 52.954 84 64C84 75.046 75.046 84 64 84C52.954 84 44 75.046 44 64Z" fill="#38bdf8"/></g></g>
+<rect x="133.2" y="195.0" width="218.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="242.5" y="208.8" text-anchor="middle" font-size="11" fill="#c2cee1">unreadable [fewer than 3 reads]</text>
+<rect x="380.3" y="72.5" width="119.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="440.1" y="86.3" text-anchor="middle" font-size="11" fill="#c2cee1">analysis written</text>
+<rect x="518.4" y="195.0" width="238.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="637.6" y="208.8" text-anchor="middle" font-size="11" fill="#c2cee1">findings answered [under 4 rounds]</text>
+<rect x="834.7" y="48.5" width="86.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="878.0" y="62.3" text-anchor="middle" font-size="11" fill="#c2cee1">review done</text>
+<rect x="841.3" y="96.5" width="73.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="878.0" y="110.3" text-anchor="middle" font-size="11" fill="#c2cee1">sent back</text>
+<rect x="1019.1" y="-42.0" width="238.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1138.3" y="-28.2" text-anchor="middle" font-size="11" fill="#c2cee1">plan rewritten [after a send-back]</text>
+<rect x="867.7" y="-76.0" width="146.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="940.7" y="-62.2" text-anchor="middle" font-size="11" fill="#c2cee1">unreadable [3 times]</text>
+<rect x="814.9" y="-110.0" width="251.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="940.7" y="-96.2" text-anchor="middle" font-size="11" fill="#c2cee1">it runs again [skips finished steps]</text>
+<rect x="1256.2" y="72.5" width="245.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1378.7" y="86.3" text-anchor="middle" font-size="11" fill="#c2cee1">asked you [the advisor is a person]</text>
+<rect x="1085.1" y="190.0" width="66.8" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1118.5" y="203.8" text-anchor="middle" font-size="11" fill="#c2cee1">approved</text>
+<rect x="121.0" y="358.0" width="205.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="223.7" y="371.8" text-anchor="middle" font-size="11" fill="#c2cee1">rejected [fewer than 3 times]</text>
+<rect x="361.5" y="480.5" width="93.2" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="408.1" y="494.3" text-anchor="middle" font-size="11" fill="#c2cee1">tests locked</text>
+<rect x="535.9" y="823.9" width="185.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="628.7" y="837.7" text-anchor="middle" font-size="11" fill="#c2cee1">stopped [rejected 3 times]</text>
+<rect x="766.4" y="480.5" width="93.2" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="813.0" y="494.3" text-anchor="middle" font-size="11" fill="#c2cee1">builder done</text>
+<rect x="753.2" y="366.0" width="119.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="813.0" y="379.8" text-anchor="middle" font-size="11" fill="#c2cee1">failed [no stop]</text>
+<rect x="1171.4" y="480.5" width="179.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1260.9" y="494.3" text-anchor="middle" font-size="11" fill="#c2cee1">passed [score 70 or more]</text>
+<rect x="1053.7" y="595.0" width="113.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1110.2" y="608.8" text-anchor="middle" font-size="11" fill="#c2cee1">failed [a stop]</text>
+<rect x="740.0" y="595.0" width="146.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="813.0" y="608.8" text-anchor="middle" font-size="11" fill="#c2cee1">retry [tests locked]</text>
+<rect x="730.1" y="709.4" width="165.8" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="813.0" y="723.2" text-anchor="middle" font-size="11" fill="#c2cee1">park, split, or ask you</text>
+<rect x="373.6" y="595.0" width="198.8" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="473.0" y="608.8" text-anchor="middle" font-size="11" fill="#c2cee1">stopped [cost limit reached]</text>
+<rect x="1552.7" y="257.2" width="172.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1638.9" y="271.0" text-anchor="middle" font-size="11" fill="#c2cee1">tickets done [one waits]</text>
+<rect x="1012.5" y="885.9" width="212.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1118.5" y="899.7" text-anchor="middle" font-size="11" fill="#c2cee1">tickets done [every one ready]</text>
+<rect x="1784.7" y="536.5" width="251.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="1910.5" y="550.3" text-anchor="middle" font-size="11" fill="#c2cee1">still problems [after the fix round]</text>
+<rect x="775.3" y="1000.4" width="205.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="878.0" y="1014.2" text-anchor="middle" font-size="11" fill="#c2cee1">problems found [first review]</text>
+<rect x="574.5" y="885.9" width="126.2" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="637.6" y="899.7" text-anchor="middle" font-size="11" fill="#c2cee1">plan locked again</text>
+<rect x="548.1" y="1114.9" width="264.8" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="680.5" y="1128.7" text-anchor="middle" font-size="11" fill="#c2cee1">passed [and the checkpoint says go on]</text>
+<rect x="38.0" y="1000.4" width="66.8" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="71.4" y="1014.2" text-anchor="middle" font-size="11" fill="#c2cee1">reported</text>
+<style>.run{opacity:0;animation:run 24s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}8.333%{opacity:1;stroke-dashoffset:-100}8.334%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

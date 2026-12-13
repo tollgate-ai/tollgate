@@ -1,64 +1,77 @@
 {
  "title": "The idea of Tollgate in four steps",
  "desc": "First the tests are written; they say what done means. Then they are locked: your machine writes a record of them in the state folder, where the AI cannot write. The AI builds, and can try again, but the tests stay the same. The tests and fresh reviewers check each try, never the AI: 70% or more passes.",
- "packets": true,
- "nodes": [
+ "caption": [
+  "The idea of Tollgate",
+  "four steps, and the AI cannot change the tests"
+ ],
+ "objects": [
   {
-   "id": "a",
-   "text": "Write the tests\nThey say what\ndone means",
-   "col": 0,
-   "row": 0,
-   "kind": "ai",
-   "icon": "test",
-   "step": 1,
-   "shape": "document"
+   "id": "t",
+   "asset": "test-writer",
+   "at": [
+    0,
+    0
+   ],
+   "head": "Write the tests",
+   "sub": "they say what done means"
+  },
+  {
+   "id": "l",
+   "asset": "test-lock",
+   "at": [
+    330,
+    0
+   ],
+   "head": "Lock them",
+   "sub": "a record the AI cannot change"
   },
   {
    "id": "b",
-   "text": "Lock them\nA record the\nAI cannot change",
-   "col": 1,
-   "row": 0,
-   "kind": "server",
-   "icon": "lock",
-   "step": 2,
-   "shape": "data"
+   "asset": "worktree",
+   "at": [
+    660,
+    0
+   ],
+   "head": "The AI builds",
+   "sub": "it can try again"
   },
   {
    "id": "c",
-   "text": "The AI builds\nIt can try again.\nThe tests stay the same.",
-   "col": 2,
-   "row": 0,
-   "kind": "ai",
-   "icon": "ai",
-   "step": 3,
-   "shape": "step"
-  },
-  {
-   "id": "d",
-   "text": "Others check it\nTests and reviewers.\n70% or more passes.",
-   "col": 3,
-   "row": 0,
-   "kind": "check",
-   "icon": "gate",
-   "step": 4,
-   "shape": "end"
+   "asset": "review-code",
+   "at": [
+    990,
+    0
+   ],
+   "head": "Others check it",
+   "sub": "tests and reviewers"
   }
  ],
- "edges": [
+ "steps": [
   {
-   "from": "a",
-   "to": "b"
+   "from": "t",
+   "to": "l",
+   "text": "The tests are written first",
+   "kind": "ai"
+  },
+  {
+   "from": "l",
+   "to": "b",
+   "text": "The lock is a record in the state folder; the tests stay the same",
+   "kind": "server"
   },
   {
    "from": "b",
-   "to": "c"
+   "to": "c",
+   "text": "The tests and fresh reviewers check each try",
+   "kind": "check"
   },
   {
    "from": "c",
-   "to": "d"
+   "to": "b",
+   "text": "Below 70%: the AI tries again",
+   "tone": "fail"
   }
  ],
- "names": {
-  "server": "STORE"
- }
+ "type": "scene"
 }

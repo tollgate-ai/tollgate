@@ -1,0 +1,12 @@
+{
+ "type": "journey",
+ "title": "From ticket to merge",
+ "desc": "Lock tests before the build. If the gate fails, revise the change. Passing changes wait for merge. You merge tiers 3 and 4.",
+ "stages": [
+  {"asset": "test-lock", "head": "Lock the tests", "sub": "Define what the ticket must pass.", "color": "blue"},
+  {"asset": "worktree", "head": "Build separately", "sub": "The AI edits its own working copy."},
+  {"asset": "quality-gate", "head": "Check the change", "sub": "Pass locked tests and score at least 70%."},
+  {"asset": "main-branch", "head": "Ready to merge", "sub": "You merge changes in tiers 3 and 4."}
+ ],
+ "retry": {"from": 3, "to": 2, "label": "Retry with feedback"}
+}

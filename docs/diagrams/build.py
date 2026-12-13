@@ -8,7 +8,7 @@ Two kinds of diagram:
   machine, a C4 diagram, a use case diagram, a class or ER diagram, or a scene.
   The formats are in diagram/__init__.py, diagram/flow.py, diagram/sequence.py,
   diagram/state.py, diagram/c4.py, diagram/usecase.py, and diagram/model.py.
-- Art: a picture drawn in its own code, such as the README banner in hero.py.
+- Art: a picture drawn in its own code: the sheet of every asset.
 """
 
 import argparse
@@ -21,111 +21,57 @@ ROOT = HERE.parent.parent
 __all__ = ["build"]
 
 
-def icons_sheet(theme: str) -> str:
-    """Every icon in diagram/icons.py, large, with its name: a reference for writers."""
+def assets_sheet(theme: str, projection="flat") -> str:
+    """Every selected asset, by category, with its name under it: the reference for writers."""
     from xml.sax.saxutils import escape
 
-    from diagram.flow import MONO, THEMES
-    from diagram.icons import ICONS, icon
+    from diagram import assets, look
 
-    c = THEMES[theme]
-    # Each icon in the color of its family: who acts in their own colors, then
-    # the work, the code, the places, and the signals.
-    family = {
-        "person": "you",
-        "ai": "ai",
-        "server": "server",
-        "check": "check",
-        "advisor": "advisor",
-        "lock": "server",
-        "gate": "check",
-        "test": "check",
-        "plan": "ai",
-        "ticket": "ai",
-        "retry": "ai",
-        "workflow": "ai",
-        "branch": "server",
-        "pull-request": "server",
-        "merge": "server",
-        "home": "you",
-        "folder": "you",
-        "package": "you",
-        "terminal": "you",
-        "cost": "advisor",
-        "warning": "advisor",
-        "clock": "advisor",
-        "retro": "advisor",
-        # Architecture: data and compute green, network and devices blue, code purple,
-        # guards amber, signals orange.
-        "database": "server",
-        "bucket": "server",
-        "cache": "server",
-        "queue": "server",
-        "container": "server",
-        "cluster": "server",
-        "function": "ai",
-        "chip": "server",
-        "cloud": "you",
-        "globe": "you",
-        "load-balancer": "server",
-        "firewall": "check",
-        "api": "ai",
-        "users": "you",
-        "browser": "you",
-        "phone": "you",
-        "laptop": "you",
-        "key": "check",
-        "monitor": "check",
-        "search": "check",
-        "event": "advisor",
-        "bell": "advisor",
-        "mail": "advisor",
-        "settings": "ai",
-        "code": "ai",
+    c = look.THEMES[theme]
+    groups = {}
+    for name, item in sorted(assets.index()["assets"].items()):
+        if projection in item:
+            groups.setdefault(item["category"], []).append(name)
+    per_row, cw, ch, pad, head = 8, 136, 118, 24, 34
+    body, y = [], pad
+    for category in sorted(groups):
+        body.append(
+            f'<text x="{pad}" y="{y + 20}" font-size="{look.TITLE}" font-weight="700" '
+            f'fill="{c["text"]}">{escape(category)}</text>'
+        )
+        y += head
+        for i, name in enumerate(groups[category]):
+            x, top = pad + (i % per_row) * cw, y + (i // per_row) * ch
+            w, h = assets.size(name, projection)
+            width = min(cw - 24, 72 * w / 128, 80 * w / h)
+            body.append(
+                assets.place(name, x + (cw - width) / 2, top + (80 - width * h / w) / 2, width, projection=projection, line=.6)
+            )
+            size = look.LABEL if len(name) < 18 else 9
+            body.append(
+                f'<text x="{x + cw / 2}" y="{top + 98}" text-anchor="middle" font-size="{size}" '
+                f'fill="{c["sub"]}">{escape(name)}</text>'
+            )
+        y += -(-len(groups[category]) // per_row) * ch + 8
+    spec = {
+        "title": "The assets",
+        "desc": f"Every {projection} asset a diagram can draw, by category, with its name: "
+        f"{', '.join(n for names in groups.values() for n in names)}.",
     }
-    per_row, cw, ch, pad = 6, 128, 112, 24
-    rows = -(-len(ICONS) // per_row)
-    w, h = per_row * cw + 2 * pad, rows * ch + 2 * pad
-    out = [
-        (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" '
-            f'height="{h}" role="img" aria-labelledby="title desc" font-family="{MONO}">'
-        ),
-        '<title id="title">Tollgate\'s icons</title>',
-        (
-            f'<desc id="desc">Every icon in diagram/icons.py, with its name: '
-            f"{escape(', '.join(ICONS))}.</desc>"
-        ),
-        f'<rect width="{w}" height="{h}" fill="{c["page"]}"/>',
-    ]
-    for i, name in enumerate(ICONS):
-        x, y = pad + (i % per_row) * cw, pad + (i // per_row) * ch
-        accent, tint = c["kinds"][family.get(name, "neutral")]
-        out.append(
-            f'<rect x="{x + 6}" y="{y + 6}" width="{cw - 12}" height="{ch - 12}" rx="6" '
-            f'fill="{tint}" stroke="{accent}" stroke-opacity="0.6"/>'
-        )
-        out.append(icon(name, x + cw / 2 - 20, y + 22, 40, accent, 2))
-        out.append(
-            f'<text x="{x + cw / 2}" y="{y + 86}" text-anchor="middle" font-size="12" '
-            f'fill="{c["sub"]}">{escape(name)}</text>'
-        )
-    return "\n".join([*out, "</svg>"]) + "\n"
+    return look.page(spec, theme, 0, 0, per_row * cw + 2 * pad, y + pad, body)
 
 
 def build(check=False) -> list:
     """Draw every diagram: the specs in src/ and the art."""
     # The project root and this folder go on the path here, so that the imports
-    # below find the diagram package and hero.py when this file runs as a script.
+    # below find the diagram package when this file runs as a script.
     for folder in (HERE, ROOT):
         if str(folder) not in sys.path:
             sys.path.insert(0, str(folder))
-    import hero
-
     from diagram.__main__ import build as build_folder
 
     # Drawn by hand in code, not from a spec.
-    art = {"hero": hero.draw, "icons": icons_sheet}
+    art = {"assets": assets_sheet, "assets-isometric": lambda t: assets_sheet(t, "isometric")}
     return build_folder(str(HERE), check, art)
 
 

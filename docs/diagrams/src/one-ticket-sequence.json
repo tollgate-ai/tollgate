@@ -2,15 +2,14 @@
  "type": "sequence",
  "title": "One ticket, in order",
  "desc": "The test writer writes the tests, and the store locks them before any code exists. Then each try goes from the builder to the gate and a reviewer, until one passes or a stop rule fires: the store writes its pass record and marks it a ready change, and with auto merge on, the driver has the store merge tier 1 and 2.",
- "packets": true,
  "names": {"server": "Your machine"},
  "participants": [
-  {"id": "driver", "text": "The driver", "kind": "server", "icon": "workflow"},
-  {"id": "writer", "text": "Test writer", "kind": "ai", "icon": "test"},
-  {"id": "store", "text": "The store", "kind": "server", "icon": "lock"},
-  {"id": "builder", "text": "Builder", "kind": "ai"},
-  {"id": "gate", "text": "The gate", "kind": "check", "icon": "gate"},
-  {"id": "reviewer", "text": "Reviewer", "kind": "ai", "icon": "search"}
+  {"id": "driver", "text": "The driver", "kind": "server", "icon": "driver-loop"},
+  {"id": "writer", "text": "Test writer", "kind": "ai", "icon": "test-writer"},
+  {"id": "store", "text": "The store", "kind": "server", "icon": "state-store"},
+  {"id": "builder", "text": "Builder", "kind": "ai", "icon": "worktree"},
+  {"id": "gate", "text": "The gate", "kind": "check", "icon": "quality-gate"},
+  {"id": "reviewer", "text": "Reviewer", "kind": "ai", "icon": "review-code"}
  ],
  "messages": [
   {"from": "driver", "to": "writer", "text": "write the tests"},
@@ -34,6 +33,12 @@
   {"from": "driver", "to": "store", "text": "merge the ready change", "tone": "pass",
    "note": "you merge tier 3 and 4"}
  ],
+ "frames": [
+  {"kind": "loop", "from": 4, "to": 13, "label": "until one passes or a stop rule fires"},
+  {"kind": "alt", "from": 11, "to": 13,
+   "guards": [{"at": 11, "text": "it passes, score 70 or more"}, {"at": 13, "text": "else"}]},
+  {"kind": "opt", "from": 15, "to": 15, "guards": [{"at": 15, "text": "auto merge, tier 1 or 2"}]}
+ ],
  "activations": [
   {"on": "driver", "from": 0, "to": 15},
   {"on": "writer", "from": 0, "to": 1},
@@ -45,12 +50,5 @@
   {"on": "gate", "from": 11, "to": 11},
   {"on": "store", "from": 12, "to": 12},
   {"on": "store", "from": 14, "to": 15}
- ],
- "frames": [
-  {"kind": "loop", "from": 4, "to": 13, "label": "until one passes or a stop rule fires"},
-  {"kind": "alt", "from": 11, "to": 13,
-   "guards": [{"at": 11, "text": "it passes, score 70 or more"}, {"at": 13, "text": "else"}]},
-  {"kind": "opt", "from": 15, "to": 15, "guards": [{"at": 15, "text": "auto merge, tier 1 or 2"}]}
- ],
- "ticket": true
+ ]
 }

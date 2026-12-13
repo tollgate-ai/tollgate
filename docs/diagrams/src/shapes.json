@@ -1,24 +1,24 @@
 {
- "title": "The flowchart shapes",
- "desc": "The nine shapes a flow can use, each with what it means: start or end, step, decision, in or out, document, stored data, sub-process, wait, and by hand.",
+ "title": "The shapes that hold words",
+ "desc": "The twenty asset shapes a flow can use for a node with words inside, each with what it means: process, terminal, decision, data, document, stored data, subprocess, delay, manual operation, manual, display, preparation, internal storage, loop limit, off page, hexagon tall, activity, use case, component, note.",
  "nodes": [
   {
-   "id": "start",
-   "text": "Start or end\nwhere the flow\nbegins and ends",
+   "id": "process",
+   "text": "Process\na step: something is done",
    "col": 0,
    "row": 0,
-   "shape": "start",
+   "shape": "process",
    "kind": "you",
-   "tag": "\"start\""
+   "tag": "process"
   },
   {
-   "id": "step",
-   "text": "Step\nsomething is done",
+   "id": "terminal",
+   "text": "Terminal\nwhere the flow\nstarts or ends",
    "col": 1,
    "row": 0,
-   "shape": "step",
+   "shape": "terminal",
    "kind": "ai",
-   "tag": "\"step\""
+   "tag": "terminal"
   },
   {
    "id": "decision",
@@ -27,65 +27,161 @@
    "row": 0,
    "shape": "decision",
    "kind": "check",
-   "tag": "\"decision\""
+   "tag": "decision"
   },
   {
-   "id": "io",
-   "text": "In or out\nsomething comes in\nor goes out",
-   "col": 0,
-   "row": 1,
-   "shape": "io",
+   "id": "data",
+   "text": "Data\nsomething comes in\nor goes out",
+   "col": 3,
+   "row": 0,
+   "shape": "data",
    "kind": "server",
-   "tag": "\"io\""
+   "tag": "data"
   },
   {
    "id": "document",
    "text": "Document\na page a person reads",
-   "col": 1,
+   "col": 0,
    "row": 1,
    "shape": "document",
-   "kind": "server",
-   "tag": "\"document\""
+   "kind": "advisor",
+   "tag": "document"
   },
   {
-   "id": "data",
+   "id": "stored-data",
    "text": "Stored data\na database,\nlocked tests",
-   "col": 2,
+   "col": 1,
    "row": 1,
-   "shape": "data",
-   "kind": "server",
-   "tag": "\"data\""
+   "shape": "stored-data",
+   "kind": "you",
+   "tag": "stored-data"
   },
   {
    "id": "subprocess",
-   "text": "Sub-process\na step with its\nown diagram",
-   "col": 0,
-   "row": 2,
+   "text": "Subprocess\na step with its\nown diagram",
+   "col": 2,
+   "row": 1,
    "shape": "subprocess",
    "kind": "ai",
-   "tag": "\"subprocess\""
+   "tag": "subprocess"
   },
   {
-   "id": "wait",
-   "text": "Wait\nfor a person or time",
-   "col": 1,
+   "id": "delay",
+   "text": "Delay\nwait for a person\nor for time",
+   "col": 3,
+   "row": 1,
+   "shape": "delay",
+   "kind": "check",
+   "tag": "delay"
+  },
+  {
+   "id": "manual-operation",
+   "text": "Manual operation\na person does it",
+   "col": 0,
    "row": 2,
-   "shape": "wait",
-   "kind": "advisor",
-   "tag": "\"wait\""
+   "shape": "manual-operation",
+   "kind": "server",
+   "tag": "manual-operation"
   },
   {
    "id": "manual",
-   "text": "By hand\na person does it",
-   "col": 2,
+   "text": "Manual\na person types it in",
+   "col": 1,
    "row": 2,
    "shape": "manual",
+   "kind": "advisor",
+   "tag": "manual"
+  },
+  {
+   "id": "display",
+   "text": "Display\nshown on a screen",
+   "col": 2,
+   "row": 2,
+   "shape": "display",
    "kind": "you",
-   "tag": "\"manual\""
+   "tag": "display"
+  },
+  {
+   "id": "preparation",
+   "text": "Preparation\nset up before\nthe work",
+   "col": 3,
+   "row": 2,
+   "shape": "preparation",
+   "kind": "ai",
+   "tag": "preparation"
+  },
+  {
+   "id": "internal-storage",
+   "text": "Internal storage\nkept in memory",
+   "col": 0,
+   "row": 3,
+   "shape": "internal-storage",
+   "kind": "check",
+   "tag": "internal-storage"
+  },
+  {
+   "id": "loop-limit",
+   "text": "Loop limit\nwhere a loop\nstarts and ends",
+   "col": 1,
+   "row": 3,
+   "shape": "loop-limit",
+   "kind": "server",
+   "tag": "loop-limit"
+  },
+  {
+   "id": "off-page",
+   "text": "Off page\ngoes on in\nanother diagram",
+   "col": 2,
+   "row": 3,
+   "shape": "off-page",
+   "kind": "advisor",
+   "tag": "off-page"
+  },
+  {
+   "id": "hexagon-tall",
+   "text": "Hexagon tall\na condition\nthat is set",
+   "col": 3,
+   "row": 3,
+   "shape": "hexagon-tall",
+   "kind": "you",
+   "tag": "hexagon-tall"
+  },
+  {
+   "id": "activity",
+   "text": "Activity\na UML activity",
+   "col": 0,
+   "row": 4,
+   "shape": "activity",
+   "kind": "ai",
+   "tag": "activity"
+  },
+  {
+   "id": "use-case",
+   "text": "Use case\na UML use case",
+   "col": 1,
+   "row": 4,
+   "shape": "use-case",
+   "kind": "check",
+   "tag": "use-case"
+  },
+  {
+   "id": "component",
+   "text": "Component\na UML component",
+   "col": 2,
+   "row": 4,
+   "shape": "component",
+   "kind": "server",
+   "tag": "component"
+  },
+  {
+   "id": "note",
+   "text": "Note\na remark",
+   "col": 3,
+   "row": 4,
+   "shape": "note",
+   "kind": "advisor",
+   "tag": "note"
   }
  ],
- "edges": [],
- "names": {
-  "server": "STORE"
- }
+ "edges": []
 }

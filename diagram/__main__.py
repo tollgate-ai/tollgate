@@ -1,4 +1,6 @@
 """python3 -m diagram build <folder> [--check]: draw every spec in <folder>/src/.
+python3 -m diagram export <folder>: save standalone animated assets and a catalog.
+python3 -m diagram assets [--category <name>]: list the assets a spec can name.
 
 A spec with "from" draws another spec of the same folder, with its own keys on
 top: {"from": "c4-container.json", "style": "isometric"} draws the container
@@ -10,12 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from diagram import aws, draw
-
-
-def has_motion(spec: dict) -> bool:
-    """A spec moves when it sets "packets", or has a "ticket" or "tickets"."""
-    return bool(spec.get("packets") or spec.get("ticket") or spec.get("tickets"))
+from diagram import assets, draw, look
 
 
 def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
@@ -28,7 +25,7 @@ def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
     specs = sorted((base / "src").glob("*.json"))
     if not specs and not extra:
         raise SystemExit(f"No specs in {base / 'src'}. Each diagram is <folder>/src/<name>.json.")
-    makers, scenes = {}, {}
+    makers = {}
     for src in specs:
         spec = json.loads(src.read_text())
         if "from" in spec:
@@ -40,16 +37,7 @@ def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
             spec = json.loads(base_file.read_text()) | {
                 k: v for k, v in spec.items() if k != "from"
             }
-        if not has_motion(spec):
-            print(
-                f'warning: {src.name} has no motion: set "packets": true, and add a '
-                f'"ticket" for a story told in order, or say why it stays still',
-                file=sys.stderr,
-            )
-        if spec.get("type") == "scene":
-            scenes[src.name] = spec
         makers[src.stem] = lambda theme, spec=spec: draw(spec, theme)
-    check_meanings(scenes)
     makers.update(extra or {})
     stale = []
     # A drawing whose spec is gone is stale too.
@@ -60,7 +48,9 @@ def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
     for name, make in makers.items():
         for theme, suffix in (("light", ""), ("dark", "-dark")):
             target = base / f"{name}{suffix}.svg"
-            text = make(theme)
+            text = (
+                make(theme).rstrip("\n") + "\n"
+            )  # a file ends in a newline, as editors and hooks expect
             if not target.exists() or target.read_text() != text:
                 stale.append(target.name)
                 if not check:
@@ -68,34 +58,38 @@ def build(folder: str, check: bool = False, extra: dict | None = None) -> list:
     return stale
 
 
-def check_meanings(scenes: dict) -> None:
-    """Each object keeps one meaning across the scenes, and each meaning has one object.
-
-    An object is its type, its kind, and its icon. An object with "means" names the
-    thing it stands for; one with no "means" is not checked. A reader who learns that
-    the gate is the gate in one scene must not find it standing for pre-commit in the next.
-    """
-    meaning, drawn = {}, {}  # object -> (meaning, file); meaning -> (object, file)
-    for name, spec in scenes.items():
-        for o in spec.get("objects", []):
-            if "means" not in o:
-                continue
-            thing = (o.get("type"), o.get("kind", ""), o.get("icon", ""))
-            label = " ".join(p for p in thing if p)
-            said = o["means"]
-            if thing in meaning and meaning[thing][0] != said:
-                raise ValueError(
-                    f"the {label} means '{meaning[thing][0]}' in {meaning[thing][1]}"
-                    f" but '{said}' in {name}: give one object one meaning"
-                )
-            if said in drawn and drawn[said][0] != thing:
-                other = " ".join(p for p in drawn[said][0] if p)
-                raise ValueError(
-                    f"'{said}' is the {other} in {drawn[said][1]} but the {label}"
-                    f" in {name}: draw one thing one way"
-                )
-            meaning.setdefault(thing, (said, name))
-            drawn.setdefault(said, (thing, name))
+def catalog(category: str | None = None) -> str:
+    """The assets by category, and what a spec can set on them, as a person reads it."""
+    by_hex = {v: k for k, v in assets.COLORS.items()}
+    groups = {}
+    for name, item in sorted(assets.index()["assets"].items()):
+        groups.setdefault(item["category"], []).append((name, item))
+    if category and category not in groups:
+        raise ValueError(f"no category '{category}'; use one of {', '.join(sorted(groups))}")
+    lines = [
+        "Every shape, icon, arrow, and frame of a diagram is one of these files.",
+        "",
+        f"colors      {', '.join(assets.COLORS)}",
+        f"kinds       {', '.join(f'{k} ({v})' for k, v in look.KINDS.items())}",
+        f"tones       {', '.join(f'{k} ({v})' for k, v in look.TONES.items())}",
+        f"animations  {', '.join(assets.ANIMATIONS)}",
+        f"themes      {', '.join(assets.THEMES)}",
+        f"shapes      {', '.join(look.ROOM)}",
+        f"frames      {', '.join(assets.frames())}",
+        f"ends        {', '.join(assets.ENDS)}",
+        "",
+        "name: width x height, projections, color; what it is for",
+    ]
+    for cat in sorted(groups):
+        if category and cat != category:
+            continue
+        lines += ["", f"[{cat}]"]
+        for name, item in groups[cat]:
+            ways = " ".join(p for p in assets.PROJECTIONS if p in item)
+            w, h = item.get("flat") or item["isometric"]
+            color = by_hex.get(item["accent"], item["accent"])
+            lines.append(f"  {name}: {w}x{h}, {ways}, {color}; {item['purpose']}")
+    return "\n".join(lines) + "\n"
 
 
 def main(argv=None) -> int:
@@ -104,12 +98,25 @@ def main(argv=None) -> int:
     b = sub.add_parser("build", help="draw every spec in <folder>/src/")
     b.add_argument("folder")
     b.add_argument("--check", action="store_true", help="change nothing; end with 1 if stale")
+    a = sub.add_parser("assets", help="list the assets a spec can name")
+    a.add_argument("--category", help="list one category only")
+    e = sub.add_parser("export", help="write standalone SVGs and README.md to a dedicated folder")
+    e.add_argument("folder")
     args = parser.parse_args(argv)
     try:
+        if args.command == "assets":
+            sys.stdout.write(catalog(args.category))
+            return 0
+        if args.command == "export":
+            from diagram.export import export
+
+            export(args.folder)
+            return 0
         stale = build(args.folder, args.check)
-    except (aws.Missing, ValueError, KeyError) as err:
+    except (ValueError, KeyError) as err:
         # A person reads this: the message, not a traceback.
-        print(f"Cannot draw the diagrams: {err}", file=sys.stderr)
+        what = "list the assets" if args.command == "assets" else "draw the diagrams"
+        print(f"Cannot {what}: {err}", file=sys.stderr)
         return 2
     for name in stale:
         print(("out of date: " if args.check else "drew ") + name)

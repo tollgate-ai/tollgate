@@ -11,74 +11,70 @@ A spec is a dict, often read from JSON:
      "names": {"server": "Your machine"},
      "participants": [{"id": "driver", "text": "The driver\\nOne line under it",
                        "kind": "you" | "ai" | "server" | "check" | "advisor",
-                       "icon": "workflow", "tag": "OWN LABEL"}],
+                       "color": "blue", "icon": "deploy", "tag": "OWN LABEL",
+                       "animation": "default"}],
      "messages": [{"from": "driver", "to": "gate", "text": "judge the try",
                    "reply": true, "tone": "pass" | "fail", "note": "a small line"}],
      "activations": [{"on": "gate", "from": 2, "to": 5}],
      "frames": [{"kind": "alt" | "loop" | "opt", "from": 3, "to": 6,
                  "label": "until a try passes",
-                 "guards": [{"at": 3, "text": "tests pass"}, {"at": 5, "text": "else"}]}],
-     "ticket": true}
+                 "guards": [{"at": 3, "text": "tests pass"}, {"at": 5, "text": "else"}]}]}
 
 The design:
-- Participants stand in a row across the top, in the order given, each in a
-  box in the flat blueprint style of diagram/flow.py: the accent border and
-  tint of its kind, its icon, the small label of its kind, and its title. A
-  dashed lifeline runs down from each box. "kind", "icon", "tag", and "names"
-  work as they do in a flow.
+- Participants stand in a row across the top, in the order given, each the
+  "lifeline" file: a head with its icon, the small label of its kind, and its
+  title, over a dashed line that runs down the page in the file's dashes.
+  "kind", "color", "icon", "tag", "animation", and "names" work as in a flow.
 - Messages run down the page in time order, one row each. "text" sits above
-  the line in a small framed label. A call is a solid line with a filled
-  arrowhead. "reply": true makes a reply: a dashed line with an open
-  arrowhead, as in UML. A message whose "from" and "to" are the same
-  participant is a self-message: a short loop out to the right and back to
-  the same lifeline, with its label beside the loop. "tone" colors the line
-  and its label: green for pass, red for fail. "note" adds one small line
-  under the arrow.
-- "activations" draw a narrow bar on the lifeline of "on", in that
-  participant's colors, from the row of message "from" to the row of message
-  "to". Messages count from 0. A bar inside another bar on the same lifeline
-  sits a little to the right.
-- "frames" draw a box around the rows of messages "from" to "to", with a tag
+  the line. A call is the "message" connector. "reply": true makes a reply:
+  the "reply" connector, a dashed line with an open head, as in UML. A message
+  whose "from" and "to" are the same participant is a self-message: a short
+  loop out to the right and back to the same lifeline, with its label beside
+  the loop. "tone" gives a message that passes the cyan accent, one that fails
+  the pink. "note" adds one small line under the arrow.
+- "activations" draw the "activation" file, a narrow bar, on the lifeline of
+  "on", in that participant's accent, from the row of message "from" to the
+  row of message "to". Messages count from 0. A bar inside another bar on the
+  same lifeline sits a little to the right.
+- "frames" draw the frame "frame-tab-wide" around the rows of messages "from"
+  to "to", with a tag in its tab
   in its top left corner: "loop" (the messages repeat), "alt" (one of two or
   more ways happens), or "opt" (the messages happen only when the guard
   holds). "label" goes beside the tag. A guard is a condition in brackets; the
   brackets are added when the text has none. A guard "at" the frame's first
   message goes beside the tag. In an alt, each later guard starts a new part
-  of the frame, under a dashed line. Frames may nest, but may not cross.
+  of the frame, under the "association" connector. Frames may nest, but may
+  not cross.
 - The gap between two neighboring lifelines is wide enough for the widest
   label that sits in it. A message's label sits in the first gap it crosses.
-- "ticket": true sends one dot along the messages, in order. It waits at each
-  lifeline it reaches and takes each message's tone. With "reduce motion" set,
-  it is hidden.
+- The messages run their dash all the time. The lifelines and the bars run
+  their file's dash one after another. With "reduce motion" set, nothing moves.
 
 The output is plain SVG: real text, a viewBox, role="img" with a title and a
 description named by aria-labelledby, no scripts, and no external files.
 """
 
-from itertools import pairwise
 from xml.sax.saxutils import escape
 
-from diagram.flow import (
-    LABEL,
-    MONO,
-    THEMES,
-    draw_node,
-    motion,
-    node_size,
-    packet,
-    rounded,
-    text_width,
-)
-from diagram.icons import ICONS
+from diagram import assets, look
+from diagram.look import LABEL, THEMES, text_width
 
 FRAME_KINDS = ("alt", "loop", "opt")
 NOTE = 10.5
-BAR, NEST = 10, 5  # an activation bar's width; how far a bar inside another moves right
+BAR, NEST = 12, 5  # an activation bar's width; how far a bar inside another moves right
+ACTIVATION = "activation"
+# The bar of the activation file, and its round corners: stops of (file, page offset).
+BAR_X = ((22, -BAR / 2), (26, -BAR / 2 + 4), (38, BAR / 2 - 4), (42, BAR / 2))
+BAR_Y = ((8, 0), (12, 4))  # from the top; the bottom mirrors it
 LOOP, SELF_H = 30, 26  # how far a self-message goes out, and how far down it comes back
 MIN_W, GAP, MARGIN = 150, 28, 24
-LABEL_H, TAG_H = 20, 20
+LABEL_H, TAG_H = 20, 38  # a label; the tab of frame-tab-wide, from its top
+# The lifeline file: its head runs from x=37 to x=155 and from y=8 to y=43, and its line
+# from there down, in dashes of 10 with gaps of 8, at x=96.
+HEAD, DASH = (37, 8, 155, 43), (10, 8)
+TAB = "frame-tab-wide"
+ARROW = 0.5
 ROW_GAP, FRAME_STEP = 12, 12
-SPEED, WAIT, REST = 240, 0.35, 1.4  # pixels a second; seconds at a lifeline; seconds at the end
 
 
 def label_w(s):
@@ -96,7 +92,10 @@ def _is_int(v):
 
 # The type of each field: (fields that must be there, fields that may be there).
 FIELDS = {
-    "participant": ({"id": str, "text": str}, {"kind": str, "icon": str, "tag": str}),
+    "participant": (
+        {"id": str, "text": str},
+        {"kind": str, "icon": str, "tag": str, "color": str, "animation": str},
+    ),
     "message": ({"from": str, "to": str, "text": str}, {"reply": bool, "tone": str, "note": str}),
     "activation": ({"on": str, "from": _is_int, "to": _is_int}, {}),
     "frame": ({"kind": str, "from": _is_int, "to": _is_int}, {"label": str, "guards": list}),
@@ -127,8 +126,6 @@ def check_types(spec):
         raise ValueError(
             '\'names\' must be an object of kind to label, such as {"server": "Your machine"}'
         )
-    if "ticket" in spec and not isinstance(spec["ticket"], bool):
-        raise ValueError("'ticket' must be true or false")
 
     def items(key, what, inside):
         found = inside.get(key)
@@ -164,7 +161,7 @@ def check(spec):
     people = spec.get("participants")
     if not people:
         raise ValueError("the sequence diagram has no participants")
-    kinds = set(THEMES["light"]["kinds"])
+    kinds = set(look.KINDS)
     ids = []
     for p in people:
         if not p["id"] or not p["text"]:
@@ -173,8 +170,10 @@ def check(spec):
             raise ValueError(
                 f"participant '{p['id']}': kind must be one of {', '.join(sorted(kinds))}"
             )
-        if p.get("icon") and p["icon"] not in ICONS:
-            raise ValueError(f"participant '{p['id']}': no icon named '{p['icon']}'")
+        if p.get("icon"):
+            assets.size(p["icon"])
+        if p.get("color"):
+            assets.color_of(p["color"])
         ids.append(p["id"])
     if len(ids) != len(set(ids)):
         raise ValueError("two participants share an id")
@@ -190,8 +189,8 @@ def check(spec):
                 )
         if not m.get("text"):
             raise ValueError(f"message {i} has no text")
-        if m.get("tone") not in (None, "pass", "fail"):
-            raise ValueError(f"message {i}: tone must be 'pass' or 'fail'")
+        if m.get("tone") not in (None, *look.TONES):
+            raise ValueError(f"message {i}: tone must be one of {', '.join(look.TONES)}")
     count = len(messages)
 
     def rows(what, a, b):
@@ -229,8 +228,6 @@ def check(spec):
             )
             if not (apart or inside):
                 raise ValueError(f"frames {i} and {j} cross; a frame must hold another whole")
-    if spec.get("ticket") and not messages:
-        raise ValueError("the ticket has no messages to follow")
 
 
 def inner_first(frames):
@@ -264,9 +261,9 @@ def layout(spec):
     frames = spec.get("frames") or []
     col = {p["id"]: i for i, p in enumerate(people)}
     n = len(people)
-    sizes = [node_size(dict(p, shape="step")) for p in people]
-    box_w = max(MIN_W, *(w for w, _ in sizes))
-    box_h = max(h for _, h in sizes)
+    scale = head_scale(people)
+    box_w = (HEAD[2] - HEAD[0]) * scale
+    box_h = (HEAD[3] - HEAD[1]) * scale
     need = [box_w + GAP] * max(n - 1, 0)
     right_room = BAR / 2 + NEST + 12  # room right of the last lifeline
     side = BAR + 2 * NEST + 28  # a label's room from the two lifelines beside it
@@ -365,13 +362,12 @@ def layout(spec):
         depth = sum(
             1 for b in bars if b["on"] == a["on"] and b["from"] <= a["from"] and a["to"] <= b["to"]
         )
-        cx = xs[col[a["on"]]] + depth * NEST
         bars.append(
             {
                 "on": a["on"],
                 "from": a["from"],
                 "to": a["to"],
-                "x": cx,
+                "x": xs[col[a["on"]]] + depth * NEST,
                 "top": rows[a["from"]]["y"] - 6,
                 "bottom": rows[a["to"]]["y2"] + 6,
             }
@@ -404,6 +400,7 @@ def layout(spec):
         "frames": out_frames,
         "dividers": dividers,
         "end": y + 8,
+        "scale": scale,
         "right_room": right_room,
     }
 
@@ -436,73 +433,43 @@ def points(lay, m, i):
     ]
 
 
-def travel(spec, lay, t):
-    """One dot that follows the messages in order, then starts again.
+def head_scale(people):
+    """The one scale of the lifeline file at which every head holds its words: the icon,
+    the small label, and the title on one row each, and the lines under them."""
+    scale = 1.0
+    for p in people:
+        w, h = look.words_size(p)
+        scale = max(scale, (w + 16) / (HEAD[2] - HEAD[0]), (h + 10) / (HEAD[3] - HEAD[1]))
+    return scale
 
-    It runs along each message, waits where the message reaches its lifeline,
-    and jumps to the start of the next message."""
-    base = t["kinds"]["ai"][0]
-    pts, marks, colors = [], [], []
-    now, dist = 0.0, 0.0
-    for i, m in enumerate(spec["messages"]):
-        line = points(lay, m, i)
-        if pts:
-            dist += abs(line[0][0] - pts[-1][0]) + abs(line[0][1] - pts[-1][1])
-        pts += line
-        marks.append((now, dist))
-        colors.append((now, t["tones"].get(m.get("tone"), base)))
-        if i == 0:
-            now += WAIT
-            marks.append((now, dist))
-        for (x0, y0), (x1, y1) in pairwise(line):
-            step = abs(x1 - x0) + abs(y1 - y0)
-            dist += step
-            now += step / SPEED
-            marks.append((now, dist))
-        now += WAIT
-        marks.append((now, dist))
-    now += REST
-    marks.append((now, dist))
-    dur, total = now, dist or 1
-    key_times = ";".join(f"{a / dur:.4f}" for a, _ in marks)
-    key_points = ";".join(f"{d / total:.4f}" for _, d in marks)
-    path = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    shared = f'dur="{dur:.2f}s" repeatCount="indefinite"'
-    fill = (
-        f'<animate attributeName="fill" values="{";".join(c for _, c in colors)}" '
-        f'keyTimes="{";".join(f"{a / dur:.4f}" for a, _ in colors)}" calcMode="discrete" '
-        f"{shared}/>"
-    )
-    return [
-        '<g class="ticket">',
-        f'<circle r="13" fill="{base}" opacity="0.2">{fill}</circle>',
-        f'<circle r="6.5" fill="{base}" stroke="{t["page"]}" stroke-width="2">{fill}</circle>',
-        (
-            f'<animateMotion path="{path}" keyPoints="{key_points}" keyTimes="{key_times}" '
-            f'calcMode="linear" {shared}/>'
-        ),
-        "</g>",
+
+def lifeline(p, x, top, end, scale, t):
+    """A participant: the lifeline file, with its words in its head, and its line of dashes
+    drawn on down to the end of the diagram, at the file's own dash and gap."""
+    color = look.accent(p)
+    w = assets.size("lifeline")[0] * scale
+    left = x - w / 2
+    out = [
+        assets.place(
+            "lifeline", left, top - HEAD[1] * scale, w, color, p.get("animation", "default")
+        )
     ]
-
-
-def framed_label(x, y, text, ink, frame, t, n, anchor="middle"):
-    """A small framed label; x is its center, or its left with anchor start."""
-    w = label_w(text)
-    left = x - w / 2 if anchor == "middle" else x
-    rect = (
-        f'<rect x="{left:.1f}" y="{y:.1f}" width="{w:.1f}" height="{LABEL_H}" rx="3" '
-        f'fill="{t["page"]}" stroke="{frame}" stroke-width="1"/>'
+    _, h = look.words_size(p)
+    icon = p.get("icon") or look.FOR_KIND.get(p.get("kind"))
+    out += look.words(
+        p, x, top + (HEAD[3] - HEAD[1]) * scale / 2 - h / 2, t, icon=icon, color=color
     )
-    words = (
-        f'<text x="{left + w / 2:.1f}" y="{y + LABEL_H / 2 + 3.8:.1f}" text-anchor="middle" '
-        f'font-size="{LABEL}" fill="{ink}">{escape(text)}</text>'
-    )
-    return [f'<g class="label" data-n="{n}">', rect, words, "</g>"], (
-        left,
-        y,
-        left + w,
-        y + LABEL_H,
-    )
+    # The file's dashes reach y=123; the line goes on below them with the same rhythm.
+    y, d = top + (123 - HEAD[1]) * scale + DASH[1] * scale, []
+    while y < end:
+        d.append(f"M{x:.1f} {y:.1f}V{min(y + DASH[0] * scale, end):.1f}")
+        y += sum(DASH) * scale
+    if d:
+        out.append(
+            f'<g data-asset="lifeline" fill="none" stroke="{color}" stroke-width="3" '
+            f'stroke-linecap="round"><path d="{"".join(d)}" stroke-opacity=".65"/></g>'
+        )
+    return out
 
 
 def draw(spec, theme):
@@ -510,160 +477,109 @@ def draw(spec, theme):
     t = THEMES[theme]
     names = {k: v.upper() for k, v in (spec.get("names") or {}).items()}
     people = [
-        dict(p, shape="step", kind_name=names[p["kind"]])
-        if p.get("kind") in names
-        else dict(p, shape="step")
+        dict(p, kind_name=names[p["kind"]]) if p.get("kind") in names else p
         for p in spec["participants"]
     ]
+    by_id = {p["id"]: p for p in people}
     messages = spec.get("messages") or []
     lay = layout(spec)
     xs, rows = lay["xs"], lay["rows"]
-    seen = [(b["l"], b["t"]) for b in lay["boxes"]] + [(b["r"], b["b"]) for b in lay["boxes"]]
+    seen = [(b["l"], b["t"] - HEAD[1] * lay["scale"]) for b in lay["boxes"]] + [
+        (b["r"], b["b"]) for b in lay["boxes"]
+    ]
     seen += [(xs[-1] + lay["right_room"], lay["end"])]
 
-    frames = []
-    for k, (f, box) in enumerate(zip(spec.get("frames") or [], lay["frames"], strict=True)):
+    frames, frame_words = [], []
+    for f, box in zip(spec.get("frames") or [], lay["frames"], strict=True):
         lft, r, top, b = box["l"], box["r"], box["t"], box["b"]
         seen += [(lft, top), (r, b)]
-        w = tag_w(f)
-        frames.append(f'<g class="frame" data-kind="{f["kind"]}" data-n="{k}">')
+        # The frame file draws its line 10 units in from its edge.
         frames.append(
-            f'<rect x="{lft:.1f}" y="{top:.1f}" width="{r - lft:.1f}" height="{b - top:.1f}" '
-            f'rx="2" fill="none" stroke="{t["edge"]}" stroke-width="1.3"/>'
+            assets.frame(
+                TAB, lft - 10, top - 10, r - lft + 20, b - top + 20, look.accent({}), line=0.4
+            )
         )
-        frames.append(
-            f'<polygon points="{lft:.1f},{top:.1f} {lft + w:.1f},{top:.1f} '
-            f"{lft + w:.1f},{top + TAG_H - 6:.1f} {lft + w - 6:.1f},{top + TAG_H:.1f} "
-            f'{lft:.1f},{top + TAG_H:.1f}" fill="{t["kinds"]["neutral"][1]}" '
-            f'stroke="{t["edge"]}" stroke-width="1.3" stroke-linejoin="round"/>'
-        )
-        frames.append(
-            f'<text x="{lft + 7:.1f}" y="{top + 14:.1f}" font-size="{LABEL}" '
+        frame_words.append(
+            f'<text x="{lft + 12:.1f}" y="{top + 24:.1f}" font-size="{LABEL}" '
             f'font-weight="700" fill="{t["text"]}">{escape(f["kind"])}</text>'
         )
         words = head_text(f)
-        x = xs[box["lo"]] + BAR / 2 + NEST + 10
+        x = lft + 180  # past the tab of the frame file, which ends 180 units from its edge
         if words:
-            frames.append(
-                f'<text x="{x:.1f}" y="{top + 14:.1f}" font-size="{LABEL}" '
+            frame_words.append(
+                f'<text x="{x:.1f}" y="{top + 24:.1f}" font-size="{LABEL}" '
                 f'fill="{t["sub"]}">{escape(words)}</text>'
             )
-        for j, y, text in lay["dividers"]:
-            if j == k:
-                frames.append(
-                    f'<path class="divider" d="M{lft:.1f},{y:.1f} H{r:.1f}" '
-                    f'stroke="{t["edge"]}" stroke-width="1.2" stroke-dasharray="6 4"/>'
-                )
-                frames.append(
-                    f'<text x="{x:.1f}" y="{y + 16:.1f}" font-size="{LABEL}" '
-                    f'fill="{t["sub"]}">{escape(text)}</text>'
-                )
-        frames.append("</g>")
-
-    lines = []
-    for p, x in zip(people, xs, strict=True):
-        lines.append(
-            f'<line class="lifeline" data-of="{escape(p["id"])}" x1="{x:.1f}" '
-            f'y1="{lay["boxes"][0]["b"]:.1f}" x2="{x:.1f}" y2="{lay["end"]:.1f}" '
-            f'stroke="{t["edge"]}" stroke-width="1.2" stroke-dasharray="4 4"/>'
+    for k, y, text in lay["dividers"]:
+        box = lay["frames"][k]
+        frames.append(
+            assets.connector(
+                [(box["l"], y), (box["r"], y)], look.accent({}), "association", None, 0.5
+            )
         )
-    kinds = {p["id"]: p.get("kind", "neutral") for p in people}
-    for b in lay["bars"]:
-        accent, tint = t["kinds"][kinds[b["on"]]]
-        lines.append(
-            f'<rect class="activation" data-on="{escape(b["on"])}" '
-            f'x="{b["x"] - BAR / 2:.1f}" y="{b["top"]:.1f}" width="{BAR}" '
-            f'height="{b["bottom"] - b["top"]:.1f}" fill="{tint}" stroke="{accent}" '
-            f'stroke-width="1.3"/>'
+        frame_words.append(
+            f'<text x="{max(xs[box["lo"]] + NEST + 10, box["l"] + 12):.1f}" y="{y + 16:.1f}" '
+            f'font-size="{LABEL}" fill="{t["sub"]}">{escape(text)}</text>'
         )
 
     arrows, labels = [], []
     for i, m in enumerate(messages):
         pts = points(lay, m, i)
         r = rows[i]
-        tone = m.get("tone")
-        color = t["tones"].get(tone, t["edge"])
-        reply = bool(m.get("reply"))
-        dash = ' stroke-dasharray="6 4"' if reply else ""
-        head = f"{'open' if reply else 'arrow'}-{tone or 'plain'}"
+        if m.get("tone"):
+            color = assets.color_of(look.TONES[m["tone"]])
+        else:
+            color = look.accent(by_id[m["from"]])
         arrows.append(
-            f'<path class="message {"reply" if reply else "call"}" data-n="{i}" '
-            f'data-from="{escape(m["from"])}" data-to="{escape(m["to"])}" '
-            f'd="{rounded(pts, 6)}" fill="none" stroke="{color}" stroke-width="1.6" '
-            f'stroke-linejoin="round"{dash} marker-end="url(#{head})"/>'
+            assets.connector(pts, color, "reply" if m.get("reply") else "message", None, ARROW)
         )
-        if spec.get("packets"):
-            arrows.append(packet(rounded(pts, 6), pts, color, t["page"], i, side=reply))
         seen += pts
-        ink = t["tones"].get(tone, t["text"])
-        frame = t["tones"].get(tone, t["border"])
         if m["from"] == m["to"]:
             lx = pts[1][0] + 10
-            ly = (r["y"] + r["y2"]) / 2 - LABEL_H / 2
-            out, area = framed_label(lx, ly, m["text"], ink, frame, t, i, anchor="start")
+            ly = (r["y"] + r["y2"]) / 2
+            out, (w, h) = look.label(m["text"], lx + label_w(m["text"]) / 2, ly, t)
             note_x, note_y, anchor = lx, r["y2"] + 18, "start"
+            area = (lx, ly - h / 2, lx + w, ly + h / 2)
         else:
             a, b = lay["col"][m["from"]], lay["col"][m["to"]]
             g = a if b > a else a - 1
             cx = (xs[g] + xs[g + 1]) / 2
-            out, area = framed_label(cx, r["y"] - 7 - LABEL_H, m["text"], ink, frame, t, i)
+            out, (w, h) = look.label(m["text"], cx, r["y"] - 7 - LABEL_H / 2, t)
             note_x, note_y, anchor = cx, r["y"] + 15, "middle"
+            area = (cx - w / 2, r["y"] - 7 - LABEL_H, cx + w / 2, r["y"] - 7)
         labels += out
         seen += [area[:2], area[2:]]
         if m.get("note"):
             labels.append(
-                f'<text class="note" x="{note_x:.1f}" y="{note_y:.1f}" '
-                f'text-anchor="{anchor}" font-size="{NOTE}" fill="{t["sub"]}">'
-                f"{escape(m['note'])}</text>"
+                f'<text x="{note_x:.1f}" y="{note_y:.1f}" text-anchor="{anchor}" '
+                f'font-size="{NOTE}" fill="{t["sub"]}">{escape(m["note"])}</text>'
             )
             nw = text_width(m["note"], NOTE)
             left = note_x - nw / 2 if anchor == "middle" else note_x
             seen += [(left, note_y - 10), (left + nw, note_y + 3)]
 
     body = []
-    for i, (p, bx) in enumerate(zip(people, lay["boxes"], strict=True)):
-        body.append(f'<g class="participant" data-of="{escape(p["id"])}">')
-        body += draw_node(p, bx, t, i)
-        body.append("</g>")
-    ticket = travel(spec, lay, t) if spec.get("ticket") else []
+    for p, bx in zip(people, lay["boxes"], strict=True):
+        body += lifeline(p, bx["x"], bx["t"], lay["end"], lay["scale"], t)
+    by_id = {p["id"]: p for p in people}
+    for b in lay["bars"]:
+        top, bottom = b["top"], b["bottom"]
+        ys = [(f, top + d) for f, d in BAR_Y] + [(128 - f, bottom - d) for f, d in reversed(BAR_Y)]
+        body.append(
+            assets.stretch(
+                ACTIVATION,
+                [(f, b["x"] + d) for f, d in BAR_X],
+                ys,
+                look.accent(by_id[b["on"]]),
+                by_id[b["on"]].get("animation", "default"),
+                line=0.6,
+            )
+        )
 
     x0 = min(p[0] for p in seen) - MARGIN
     y0 = min(p[1] for p in seen) - MARGIN
     x1 = max(p[0] for p in seen) + MARGIN
     y1 = max(p[1] for p in seen) + MARGIN
-    w, h = x1 - x0, y1 - y0
-    markers = []
-    for name, color in [("plain", t["edge"])] + list(t["tones"].items()):
-        markers.append(
-            f'<marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-            f'markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" '
-            f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" '
-            f'fill="{color}"/></marker>'
-        )
-        markers.append(
-            f'<marker id="open-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-            f'markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" '
-            f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" '
-            f'stroke="{color}" stroke-width="1.5" stroke-linecap="round" '
-            f'stroke-linejoin="round"/></marker>'
-        )
-    grid = (
-        f'<pattern id="grid" x="{x0:.0f}" y="{y0:.0f}" width="24" height="24" '
-        f'patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" '
-        f'stroke="{t["grid"]}" stroke-width="1"/></pattern>'
+    return look.page(
+        spec, theme, x0, y0, x1 - x0, y1 - y0, frames + body + arrows + frame_words + labels
     )
-    head = [
-        (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
-            f'width="{w:.0f}" height="{h:.0f}" role="img" aria-labelledby="title desc" '
-            f'font-family="{MONO}">'
-        ),
-        f'<title id="title">{escape(spec["title"])}</title>',
-        f'<desc id="desc">{escape(spec["desc"])}</desc>',
-        f"<defs>{''.join(markers)}{grid}</defs>",
-        f"<style>{motion(spec.get('packets'))}</style>",
-        # A full square: no corner is see-through, whatever the page behind it.
-        f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="{t["page"]}"/>',
-        f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{w:.0f}" height="{h:.0f}" fill="url(#grid)"/>',
-    ]
-    return "\n".join(head + frames + lines + arrows + labels + body + ticket + ["</svg>"]) + "\n"

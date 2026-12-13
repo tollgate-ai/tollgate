@@ -1,92 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -54 1039 456" width="1039" height="456" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -54 1199 539" width="1199" height="539" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">System Context diagram for Tollgate</title>
 <desc id="desc">You type a task in your Claude Code session. Tollgate, on your machine, runs each step of it: in session mode your session runs each role, and in background mode Tollgate starts each role on its own. Every role works with the model. You push main to GitHub, and Tollgate checks each push before it goes.</desc>
-<defs><marker id="arrow-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#818b98"/></marker><marker id="arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#cf222e"/></marker><marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 L3.2,5 z" fill="#1a7f37"/></marker><pattern id="grid" x="-24" y="-54" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#eef1f4" stroke-width="1"/></pattern></defs>
-<style>.main{stroke-width:2.6;stroke-dasharray:0 7;animation:flow 0.8s linear infinite}.side{stroke-width:1.6;stroke-dasharray:6 5;animation:side 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-7}}@keyframes side{to{stroke-dashoffset:-11}}@media (prefers-reduced-motion:reduce){.main,.side{animation:none}.ticket,.packet{display:none}}</style>
-<rect x="-24" y="-54" width="1039" height="456" fill="#ffffff"/>
-<rect x="-24" y="-54" width="1039" height="456" fill="url(#grid)"/>
-<path class="main" d="M229.6,81.5 L377.2,81.5" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M229.6,81.5 L377.2,81.5" dur="1.34s" begin="-0.37s" repeatCount="indefinite"/></circle>
-<path class="main" d="M606.8,81.5 L761.0,81.5" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M606.8,81.5 L761.0,81.5" dur="1.40s" begin="-1.11s" repeatCount="indefinite"/></circle>
-<path class="main" d="M492.0,163.0 L492.0,241.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M492.0,163.0 L492.0,241.0" dur="1.20s" begin="-0.65s" repeatCount="indefinite"/></circle>
-<path class="main" d="M606.8,309.5 L863.8,309.5 Q875.8,309.5 875.8,297.5 L875.8,163.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M606.8,309.5 L863.8,309.5 Q875.8,309.5 875.8,297.5 L875.8,163.0" dur="3.78s" begin="-2.59s" repeatCount="indefinite"/></circle>
-<path class="main" d="M377.2,309.5 L229.6,309.5" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M377.2,309.5 L229.6,309.5" dur="1.34s" begin="-0.65s" repeatCount="indefinite"/></circle>
-<path class="main" d="M114.8,163.0 L114.8,241.0" fill="none" stroke="#818b98" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#818b98" stroke="#ffffff" stroke-width="1.2"><animateMotion path="M114.8,163.0 L114.8,241.0" dur="1.20s" begin="-0.47s" repeatCount="indefinite"/></circle>
-<g class="person">
-<rect x="0.0" y="26.0" width="229.6" height="137.0" rx="20" fill="#f3f8ff" stroke="#0969da" stroke-width="1.3" stroke-linejoin="round"/><circle cx="114.8" cy="15.0" r="15" fill="#f3f8ff" stroke="#0969da" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(14.0,38.0) scale(0.7500)" fill="none" stroke="#0969da" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/><path d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7"/></g>
-<text x="40.0" y="51.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#0969da">YOU</text>
-<text x="14.0" y="78.0" font-size="14" font-weight="700" fill="#1f2328">You</text>
-<text x="14.0" y="96.0" font-size="12" fill="#59636e">[Person]</text>
-<text x="14.0" y="113.0" font-size="12" fill="#59636e">An engineer who lets an</text>
-<text x="14.0" y="130.0" font-size="12" fill="#59636e">AI write most of each</text>
-<text x="14.0" y="147.0" font-size="12" fill="#59636e">change</text>
-</g>
-<g class="step">
-<rect x="377.2" y="0.0" width="229.6" height="163.0" rx="4" fill="#f6f8fa" stroke="#59636e" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M386.2,-4.0 H373.2 V9.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<path d="M597.8,167.0 H610.8 V154.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<g transform="translate(391.2,12.0) scale(0.7500)" fill="none" stroke="#59636e" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z"/></g>
-<text x="391.2" y="52.0" font-size="14" font-weight="700" fill="#1f2328">Your Claude Code session</text>
-<text x="391.2" y="70.0" font-size="12" fill="#59636e">[External System]</text>
-<text x="391.2" y="87.0" font-size="12" fill="#59636e">Runs Tollgate's skills,</text>
-<text x="391.2" y="104.0" font-size="12" fill="#59636e">and the roles in session</text>
-<text x="391.2" y="121.0" font-size="12" fill="#59636e">mode</text>
-</g>
-<g class="step">
-<rect x="761.0" y="0.0" width="229.6" height="163.0" rx="4" fill="#f6f8fa" stroke="#59636e" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M770.0,-4.0 H757.0 V9.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<path d="M981.6,167.0 H994.6 V154.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<g transform="translate(775.0,12.0) scale(0.7500)" fill="none" stroke="#59636e" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z"/></g>
-<text x="775.0" y="52.0" font-size="14" font-weight="700" fill="#1f2328">The model</text>
-<text x="775.0" y="70.0" font-size="12" fill="#59636e">[External System]</text>
-<text x="775.0" y="87.0" font-size="12" fill="#59636e">The AI that every role</text>
-<text x="775.0" y="104.0" font-size="12" fill="#59636e">runs on</text>
-</g>
-<g class="step">
-<rect x="0.0" y="241.0" width="229.6" height="137.0" rx="4" fill="#f6f8fa" stroke="#59636e" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M9.0,237.0 H-4.0 V250.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<path d="M220.6,382.0 H233.6 V369.0" fill="none" stroke="#59636e" stroke-width="1.2"/>
-<g transform="translate(14.0,253.0) scale(0.7500)" fill="none" stroke="#59636e" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z"/></g>
-<text x="14.0" y="293.0" font-size="14" font-weight="700" fill="#1f2328">GitHub</text>
-<text x="14.0" y="311.0" font-size="12" fill="#59636e">[External System]</text>
-<text x="14.0" y="328.0" font-size="12" fill="#59636e">Holds your project's</text>
-<text x="14.0" y="345.0" font-size="12" fill="#59636e">main branch</text>
-</g>
-<g class="step">
-<rect x="377.2" y="241.0" width="229.6" height="137.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M386.2,237.0 H373.2 V250.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<path d="M597.8,382.0 H610.8 V369.0" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
-<g transform="translate(391.2,253.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M4.5 13h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11.5 7.5h5M11.5 16.5h5"/></g>
-<text x="417.2" y="266.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">YOUR MACHINE</text>
-<text x="391.2" y="293.0" font-size="14" font-weight="700" fill="#1f2328">Tollgate</text>
-<text x="391.2" y="311.0" font-size="12" fill="#59636e">[Software System]</text>
-<text x="391.2" y="328.0" font-size="12" fill="#59636e">Merges a change only</text>
-<text x="391.2" y="345.0" font-size="12" fill="#59636e">when tests locked before</text>
-<text x="391.2" y="362.0" font-size="12" fill="#59636e">the build pass</text>
-</g>
-<rect class="label" x="243.6" y="64.5" width="119.6" height="34" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="303.4" y="78.3" text-anchor="middle" font-size="11" fill="#59636e">Types a task</text>
-<text x="303.4" y="92.3" text-anchor="middle" font-size="11" fill="#59636e">[/tollgate:task]</text>
-<rect class="label" x="620.8" y="64.5" width="126.2" height="34" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="683.9" y="78.3" text-anchor="middle" font-size="11" fill="#59636e">Sends each prompt</text>
-<text x="683.9" y="92.3" text-anchor="middle" font-size="11" fill="#59636e">[HTTPS]</text>
-<rect class="label" x="409.1" y="185.0" width="165.8" height="34" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="492.0" y="198.8" text-anchor="middle" font-size="11" fill="#59636e">Runs each step it names</text>
-<text x="492.0" y="212.8" text-anchor="middle" font-size="11" fill="#59636e">[session mode]</text>
-<rect class="label" x="645.2" y="292.5" width="192.2" height="34" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="741.3" y="306.3" text-anchor="middle" font-size="11" fill="#59636e">Starts each role on its own</text>
-<text x="741.3" y="320.3" text-anchor="middle" font-size="11" fill="#59636e">[background mode]</text>
-<rect class="label" x="243.6" y="292.5" width="119.6" height="34" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="303.4" y="306.3" text-anchor="middle" font-size="11" fill="#59636e">Checks each push</text>
-<text x="303.4" y="320.3" text-anchor="middle" font-size="11" fill="#59636e">[pre-commit]</text>
-<rect class="label" x="71.5" y="185.0" width="86.6" height="34" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="114.8" y="198.8" text-anchor="middle" font-size="11" fill="#59636e">Pushes main</text>
-<text x="114.8" y="212.8" text-anchor="middle" font-size="11" fill="#59636e">[git]</text>
-<text x="0.0" y="-16.0" font-size="16" font-weight="700" fill="#1f2328">System Context diagram for Tollgate</text>
+<style>.surface{fill:#ffffff}[stroke="#2dd4bf"]{stroke:#08786e}[fill="#2dd4bf"]{fill:#08786e}[stroke="#38bdf8"]{stroke:#0369a1}[fill="#38bdf8"]{fill:#0369a1}[stroke="#a78bfa"]{stroke:#6941bb}[fill="#a78bfa"]{fill:#6941bb}[stroke="#f472b6"]{stroke:#b91c73}[fill="#f472b6"]{fill:#b91c73}[stroke="#fb923c"]{stroke:#b54c0c}[fill="#fb923c"]{fill:#b54c0c}[stroke="#263655"]{stroke:#bdcee6}[fill="#263655"]{fill:#bdcee6}.surface{fill:#ffffff}[stroke="#38bdf8"]>.surface{fill:#e6f2ff;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#e6f2ff;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#f0eafe;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#f0eafe;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#def6f1;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#def6f1;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#fff0d9;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#fff0d9;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#ffe7f1;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#ffe7f1;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-24" y="-54" width="1199" height="539" fill="#ffffff"/>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M224.3 97.0L430.5 97.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M224.3 97.0L430.5 97.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M425.5 93.0L430.5 97.0L425.5 101.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M713.5 97.0L867.7 97.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M713.5 97.0L867.7 97.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M862.7 93.0L867.7 97.0L862.7 101.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M572.0 191.3L572.0 272.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M572.0 191.3L572.0 272.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M576.0 267.0L572.0 272.0L568.0 267.0" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M713.5 366.3L1001.2 366.3Q1009.2 366.3 1009.2 358.3L1009.2 191.3" stroke-opacity=".42" stroke-width="2.5"/><path d="M713.5 366.3L1001.2 366.3Q1009.2 366.3 1009.2 358.3L1009.2 191.3" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M1005.2 196.3L1009.2 191.3L1013.2 196.3" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M430.5 366.3L282.9 366.3" stroke-opacity=".42" stroke-width="2.5"/><path d="M430.5 366.3L282.9 366.3" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M287.9 370.3L282.9 366.3L287.9 362.3" /></g>
+<g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M141.5 194.0L141.5 272.0" stroke-opacity=".42" stroke-width="2.5"/><path d="M141.5 194.0L141.5 272.0" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="2"/><path d="M145.5 267.0L141.5 272.0L137.5 267.0" /></g>
+<g data-asset="actor" transform="translate(87.5 0.0) scale(0.5625)"><g fill="none" stroke="#38bdf8" stroke-width="5.33" stroke-linecap="round" stroke-linejoin="round"><path d="M84 22a12 12 0 1 0 24 0a12 12 0 1 0-24 0M96 34V78M66 50H126M72 112 96 78 120 112" stroke-opacity=".65"/><path d="M84 22a12 12 0 1 0 24 0a12 12 0 1 0-24 0M96 34V78M66 50H126M72 112 96 78 120 112" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-0.00s" stroke-width="7.11"/></g></g>
+<text x="130.2" y="96.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOU</text>
+<text x="141.5" y="123.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">You</text>
+<text x="141.5" y="141.0" text-anchor="middle" font-size="12" fill="#405470">[Person]</text>
+<text x="141.5" y="158.0" text-anchor="middle" font-size="12" fill="#405470">An engineer who lets an</text>
+<text x="141.5" y="175.0" text-anchor="middle" font-size="12" fill="#405470">AI write most of each</text>
+<text x="141.5" y="192.0" text-anchor="middle" font-size="12" fill="#405470">change</text>
+<g data-asset="process" transform="translate(430.5 2.7) scale(1.4737)"><g fill="none" stroke="#38bdf8" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-16.00s" stroke-width="2.71" stroke="#38bdf8"/></g></g>
+<g data-asset="laptop" transform="translate(553.8 35.8) scale(0.2375)"><g fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M40 39H88V78H40ZM40 78 31 88H97L88 78M59 83H69" stroke-opacity=".68"/><path d="M40 39H88V78H40ZM40 78 31 88H97L88 78M59 83H69" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-14.00s" stroke-width="8.08"/></g></g>
+<text x="572.0" y="82.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Your Claude Code session</text>
+<text x="572.0" y="100.0" text-anchor="middle" font-size="12" fill="#405470">[External System]</text>
+<text x="572.0" y="117.0" text-anchor="middle" font-size="12" fill="#405470">Runs Tollgate's skills,</text>
+<text x="572.0" y="134.0" text-anchor="middle" font-size="12" fill="#405470">and the roles in session</text>
+<text x="572.0" y="151.0" text-anchor="middle" font-size="12" fill="#405470">mode</text>
+<g data-asset="process" transform="translate(867.7 2.7) scale(1.4737)"><g fill="none" stroke="#38bdf8" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-12.00s" stroke-width="2.71" stroke="#38bdf8"/></g></g>
+<g data-asset="globe" transform="translate(991.0 44.3) scale(0.2375)"><g fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 64a30 30 0 1 0 60 0a30 30 0 1 0-60 0M51 64a13 30 0 1 0 26 0a13 30 0 1 0-26 0M34 64H94M40 46H88M40 82H88" stroke-opacity=".68"/><path d="M34 64a30 30 0 1 0 60 0a30 30 0 1 0-60 0M51 64a13 30 0 1 0 26 0a13 30 0 1 0-26 0M34 64H94M40 46H88M40 82H88" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-10.00s" stroke-width="8.08"/></g></g>
+<text x="1009.2" y="90.5" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The model</text>
+<text x="1009.2" y="108.5" text-anchor="middle" font-size="12" fill="#405470">[External System]</text>
+<text x="1009.2" y="125.5" text-anchor="middle" font-size="12" fill="#405470">The AI that every role</text>
+<text x="1009.2" y="142.5" text-anchor="middle" font-size="12" fill="#405470">runs on</text>
+<g data-asset="process" transform="translate(0.0 272.0) scale(1.4737)"><g fill="none" stroke="#38bdf8" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-8.00s" stroke-width="2.71" stroke="#38bdf8"/></g></g>
+<g data-asset="main-branch" transform="translate(123.3 313.6) scale(0.2375)"><g transform="translate(-3.75 -0.25)" fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M37 36V92M37 84Q37 58 63 58T91 36M27 26a10 10 0 1 0 20 0a10 10 0 1 0-20 0M81 26a10 10 0 1 0 20 0a10 10 0 1 0-20 0M27 102a10 10 0 1 0 20 0a10 10 0 1 0-20 0M66 89L80 103 109 72" stroke-opacity=".9"/><path d="M37 36V92M37 84Q37 58 63 58T91 36M27 26a10 10 0 1 0 20 0a10 10 0 1 0-20 0M81 26a10 10 0 1 0 20 0a10 10 0 1 0-20 0M27 102a10 10 0 1 0 20 0a10 10 0 1 0-20 0M66 89L80 103 109 72" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-6.00s" stroke-width="8.08"/></g></g>
+<text x="141.5" y="359.8" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">GitHub</text>
+<text x="141.5" y="377.8" text-anchor="middle" font-size="12" fill="#405470">[External System]</text>
+<text x="141.5" y="394.8" text-anchor="middle" font-size="12" fill="#405470">Holds your project's</text>
+<text x="141.5" y="411.8" text-anchor="middle" font-size="12" fill="#405470">main branch</text>
+<g data-asset="process" transform="translate(430.5 272.0) scale(1.4737)"><g fill="none" stroke="#2dd4bf" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M28 20H164Q180 20 180 36V92Q180 108 164 108H28Q12 108 12 92V36Q12 20 28 20Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-4.00s" stroke-width="2.71" stroke="#2dd4bf"/></g></g>
+<g data-asset="quality-gate" transform="translate(508.8 305.1) scale(0.2375)"><g transform="translate(10.24 10.24) scale(.84)" fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M25 58L105 12L113 26L33 72Z" fill="#263655" class="surface"/><path d="M46 46L60 56M66 35L80 45M86 23L100 33"/><path d="M15 103V56Q15 49 22 49H32Q39 49 39 56V103ZM10 103H44V116H10Z" fill="#263655" class="surface"/><circle cx="27" cy="63" r="5"/><circle cx="85" cy="85" r="29" fill="#263655" class="surface"/><path d="M70 85L80 95L100 75" stroke-width="10.1"/><path d="M70 85L80 95L100 75" stroke-width="14.1" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-2.00s"/></g></g>
+<text x="540.0" y="324.3" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOUR MACHINE</text>
+<text x="572.0" y="351.3" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Tollgate</text>
+<text x="572.0" y="369.3" text-anchor="middle" font-size="12" fill="#405470">[Software System]</text>
+<text x="572.0" y="386.3" text-anchor="middle" font-size="12" fill="#405470">Merges a change only</text>
+<text x="572.0" y="403.3" text-anchor="middle" font-size="12" fill="#405470">when tests locked before</text>
+<text x="572.0" y="420.3" text-anchor="middle" font-size="12" fill="#405470">the build pass</text>
+<rect x="267.6" y="80.0" width="119.6" height="34" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="327.4" y="93.8" text-anchor="middle" font-size="11" fill="#405470">Types a task</text>
+<text x="327.4" y="107.8" text-anchor="middle" font-size="11" fill="#405470">[/tollgate:task]</text>
+<rect x="727.5" y="80.0" width="126.2" height="34" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="790.6" y="93.8" text-anchor="middle" font-size="11" fill="#405470">Sends each prompt</text>
+<text x="790.6" y="107.8" text-anchor="middle" font-size="11" fill="#405470">[HTTPS]</text>
+<rect x="489.1" y="214.7" width="165.8" height="34" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="572.0" y="228.5" text-anchor="middle" font-size="11" fill="#405470">Runs each step it names</text>
+<text x="572.0" y="242.5" text-anchor="middle" font-size="11" fill="#405470">[session mode]</text>
+<rect x="765.2" y="349.3" width="192.2" height="34" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="861.3" y="363.1" text-anchor="middle" font-size="11" fill="#405470">Starts each role on its own</text>
+<text x="861.3" y="377.1" text-anchor="middle" font-size="11" fill="#405470">[background mode]</text>
+<rect x="296.9" y="349.3" width="119.6" height="34" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="356.7" y="363.1" text-anchor="middle" font-size="11" fill="#405470">Checks each push</text>
+<text x="356.7" y="377.1" text-anchor="middle" font-size="11" fill="#405470">[pre-commit]</text>
+<rect x="98.2" y="216.0" width="86.6" height="34" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="141.5" y="229.8" text-anchor="middle" font-size="11" fill="#405470">Pushes main</text>
+<text x="141.5" y="243.8" text-anchor="middle" font-size="11" fill="#405470">[git]</text>
+<text x="0.0" y="-16.0" font-size="16" font-weight="700" fill="#15283f">System Context diagram for Tollgate</text>
+<style>.run{opacity:0;animation:run 18s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}11.111%{opacity:1;stroke-dashoffset:-100}11.112%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

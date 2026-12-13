@@ -1,164 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-99 -24 1061 876" width="1061" height="876" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-144 -40 1391 913" width="1391" height="913" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">One ticket in session mode</title>
 <desc id="desc">Your Claude Code session asks the driver for the next step. The driver replays its log and the saved answers, then names one role and its prompt. Your session runs that role as a subagent in the copy and hands its answer back. The driver saves it, and runs on to the next step, until the gate passes a try and the store writes its pass record.</desc>
-<defs><marker id="arrow-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#656c76"/></marker><marker id="open-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#656c76" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#f85149"/></marker><marker id="open-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#f85149" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#3fb950"/></marker><marker id="open-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#3fb950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><pattern id="grid" x="-99" y="-24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#161b22" stroke-width="1"/></pattern></defs>
-<style>.main{stroke-width:2.6;stroke-dasharray:0 7;animation:flow 0.8s linear infinite}.side{stroke-width:1.6;stroke-dasharray:6 5;animation:side 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-7}}@keyframes side{to{stroke-dashoffset:-11}}@media (prefers-reduced-motion:reduce){.main,.side{animation:none}.ticket,.packet{display:none}}</style>
-<rect x="-99" y="-24" width="1061" height="876" fill="#0d1117"/>
-<rect x="-99" y="-24" width="1061" height="876" fill="url(#grid)"/>
-<g class="frame" data-kind="loop" data-n="0">
-<rect x="-60.4" y="110.0" width="945.4" height="568.0" rx="2" fill="none" stroke="#656c76" stroke-width="1.3"/>
-<polygon points="-60.4,110.0 -18.0,110.0 -18.0,124.0 -24.0,130.0 -60.4,130.0" fill="#151b23" stroke="#656c76" stroke-width="1.3" stroke-linejoin="round"/>
-<text x="-53.4" y="124.0" font-size="11" font-weight="700" fill="#f0f6fc">loop</text>
-<text x="20.0" y="124.0" font-size="11" fill="#9198a1">one step for each role the driver needs</text>
-</g>
-<g class="frame" data-kind="opt" data-n="1">
-<rect x="-53.8" y="690.0" width="938.8" height="118.0" rx="2" fill="none" stroke="#656c76" stroke-width="1.3"/>
-<polygon points="-53.8,690.0 -18.0,690.0 -18.0,704.0 -24.0,710.0 -53.8,710.0" fill="#151b23" stroke="#656c76" stroke-width="1.3" stroke-linejoin="round"/>
-<text x="-46.8" y="704.0" font-size="11" font-weight="700" fill="#f0f6fc">opt</text>
-<text x="20.0" y="704.0" font-size="11" fill="#9198a1">[the try passes]</text>
-</g>
-<line class="lifeline" data-of="session" x1="0.0" y1="86.0" x2="0.0" y2="828.0" stroke="#656c76" stroke-width="1.2" stroke-dasharray="4 4"/>
-<line class="lifeline" data-of="driver" x1="299.4" y1="86.0" x2="299.4" y2="828.0" stroke="#656c76" stroke-width="1.2" stroke-dasharray="4 4"/>
-<line class="lifeline" data-of="role" x1="507.0" y1="86.0" x2="507.0" y2="828.0" stroke="#656c76" stroke-width="1.2" stroke-dasharray="4 4"/>
-<line class="lifeline" data-of="gate" x1="685.0" y1="86.0" x2="685.0" y2="828.0" stroke="#656c76" stroke-width="1.2" stroke-dasharray="4 4"/>
-<line class="lifeline" data-of="store" x1="863.0" y1="86.0" x2="863.0" y2="828.0" stroke="#656c76" stroke-width="1.2" stroke-dasharray="4 4"/>
-<rect class="activation" data-on="driver" x="294.4" y="159.0" width="10" height="125.0" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
-<rect class="activation" data-on="role" x="502.0" y="331.0" width="10" height="59.0" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3"/>
-<rect class="activation" data-on="driver" x="294.4" y="425.0" width="10" height="373.0" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
-<rect class="activation" data-on="store" x="858.0" y="538.0" width="10" height="12.0" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
-<rect class="activation" data-on="gate" x="680.0" y="597.0" width="10" height="71.0" fill="#221a08" stroke="#d29922" stroke-width="1.3"/>
-<rect class="activation" data-on="store" x="858.0" y="739.0" width="10" height="12.0" fill="#0c2114" stroke="#3fb950" stroke-width="1.3"/>
-<path class="message call" data-n="0" data-from="session" data-to="driver" d="M0.0,165.0 L294.4,165.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M0.0,165.0 L294.4,165.0" dur="2.68s" begin="-0.00s" repeatCount="indefinite"/></circle>
-<path class="message call" data-n="1" data-from="driver" data-to="driver" d="M304.4,191.0 L328.4,191.0 Q334.4,191.0 334.4,197.0 L334.4,211.0 Q334.4,217.0 328.4,217.0 L304.4,217.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M304.4,191.0 L328.4,191.0 Q334.4,191.0 334.4,197.0 L334.4,211.0 Q334.4,217.0 328.4,217.0 L304.4,217.0" dur="1.20s" begin="-0.37s" repeatCount="indefinite"/></circle>
-<path class="message reply" data-n="2" data-from="driver" data-to="session" d="M294.4,278.0 L0.0,278.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open-plain)"/>
-<circle class="packet" r="3" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M294.4,278.0 L0.0,278.0" dur="4.91s" begin="-0.74s" repeatCount="indefinite"/></circle>
-<path class="message call" data-n="3" data-from="session" data-to="role" d="M0.0,337.0 L502.0,337.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M0.0,337.0 L502.0,337.0" dur="4.56s" begin="-1.11s" repeatCount="indefinite"/></circle>
-<path class="message reply" data-n="4" data-from="role" data-to="session" d="M502.0,384.0 L0.0,384.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open-plain)"/>
-<circle class="packet" r="3" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M502.0,384.0 L0.0,384.0" dur="8.37s" begin="-1.48s" repeatCount="indefinite"/></circle>
-<path class="message call" data-n="5" data-from="session" data-to="driver" d="M0.0,431.0 L294.4,431.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M0.0,431.0 L294.4,431.0" dur="2.68s" begin="-1.85s" repeatCount="indefinite"/></circle>
-<path class="message call" data-n="6" data-from="driver" data-to="driver" d="M304.4,457.0 L328.4,457.0 Q334.4,457.0 334.4,463.0 L334.4,477.0 Q334.4,483.0 328.4,483.0 L304.4,483.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M304.4,457.0 L328.4,457.0 Q334.4,457.0 334.4,463.0 L334.4,477.0 Q334.4,483.0 328.4,483.0 L304.4,483.0" dur="1.20s" begin="-1.02s" repeatCount="indefinite"/></circle>
-<path class="message call" data-n="7" data-from="driver" data-to="store" d="M304.4,544.0 L858.0,544.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M304.4,544.0 L858.0,544.0" dur="5.03s" begin="-2.59s" repeatCount="indefinite"/></circle>
-<path class="message call" data-n="8" data-from="driver" data-to="gate" d="M304.4,603.0 L680.0,603.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-plain)"/>
-<circle class="packet" r="3.8" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M304.4,603.0 L680.0,603.0" dur="3.41s" begin="-2.96s" repeatCount="indefinite"/></circle>
-<path class="message reply" data-n="9" data-from="gate" data-to="driver" d="M680.0,662.0 L304.4,662.0" fill="none" stroke="#656c76" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open-plain)"/>
-<circle class="packet" r="3" fill="#656c76" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M680.0,662.0 L304.4,662.0" dur="6.26s" begin="-3.33s" repeatCount="indefinite"/></circle>
-<path class="message call" data-n="10" data-from="driver" data-to="store" d="M304.4,745.0 L858.0,745.0" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-pass)"/>
-<circle class="packet" r="3.8" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M304.4,745.0 L858.0,745.0" dur="5.03s" begin="-3.70s" repeatCount="indefinite"/></circle>
-<path class="message reply" data-n="11" data-from="driver" data-to="session" d="M294.4,792.0 L0.0,792.0" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open-pass)"/>
-<circle class="packet" r="3" fill="#3fb950" stroke="#0d1117" stroke-width="1.2"><animateMotion path="M294.4,792.0 L0.0,792.0" dur="4.91s" begin="-4.07s" repeatCount="indefinite"/></circle>
-<g class="label" data-n="0">
-<rect x="129.5" y="138.0" width="40.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="149.7" y="151.8" text-anchor="middle" font-size="11" fill="#f0f6fc">next</text>
-</g>
-<g class="label" data-n="1">
-<rect x="344.4" y="194.0" width="106.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="397.6" y="207.8" text-anchor="middle" font-size="11" fill="#f0f6fc">replay the log</text>
-</g>
-<text class="note" x="344.4" y="235.0" text-anchor="start" font-size="10.5" fill="#9198a1">and the saved answers</text>
-<g class="label" data-n="2">
-<rect x="73.4" y="251.0" width="152.6" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="149.7" y="264.8" text-anchor="middle" font-size="11" fill="#f0f6fc">a role and its prompt</text>
-</g>
-<text class="note" x="149.7" y="293.0" text-anchor="middle" font-size="10.5" fill="#9198a1">the driver pauses here</text>
-<g class="label" data-n="3">
-<rect x="89.9" y="310.0" width="119.6" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="149.7" y="323.8" text-anchor="middle" font-size="11" fill="#f0f6fc">work in the copy</text>
-</g>
-<g class="label" data-n="4">
-<rect x="363.2" y="357.0" width="80.0" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="403.2" y="370.8" text-anchor="middle" font-size="11" fill="#f0f6fc">the answer</text>
-</g>
-<g class="label" data-n="5">
-<rect x="76.7" y="404.0" width="146.0" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="149.7" y="417.8" text-anchor="middle" font-size="11" fill="#f0f6fc">answer, with the key</text>
-</g>
-<g class="label" data-n="6">
-<rect x="344.4" y="460.0" width="113.0" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="400.9" y="473.8" text-anchor="middle" font-size="11" fill="#f0f6fc">save the answer</text>
-</g>
-<text class="note" x="344.4" y="501.0" text-anchor="start" font-size="10.5" fill="#9198a1">and the builder's work</text>
-<g class="label" data-n="7">
-<rect x="350.0" y="517.0" width="106.4" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="403.2" y="530.8" text-anchor="middle" font-size="11" fill="#f0f6fc">lock the tests</text>
-</g>
-<text class="note" x="403.2" y="559.0" text-anchor="middle" font-size="10.5" fill="#9198a1">once they pass review</text>
-<g class="label" data-n="8">
-<rect x="353.3" y="576.0" width="99.8" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="403.2" y="589.8" text-anchor="middle" font-size="11" fill="#f0f6fc">judge the try</text>
-</g>
-<text class="note" x="403.2" y="618.0" text-anchor="middle" font-size="10.5" fill="#9198a1">after the checks run</text>
-<g class="label" data-n="9">
-<rect x="532.9" y="635.0" width="126.2" height="20" rx="3" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-<text x="596.0" y="648.8" text-anchor="middle" font-size="11" fill="#f0f6fc">findings and tier</text>
-</g>
-<g class="label" data-n="10">
-<rect x="326.9" y="718.0" width="152.6" height="20" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-<text x="403.2" y="731.8" text-anchor="middle" font-size="11" fill="#3fb950">write the pass record</text>
-</g>
-<g class="label" data-n="11">
-<rect x="129.5" y="765.0" width="40.4" height="20" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
-<text x="149.7" y="778.8" text-anchor="middle" font-size="11" fill="#3fb950">done</text>
-</g>
-<g class="participant" data-of="session">
-<g class="step">
-<rect x="-75.0" y="0.0" width="150.0" height="86.0" rx="4" fill="#0d1d35" stroke="#4493f8" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M-66.0,-4.0 H-79.0 V9.0" fill="none" stroke="#4493f8" stroke-width="1.2"/>
-<path d="M66.0,90.0 H79.0 V77.0" fill="none" stroke="#4493f8" stroke-width="1.2"/>
-<g transform="translate(-61.0,12.0) scale(0.7500)" fill="none" stroke="#4493f8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/><path d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7"/></g>
-<text x="-35.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#4493f8">CLAUDE CODE</text>
-<text x="-61.0" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">Your session</text>
-</g>
-</g>
-<g class="participant" data-of="driver">
-<g class="step">
-<rect x="224.4" y="0.0" width="150.0" height="86.0" rx="4" fill="#0c2114" stroke="#3fb950" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M233.4,-4.0 H220.4 V9.0" fill="none" stroke="#3fb950" stroke-width="1.2"/>
-<path d="M365.4,90.0 H378.4 V77.0" fill="none" stroke="#3fb950" stroke-width="1.2"/>
-<g transform="translate(238.4,12.0) scale(0.7500)" fill="none" stroke="#3fb950" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"/><path d="M10 8.5v7l6-3.5z"/></g>
-<text x="264.4" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#3fb950">YOUR MACHINE</text>
-<text x="238.4" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">The driver</text>
-</g>
-</g>
-<g class="participant" data-of="role">
-<g class="step">
-<rect x="432.0" y="0.0" width="150.0" height="86.0" rx="4" fill="#1b1430" stroke="#ab7df8" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M441.0,-4.0 H428.0 V9.0" fill="none" stroke="#ab7df8" stroke-width="1.2"/>
-<path d="M573.0,90.0 H586.0 V77.0" fill="none" stroke="#ab7df8" stroke-width="1.2"/>
-<g transform="translate(446.0,12.0) scale(0.7500)" fill="none" stroke="#ab7df8" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15l.8 2.2l2.2.8l-2.2.8l-.8 2.2l-.8-2.2l-2.2-.8l2.2-.8z"/></g>
-<text x="472.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ab7df8">AI</text>
-<text x="446.0" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">A role</text>
-<text x="446.0" y="70.0" font-size="12" fill="#9198a1">as a subagent</text>
-</g>
-</g>
-<g class="participant" data-of="gate">
-<g class="step">
-<rect x="610.0" y="0.0" width="150.0" height="86.0" rx="4" fill="#221a08" stroke="#d29922" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M619.0,-4.0 H606.0 V9.0" fill="none" stroke="#d29922" stroke-width="1.2"/>
-<path d="M751.0,90.0 H764.0 V77.0" fill="none" stroke="#d29922" stroke-width="1.2"/>
-<g transform="translate(624.0,12.0) scale(0.7500)" fill="none" stroke="#d29922" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3v12.5h-3z"/><path d="M6.5 10h14v3h-14z"/><path d="M10 10l-2 3M14 10l-2 3M18 10l-2 3"/><path d="M2 20.5h20"/></g>
-<text x="650.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#d29922">CHECK</text>
-<text x="624.0" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">The gate</text>
-</g>
-</g>
-<g class="participant" data-of="store">
-<g class="step">
-<rect x="788.0" y="0.0" width="150.0" height="86.0" rx="4" fill="#0c2114" stroke="#3fb950" stroke-width="1.3" stroke-linejoin="round"/>
-<path d="M797.0,-4.0 H784.0 V9.0" fill="none" stroke="#3fb950" stroke-width="1.2"/>
-<path d="M929.0,90.0 H942.0 V77.0" fill="none" stroke="#3fb950" stroke-width="1.2"/>
-<g transform="translate(802.0,12.0) scale(0.7500)" fill="none" stroke="#3fb950" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2.5"/></g>
-<text x="828.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#3fb950">YOUR MACHINE</text>
-<text x="802.0" y="52.0" font-size="14" font-weight="700" fill="#f0f6fc">The store</text>
-</g>
-</g>
-<g class="ticket">
-<circle r="13" fill="#ab7df8" opacity="0.2"><animate attributeName="fill" values="#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#3fb950;#3fb950" keyTimes="0.0000;0.0820;0.1121;0.1792;0.2831;0.3870;0.4541;0.4843;0.5973;0.6788;0.7603;0.8733" calcMode="discrete" dur="23.50s" repeatCount="indefinite"/></circle>
-<circle r="6.5" fill="#ab7df8" stroke="#0d1117" stroke-width="2"><animate attributeName="fill" values="#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#ab7df8;#3fb950;#3fb950" keyTimes="0.0000;0.0820;0.1121;0.1792;0.2831;0.3870;0.4541;0.4843;0.5973;0.6788;0.7603;0.8733" calcMode="discrete" dur="23.50s" repeatCount="indefinite"/></circle>
-<animateMotion path="M0.0,165.0 L294.4,165.0 L304.4,191.0 L334.4,191.0 L334.4,217.0 L304.4,217.0 L294.4,278.0 L0.0,278.0 L0.0,337.0 L502.0,337.0 L502.0,384.0 L0.0,384.0 L0.0,431.0 L294.4,431.0 L304.4,457.0 L334.4,457.0 L334.4,483.0 L304.4,483.0 L304.4,544.0 L858.0,544.0 L304.4,603.0 L680.0,603.0 L680.0,662.0 L304.4,662.0 L304.4,745.0 L858.0,745.0 L294.4,792.0 L0.0,792.0" keyPoints="0.0000;0.0000;0.0496;0.0496;0.0557;0.0607;0.0651;0.0702;0.0702;0.0821;0.1317;0.1317;0.1417;0.2263;0.2263;0.2342;0.3188;0.3188;0.3267;0.3763;0.3763;0.3824;0.3874;0.3918;0.3969;0.3969;0.4072;0.5005;0.5005;0.6037;0.6670;0.6670;0.6769;0.7402;0.7402;0.7542;0.8475;0.8475;0.9504;1.0000;1.0000;1.0000" keyTimes="0.0000;0.0149;0.0671;0.0820;0.0820;0.0873;0.0919;0.0972;0.1121;0.1121;0.1643;0.1792;0.1792;0.2682;0.2831;0.2831;0.3721;0.3870;0.3870;0.4392;0.4541;0.4541;0.4594;0.4640;0.4694;0.4843;0.4843;0.5824;0.5973;0.5973;0.6639;0.6788;0.6788;0.7454;0.7603;0.7603;0.8584;0.8733;0.8733;0.9255;0.9404;1.0000" calcMode="linear" dur="23.50s" repeatCount="indefinite"/>
-</g>
+<style>.surface{fill:#263655}[stroke="#38bdf8"]>.surface{fill:#122c46;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#122c46;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#292343;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#292343;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#103330;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#103330;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#37291d;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#37291d;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#392036;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#392036;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-144" y="-40" width="1391" height="913" fill="#0d1117"/>
+<g data-asset="frame-tab-wide"><g fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M-61.4 95.0L72.6 95.0L108.6 131.0L1126.5 131.0L1126.5 681.0L-61.4 681.0Z" stroke-opacity=".7"/><path d="M-61.4 95.0L72.6 95.0L108.6 131.0L1126.5 131.0L1126.5 681.0L-61.4 681.0Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-0.00s"/><path d="M-61.4 131.0L108.6 131.0" stroke-opacity=".75"/></g></g>
+<g data-asset="frame-tab-wide"><g fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M-54.8 693.0L79.2 693.0L115.2 729.0L1126.5 729.0L1126.5 829.0L-54.8 829.0Z" stroke-opacity=".7"/><path d="M-54.8 693.0L79.2 693.0L115.2 729.0L1126.5 729.0L1126.5 829.0L-54.8 829.0Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-22.67s"/><path d="M-54.8 729.0L115.2 729.0" stroke-opacity=".75"/></g></g>
+<g data-asset="lifeline" transform="translate(-194.7 -16.2) scale(2.0286)"><g fill="none" stroke="#38bdf8" stroke-width="1.48" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" stroke-opacity=".65"/><path d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-21.33s" stroke-width="1.97"/></g></g>
+<g data-asset="laptop" transform="translate(-59.5 8.3) scale(0.2375)"><g fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M40 39H88V78H40ZM40 78 31 88H97L88 78M59 83H69" stroke-opacity=".68"/><path d="M40 39H88V78H40ZM40 78 31 88H97L88 78M59 83H69" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-20.00s" stroke-width="8.08"/></g></g>
+<text x="-28.2" y="27.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">CLAUDE CODE</text>
+<text x="0.0" y="54.5" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">Your session</text>
+<g data-asset="lifeline" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><path d="M0.0 249.5V269.8M0.0 286.0V306.3M0.0 322.5V342.8M0.0 359.1V379.3M0.0 395.6V415.9M0.0 432.1V452.4M0.0 468.6V488.9M0.0 505.1V525.4M0.0 541.6V561.9M0.0 578.1V598.4M0.0 614.7V634.9M0.0 651.2V671.5M0.0 687.7V708.0M0.0 724.2V744.5M0.0 760.7V781.0M0.0 797.2V817.5M0.0 833.7V849.0" stroke-opacity=".65"/></g>
+<g data-asset="lifeline" transform="translate(106.7 -16.2) scale(2.0286)"><g fill="none" stroke="#2dd4bf" stroke-width="1.48" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" stroke-opacity=".65"/><path d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-18.67s" stroke-width="1.97"/></g></g>
+<g data-asset="driver-loop" transform="translate(238.2 8.3) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M20 57A45 45 0 0 1 101 39M101 18V39H80M108 71A45 45 0 0 1 27 89M27 110V89H48M53 44L86 64 53 84Z" stroke-opacity=".9"/><path d="M20 57A45 45 0 0 1 101 39M101 18V39H80M108 71A45 45 0 0 1 27 89M27 110V89H48M53 44L86 64 53 84Z" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-17.33s" stroke-width="8.08"/></g></g>
+<text x="269.4" y="27.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">YOUR MACHINE</text>
+<text x="301.4" y="54.5" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">The driver</text>
+<g data-asset="lifeline" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"><path d="M301.4 249.5V269.8M301.4 286.0V306.3M301.4 322.5V342.8M301.4 359.1V379.3M301.4 395.6V415.9M301.4 432.1V452.4M301.4 468.6V488.9M301.4 505.1V525.4M301.4 541.6V561.9M301.4 578.1V598.4M301.4 614.7V634.9M301.4 651.2V671.5M301.4 687.7V708.0M301.4 724.2V744.5M301.4 760.7V781.0M301.4 797.2V817.5M301.4 833.7V849.0" stroke-opacity=".65"/></g>
+<g data-asset="lifeline" transform="translate(374.0 -16.2) scale(2.0286)"><g fill="none" stroke="#a78bfa" stroke-width="1.48" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" stroke-opacity=".65"/><path d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-16.00s" stroke-width="1.97"/></g></g>
+<g data-asset="agent" transform="translate(543.1 -0.2) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M35 59Q35 46 48 46H80Q93 46 93 59V76Q93 89 80 89H48Q35 89 35 76ZM64 46V35M55 78H73" /><circle cx="64" cy="33" r="4" class="blink" stroke-width="12.1"/><path d="M51 60v6M77 60v6" class="blink"/></g></g>
+<text x="574.3" y="19.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">AI</text>
+<text x="568.8" y="46.0" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">A role</text>
+<text x="568.8" y="64.0" text-anchor="middle" font-size="12" fill="#c2cee1">as a subagent</text>
+<g data-asset="lifeline" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"><path d="M568.8 249.5V269.8M568.8 286.0V306.3M568.8 322.5V342.8M568.8 359.1V379.3M568.8 395.6V415.9M568.8 432.1V452.4M568.8 468.6V488.9M568.8 505.1V525.4M568.8 541.6V561.9M568.8 578.1V598.4M568.8 614.7V634.9M568.8 651.2V671.5M568.8 687.7V708.0M568.8 724.2V744.5M568.8 760.7V781.0M568.8 797.2V817.5M568.8 833.7V849.0" stroke-opacity=".65"/></g>
+<g data-asset="lifeline" transform="translate(641.4 -16.2) scale(2.0286)"><g fill="none" stroke="#fb923c" stroke-width="1.48" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" stroke-opacity=".65"/><path d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-13.33s" stroke-width="1.97"/></g></g>
+<g data-asset="quality-gate" transform="translate(799.2 8.3) scale(0.2375)"><g transform="translate(10.24 10.24) scale(.84)" fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M25 58L105 12L113 26L33 72Z" fill="#263655" class="surface"/><path d="M46 46L60 56M66 35L80 45M86 23L100 33"/><path d="M15 103V56Q15 49 22 49H32Q39 49 39 56V103ZM10 103H44V116H10Z" fill="#263655" class="surface"/><circle cx="27" cy="63" r="5"/><circle cx="85" cy="85" r="29" fill="#263655" class="surface"/><path d="M70 85L80 95L100 75" stroke-width="10.1"/><path d="M70 85L80 95L100 75" stroke-width="14.1" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-12.00s"/></g></g>
+<text x="830.4" y="27.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">CHECK</text>
+<text x="836.1" y="54.5" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">The gate</text>
+<g data-asset="lifeline" fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round"><path d="M836.1 249.5V269.8M836.1 286.0V306.3M836.1 322.5V342.8M836.1 359.1V379.3M836.1 395.6V415.9M836.1 432.1V452.4M836.1 468.6V488.9M836.1 505.1V525.4M836.1 541.6V561.9M836.1 578.1V598.4M836.1 614.7V634.9M836.1 651.2V671.5M836.1 687.7V708.0M836.1 724.2V744.5M836.1 760.7V781.0M836.1 797.2V817.5M836.1 833.7V849.0" stroke-opacity=".65"/></g>
+<g data-asset="lifeline" transform="translate(908.8 -16.2) scale(2.0286)"><g fill="none" stroke="#2dd4bf" stroke-width="1.48" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" stroke-opacity=".65"/><path d="M37 8H155V43H37ZM96 43V53M96 61V71M96 79V89M96 97V107M96 115V123" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-10.67s" stroke-width="1.97"/></g></g>
+<g data-asset="state-store" transform="translate(1040.3 8.3) scale(0.2375)"><g transform="translate(0.0 1.5)" fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M17 39H111V105H17ZM17 39L32 20H96L111 39M17 72H111M53 52H75M53 85H75" stroke-opacity=".8"/><path d="M17 39H111V105H17ZM17 39L32 20H96L111 39M17 72H111M53 52H75M53 85H75" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-9.33s"/></g></g>
+<text x="1071.5" y="27.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#c2cee1">YOUR MACHINE</text>
+<text x="1103.5" y="54.5" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">The store</text>
+<g data-asset="lifeline" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"><path d="M1103.5 249.5V269.8M1103.5 286.0V306.3M1103.5 322.5V342.8M1103.5 359.1V379.3M1103.5 395.6V415.9M1103.5 432.1V452.4M1103.5 468.6V488.9M1103.5 505.1V525.4M1103.5 541.6V561.9M1103.5 578.1V598.4M1103.5 614.7V634.9M1103.5 651.2V671.5M1103.5 687.7V708.0M1103.5 724.2V744.5M1103.5 760.7V781.0M1103.5 797.2V817.5M1103.5 833.7V849.0" stroke-opacity=".65"/></g>
+<g data-asset="activation"><g fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M299.4 162.0L303.4 162.0Q307.4 162.0 307.4 166.0L307.4 283.0Q307.4 287.0 303.4 287.0L299.4 287.0Q295.4 287.0 295.4 283.0L295.4 166.0Q295.4 162.0 299.4 162.0Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M299.4 162.0L303.4 162.0Q307.4 162.0 307.4 166.0L307.4 283.0Q307.4 287.0 303.4 287.0L299.4 287.0Q295.4 287.0 295.4 283.0L295.4 166.0Q295.4 162.0 299.4 162.0Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-8.00s" stroke-width="2.4"/></g></g>
+<g data-asset="activation"><g fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M566.8 334.0L570.8 334.0Q574.8 334.0 574.8 338.0L574.8 389.0Q574.8 393.0 570.8 393.0L566.8 393.0Q562.8 393.0 562.8 389.0L562.8 338.0Q562.8 334.0 566.8 334.0Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M566.8 334.0L570.8 334.0Q574.8 334.0 574.8 338.0L574.8 389.0Q574.8 393.0 570.8 393.0L566.8 393.0Q562.8 393.0 562.8 389.0L562.8 338.0Q562.8 334.0 566.8 334.0Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-6.67s" stroke-width="2.4"/></g></g>
+<g data-asset="activation"><g fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M299.4 428.0L303.4 428.0Q307.4 428.0 307.4 432.0L307.4 815.0Q307.4 819.0 303.4 819.0L299.4 819.0Q295.4 819.0 295.4 815.0L295.4 432.0Q295.4 428.0 299.4 428.0Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M299.4 428.0L303.4 428.0Q307.4 428.0 307.4 432.0L307.4 815.0Q307.4 819.0 303.4 819.0L299.4 819.0Q295.4 819.0 295.4 815.0L295.4 432.0Q295.4 428.0 299.4 428.0Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-5.33s" stroke-width="2.4"/></g></g>
+<g data-asset="activation"><g fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1101.5 541.0L1105.5 541.0Q1109.5 541.0 1109.5 545.0L1109.5 549.0Q1109.5 553.0 1105.5 553.0L1101.5 553.0Q1097.5 553.0 1097.5 549.0L1097.5 545.0Q1097.5 541.0 1101.5 541.0Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M1101.5 541.0L1105.5 541.0Q1109.5 541.0 1109.5 545.0L1109.5 549.0Q1109.5 553.0 1105.5 553.0L1101.5 553.0Q1097.5 553.0 1097.5 549.0L1097.5 545.0Q1097.5 541.0 1101.5 541.0Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-4.00s" stroke-width="2.4"/></g></g>
+<g data-asset="activation"><g fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M834.1 600.0L838.1 600.0Q842.1 600.0 842.1 604.0L842.1 667.0Q842.1 671.0 838.1 671.0L834.1 671.0Q830.1 671.0 830.1 667.0L830.1 604.0Q830.1 600.0 834.1 600.0Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M834.1 600.0L838.1 600.0Q842.1 600.0 842.1 604.0L842.1 667.0Q842.1 671.0 838.1 671.0L834.1 671.0Q830.1 671.0 830.1 667.0L830.1 604.0Q830.1 600.0 834.1 600.0Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-2.67s" stroke-width="2.4"/></g></g>
+<g data-asset="activation"><g fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1101.5 760.0L1105.5 760.0Q1109.5 760.0 1109.5 764.0L1109.5 768.0Q1109.5 772.0 1105.5 772.0L1101.5 772.0Q1097.5 772.0 1097.5 768.0L1097.5 764.0Q1097.5 760.0 1101.5 760.0Z" fill="#263655" class="surface" stroke-opacity=".55"/><path d="M1101.5 760.0L1105.5 760.0Q1109.5 760.0 1109.5 764.0L1109.5 768.0Q1109.5 772.0 1105.5 772.0L1101.5 772.0Q1097.5 772.0 1097.5 768.0L1097.5 764.0Q1097.5 760.0 1101.5 760.0Z" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-1.33s" stroke-width="2.4"/></g></g>
+<g data-asset="message" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.0 168.0L285.4 168.0" stroke-opacity=".65"/><path d="M0.0 168.0L285.4 168.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M285.4 162.0L295.4 168.0L285.4 174.0Z" fill="#38bdf8"/></g>
+<g data-asset="message" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M307.4 194.0L329.4 194.0Q337.4 194.0 337.4 202.0L337.4 212.0Q337.4 220.0 329.4 220.0L317.4 220.0" stroke-opacity=".65"/><path d="M307.4 194.0L329.4 194.0Q337.4 194.0 337.4 202.0L337.4 212.0Q337.4 220.0 329.4 220.0L317.4 220.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M317.4 226.0L307.4 220.0L317.4 214.0Z" fill="#2dd4bf"/></g>
+<g data-asset="reply" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M295.4 281.0L0.0 281.0" class="line" stroke-dasharray="12 8"/><path d="M10.0 287.0L0.0 281.0L10.0 275.0" /></g>
+<g data-asset="message" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.0 340.0L552.8 340.0" stroke-opacity=".65"/><path d="M0.0 340.0L552.8 340.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M552.8 334.0L562.8 340.0L552.8 346.0Z" fill="#38bdf8"/></g>
+<g data-asset="reply" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M562.8 387.0L0.0 387.0" class="line" stroke-dasharray="12 8"/><path d="M10.0 393.0L0.0 387.0L10.0 381.0" /></g>
+<g data-asset="message" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.0 434.0L285.4 434.0" stroke-opacity=".65"/><path d="M0.0 434.0L285.4 434.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M285.4 428.0L295.4 434.0L285.4 440.0Z" fill="#38bdf8"/></g>
+<g data-asset="message" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M307.4 460.0L329.4 460.0Q337.4 460.0 337.4 468.0L337.4 478.0Q337.4 486.0 329.4 486.0L317.4 486.0" stroke-opacity=".65"/><path d="M307.4 460.0L329.4 460.0Q337.4 460.0 337.4 468.0L337.4 478.0Q337.4 486.0 329.4 486.0L317.4 486.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M317.4 492.0L307.4 486.0L317.4 480.0Z" fill="#2dd4bf"/></g>
+<g data-asset="message" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M307.4 547.0L1087.5 547.0" stroke-opacity=".65"/><path d="M307.4 547.0L1087.5 547.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M1087.5 541.0L1097.5 547.0L1087.5 553.0Z" fill="#2dd4bf"/></g>
+<g data-asset="message" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M307.4 606.0L820.1 606.0" stroke-opacity=".65"/><path d="M307.4 606.0L820.1 606.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M820.1 600.0L830.1 606.0L820.1 612.0Z" fill="#2dd4bf"/></g>
+<g data-asset="reply" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M830.1 665.0L307.4 665.0" class="line" stroke-dasharray="12 8"/><path d="M317.4 671.0L307.4 665.0L317.4 659.0" /></g>
+<g data-asset="message" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M307.4 766.0L1087.5 766.0" stroke-opacity=".65"/><path d="M307.4 766.0L1087.5 766.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M1087.5 760.0L1097.5 766.0L1087.5 772.0Z" fill="#2dd4bf"/></g>
+<g data-asset="reply" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M295.4 813.0L0.0 813.0" class="line" stroke-dasharray="12 8"/><path d="M10.0 819.0L0.0 813.0L10.0 807.0" /></g>
+<text x="-49.4" y="119.0" font-size="11" font-weight="700" fill="#f0f6fc">loop</text>
+<text x="118.6" y="119.0" font-size="11" fill="#c2cee1">one step for each role the driver needs</text>
+<text x="-42.8" y="717.0" font-size="11" font-weight="700" fill="#f0f6fc">opt</text>
+<text x="125.2" y="717.0" font-size="11" fill="#c2cee1">[the try passes]</text>
+<rect x="130.5" y="141.0" width="40.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="150.7" y="154.8" text-anchor="middle" font-size="11" fill="#c2cee1">next</text>
+<rect x="347.4" y="197.0" width="106.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="400.6" y="210.8" text-anchor="middle" font-size="11" fill="#c2cee1">replay the log</text>
+<text x="347.4" y="238.0" text-anchor="start" font-size="10.5" fill="#c2cee1">and the saved answers</text>
+<rect x="74.4" y="254.0" width="152.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="150.7" y="267.8" text-anchor="middle" font-size="11" fill="#c2cee1">a role and its prompt</text>
+<text x="150.7" y="296.0" text-anchor="middle" font-size="10.5" fill="#c2cee1">the driver pauses here</text>
+<rect x="90.9" y="313.0" width="119.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="150.7" y="326.8" text-anchor="middle" font-size="11" fill="#c2cee1">work in the copy</text>
+<rect x="395.1" y="360.0" width="80.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="435.1" y="373.8" text-anchor="middle" font-size="11" fill="#c2cee1">the answer</text>
+<rect x="77.7" y="407.0" width="146.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="150.7" y="420.8" text-anchor="middle" font-size="11" fill="#c2cee1">answer, with the key</text>
+<rect x="347.4" y="463.0" width="113.0" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="403.9" y="476.8" text-anchor="middle" font-size="11" fill="#c2cee1">save the answer</text>
+<text x="347.4" y="504.0" text-anchor="start" font-size="10.5" fill="#c2cee1">and the builder's work</text>
+<rect x="381.9" y="520.0" width="106.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="435.1" y="533.8" text-anchor="middle" font-size="11" fill="#c2cee1">lock the tests</text>
+<text x="435.1" y="562.0" text-anchor="middle" font-size="10.5" fill="#c2cee1">once they pass review</text>
+<rect x="385.2" y="579.0" width="99.8" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="435.1" y="592.8" text-anchor="middle" font-size="11" fill="#c2cee1">judge the try</text>
+<text x="435.1" y="621.0" text-anchor="middle" font-size="10.5" fill="#c2cee1">after the checks run</text>
+<rect x="639.4" y="638.0" width="126.2" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="702.5" y="651.8" text-anchor="middle" font-size="11" fill="#c2cee1">findings and tier</text>
+<rect x="358.8" y="739.0" width="152.6" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="435.1" y="752.8" text-anchor="middle" font-size="11" fill="#c2cee1">write the pass record</text>
+<rect x="130.5" y="786.0" width="40.4" height="20" rx="3" fill="#0d1117" fill-opacity=".97"/>
+<text x="150.7" y="799.8" text-anchor="middle" font-size="11" fill="#c2cee1">done</text>
+<style>.run{opacity:0;animation:run 24s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}8.333%{opacity:1;stroke-dashoffset:-100}8.334%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

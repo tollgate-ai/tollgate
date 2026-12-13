@@ -1,133 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 895 898" width="895" height="898" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 891 936" width="891" height="936" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">The plan and its tickets, and the records that lock them</title>
 <desc id="desc">A plan lists one or more tickets, and each ticket owns 3 to 10 checklist items. The store writes a plan lock that fingerprints the plan, and up to two locks for each ticket's tests. A pass record from the gate names the fingerprint of the ticket's lock, and your approval of the same commit lets a tier 3 or 4 change merge.</desc>
-<defs><marker id="end-triangle" data-end="triangle" viewBox="0 0 16 14" refX="16" refY="7" markerWidth="16" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L15,7 L1,13 Z" fill="#ffffff" stroke="#818b98" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-arrow" data-end="arrow" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2,2 L13,7 L2,12" fill="none" stroke="#818b98" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="end-diamond" data-end="diamond" viewBox="0 0 22 12" refX="22" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L11,1 L21,6 L11,11 Z" fill="#818b98" stroke="#818b98" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-open-diamond" data-end="open diamond" viewBox="0 0 22 12" refX="22" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L11,1 L21,6 L11,11 Z" fill="#ffffff" stroke="#818b98" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="end-exactly-one" data-end="exactly one" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M14,2 V16 M19,2 V16" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><marker id="end-zero-or-one" data-end="zero or one" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle cx="9" cy="9" r="4" fill="#ffffff" stroke="#818b98" stroke-width="1.5"/><path d="M19,2 V16" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><marker id="end-one-or-many" data-end="one or many" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8,2 V16 M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><marker id="end-zero-or-many" data-end="zero or many" viewBox="0 0 26 18" refX="26" refY="9" markerWidth="26" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle cx="6" cy="9" r="4" fill="#ffffff" stroke="#818b98" stroke-width="1.5"/><path d="M13,9 L26,2 M13,9 L26,16 M13,9 H26" fill="none" stroke="#818b98" stroke-width="1.5"/></marker><pattern id="grid" x="-24" y="-24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#eef1f4" stroke-width="1"/></pattern></defs>
-<rect x="-24" y="-24" width="895" height="898" fill="#ffffff"/>
-<rect x="-24" y="-24" width="895" height="898" fill="url(#grid)"/>
-<path class="relation" data-from="planlock" data-to="plan" d="M193.6,92.0 L402.8,92.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
-<path class="relation" data-from="plan" data-to="ticket" d="M481.6,184.0 L481.6,248.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-open-diamond)"/>
-<path class="relation" data-from="ticket" data-to="item" d="M560.4,389.5 L675.0,389.5" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-start="url(#end-diamond)"/>
-<path class="relation" data-from="lock" data-to="ticket" d="M193.6,389.5 L402.8,389.5" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
-<path class="relation" data-from="pass" data-to="lock" d="M96.8,615.0 L96.8,490.0" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
-<path class="relation" data-from="approval" data-to="pass" d="M402.8,732.5 L193.6,732.5" fill="none" stroke="#818b98" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#end-arrow)"/>
-<g class="class-box" data-box="planlock">
-<rect x="0.0" y="0.0" width="193.6" height="184.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(14.0,12.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2.5"/></g>
-<text x="40.0" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">STORE</text>
-<text x="14.0" y="50.0" font-size="12" fill="#1a7f37">«record»</text>
-<text x="14.0" y="69.0" font-size="14" font-weight="700" fill="#1f2328">Plan lock</text>
-<line x1="0.0" y1="85.0" x2="193.6" y2="85.0" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.6"/>
-<text x="14.0" y="104.0" font-size="12" fill="#1f2328">task: str</text>
-<text x="14.0" y="121.0" font-size="12" fill="#1f2328">commit: str</text>
-<text x="14.0" y="138.0" font-size="12" fill="#1f2328">files: dict</text>
-<text x="14.0" y="155.0" font-size="12" fill="#1f2328">version: int (2 and up)</text>
-<text x="14.0" y="172.0" font-size="12" fill="#1f2328">at: str</text>
-</g>
-<g class="class-box" data-box="plan">
-<rect x="402.8" y="0.0" width="157.6" height="184.0" rx="4" fill="#f9f6ff" stroke="#8250df" stroke-width="1.3"/>
-<g transform="translate(416.8,12.0) scale(0.7500)" fill="none" stroke="#8250df" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h7M9 15.5h7M9 19h4"/></g>
-<text x="442.8" y="25.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#8250df">AI</text>
-<text x="416.8" y="50.0" font-size="12" fill="#8250df">«dataclass»</text>
-<text x="416.8" y="69.0" font-size="14" font-weight="700" fill="#1f2328">Plan</text>
-<line x1="402.8" y1="85.0" x2="560.4" y2="85.0" stroke="#8250df" stroke-width="1" stroke-opacity="0.6"/>
-<text x="416.8" y="104.0" font-size="12" fill="#1f2328">id: str</text>
-<text x="416.8" y="121.0" font-size="12" fill="#1f2328">tickets: list</text>
-<text x="416.8" y="138.0" font-size="12" fill="#1f2328">sections: dict</text>
-<text x="416.8" y="155.0" font-size="12" fill="#1f2328">files: dict</text>
-<text x="416.8" y="172.0" font-size="12" fill="#1f2328">assumptions: list</text>
-</g>
-<g class="class-box" data-box="lock">
-<rect x="0.0" y="289.0" width="193.6" height="201.0" rx="4" fill="#f2fbf4" stroke="#1a7f37" stroke-width="1.3"/>
-<g transform="translate(14.0,301.0) scale(0.7500)" fill="none" stroke="#1a7f37" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2.5"/></g>
-<text x="40.0" y="314.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#1a7f37">STORE</text>
-<text x="14.0" y="339.0" font-size="12" fill="#1a7f37">«record»</text>
-<text x="14.0" y="358.0" font-size="14" font-weight="700" fill="#1f2328">Lock</text>
-<line x1="0.0" y1="374.0" x2="193.6" y2="374.0" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.6"/>
-<text x="14.0" y="393.0" font-size="12" fill="#1f2328">ticket: str</text>
-<text x="14.0" y="410.0" font-size="12" fill="#1f2328">base_commit: str</text>
-<text x="14.0" y="427.0" font-size="12" fill="#1f2328">commit: str</text>
-<text x="14.0" y="444.0" font-size="12" fill="#1f2328">manifest: dict</text>
-<text x="14.0" y="461.0" font-size="12" fill="#1f2328">number: int</text>
-<text x="14.0" y="478.0" font-size="12" fill="#1f2328">at: str</text>
-</g>
-<g class="class-box" data-box="ticket">
-<rect x="402.8" y="248.0" width="157.6" height="283.0" rx="4" fill="#f9f6ff" stroke="#8250df" stroke-width="1.3"/>
-<g transform="translate(416.8,260.0) scale(0.7500)" fill="none" stroke="#8250df" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M15 7v2M15 11v2M15 15v2"/></g>
-<text x="442.8" y="273.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#8250df">AI</text>
-<text x="416.8" y="298.0" font-size="12" fill="#8250df">«dataclass»</text>
-<text x="416.8" y="317.0" font-size="14" font-weight="700" fill="#1f2328">Ticket</text>
-<line x1="402.8" y1="333.0" x2="560.4" y2="333.0" stroke="#8250df" stroke-width="1" stroke-opacity="0.6"/>
-<text x="416.8" y="352.0" font-size="12" fill="#1f2328">id: str</text>
-<text x="416.8" y="369.0" font-size="12" fill="#1f2328">plan: str</text>
-<text x="416.8" y="386.0" font-size="12" fill="#1f2328">seams: list</text>
-<text x="416.8" y="403.0" font-size="12" fill="#1f2328">tests: list</text>
-<text x="416.8" y="420.0" font-size="12" fill="#1f2328">items: list</text>
-<text x="416.8" y="437.0" font-size="12" fill="#1f2328">sections: dict</text>
-<text x="416.8" y="454.0" font-size="12" fill="#1f2328">fixes: str</text>
-<text x="416.8" y="471.0" font-size="12" fill="#1f2328">not_covered: dict</text>
-<text x="416.8" y="488.0" font-size="12" fill="#1f2328">adapts: list</text>
-<line x1="402.8" y1="500.0" x2="560.4" y2="500.0" stroke="#8250df" stroke-width="1" stroke-opacity="0.6"/>
-<text x="416.8" y="519.0" font-size="12" fill="#1f2328">item(item_id) Item</text>
-</g>
-<g class="class-box" data-box="item">
-<rect x="675.0" y="297.5" width="172.0" height="184.0" rx="4" fill="#f9f6ff" stroke="#8250df" stroke-width="1.3"/>
-<g transform="translate(689.0,309.5) scale(0.7500)" fill="none" stroke="#8250df" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5l-5.2 8.7A1.9 1.9 0 0 0 6.4 21h11.2a1.9 1.9 0 0 0 1.6-2.8L14 9.5V3"/><path d="M7.4 15h9.2"/></g>
-<text x="715.0" y="322.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#8250df">AI</text>
-<text x="689.0" y="347.5" font-size="12" fill="#8250df">«dataclass»</text>
-<text x="689.0" y="366.5" font-size="14" font-weight="700" fill="#1f2328">Item</text>
-<line x1="675.0" y1="382.5" x2="847.0" y2="382.5" stroke="#8250df" stroke-width="1" stroke-opacity="0.6"/>
-<text x="689.0" y="401.5" font-size="12" fill="#1f2328">id: str</text>
-<text x="689.0" y="418.5" font-size="12" fill="#1f2328">text: str</text>
-<text x="689.0" y="435.5" font-size="12" fill="#1f2328">must: bool</text>
-<text x="689.0" y="452.5" font-size="12" fill="#1f2328">keeps_behavior: bool</text>
-<text x="689.0" y="469.5" font-size="12" fill="#1f2328">kind: str | None</text>
-</g>
-<g class="class-box" data-box="pass">
-<rect x="0.0" y="615.0" width="193.6" height="235.0" rx="4" fill="#fff9e5" stroke="#9a6700" stroke-width="1.3"/>
-<g transform="translate(14.0,627.0) scale(0.7500)" fill="none" stroke="#9a6700" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3v12.5h-3z"/><path d="M6.5 10h14v3h-14z"/><path d="M10 10l-2 3M14 10l-2 3M18 10l-2 3"/><path d="M2 20.5h20"/></g>
-<text x="40.0" y="640.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#9a6700">GATE</text>
-<text x="14.0" y="665.0" font-size="12" fill="#9a6700">«record»</text>
-<text x="14.0" y="684.0" font-size="14" font-weight="700" fill="#1f2328">Pass record</text>
-<line x1="0.0" y1="700.0" x2="193.6" y2="700.0" stroke="#9a6700" stroke-width="1" stroke-opacity="0.6"/>
-<text x="14.0" y="719.0" font-size="12" fill="#1f2328">commit: str</text>
-<text x="14.0" y="736.0" font-size="12" fill="#1f2328">ticket: str</text>
-<text x="14.0" y="753.0" font-size="12" fill="#1f2328">tier: int</text>
-<text x="14.0" y="770.0" font-size="12" fill="#1f2328">base_commit: str</text>
-<text x="14.0" y="787.0" font-size="12" fill="#1f2328">lock_sha256: str</text>
-<text x="14.0" y="804.0" font-size="12" fill="#1f2328">checks: dict</text>
-<text x="14.0" y="821.0" font-size="12" fill="#1f2328">score: int</text>
-<text x="14.0" y="838.0" font-size="12" fill="#1f2328">at: str</text>
-</g>
-<g class="class-box" data-box="approval">
-<rect x="402.8" y="649.0" width="157.6" height="167.0" rx="4" fill="#f3f8ff" stroke="#0969da" stroke-width="1.3"/>
-<g transform="translate(416.8,661.0) scale(0.7500)" fill="none" stroke="#0969da" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h17v15h-17z"/><path d="M7 9l3 3l-3 3"/><path d="M12.5 15H17"/></g>
-<text x="442.8" y="674.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#0969da">YOU</text>
-<text x="416.8" y="699.0" font-size="12" fill="#0969da">«record»</text>
-<text x="416.8" y="718.0" font-size="14" font-weight="700" fill="#1f2328">Approval</text>
-<line x1="402.8" y1="734.0" x2="560.4" y2="734.0" stroke="#0969da" stroke-width="1" stroke-opacity="0.6"/>
-<text x="416.8" y="753.0" font-size="12" fill="#1f2328">commit: str</text>
-<text x="416.8" y="770.0" font-size="12" fill="#1f2328">ticket: str</text>
-<text x="416.8" y="787.0" font-size="12" fill="#1f2328">approver: str</text>
-<text x="416.8" y="804.0" font-size="12" fill="#1f2328">at: str</text>
-</g>
-<text class="end" x="199.6" y="81.0" font-size="11" fill="#59636e">0..1</text>
-<text class="end" x="390.2" y="81.0" font-size="11" fill="#59636e">1</text>
-<rect class="label" x="251.6" y="82.0" width="93.2" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="298.2" y="95.8" text-anchor="middle" font-size="11" fill="#59636e">fingerprints</text>
-<text class="end" x="492.6" y="199.0" font-size="11" fill="#59636e">1</text>
-<text class="end" x="492.6" y="241.0" font-size="11" fill="#59636e">tickets 1..*</text>
-<text class="end" x="566.4" y="378.5" font-size="11" fill="#59636e">1</text>
-<text class="end" x="596.4" y="378.5" font-size="11" fill="#59636e">items 3..10</text>
-<text class="end" x="199.6" y="378.5" font-size="11" fill="#59636e">0..2</text>
-<text class="end" x="390.2" y="378.5" font-size="11" fill="#59636e">1</text>
-<rect class="label" x="231.8" y="379.5" width="132.8" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="298.2" y="393.3" text-anchor="middle" font-size="11" fill="#59636e">locks the tests of</text>
-<text class="end" x="107.8" y="608.0" font-size="11" fill="#59636e">0..*</text>
-<text class="end" x="107.8" y="505.0" font-size="11" fill="#59636e">1</text>
-<rect class="label" x="10.6" y="542.5" width="172.4" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="96.8" y="556.3" text-anchor="middle" font-size="11" fill="#59636e">names the fingerprint of</text>
-<text class="end" x="370.4" y="721.5" font-size="11" fill="#59636e">0..1</text>
-<text class="end" x="199.6" y="721.5" font-size="11" fill="#59636e">0..1</text>
-<rect class="label" x="241.7" y="722.5" width="113.0" height="20" rx="3" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
-<text x="298.2" y="736.3" text-anchor="middle" font-size="11" fill="#59636e">the same commit</text>
+<style>.surface{fill:#ffffff}[stroke="#2dd4bf"]{stroke:#08786e}[fill="#2dd4bf"]{fill:#08786e}[stroke="#38bdf8"]{stroke:#0369a1}[fill="#38bdf8"]{fill:#0369a1}[stroke="#a78bfa"]{stroke:#6941bb}[fill="#a78bfa"]{fill:#6941bb}[stroke="#f472b6"]{stroke:#b91c73}[fill="#f472b6"]{fill:#b91c73}[stroke="#fb923c"]{stroke:#b54c0c}[fill="#fb923c"]{fill:#b54c0c}[stroke="#263655"]{stroke:#bdcee6}[fill="#263655"]{fill:#bdcee6}.surface{fill:#ffffff}[stroke="#38bdf8"]>.surface{fill:#e6f2ff;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#e6f2ff;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#f0eafe;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#f0eafe;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#def6f1;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#def6f1;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#fff0d9;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#fff0d9;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#ffe7f1;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#ffe7f1;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
+<rect x="-24" y="-24" width="891" height="936" fill="#ffffff"/>
+<g data-asset="directed" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M193.6 103.5L404.8 103.5" stroke-opacity=".65"/><path d="M193.6 103.5L404.8 103.5" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M394.8 97.5L404.8 103.5L394.8 109.5" /></g>
+<g data-asset="association" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M483.6 223.0L483.6 271.0" stroke-opacity=".65"/><path d="M483.6 223.0L483.6 271.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M483.6 223.0L478.1 215.0L483.6 207.0L489.1 215.0Z" /></g>
+<g data-asset="association" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M578.4 408.5L671.0 408.5" stroke-opacity=".65"/><path d="M578.4 408.5L671.0 408.5" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M578.4 408.5L570.4 414.0L562.4 408.5L570.4 403.0Z" fill="#a78bfa"/></g>
+<g data-asset="directed" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M193.6 408.5L404.8 408.5" stroke-opacity=".65"/><path d="M193.6 408.5L404.8 408.5" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M394.8 402.5L404.8 408.5L394.8 414.5" /></g>
+<g data-asset="directed" fill="none" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M96.8 630.0L96.8 520.5" stroke-opacity=".65"/><path d="M96.8 630.0L96.8 520.5" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M90.8 530.5L96.8 520.5L102.8 530.5" /></g>
+<g data-asset="directed" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M404.8 759.0L193.6 759.0" stroke-opacity=".65"/><path d="M404.8 759.0L193.6 759.0" pathLength="100" stroke-dasharray="10 90" class="line" stroke-width="2"/><path d="M203.6 765.0L193.6 759.0L203.6 753.0" /></g>
+<g data-asset="class"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M0.0 0.0L193.6 0.0L193.6 207.0L0.0 207.0ZM0.0 81.0L193.6 81.0M0.0 178.0L193.6 178.0" stroke-opacity=".65"/><path d="M0.0 0.0L193.6 0.0L193.6 207.0L0.0 207.0ZM0.0 81.0L193.6 81.0M0.0 178.0L193.6 178.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-0.00s" stroke-width="4"/></g></g>
+<g data-asset="lock" transform="translate(59.8 4.8) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" stroke-opacity=".68"/><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-22.29s" stroke-width="8.08"/></g></g>
+<text x="91.0" y="24.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">STORE</text>
+<text x="96.8" y="48.0" text-anchor="middle" font-size="12" fill="#405470">«record»</text>
+<text x="96.8" y="67.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Plan lock</text>
+<text x="14.0" y="100.0" font-size="12" fill="#15283f">task: str</text>
+<text x="14.0" y="117.0" font-size="12" fill="#15283f">commit: str</text>
+<text x="14.0" y="134.0" font-size="12" fill="#15283f">files: dict</text>
+<text x="14.0" y="151.0" font-size="12" fill="#15283f">version: int (2 and up)</text>
+<text x="14.0" y="168.0" font-size="12" fill="#15283f">at: str</text>
+<g data-asset="class"><g fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M404.8 0.0L562.4 0.0L562.4 207.0L404.8 207.0ZM404.8 81.0L562.4 81.0M404.8 178.0L562.4 178.0" stroke-opacity=".65"/><path d="M404.8 0.0L562.4 0.0L562.4 207.0L404.8 207.0ZM404.8 81.0L562.4 81.0M404.8 178.0L562.4 178.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-20.57s" stroke-width="4"/></g></g>
+<g data-asset="clipboard" transform="translate(457.9 4.8) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" stroke-opacity=".68"/><path d="M50 40H40V95H88V40H78M51 33H77V47H51ZM50 69 60 79 79 59" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-18.86s" stroke-width="8.08"/></g></g>
+<text x="489.1" y="24.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">AI</text>
+<text x="483.6" y="48.0" text-anchor="middle" font-size="12" fill="#405470">«dataclass»</text>
+<text x="483.6" y="67.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Plan</text>
+<text x="418.8" y="100.0" font-size="12" fill="#15283f">id: str</text>
+<text x="418.8" y="117.0" font-size="12" fill="#15283f">tickets: list</text>
+<text x="418.8" y="134.0" font-size="12" fill="#15283f">sections: dict</text>
+<text x="418.8" y="151.0" font-size="12" fill="#15283f">files: dict</text>
+<text x="418.8" y="168.0" font-size="12" fill="#15283f">assumptions: list</text>
+<g data-asset="class"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M0.0 296.5L193.6 296.5L193.6 520.5L0.0 520.5ZM0.0 377.5L193.6 377.5M0.0 491.5L193.6 491.5" stroke-opacity=".65"/><path d="M0.0 296.5L193.6 296.5L193.6 520.5L0.0 520.5ZM0.0 377.5L193.6 377.5M0.0 491.5L193.6 491.5" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-17.14s" stroke-width="4"/></g></g>
+<g data-asset="lock" transform="translate(59.8 301.3) scale(0.2375)"><g fill="none" stroke="#2dd4bf" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" stroke-opacity=".68"/><path d="M41 57H87V93H41ZM50 57V47a14 14 0 0 1 28 0V57M64 71V81" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-15.43s" stroke-width="8.08"/></g></g>
+<text x="91.0" y="320.5" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">STORE</text>
+<text x="96.8" y="344.5" text-anchor="middle" font-size="12" fill="#405470">«record»</text>
+<text x="96.8" y="363.5" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Lock</text>
+<text x="14.0" y="396.5" font-size="12" fill="#15283f">ticket: str</text>
+<text x="14.0" y="413.5" font-size="12" fill="#15283f">base_commit: str</text>
+<text x="14.0" y="430.5" font-size="12" fill="#15283f">commit: str</text>
+<text x="14.0" y="447.5" font-size="12" fill="#15283f">manifest: dict</text>
+<text x="14.0" y="464.5" font-size="12" fill="#15283f">number: int</text>
+<text x="14.0" y="481.5" font-size="12" fill="#15283f">at: str</text>
+<g data-asset="class"><g fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M404.8 271.0L562.4 271.0L562.4 546.0L404.8 546.0ZM404.8 352.0L562.4 352.0M404.8 517.0L562.4 517.0" stroke-opacity=".65"/><path d="M404.8 271.0L562.4 271.0L562.4 546.0L404.8 546.0ZM404.8 352.0L562.4 352.0M404.8 517.0L562.4 517.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-13.71s" stroke-width="4"/></g></g>
+<g data-asset="file" transform="translate(457.9 275.8) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M43 31H71L87 47V97H43ZM71 31V47H87M53 61H77M53 73H77M53 85H67" stroke-opacity=".68"/><path d="M43 31H71L87 47V97H43ZM71 31V47H87M53 61H77M53 73H77M53 85H67" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-12.00s" stroke-width="8.08"/></g></g>
+<text x="489.1" y="295.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">AI</text>
+<text x="483.6" y="319.0" text-anchor="middle" font-size="12" fill="#405470">«dataclass»</text>
+<text x="483.6" y="338.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Ticket</text>
+<text x="418.8" y="371.0" font-size="12" fill="#15283f">id: str</text>
+<text x="418.8" y="388.0" font-size="12" fill="#15283f">plan: str</text>
+<text x="418.8" y="405.0" font-size="12" fill="#15283f">seams: list</text>
+<text x="418.8" y="422.0" font-size="12" fill="#15283f">tests: list</text>
+<text x="418.8" y="439.0" font-size="12" fill="#15283f">items: list</text>
+<text x="418.8" y="456.0" font-size="12" fill="#15283f">sections: dict</text>
+<text x="418.8" y="473.0" font-size="12" fill="#15283f">fixes: str</text>
+<text x="418.8" y="490.0" font-size="12" fill="#15283f">not_covered: dict</text>
+<text x="418.8" y="507.0" font-size="12" fill="#15283f">adapts: list</text>
+<text x="418.8" y="536.0" font-size="12" fill="#15283f">item(item_id) Item</text>
+<g data-asset="class"><g fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M671.0 305.0L843.0 305.0L843.0 512.0L671.0 512.0ZM671.0 386.0L843.0 386.0M671.0 483.0L843.0 483.0" stroke-opacity=".65"/><path d="M671.0 305.0L843.0 305.0L843.0 512.0L671.0 512.0ZM671.0 386.0L843.0 386.0M671.0 483.0L843.0 483.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-10.29s" stroke-width="4"/></g></g>
+<g data-asset="scan" transform="translate(731.3 309.8) scale(0.2375)"><g fill="none" stroke="#a78bfa" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M34 51V34H51M77 34H94V51M34 77V94H51M77 94H94V77M32 64H96M47 47V57M58 47V57M70 47V57M81 47V57M47 71V81M58 71V81M70 71V81M81 71V81" stroke-opacity=".68"/><path d="M34 51V34H51M77 34H94V51M34 77V94H51M77 94H94V77M32 64H96M47 47V57M58 47V57M70 47V57M81 47V57M47 71V81M58 71V81M70 71V81M81 71V81" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-8.57s" stroke-width="8.08"/></g></g>
+<text x="762.5" y="329.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">AI</text>
+<text x="757.0" y="353.0" text-anchor="middle" font-size="12" fill="#405470">«dataclass»</text>
+<text x="757.0" y="372.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Item</text>
+<text x="685.0" y="405.0" font-size="12" fill="#15283f">id: str</text>
+<text x="685.0" y="422.0" font-size="12" fill="#15283f">text: str</text>
+<text x="685.0" y="439.0" font-size="12" fill="#15283f">must: bool</text>
+<text x="685.0" y="456.0" font-size="12" fill="#15283f">keeps_behavior: bool</text>
+<text x="685.0" y="473.0" font-size="12" fill="#15283f">kind: str | None</text>
+<g data-asset="class"><g fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M0.0 630.0L193.6 630.0L193.6 888.0L0.0 888.0ZM0.0 711.0L193.6 711.0M0.0 859.0L193.6 859.0" stroke-opacity=".65"/><path d="M0.0 630.0L193.6 630.0L193.6 888.0L0.0 888.0ZM0.0 711.0L193.6 711.0M0.0 859.0L193.6 859.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-6.86s" stroke-width="4"/></g></g>
+<g data-asset="firewall" transform="translate(63.6 634.8) scale(0.2375)"><g fill="none" stroke="#fb923c" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M32 40H96V88H32ZM32 56H96M32 72H96M54 40V56M77 40V56M43 56V72M65 56V72M87 56V72M54 72V88M77 72V88" stroke-opacity=".68"/><path d="M32 40H96V88H32ZM32 56H96M32 72H96M54 40V56M77 40V56M43 56V72M65 56V72M87 56V72M54 72V88M77 72V88" pathLength="100" stroke-dasharray="18 82" class="run" style="animation-delay:-5.14s" stroke-width="8.08"/></g></g>
+<text x="94.8" y="654.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">GATE</text>
+<text x="96.8" y="678.0" text-anchor="middle" font-size="12" fill="#405470">«record»</text>
+<text x="96.8" y="697.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Pass record</text>
+<text x="14.0" y="730.0" font-size="12" fill="#15283f">commit: str</text>
+<text x="14.0" y="747.0" font-size="12" fill="#15283f">ticket: str</text>
+<text x="14.0" y="764.0" font-size="12" fill="#15283f">tier: int</text>
+<text x="14.0" y="781.0" font-size="12" fill="#15283f">base_commit: str</text>
+<text x="14.0" y="798.0" font-size="12" fill="#15283f">lock_sha256: str</text>
+<text x="14.0" y="815.0" font-size="12" fill="#15283f">checks: dict</text>
+<text x="14.0" y="832.0" font-size="12" fill="#15283f">score: int</text>
+<text x="14.0" y="849.0" font-size="12" fill="#15283f">at: str</text>
+<g data-asset="class"><g fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="surface" d="M404.8 664.0L562.4 664.0L562.4 854.0L404.8 854.0ZM404.8 745.0L562.4 745.0M404.8 825.0L562.4 825.0" stroke-opacity=".65"/><path d="M404.8 664.0L562.4 664.0L562.4 854.0L404.8 854.0ZM404.8 745.0L562.4 745.0M404.8 825.0L562.4 825.0" pathLength="100" stroke-dasharray="10 90" class="run" style="animation-delay:-3.43s" stroke-width="4"/></g></g>
+<g data-asset="monitor" transform="translate(454.2 668.8) scale(0.2375)"><g fill="none" stroke="#38bdf8" stroke-width="6.06" stroke-linecap="round" stroke-linejoin="round"><path d="M33 40H95V81H33ZM64 81V92M50 92H78" /><path d="M41 63H52L58 51 68 72 74 61H87" class="blink"/></g></g>
+<text x="485.4" y="688.0" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#405470">YOU</text>
+<text x="483.6" y="712.0" text-anchor="middle" font-size="12" fill="#405470">«record»</text>
+<text x="483.6" y="731.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Approval</text>
+<text x="418.8" y="764.0" font-size="12" fill="#15283f">commit: str</text>
+<text x="418.8" y="781.0" font-size="12" fill="#15283f">ticket: str</text>
+<text x="418.8" y="798.0" font-size="12" fill="#15283f">approver: str</text>
+<text x="418.8" y="815.0" font-size="12" fill="#15283f">at: str</text>
+<text class="end" x="199.6" y="92.5" font-size="11" fill="#405470">0..1</text>
+<text class="end" x="392.2" y="92.5" font-size="11" fill="#405470">1</text>
+<rect x="252.6" y="93.5" width="93.2" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="299.2" y="107.3" text-anchor="middle" font-size="11" fill="#405470">fingerprints</text>
+<text class="end" x="494.6" y="222.0" font-size="11" fill="#405470">1</text>
+<text class="end" x="494.6" y="264.0" font-size="11" fill="#405470">tickets 1..*</text>
+<text class="end" x="568.4" y="397.5" font-size="11" fill="#405470">1</text>
+<text class="end" x="592.4" y="397.5" font-size="11" fill="#405470">items 3..10</text>
+<text class="end" x="199.6" y="397.5" font-size="11" fill="#405470">0..2</text>
+<text class="end" x="392.2" y="397.5" font-size="11" fill="#405470">1</text>
+<rect x="232.8" y="398.5" width="132.8" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="299.2" y="412.3" text-anchor="middle" font-size="11" fill="#405470">locks the tests of</text>
+<text class="end" x="107.8" y="623.0" font-size="11" fill="#405470">0..*</text>
+<text class="end" x="107.8" y="535.5" font-size="11" fill="#405470">1</text>
+<rect x="10.6" y="565.2" width="172.4" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="96.8" y="579.0" text-anchor="middle" font-size="11" fill="#405470">names the fingerprint of</text>
+<text class="end" x="372.4" y="748.0" font-size="11" fill="#405470">0..1</text>
+<text class="end" x="199.6" y="748.0" font-size="11" fill="#405470">0..1</text>
+<rect x="242.7" y="749.0" width="113.0" height="20" rx="3" fill="#ffffff" fill-opacity=".97"/>
+<text x="299.2" y="762.8" text-anchor="middle" font-size="11" fill="#405470">the same commit</text>
+<style>.run{opacity:0;animation:run 24s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}8.333%{opacity:1;stroke-dashoffset:-100}8.334%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>
