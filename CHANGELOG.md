@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.24.0](https://github.com/tollgate-ai/tollgate/compare/v0.23.0...v0.24.0) (2026-12-13)
+
+
+### Features
+
+* **core:** add the gate, the driver, the roles, and the lenses ([55dc45a](https://github.com/tollgate-ai/tollgate/commit/55dc45ab7694d23fec45da261f8f2fb211126659))
+* **diagram:** add a viewer and brand assets, and redraw the diagrams ([62a378e](https://github.com/tollgate-ai/tollgate/commit/62a378eda88fc83db41bdc7b87ff835a4b603d0f))
+* **diagram:** animate several gates and tickets, keep the dot on its lane, and guide motion ([#219](https://github.com/tollgate-ai/tollgate/issues/219)) ([60ef371](https://github.com/tollgate-ai/tollgate/commit/60ef3714f052e045fdf739e7fe459dd90cbc1bfb))
+* **diagram:** draw every diagram from one asset pack ([cbe5f30](https://github.com/tollgate-ai/tollgate/commit/cbe5f30fefe739aa2ee0c9e5c8758c3ec26a68bc))
+
+
+### Bug Fixes
+
+* **driver:** route claims on existing tests to an amend, and record a ticket done by a hand merge ([1926573](https://github.com/tollgate-ai/tollgate/commit/19265735326ec99da056d600f884cee2baedbb7c))
+* **gate:** judge kept tests from the newest main the try holds, check a try with its own harness change, and fail a review that did not read the whole change ([c83b369](https://github.com/tollgate-ai/tollgate/commit/c83b369359892feb04f32ee530d7b09a46225b51))
+* **hooks:** restore the executable bit of guard.py and apply.sh ([aab84f4](https://github.com/tollgate-ai/tollgate/commit/aab84f43d381acc1d6f1542ed79883e82a9d4245))
+
 ## [0.23.0](https://github.com/tollgate-ai/tollgate/compare/v0.22.0...v0.23.0) (2026-12-13)
 
 
