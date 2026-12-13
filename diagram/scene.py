@@ -30,7 +30,8 @@ The design:
 - A step is a connector asset from one object to another, numbered in the order listed.
   It runs along x first and then along y; "route": "yx" runs along y first, to go round
   an object. A reply is a step the other way: it runs beside the request. "at" is where
-  the number sits on the lane. "end" names the arrow's file, as in a flow.
+  the number sits on the lane. Its circle and legend key share the lane colour.
+  A tone overrides a custom colour, which overrides the role. "end" names the arrow's file, as in a flow.
 - The objects run their own motion one after the other; the lanes run their dash all the
   time. Both stop for a reader who asks for less motion.
 - A zone is a frame asset laid on the floor under the objects that belong together, with
@@ -40,7 +41,7 @@ The design:
 
 import itertools
 import math
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
 from diagram import assets, look
 from diagram.look import THEMES, text_width
@@ -49,7 +50,7 @@ SCALE = 0.8  # ground units to pixels
 OBJECT = 160  # an object's width on the page, in pixels
 GAP = 78  # where a lane stops short of an object, in ground units
 SHIFT = 17  # how far a second message on one pair runs beside the first, in pixels
-ROW = 28  # a legend row
+ROW = 36  # a legend row
 LABEL_H = 44
 WRAP = 130  # the widest a caption line grows, in pixels: a long one breaks into lines
 ARROW = 0.75  # a lane, against its connector file
@@ -177,12 +178,14 @@ def draw(spec, theme):
     pad_x = max(150, max(width_of.values()) / 2 + 40)
     cols = 1 if len(lanes) <= 5 else 2
     rows = -(-len(lanes) // cols)
-    widest = max(text_width(s["text"], 13) + 40 for _, s, _, _ in lanes)
+    radius = max(12, math.ceil(text_width(str(len(lanes)), 12) / 2) + 4)
+    widest = max(text_width(s["text"], 13) + 34 + 2 * radius for _, s, _, _ in lanes)
     w = max(right - left + 2 * pad_x, cols * widest + 80, 560)
     ox = (w - (right - left)) / 2 - left
     oy = cap + 150 - top
     scene_bottom = bottom + oy + 70 + LABEL_H + tall + 10
-    h = scene_bottom + rows * ROW + 36
+    row_height = max(ROW, 2 * radius + 10)
+    h = scene_bottom + rows * row_height + 36
 
     def at_(p):
         return p[0] + ox, p[1] + oy
@@ -262,7 +265,19 @@ def draw(spec, theme):
             )
             row += 16
 
-    # The number of each step sits on its lane, on a patch of the page.
+    # Pair the lane and legend in one focus target. A still image retains both numbers.
+    fills = "".join(
+        f'.scene-step [stroke="{assets.COLORS[key]}"] path{{fill:{fill};stroke-opacity:1}}'
+        for key, fill in assets.SURFACES[theme].items()
+    )
+    out.append(
+        f"<style>{fills}"
+        ".scene-step{cursor:default}"
+        ".scene-step:is(:hover,:focus) path{stroke-width:12}"
+        ".scene-step:is(:hover,:focus) text{font-weight:700}"
+        ".scene-step:focus{outline:none}"
+        "</style>"
+    )
     for i, s, pts, at in lanes:
         p = [at_(q) for q in pts]
         length = sum(math.dist(a, b) for a, b in itertools.pairwise(p))
@@ -275,26 +290,34 @@ def draw(spec, theme):
                 mx, my = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
                 break
             run += seg
-        out += number(i, mx, my, c)
-
-    for i, s, _, _ in lanes:
         column, row = divmod(i - 1, rows)
         lx = 40 + column * (w - 80) / cols
-        ly = scene_bottom + 8 + row * ROW + 14
-        out += number(i, lx + 11, ly - 4, c)
+        ly = scene_bottom + (row + 0.5) * row_height
+        label = escape(s["text"])
+        accessible = quoteattr(f"{i}. {s['text']}")
+        out.append(f'<g class="scene-step" data-step="{i}" tabindex="0" aria-label={accessible}>')
+        accent = color(s)
+        out += number(i, mx, my, c, accent, radius)
+        out += number(i, lx + radius, ly, c, accent, radius)
         out.append(
-            f'<text x="{lx + 30:.1f}" y="{ly:.1f}" font-size="13" fill="{c["text"]}">{escape(s["text"])}</text>'
+            f'<text x="{lx + 2 * radius + 12:.1f}" y="{ly + 4:.1f}" font-size="13" '
+            f'fill="{c["text"]}">{label}</text></g>'
         )
     return look.page(spec, theme, 0, 0, w, h, out)
 
 
-def number(i, x, y, c):
-    """A step's number, in bold, on a patch of the page."""
-    wd = text_width(str(i), 12) + 10
+def number(i, x, y, c, accent, radius):
+    """The junction asset has a 47-unit radius in its 192 by 128 view box."""
+    scale = radius / 47
     return [
-        (
-            f'<rect x="{x - wd / 2:.1f}" y="{y - 10:.1f}" width="{wd:.1f}" height="20" rx="6" '
-            f'fill="{c["page"]}" fill-opacity=".9"/>'
+        assets.place(
+            "junction",
+            x - 96 * scale,
+            y - 64 * scale,
+            192 * scale,
+            accent,
+            animation="none",
+            line=0.5,
         ),
         (
             f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" font-size="12" font-weight="700" '

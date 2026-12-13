@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 986 1124" width="986" height="1124" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 986 1164" width="986" height="1164" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">Two layers enforce the rules</title>
 <desc id="desc">The AI works in a Claude Code session. In layer 1, hooks and permission rules refuse an edit of a locked file, a push, and a merge. In layer 2, pre-commit checks each commit, merge, and push. A commit that passes goes on to the main branch; a commit that fails comes back refused. A merge into main needs a pass record, and a risky change also needs your approval.</desc>
 <style>.surface{fill:#263655}[stroke="#38bdf8"]>.surface{fill:#122c46;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#122c46;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#292343;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#292343;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#103330;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#103330;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#37291d;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#37291d;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#392036;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#392036;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
-<rect x="0" y="0" width="986" height="1124" fill="#0d1117"/>
+<rect x="0" y="0" width="986" height="1164" fill="#0d1117"/>
 <text x="40" y="48" font-size="13" font-weight="700" letter-spacing="2" fill="#f0f6fc">TWO LAYERS ENFORCE THE RULES</text>
 <text x="40" y="68" font-size="12" fill="#c2cee1">Claude Code hooks, then pre-commit in git</text>
 <g data-asset="straight-pulse" fill="none" stroke="#a78bfa" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M204.0 277.2L324.6 346.8" stroke-opacity=".42" stroke-width="3.75"/><path d="M204.0 277.2L324.6 346.8" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="3"/><path d="M321.1 337.9L324.6 346.8L315.1 348.2" /></g>
@@ -39,29 +39,35 @@
 <text x="378.6" y="707.0" text-anchor="middle" font-size="14" font-weight="700" fill="#f0f6fc">Records</text>
 <text x="378.6" y="725.0" text-anchor="middle" font-size="12" fill="#c2cee1">pass records and</text>
 <text x="378.6" y="741.0" text-anchor="middle" font-size="12" fill="#c2cee1">approvals</text>
-<rect x="255.7" y="302.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
+<style>.scene-step [stroke="#38bdf8"] path{fill:#122c46;stroke-opacity:1}.scene-step [stroke="#a78bfa"] path{fill:#292343;stroke-opacity:1}.scene-step [stroke="#2dd4bf"] path{fill:#103330;stroke-opacity:1}.scene-step [stroke="#fb923c"] path{fill:#37291d;stroke-opacity:1}.scene-step [stroke="#f472b6"] path{fill:#392036;stroke-opacity:1}.scene-step{cursor:default}.scene-step:is(:hover,:focus) path{stroke-width:12}.scene-step:is(:hover,:focus) text{font-weight:700}.scene-step:focus{outline:none}</style>
+<g class="scene-step" data-step="1" tabindex="0" aria-label="1. A tool call reaches the hooks">
+<g data-asset="junction" transform="translate(239.8 295.7) scale(0.2553)"><g fill="none" stroke="#a78bfa" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="264.3" y="316.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">1</text>
-<rect x="460.2" y="420.1" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 949.7) scale(0.2553)"><g fill="none" stroke="#a78bfa" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="970.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">1</text>
+<text x="76.0" y="970.0" font-size="13" fill="#f0f6fc">A tool call reaches the hooks</text></g>
+<g class="scene-step" data-step="2" tabindex="0" aria-label="2. A locked file, a push, and a merge are refused; the rest goes on">
+<g data-asset="junction" transform="translate(444.3 413.7) scale(0.2553)"><g fill="none" stroke="#fb923c" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="468.8" y="434.1" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">2</text>
-<rect x="713.0" y="566.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 985.7) scale(0.2553)"><g fill="none" stroke="#fb923c" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="1006.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">2</text>
+<text x="76.0" y="1006.0" font-size="13" fill="#f0f6fc">A locked file, a push, and a merge are refused; the rest goes on</text></g>
+<g class="scene-step" data-step="3" tabindex="0" aria-label="3. A commit that passes goes on">
+<g data-asset="junction" transform="translate(697.0 559.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="721.6" y="580.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">3</text>
-<rect x="516.9" y="433.2" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 1021.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="1042.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">3</text>
+<text x="76.0" y="1042.0" font-size="13" fill="#f0f6fc">A commit that passes goes on</text></g>
+<g class="scene-step" data-step="4" tabindex="0" aria-label="4. A commit that fails comes back refused">
+<g data-asset="junction" transform="translate(501.0 426.9) scale(0.2553)"><g fill="none" stroke="#f472b6" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="525.5" y="447.2" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">4</text>
-<rect x="598.6" y="764.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 1057.7) scale(0.2553)"><g fill="none" stroke="#f472b6" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="1078.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">4</text>
+<text x="76.0" y="1078.0" font-size="13" fill="#f0f6fc">A commit that fails comes back refused</text></g>
+<g class="scene-step" data-step="5" tabindex="0" aria-label="5. A merge needs a pass record; a risky change needs your approval">
+<g data-asset="junction" transform="translate(582.7 757.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="607.2" y="778.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">5</text>
-<rect x="42.4" y="956.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
-<text x="51.0" y="970.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">1</text>
-<text x="70.0" y="970.0" font-size="13" fill="#f0f6fc">A tool call reaches the hooks</text>
-<rect x="42.4" y="984.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
-<text x="51.0" y="998.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">2</text>
-<text x="70.0" y="998.0" font-size="13" fill="#f0f6fc">A locked file, a push, and a merge are refused; the rest goes on</text>
-<rect x="42.4" y="1012.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
-<text x="51.0" y="1026.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">3</text>
-<text x="70.0" y="1026.0" font-size="13" fill="#f0f6fc">A commit that passes goes on</text>
-<rect x="42.4" y="1040.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
-<text x="51.0" y="1054.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">4</text>
-<text x="70.0" y="1054.0" font-size="13" fill="#f0f6fc">A commit that fails comes back refused</text>
-<rect x="42.4" y="1068.0" width="17.2" height="20" rx="6" fill="#0d1117" fill-opacity=".9"/>
-<text x="51.0" y="1082.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">5</text>
-<text x="70.0" y="1082.0" font-size="13" fill="#f0f6fc">A merge needs a pass record; a risky change needs your approval</text>
+<g data-asset="junction" transform="translate(27.5 1093.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="1114.0" text-anchor="middle" font-size="12" font-weight="700" fill="#f0f6fc">5</text>
+<text x="76.0" y="1114.0" font-size="13" fill="#f0f6fc">A merge needs a pass record; a risky change needs your approval</text></g>
 </svg>

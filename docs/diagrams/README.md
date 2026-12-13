@@ -202,3 +202,17 @@ The default `auto` layout folds five or six stages across two rows.
 Choose `snake` to fold four to six stages, or `row` to keep a single line.
 A retry uses one row. Read across the top, down the right edge and back
 along the bottom. Numbers show the order even with motion turned off.
+
+## Match an arrow to its step
+
+Each scene and isometric C4 diagram repeats a numbered circle on the arrow and
+beside its explanation. The border follows the arrow. A pass or fail
+`tone` wins over `color`, then `kind`. The number stays readable without colour.
+Open the SVG directly and hover over a step or use Tab to highlight both ends.
+Markdown images show the same badges without the focus controls.
+
+For a website, run `python3 -m diagram viewer docs/diagrams/how-it-works.svg`.
+Serve `how-it-works.viewer.html` beside the two SVGs over HTTP. The page lets
+readers change the diagram theme, enlarge it, or open it separately. Run the
+command again after changing the title. Use the same command on the light SVG
+in any project. Only embed trusted SVGs as objects.

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1192 1021" width="1192" height="1021" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1192 1045" width="1192" height="1045" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">A home with three projects</title>
 <desc id="desc">A home, one git repository on your machine, holds the list of projects and the rules they share. Its rules reach three projects. Each project keeps its own tests and its own rules.</desc>
 <style>.surface{fill:#ffffff}[stroke="#2dd4bf"]{stroke:#08786e}[fill="#2dd4bf"]{fill:#08786e}[stroke="#38bdf8"]{stroke:#0369a1}[fill="#38bdf8"]{fill:#0369a1}[stroke="#a78bfa"]{stroke:#6941bb}[fill="#a78bfa"]{fill:#6941bb}[stroke="#f472b6"]{stroke:#b91c73}[fill="#f472b6"]{fill:#b91c73}[stroke="#fb923c"]{stroke:#b54c0c}[fill="#fb923c"]{fill:#b54c0c}[stroke="#263655"]{stroke:#bdcee6}[fill="#263655"]{fill:#bdcee6}.surface{fill:#ffffff}[stroke="#38bdf8"]>.surface{fill:#e6f2ff;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#e6f2ff;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#f0eafe;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#f0eafe;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#def6f1;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#def6f1;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#fff0d9;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#fff0d9;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#ffe7f1;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#ffe7f1;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
-<rect x="0" y="0" width="1192" height="1021" fill="#ffffff"/>
+<rect x="0" y="0" width="1192" height="1045" fill="#ffffff"/>
 <text x="40" y="48" font-size="13" font-weight="700" letter-spacing="2" fill="#15283f">A HOME WITH THREE PROJECTS</text>
 <text x="40" y="68" font-size="12" fill="#405470">one git repository keeps the list and the shared rules</text>
 <g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M501.2 386.4L734.0 252.0Q744.4 246.0 754.8 252.0L987.6 386.4" stroke-opacity=".42" stroke-width="3.75"/><path d="M501.2 386.4L734.0 252.0Q744.4 246.0 754.8 252.0L987.6 386.4" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="3"/><path d="M984.1 377.5L987.6 386.4L978.1 387.8" /></g>
@@ -28,19 +28,23 @@
 <text x="447.2" y="825.8" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">Project C</text>
 <text x="447.2" y="843.8" text-anchor="middle" font-size="12" fill="#405470">its own tests and</text>
 <text x="447.2" y="859.8" text-anchor="middle" font-size="12" fill="#405470">rules</text>
-<rect x="735.8" y="236.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<style>.scene-step [stroke="#38bdf8"] path{fill:#e6f2ff;stroke-opacity:1}.scene-step [stroke="#a78bfa"] path{fill:#f0eafe;stroke-opacity:1}.scene-step [stroke="#2dd4bf"] path{fill:#def6f1;stroke-opacity:1}.scene-step [stroke="#fb923c"] path{fill:#fff0d9;stroke-opacity:1}.scene-step [stroke="#f472b6"] path{fill:#ffe7f1;stroke-opacity:1}.scene-step{cursor:default}.scene-step:is(:hover,:focus) path{stroke-width:12}.scene-step:is(:hover,:focus) text{font-weight:700}.scene-step:focus{outline:none}</style>
+<g class="scene-step" data-step="1" tabindex="0" aria-label="1. Shares the rules with Project A">
+<g data-asset="junction" transform="translate(719.9 229.7) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="744.4" y="250.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">1</text>
-<rect x="587.2" y="493.4" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 902.5) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="922.8" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">1</text>
+<text x="76.0" y="922.8" font-size="13" fill="#15283f">Shares the rules with Project A</text></g>
+<g class="scene-step" data-step="2" tabindex="0" aria-label="2. Shares the rules with Project B">
+<g data-asset="junction" transform="translate(571.3 487.1) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="595.8" y="507.4" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">2</text>
-<rect x="141.4" y="579.2" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 938.5) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="958.8" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">2</text>
+<text x="76.0" y="958.8" font-size="13" fill="#15283f">Shares the rules with Project B</text></g>
+<g class="scene-step" data-step="3" tabindex="0" aria-label="3. Shares the rules with Project C">
+<g data-asset="junction" transform="translate(125.5 572.9) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="150.0" y="593.2" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">3</text>
-<rect x="42.4" y="908.8" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="51.0" y="922.8" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">1</text>
-<text x="70.0" y="922.8" font-size="13" fill="#15283f">Shares the rules with Project A</text>
-<rect x="42.4" y="936.8" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="51.0" y="950.8" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">2</text>
-<text x="70.0" y="950.8" font-size="13" fill="#15283f">Shares the rules with Project B</text>
-<rect x="42.4" y="964.8" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="51.0" y="978.8" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">3</text>
-<text x="70.0" y="978.8" font-size="13" fill="#15283f">Shares the rules with Project C</text>
+<g data-asset="junction" transform="translate(27.5 974.5) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="994.8" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">3</text>
+<text x="76.0" y="994.8" font-size="13" fill="#15283f">Shares the rules with Project C</text></g>
 </svg>

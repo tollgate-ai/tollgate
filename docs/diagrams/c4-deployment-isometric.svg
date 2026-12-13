@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1796 1388" width="1796" height="1388" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1796 1412" width="1796" height="1412" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace">
 <title id="title">Tollgate</title>
 <desc id="desc">Everything runs on your machine. In session mode your Claude Code session asks the driver for each step and runs the role itself. In background mode the driver starts each role in Docker, with only its copy. The store keeps its records in the state folder. Only the prompts leave the machine, to the model.</desc>
 <style>.surface{fill:#ffffff}[stroke="#2dd4bf"]{stroke:#08786e}[fill="#2dd4bf"]{fill:#08786e}[stroke="#38bdf8"]{stroke:#0369a1}[fill="#38bdf8"]{fill:#0369a1}[stroke="#a78bfa"]{stroke:#6941bb}[fill="#a78bfa"]{fill:#6941bb}[stroke="#f472b6"]{stroke:#b91c73}[fill="#f472b6"]{fill:#b91c73}[stroke="#fb923c"]{stroke:#b54c0c}[fill="#fb923c"]{fill:#b54c0c}[stroke="#263655"]{stroke:#bdcee6}[fill="#263655"]{fill:#bdcee6}.surface{fill:#ffffff}[stroke="#38bdf8"]>.surface{fill:#e6f2ff;stroke-opacity:.92}[stroke="#38bdf8"]>[data-zone]{fill:#e6f2ff;fill-opacity:.46}[stroke="#a78bfa"]>.surface{fill:#f0eafe;stroke-opacity:.92}[stroke="#a78bfa"]>[data-zone]{fill:#f0eafe;fill-opacity:.46}[stroke="#2dd4bf"]>.surface{fill:#def6f1;stroke-opacity:.92}[stroke="#2dd4bf"]>[data-zone]{fill:#def6f1;fill-opacity:.46}[stroke="#fb923c"]>.surface{fill:#fff0d9;stroke-opacity:.92}[stroke="#fb923c"]>[data-zone]{fill:#fff0d9;fill-opacity:.46}[stroke="#f472b6"]>.surface{fill:#ffe7f1;stroke-opacity:.92}[stroke="#f472b6"]>[data-zone]{fill:#ffe7f1;fill-opacity:.46}path[stroke-opacity=".42"],path[stroke-opacity=".35"]{stroke-opacity:.8}@keyframes blink{50%{opacity:.23}}@keyframes lift{50%{transform:translateY(-4px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes line{to{stroke-dashoffset:-100}}.blink{animation:blink 2s ease-in-out infinite}.lift{animation:lift 2s ease-in-out infinite}.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}.line{animation:line 2s linear infinite}@media(prefers-reduced-motion:reduce){.blink,.lift,.spin,.line{animation:none}}</style>
-<rect x="0" y="0" width="1796" height="1388" fill="#ffffff"/>
+<rect x="0" y="0" width="1796" height="1412" fill="#ffffff"/>
 <text x="40" y="48" font-size="13" font-weight="700" letter-spacing="2" fill="#15283f">DEPLOYMENT DIAGRAM</text>
 <text x="40" y="68" font-size="12" fill="#405470">Tollgate</text>
 <g data-asset="frame-rounded-wide"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M1056.2 265.2L1613.2 586.8Q1632.6 598.0 1613.2 609.2L779.1 1090.8Q759.7 1102.0 740.3 1090.8L183.3 769.2Q163.9 758.0 183.3 746.8L1017.4 265.2Q1036.8 254.0 1056.2 265.2Z" stroke-opacity=".7"/><path d="M1056.2 265.2L1613.2 586.8Q1632.6 598.0 1613.2 609.2L779.1 1090.8Q759.7 1102.0 740.3 1090.8L183.3 769.2Q163.9 758.0 183.3 746.8L1017.4 265.2Q1036.8 254.0 1056.2 265.2Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-0.00s"/></g></g>
 <text x="1037" y="234" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.5" fill="#405470">YOUR MACHINE [DEVICE]</text>
-<g data-asset="frame-rounded-wide"><g fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M1056.2 321.2L1239.1 426.8Q1258.5 438.0 1239.1 449.2L1056.2 554.8Q1036.8 566.0 1017.4 554.8L834.5 449.2Q815.1 438.0 834.5 426.8L1017.4 321.2Q1036.8 310.0 1056.2 321.2Z" stroke-opacity=".7"/><path d="M1056.2 321.2L1239.1 426.8Q1258.5 438.0 1239.1 449.2L1056.2 554.8Q1036.8 566.0 1017.4 554.8L834.5 449.2Q815.1 438.0 834.5 426.8L1017.4 321.2Q1036.8 310.0 1056.2 321.2Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-18.00s"/></g></g>
+<g data-asset="frame-rounded-wide"><g fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M1056.2 321.2L1239.1 426.8Q1258.5 438.0 1239.1 449.2L1056.2 554.8Q1036.8 566.0 1017.4 554.8L834.5 449.2Q815.1 438.0 834.5 426.8L1017.4 321.2Q1036.8 310.0 1056.2 321.2Z" stroke-opacity=".7"/><path d="M1056.2 321.2L1239.1 426.8Q1258.5 438.0 1239.1 449.2L1056.2 554.8Q1036.8 566.0 1017.4 554.8L834.5 449.2Q815.1 438.0 834.5 426.8L1017.4 321.2Q1036.8 310.0 1056.2 321.2Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-22.91s"/></g></g>
 <text x="1037" y="290" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.5" fill="#405470">CLAUDE CODE [EXECUTION ENVIRONMENT]</text>
-<g data-asset="frame-rounded-wide"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M779.1 481.2L962.0 586.8Q981.4 598.0 962.0 609.2L501.9 874.8Q482.5 886.0 463.1 874.8L280.2 769.2Q260.8 758.0 280.2 746.8L740.3 481.2Q759.7 470.0 779.1 481.2Z" stroke-opacity=".7"/><path d="M779.1 481.2L962.0 586.8Q981.4 598.0 962.0 609.2L501.9 874.8Q482.5 886.0 463.1 874.8L280.2 769.2Q260.8 758.0 280.2 746.8L740.3 481.2Q759.7 470.0 779.1 481.2Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-16.00s"/></g></g>
+<g data-asset="frame-rounded-wide"><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M779.1 481.2L962.0 586.8Q981.4 598.0 962.0 609.2L501.9 874.8Q482.5 886.0 463.1 874.8L280.2 769.2Q260.8 758.0 280.2 746.8L740.3 481.2Q759.7 470.0 779.1 481.2Z" stroke-opacity=".7"/><path d="M779.1 481.2L962.0 586.8Q981.4 598.0 962.0 609.2L501.9 874.8Q482.5 886.0 463.1 874.8L280.2 769.2Q260.8 758.0 280.2 746.8L740.3 481.2Q759.7 470.0 779.1 481.2Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-21.82s"/></g></g>
 <text x="760" y="450" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.5" fill="#405470">PYTHON 3.11 [EXECUTION ENVIRONMENT]</text>
-<g data-asset="frame-rounded-wide"><g fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M1056.2 641.2L1239.1 746.8Q1258.5 758.0 1239.1 769.2L1056.2 874.8Q1036.8 886.0 1017.4 874.8L834.5 769.2Q815.1 758.0 834.5 746.8L1017.4 641.2Q1036.8 630.0 1056.2 641.2Z" stroke-opacity=".7"/><path d="M1056.2 641.2L1239.1 746.8Q1258.5 758.0 1239.1 769.2L1056.2 874.8Q1036.8 886.0 1017.4 874.8L834.5 769.2Q815.1 758.0 834.5 746.8L1017.4 641.2Q1036.8 630.0 1056.2 641.2Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-14.00s"/></g></g>
+<g data-asset="frame-rounded-wide"><g fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-zone="true" d="M1056.2 641.2L1239.1 746.8Q1258.5 758.0 1239.1 769.2L1056.2 874.8Q1036.8 886.0 1017.4 874.8L834.5 769.2Q815.1 758.0 834.5 746.8L1017.4 641.2Q1036.8 630.0 1056.2 641.2Z" stroke-opacity=".7"/><path d="M1056.2 641.2L1239.1 746.8Q1258.5 758.0 1239.1 769.2L1056.2 874.8Q1036.8 886.0 1017.4 874.8L834.5 769.2Q815.1 758.0 834.5 746.8L1017.4 641.2Q1036.8 630.0 1056.2 641.2Z" pathLength="100" stroke-dasharray="6 94" class="run" style="animation-delay:-20.73s"/></g></g>
 <text x="1037" y="610" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.5" fill="#405470">DOCKER [EXECUTION ENVIRONMENT]</text>
 <g data-asset="straight-pulse" fill="none" stroke="#38bdf8" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M982.7 469.2L813.7 566.8" stroke-opacity=".42" stroke-width="3.75"/><path d="M982.7 469.2L813.7 566.8" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="3"/><path d="M823.2 568.2L813.7 566.8L817.2 557.9" /></g>
 <g data-asset="straight-pulse" fill="none" stroke="#2dd4bf" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M813.7 629.2L982.7 726.8" stroke-opacity=".42" stroke-width="3.75"/><path d="M813.7 629.2L982.7 726.8" class="line" pathLength="100" stroke-dasharray="10 90"  stroke-width="3"/><path d="M979.3 717.9L982.7 726.8L973.3 728.2" /></g>
@@ -49,35 +49,42 @@
 <text x="759.7" y="1035.0" text-anchor="middle" font-size="12" fill="#405470">logs</text>
 <rect x="1265.1" y="966.0" width="98" height="44" rx="8" fill="#ffffff" fill-opacity=".5"/>
 <text x="1313.9" y="983.0" text-anchor="middle" font-size="14" font-weight="700" fill="#15283f">The model</text>
-<rect x="889.6" y="508.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<style>.scene-step [stroke="#38bdf8"] path{fill:#e6f2ff;stroke-opacity:1}.scene-step [stroke="#a78bfa"] path{fill:#f0eafe;stroke-opacity:1}.scene-step [stroke="#2dd4bf"] path{fill:#def6f1;stroke-opacity:1}.scene-step [stroke="#fb923c"] path{fill:#fff0d9;stroke-opacity:1}.scene-step [stroke="#f472b6"] path{fill:#ffe7f1;stroke-opacity:1}.scene-step{cursor:default}.scene-step:is(:hover,:focus) path{stroke-width:12}.scene-step:is(:hover,:focus) text{font-weight:700}.scene-step:focus{outline:none}</style>
+<g class="scene-step" data-step="1" tabindex="0" aria-label="1. Asks for the next step (session mode)">
+<g data-asset="junction" transform="translate(873.7 501.7) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="898.2" y="522.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">1</text>
-<rect x="889.6" y="668.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 1269.7) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="1290.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">1</text>
+<text x="76.0" y="1290.0" font-size="13" fill="#15283f">Asks for the next step (session mode)</text></g>
+<g class="scene-step" data-step="2" tabindex="0" aria-label="2. Starts each role (background mode)">
+<g data-asset="junction" transform="translate(873.7 661.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="898.2" y="682.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">2</text>
-<rect x="612.5" y="668.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 1305.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="1326.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">2</text>
+<text x="76.0" y="1326.0" font-size="13" fill="#15283f">Starts each role (background mode)</text></g>
+<g class="scene-step" data-step="3" tabindex="0" aria-label="3. Locks, records, merges with">
+<g data-asset="junction" transform="translate(596.6 661.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="621.1" y="682.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">3</text>
-<rect x="612.5" y="828.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(27.5 1341.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="52.0" y="1362.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">3</text>
+<text x="76.0" y="1362.0" font-size="13" fill="#15283f">Locks, records, merges with</text></g>
+<g class="scene-step" data-step="4" tabindex="0" aria-label="4. Keeps its records in">
+<g data-asset="junction" transform="translate(596.6 821.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="621.1" y="842.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">4</text>
-<rect x="1443.9" y="668.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(885.7 1269.7) scale(0.2553)"><g fill="none" stroke="#2dd4bf" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="910.2" y="1290.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">4</text>
+<text x="934.2" y="1290.0" font-size="13" fill="#15283f">Keeps its records in</text></g>
+<g class="scene-step" data-step="5" tabindex="0" aria-label="5. Sends each prompt (HTTPS)">
+<g data-asset="junction" transform="translate(1428.0 661.7) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="1452.5" y="682.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">5</text>
-<rect x="1166.7" y="828.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
+<g data-asset="junction" transform="translate(885.7 1305.7) scale(0.2553)"><g fill="none" stroke="#38bdf8" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="910.2" y="1326.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">5</text>
+<text x="934.2" y="1326.0" font-size="13" fill="#15283f">Sends each prompt (HTTPS)</text></g>
+<g class="scene-step" data-step="6" tabindex="0" aria-label="6. Sends each prompt (HTTPS)">
+<g data-asset="junction" transform="translate(1150.8 821.7) scale(0.2553)"><g fill="none" stroke="#a78bfa" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
 <text x="1175.3" y="842.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">6</text>
-<rect x="42.4" y="1276.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="51.0" y="1290.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">1</text>
-<text x="70.0" y="1290.0" font-size="13" fill="#15283f">Asks for the next step (session mode)</text>
-<rect x="42.4" y="1304.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="51.0" y="1318.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">2</text>
-<text x="70.0" y="1318.0" font-size="13" fill="#15283f">Starts each role (background mode)</text>
-<rect x="42.4" y="1332.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="51.0" y="1346.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">3</text>
-<text x="70.0" y="1346.0" font-size="13" fill="#15283f">Locks, records, merges with</text>
-<rect x="900.6" y="1276.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="909.2" y="1290.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">4</text>
-<text x="928.2" y="1290.0" font-size="13" fill="#15283f">Keeps its records in</text>
-<rect x="900.6" y="1304.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="909.2" y="1318.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">5</text>
-<text x="928.2" y="1318.0" font-size="13" fill="#15283f">Sends each prompt (HTTPS)</text>
-<rect x="900.6" y="1332.0" width="17.2" height="20" rx="6" fill="#ffffff" fill-opacity=".9"/>
-<text x="909.2" y="1346.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">6</text>
-<text x="928.2" y="1346.0" font-size="13" fill="#15283f">Sends each prompt (HTTPS)</text>
-<style>.run{opacity:0;animation:run 20s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}10.000%{opacity:1;stroke-dashoffset:-100}10.001%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
+<g data-asset="junction" transform="translate(885.7 1341.7) scale(0.2553)"><g fill="none" stroke="#a78bfa" stroke-width="5.88" stroke-linecap="round" stroke-linejoin="round"><path d="M49 64a47 47 0 1 0 94 0a47 47 0 1 0-94 0" stroke-opacity=".65"/></g></g>
+<text x="910.2" y="1362.0" text-anchor="middle" font-size="12" font-weight="700" fill="#15283f">6</text>
+<text x="934.2" y="1362.0" font-size="13" fill="#15283f">Sends each prompt (HTTPS)</text></g>
+<style>.run{opacity:0;animation:run 24s linear infinite}@keyframes run{0%{opacity:1;stroke-dashoffset:0}8.333%{opacity:1;stroke-dashoffset:-100}8.334%{opacity:0}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.run{animation:none}}</style>
 </svg>

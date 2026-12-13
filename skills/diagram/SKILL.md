@@ -152,6 +152,7 @@ For a creative walkthrough use the illustrated journey template in `docs/diagram
 Use `journey` for a short walkthrough. Give each stage an `asset`, a short `head`, and optional `sub` and `color`. The default projection is isometric. Set `projection` to `flat` for the whole journey or one stage. For a return arrow set `retry` to `{"from":3,"to":2,"label":"Revise"}`. Numbers start at one. Use a flow when several decisions branch.
 
 ## A scene
+Each lane and legend entry shares a numbered badge. Use `tone` for pass or fail, `color` for an explicit accent, or `kind` for the role. For a web page, run `python3 -m diagram viewer <folder>/<name>.svg` from the plugin root after building. Serve the resulting .viewer.html beside both trusted SVGs. Check keyboard focus and both themes.
 
 A README or a talk needs a picture that a person remembers: isometric assets on a floor, numbered lanes between them, and a legend.
 
