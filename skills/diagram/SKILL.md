@@ -24,6 +24,23 @@ Every shape, icon, arrow, and frame in every diagram is one file of `$TG/diagram
 - A name that is not an asset is an error. When no asset fits a part, stop and ask the person. Never draw a stand-in.
 - Use the same asset for the same thing in every diagram of the project.
 
+### AWS icons
+
+For an AWS service, use the AWS Architecture Icon, an asset whose name starts with `aws-`. List them by category:
+
+```bash
+PYTHONPATH="$TG" python3 -P -m diagram assets --category aws            # services
+PYTHONPATH="$TG" python3 -P -m diagram assets --category aws-resource   # resources, such as a NAT gateway
+PYTHONPATH="$TG" python3 -P -m diagram assets --category aws-group      # groups, such as a VPC or an account
+PYTHONPATH="$TG" python3 -P -m diagram assets --category aws-category   # service categories
+```
+
+- Draw an AWS icon flat, as the `shape` of a node in a flow or a C4 diagram. AWS's guidelines forbid a skewed icon, so a scene and an isometric journey refuse one.
+- Put the nodes of one VPC, account, or Region in a group, and name it in the `label`.
+- Never change an AWS icon's color. The light and the dark theme keep it as AWS drew it.
+- AWS draws some icons twice, once for a light page and once for a dark one, such as `aws-res-internet-light` and `aws-res-internet-dark`. Name either one: each theme draws the version for its page.
+- The asset sheet leaves the AWS icons out. Use the commands above to find one.
+
 What a spec can set on a box, in every kind of diagram:
 
 | Key | Values | What it does |

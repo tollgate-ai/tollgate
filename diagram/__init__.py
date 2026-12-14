@@ -58,4 +58,6 @@ def draw(spec: dict, theme: str) -> str:
     if kind not in KINDS:
         names = list(KINDS)
         raise ValueError(f"no diagram type '{kind}'; use {', '.join(names[:-1])}, or {names[-1]}")
-    return module_of(kind).draw(spec, theme)
+    from diagram import assets
+
+    return module_of(kind).draw(assets.for_theme(spec, theme), theme)
