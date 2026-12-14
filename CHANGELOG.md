@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/tollgate-ai/tollgate/compare/v0.24.0...v0.25.0) (2026-12-14)
+
+
+### Features
+
+* **diagram:** add the AWS Architecture Icons ([#226](https://github.com/tollgate-ai/tollgate/issues/226)) ([6e0c96d](https://github.com/tollgate-ai/tollgate/commit/6e0c96da23ce5b2a3e18f353ad5b231d9d5b20d2))
+
 ## [0.24.0](https://github.com/tollgate-ai/tollgate/compare/v0.23.0...v0.24.0) (2026-12-13)
 
 
