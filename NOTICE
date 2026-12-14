@@ -12,3 +12,12 @@ Licensed under the Apache License, Version 2.0.
 mattpocock-skills
 Copyright (c) 2026 Matt Pocock
 Licensed under the MIT License.
+
+AWS Architecture Icons
+The files diagram/assets/flat/aws-*.svg come from the AWS Architecture Icons
+package of 2026-07-31, published by Amazon Web Services at
+https://aws.amazon.com/architecture/icons/. They are not covered by the
+Apache License of this product. Amazon Web Services, AWS, and the names and
+icons of AWS services are trademarks of Amazon.com, Inc. or its affiliates.
+Use the icons only as AWS's guidelines allow: to draw architecture diagrams,
+without changing them.

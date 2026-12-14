@@ -22,7 +22,10 @@ __all__ = ["build"]
 
 
 def assets_sheet(theme: str, projection="flat") -> str:
-    """Every selected asset, by category, with its name under it: the reference for writers."""
+    """Every selected asset, by category, with its name under it: the reference for writers.
+
+    The AWS icons are left out: there are hundreds. `python3 -m diagram assets --category aws`
+    lists them."""
     from xml.sax.saxutils import escape
 
     from diagram import assets, look
@@ -30,7 +33,7 @@ def assets_sheet(theme: str, projection="flat") -> str:
     c = look.THEMES[theme]
     groups = {}
     for name, item in sorted(assets.index()["assets"].items()):
-        if projection in item:
+        if projection in item and item.get("source") != "aws":
             groups.setdefault(item["category"], []).append(name)
     per_row, cw, ch, pad, head = 8, 136, 118, 24, 34
     body, y = [], pad

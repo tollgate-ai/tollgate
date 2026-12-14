@@ -1,7 +1,8 @@
 """The assets: the only source of what a diagram draws, apart from its words.
 
-The files live in diagram/assets/, written by setup/import_assets.py from the asset pack:
-flat/<name>.svg (215 designs), isometric/<name>.svg (74 designs with their own depth), and
+The files live in diagram/assets/, written by setup/import_assets.py from the asset pack and
+from AWS's Architecture Icons package: flat/<name>.svg (215 designs of the pack, and the AWS
+icons as aws-*), isometric/<name>.svg (74 designs with their own depth), and
 index.json (the category, accent, purpose, and keywords of each design, and the colours of
 the light theme). Every shape, icon, frame, and arrow in every diagram is one of these files,
 placed in one of these ways and no other:
@@ -466,11 +467,38 @@ def connector(points, color, end="straight-pulse", start=None, scale=0.5):
     return f'<g data-asset="{end}" {_lines(group, scale)}>{"".join(out)}</g>'
 
 
+def for_theme(spec, theme: str):
+    """The spec with each AWS icon in the version AWS drew for the theme's page.
+
+    AWS draws some icons twice: `-light` for a light page, `-dark` for a dark one, and
+    some only as a plain name and `-dark`. A spec names either; each theme gets its own."""
+    found = index()["assets"]
+
+    def swap(value):
+        if isinstance(value, dict):
+            return {k: swap(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [swap(v) for v in value]
+        if not isinstance(value, str) or found.get(value, {}).get("source") != "aws":
+            return value
+        base = re.sub(r"-(light|dark)$", "", value)
+        wanted = [f"{base}-dark"] if theme == "dark" else [f"{base}-light", base]
+        return next((n for n in wanted if n in found), value)
+
+    return swap(spec)
+
+
 def floor(name, x, y, width, color=None, animation="default"):
     """A design on the floor of an isometric scene, centred on (x, y).
 
     A design with an isometric file stands there as that file. A flat design lies on the
-    floor, with the pack's relief under it: copies in the shadow colour, one unit lower each."""
+    floor, with the pack's relief under it: copies in the shadow colour, one unit lower each.
+    An AWS icon never lies on the floor: AWS's guidelines forbid a skewed icon."""
+    if info(name).get("source") == "aws":
+        raise ValueError(
+            f"the AWS icon '{name}' is drawn flat only: AWS's guidelines forbid a skewed icon. "
+            "Use it as the shape of a node in a flow or a C4 diagram"
+        )
     if "isometric" in info(name):
         w, h = size(name, "isometric")
         return place(

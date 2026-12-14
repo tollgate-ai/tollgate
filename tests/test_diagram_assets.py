@@ -291,6 +291,104 @@ class TollgatesOwnFiles(unittest.TestCase):
                 self.assertIn(f'data-asset="{end}"', out)
 
 
+AWS = sorted(n for n, v in assets.index()["assets"].items() if v.get("source") == "aws")
+AWS_CATEGORIES = {"aws", "aws-resource", "aws-group", "aws-category"}
+
+
+class TheAwsIcons(unittest.TestCase):
+    def test_every_file_is_in_the_index_and_every_entry_has_a_file(self):
+        files = {p.stem for p in (assets.FOLDER / "flat").glob("aws-*.svg")}
+        self.assertTrue(files)
+        self.assertEqual(files, set(AWS))
+
+    def test_each_entry_names_an_aws_category_and_matches_its_file(self):
+        for name in AWS:
+            with self.subTest(name=name):
+                entry = assets.info(name)
+                self.assertIn(entry["category"], AWS_CATEGORIES)
+                self.assertNotIn("isometric", entry)
+                root = ET.fromstring((assets.FOLDER / "flat" / f"{name}.svg").read_text())
+                _x, _y, w, h = (float(v) for v in root.get("viewBox").split())
+                self.assertEqual(entry["flat"], [w, h])
+
+    def test_no_file_holds_a_script_a_link_a_style_or_a_gradient(self):
+        banned = re.compile(
+            r"url\(|href|<use|<script|<image|<style|<defs|Gradient|foreignObject|\son\w+=",
+            re.IGNORECASE,
+        )
+        for name in AWS:
+            with self.subTest(name=name):
+                self.assertIsNone(banned.search(assets.drawing(name)))
+
+    def test_no_theme_colour_so_nothing_repaints_them(self):
+        theme = {*assets.COLORS.values(), "#263655"}
+        for name in AWS:
+            with self.subTest(name=name):
+                colours = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", assets.drawing(name))}
+                self.assertFalse(colours & theme)
+                drawn = assets.place(name, 0, 0, 64, color=assets.COLORS["pink"])
+                self.assertNotIn(assets.COLORS["pink"], drawn)
+
+    def test_no_aws_name_shadows_another_design(self):
+        others = {n for n, v in assets.index()["assets"].items() if v.get("source") != "aws"}
+        self.assertFalse(others & set(AWS))
+        self.assertFalse(set(OWN) & set(AWS))
+
+    def test_one_never_lies_on_the_floor(self):
+        with self.assertRaisesRegex(ValueError, "drawn flat only"):
+            assets.floor("aws-transit-gateway", 0, 0, 64)
+
+    def test_one_is_the_shape_of_a_flow_node(self):
+        spec = {
+            "title": "An AWS node",
+            "desc": "One AWS service.",
+            "nodes": [
+                {
+                    "id": "t",
+                    "text": "Transit Gateway",
+                    "col": 0,
+                    "row": 0,
+                    "shape": "aws-transit-gateway",
+                }
+            ],
+            "edges": [],
+        }
+        for theme in ("light", "dark"):
+            with self.subTest(theme=theme):
+                svg = draw(spec, theme)
+                self.assertIn('data-asset="aws-transit-gateway"', svg)
+                self.assertIn("#8C4FFF", svg)
+
+    def test_each_theme_gets_the_version_aws_drew_for_its_page(self):
+        spec = {"nodes": [{"shape": "aws-res-internet-light"}, {"icon": "aws-group-cloud-dark"}]}
+        light = assets.for_theme(spec, "light")["nodes"]
+        dark = assets.for_theme(spec, "dark")["nodes"]
+        self.assertEqual(
+            [light[0]["shape"], light[1]["icon"]], ["aws-res-internet-light", "aws-group-cloud"]
+        )
+        self.assertEqual(
+            [dark[0]["shape"], dark[1]["icon"]], ["aws-res-internet-dark", "aws-group-cloud-dark"]
+        )
+        self.assertEqual(assets.for_theme({"shape": "server"}, "dark"), {"shape": "server"})
+        self.assertEqual(
+            assets.for_theme({"shape": "aws-transit-gateway"}, "dark"),
+            {"shape": "aws-transit-gateway"},
+        )
+
+    def test_the_sheet_leaves_them_out(self):
+        sys.path.insert(0, str(ROOT / "docs" / "diagrams"))
+        try:
+            import build
+        finally:
+            sys.path.pop(0)
+        self.assertNotIn("aws-", build.assets_sheet("light"))
+
+    def test_the_catalog_lists_one_category(self):
+        out = catalog("aws-group")
+        self.assertIn("aws-group-region", out)
+        self.assertNotIn("aws-transit-gateway", out)
+
+
 class NoDesignName(unittest.TestCase):
     def test_the_design_name_is_only_in_the_connector_file_names(self):
         word = re.compile(r"pulse", re.IGNORECASE)
