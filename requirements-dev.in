@@ -3,9 +3,9 @@
 # hashes; regenerate it with:
 #   uv pip compile --generate-hashes requirements-dev.in -o requirements-dev.txt
 # Dependabot updates both files.
-ruff==0.17.6
-pyyaml==6.0.4
+ruff==0.17.7
+pyyaml==6.0.5
 pytest==9.2.0
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
 # The gate runs each check of a project with pre-commit, so the tests need it.
 pre-commit==4.7.0
